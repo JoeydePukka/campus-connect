@@ -2,6 +2,7 @@ import 'package:campus_connect/backend/backend_providers.dart';
 import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/errors/app_failure.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -177,6 +178,8 @@ void main() {
           await pumpCampusConnect(tester, language: language, size: size);
           final l = strings(language);
           await tester.tap(find.text(l.navProfile).last);
+          await tester.pumpAndSettle();
+          await tester.ensureVisible(find.text(l.friendsTitle));
           await tester.pumpAndSettle();
           await tester.tap(find.text(l.friendsTitle));
           await tester.pumpAndSettle();

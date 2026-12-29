@@ -6,7 +6,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/models/person.dart';
 import '../../../shared/widgets/common.dart';
-import '../domain/friends_repository.dart';
 import 'friends_providers.dart';
 
 /// Incoming requests, sent requests and friends, in three separate sections.
