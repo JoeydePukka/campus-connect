@@ -53,6 +53,17 @@ end $$;
 create trigger notify after insert on public.anonymous_comments
   for each row execute function private.notify_anonymous_comment();
 
+-- A deleted discussion with private chats stays as an empty row (number 11), so
+-- the cascade does not reach its notifications. Only deleted ones may be empty.
+create function private.forget_deleted_thread() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.notifications where thread_id = new.id;
+  return null;
+end $$;
+create trigger forget after update on public.anonymous_threads
+  for each row when (new.body = '') execute function private.forget_deleted_thread();
+
 -- ---------------------------------------------------------------- at most one a minute
 
 -- The limit used to count from the previous message, so in a steady chat no
@@ -90,5 +101,6 @@ exception when others then
   return null;
 end $$;
 
-revoke all on function private.notify_anonymous_comment(), private.push_due()
+revoke all on function private.notify_anonymous_comment(), private.push_due(),
+  private.forget_deleted_thread()
   from public, anon, authenticated, service_role;
