@@ -4,16 +4,33 @@ Translates posts, comments, replies, anonymous discussions, private messages and
 
 ## Decision
 
-**Start with self-hosted LibreTranslate. Keep Azure Translator's free tier as the tested-in-code alternative.** This is provisional until native speakers have scored the output (see [Quality](#quality-not-yet-measured)).
+**On the web, translate in the reader's own browser with Mozilla's Bergamot engine, the one inside Firefox.** It is free, needs no server and never sends the text anywhere. The server route (LibreTranslate or Azure) stays in the code for the mobile apps, but nothing is deployed for it, so Translate does not work on Android or iOS yet.
+
+The output still needs scoring by native speakers.
+
+## On-device translation (web)
+
+- **Languages:** all 30 directions ran with real models on 29 December 2026. Each language has a model to and from English; other pairs go through English.
+- **Files:** 24 to 38 MB per direction, so 25 to 75 MB the first time for a pair. The browser keeps them. Memory use is high, roughly 200 to 600 MB while translating, and is released after two idle minutes. Older phones may fail; that shows the normal error with Retry.
+- **Delivery:** the npm packages `@langle/mt-*`, from the npmmirror.com mirror first and npmjs.org second. The mirror reached 5 to 14 MB/s from mainland China without a VPN; GitHub Pages, Mozilla's and Cloudflare's servers reached 0.02 to 0.12 MB/s.
+- **Trust:** those packages are published by a third party. All model files were compared with Mozilla's official ones and are identical, except one English to Chinese shortlist, which is a speed-up and is not used. The app refuses any package whose SHA-256 differs from the one pinned in `web/translator/worker.js`.
+- **Source language:** by script for Arabic and Chinese, by frequent words for the other four (`latin_language.dart`). Very short or mixed texts may not be recognised, and then fail with the normal error.
+- **Privacy:** the text stays in the browser. The mirror sees the reader's IP address and which language files are fetched, not what is translated.
+- **No shared cache or quota is needed,** because each translation costs us nothing.
+
+Why not on our own free server: Supabase allows an edge function 256 MB of memory and 2 seconds of processor time. The Chinese models alone need about 330 MB. Free Hugging Face servers of this kind now need a paid account.
+
+**To update the models**, download the new packages, compare the files with Mozilla's, then change the versions and hashes in `worker.js` and the cache name.
 
 ## Options compared (checked 29 December 2026)
 
 | Option | Cost | Our six languages | Privacy | Verdict |
 |---|---|---|---|---|
-| **LibreTranslate, self-hosted** | Software free (AGPL-3.0). Needs a server with about 4 GB RAM | All 30 directions offered, most through English | Text stays with us | **First choice** |
+| **LibreTranslate, self-hosted** | Software free (AGPL-3.0). Needs a server with about 4 GB RAM | All 30 directions offered, most through English | Text stays with us | First choice for a server |
 | Argos Translate (library) | Free (MIT) | Same models | Same | It is the engine inside LibreTranslate, which adds the web API we need |
 | LibreTranslate, hosted | From $14, $29 or $58 a month | Same | Third party | No: pays for what we can host |
 | **Azure Translator F0** | Free up to 2M characters a month | All, including `zh-Hans` | Leaves our servers | **Backup**. Needs an Azure account |
+| **Mozilla Bergamot, in the browser** | Free (MPL-2.0), no server | All 30 directions, most through English | Text never leaves the device | **Chosen for the web** |
 | Google Cloud Translation | First 500k characters a month free, then $20 per million | All | Leaves our servers | Smaller allowance; Google is unreliable from China |
 | Alibaba Machine Translation | First 1M characters a month free, then ¥60 per million | Not verified for every pair | Stays in China | **Look again if we host in China** |
 | Tencent, Baidu, Volcano Engine | Free tiers exist; official amounts not confirmed | Not verified | Stays in China | Same |
@@ -36,9 +53,9 @@ From the live Argos package index. "via en" means two translations in a row, so 
 
 LibreTranslate's language list confirms it offers every combination. The Arabic models (both ways) and English → Spanish are version 1.0, older than the 1.9 models used for French, Chinese and Portuguese.
 
-### Quality: not yet measured
+### LibreTranslate quality: not yet measured
 
-The model download site refused automated requests, so **no translation has been produced or scored yet**. Before the beta:
+Its model download site refused automated requests, so **it has not produced a translation here**. If it is needed for the mobile apps:
 
 1. Start LibreTranslate and run `node tool/benchmark_translation.mjs http://localhost:5000`.
 2. Have native speakers score the resulting sheet from 1 to 5, including the slang.
@@ -57,7 +74,7 @@ At 5 translations per user per day and 100 characters each, that is 1.5M charact
 
 Memory figures online conflict (from 200 MB per language to over 1 GB per pair). Measure before buying.
 
-## How it works
+## How the server route works
 
 ```
 TranslatableText → TranslationController → TranslationService → CachingTranslationRepository

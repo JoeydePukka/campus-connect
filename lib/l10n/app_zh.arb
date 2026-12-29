@@ -85,6 +85,8 @@
   "translationPrivacyTitle": "关于翻译",
   "translationPrivacyBody": "只有当有人点击“翻译”时,内容才会被翻译。文本会从我们的服务器发送到翻译服务。私信只会发送到我们自行运营的翻译服务。",
   "translateTo": "翻译成{language}",
+  "translationPrivacyOnDevice": "只有当你点击“翻译”时，内容才会被翻译。翻译在你自己的设备上完成，文本不会发送给任何翻译服务。首次使用某种语言时，需要下载 25 至 75 MB 的语言文件，并保存在浏览器中。建议使用 Wi‑Fi。",
+  "translatingOnDevice": "正在翻译… 首次使用需要下载语言文件，时间会稍长。",
   "translating": "正在翻译…",
   "translatedFrom": "译自{language}",
   "translatedLabel": "已翻译",

@@ -5,7 +5,7 @@
 **Phase 2: make it real.** In this order, because the first item could change the rest:
 1. Test Supabase from campus without a VPN. If it is unusable, choose a China-hosted backend now.
 2. ~~Create the project, apply the migrations~~ (done 29 December 2026: free Supabase project in Singapore). Left: run every flow in the app with two real accounts, and set up email for people outside the Supabase account.
-3. Run LibreTranslate, score all 30 directions, choose the engine.
+3. ~~Choose the translation engine~~ (web: Mozilla Bergamot in the browser, 29 December 2026). Left: scoring by native speakers, and an engine for the mobile apps.
 4. Decide how students prove they belong to USX.
 
 **Phase 3: ready for 100 people.** Friend requests and in-app notifications are built. Left: password reset, account deletion, moderation tool, privacy notice, self-hosted fonts, native review of all translations, own Android signing key, backups.

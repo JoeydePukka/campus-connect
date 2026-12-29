@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../backend/on_device/on_device_translation.dart';
 import '../../../core/localization/preferences_controller.dart';
 import '../../../core/text/text_language.dart';
 import '../../../core/theme/app_theme.dart';
@@ -54,7 +55,11 @@ class TranslatableText extends ConsumerWidget {
             child: CircularProgressIndicator(strokeWidth: 2),
           ),
         ),
-        _Label(l.translating),
+        _Label(
+          OnDeviceTranslationProvider.isSupported
+              ? l.translatingOnDevice
+              : l.translating,
+        ),
       ],
       ShowingTranslation(:final translation) when translation.alreadyInTarget =>
         [_Label(l.alreadyInLanguage(target.nameIn(l)))],

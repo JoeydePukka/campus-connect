@@ -35,7 +35,8 @@
 
 | ID | Proposal | Needs |
 |---|---|---|
-| AD-15 | Self-hosted LibreTranslate as the first engine | Quality test, server cost approval |
+| AD-15 | Self-hosted LibreTranslate as the first engine | Superseded on the web by AD-29. Mobile: quality test, server cost approval |
+| AD-29 | Translate on the reader's device on the web, with Mozilla's Bergamot engine and hash-pinned language files | Technical review, scoring by native speakers |
 | AD-16 | Task state travels on the task branch, one task at a time | Infrastructure review |
 | AD-17 | Claude gets read-only access; a job without AI publishes its output | Infrastructure review |
 | AD-18 | ~~A dedicated GitHub App for publishing~~ | Superseded by AD-22 |

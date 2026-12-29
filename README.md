@@ -11,7 +11,7 @@
 | App | Flutter 3.50, Dart 3.14, Material 3, one codebase for Android, iOS and web |
 | State and navigation | Riverpod, GoRouter |
 | Backend (first choice, replaceable) | Supabase: PostgreSQL with row-level security, accounts, live messages, server functions |
-| Content translation | Self-hosted LibreTranslate, called only by the server; Azure Translator as an alternative |
+| Content translation | On the web, Mozilla's Bergamot engine in the reader's browser. For mobile, a server function for LibreTranslate or Azure (not deployed) |
 | Languages | English, French, Arabic, Simplified Chinese, Spanish, Portuguese |
 
 Screens depend on interfaces, never on Supabase directly, so the backend can move to a China-hosted one. The database, not the app, enforces who can read what. More in [Architecture](docs/ARCHITECTURE.md).
@@ -31,7 +31,7 @@ Any email and an 8-character password will sign you in. A green banner marks the
 
 1. Create a Supabase project (free tier) and install the Supabase CLI.
 2. `supabase link`, then `supabase db push` to apply `supabase/migrations`.
-3. Start LibreTranslate with `deploy/libretranslate/docker-compose.yml` on a server the function can reach over HTTPS.
+3. For translation in the mobile apps only: start LibreTranslate with `deploy/libretranslate/docker-compose.yml` on a server the function can reach over HTTPS.
 4. Copy `supabase/functions/.env.example`, fill it in, load it with `supabase secrets set --env-file`, then `supabase functions deploy translate`.
 5. Copy `config/supabase.example.json` to `config/supabase.local.json`, add the project URL and *publishable* key, and pass that file to `--dart-define-from-file`.
 
@@ -68,6 +68,16 @@ flutter build apk --release --dart-define-from-file=config/supabase.local.json
 
 If the Android build stops with "did not install NDK", install it once from Android Studio (SDK Manager → SDK Tools → NDK 28.2.13676358). The APK is signed with Flutter's debug key until you set up your own. iOS needs a Mac with Xcode and has not been built.
 
+## The public web app
+
+<https://joeydepukka.github.io/campus-connect/>, served by GitHub Pages from the `gh-pages` branch, which holds only build output. To publish by hand:
+
+```
+flutter build web --release --no-web-resources-cdn --base-href /campus-connect/ --dart-define-from-file=config/supabase.local.json
+```
+
+Then replace the contents of `gh-pages` with `build/web` and an empty `.nojekyll` file. It opens in mainland China without a VPN, but the first visit is slow there: 25 to 60 KB/s when measured on 29 December 2026.
+
 ## What works today
 
 | Area | With development data | With Supabase |
@@ -77,7 +87,7 @@ If the Android build stops with "did not install NDK", install it once from Andr
 | Feed, comments, replies, likes | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | Anonymous discussions, per-thread aliases | Working | Database rules checked live; starting a discussion used in the app, comments not yet |
 | Conversation requests and messages | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
-| On-demand translation | Prepared sentences only | Server logic tested with a stand-in engine, not run live |
+| On-demand translation | Prepared sentences only | Web: works in the browser, all 30 directions run. Mobile: not available, no server engine deployed |
 | Report and block | Simulated | Database rules tested, app link not run live |
 | Friend requests (send from a post, accept, decline, cancel, friends list) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | Notifications (comments, replies, likes, friends, chats; never anonymous discussions) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |

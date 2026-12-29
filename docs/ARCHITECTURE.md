@@ -36,7 +36,9 @@ supabase/     migration, translate function, backend tests
 | Part | Choice | Cost |
 |---|---|---|
 | Accounts, database, live messages, functions | Supabase Free: 500 MB database, 5 GB transfer, pauses after a week without activity | 0 |
-| Translation | LibreTranslate, 4 GB server | about €5–7 a month, or 0 with Azure F0 |
+| Translation, web | Mozilla Bergamot in the browser | 0 |
+| Translation, mobile (not deployed) | LibreTranslate, 4 GB server | about €5–7 a month, or 0 with Azure F0 |
+| Web app | GitHub Pages, `gh-pages` branch | 0 |
 | Web hosting | Any static host | 0 |
 
 Supabase Free has **no automatic backups**. Export the database regularly during the beta. Pro is $25 a month.

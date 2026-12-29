@@ -312,6 +312,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get translationPrivacyOnDevice =>
+      'لا يُترجم المحتوى إلا عندما تضغط على «ترجمة». تتم الترجمة على جهازك، لذلك لا يُرسل النص إلى أي خدمة ترجمة. عند استخدام لغة لأول مرة، تُنزَّل ملفات بحجم 25 إلى 75 ميغابايت وتُحفظ في متصفحك. استخدم شبكة Wi‑Fi إن أمكن.';
+
+  @override
+  String get translatingOnDevice =>
+      'جارٍ الترجمة… تستغرق المرة الأولى وقتًا أطول ريثما تُنزَّل ملفات اللغة.';
+
+  @override
   String get translating => 'جارٍ الترجمة…';
 
   @override

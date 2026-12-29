@@ -309,6 +309,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get translationPrivacyOnDevice =>
+      'Content is translated only when you tap Translate. It happens on your own device, so the text is not sent to any translation service. The first time you use a language, 25 to 75 MB of language files are downloaded and kept in your browser. Use Wi‑Fi if you can.';
+
+  @override
+  String get translatingOnDevice =>
+      'Translating… The first time takes longer, while language files download.';
+
+  @override
   String get translating => 'Translating…';
 
   @override
