@@ -665,4 +665,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errorPhotoGone =>
       'لم تعد إحدى الصور متاحة. أزلها ثم أضفها من جديد.';
+
+  @override
+  String get newestMessages => 'أحدث الرسائل';
+
+  @override
+  String get earlierMessage => 'رسالة سابقة';
 }

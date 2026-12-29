@@ -96,6 +96,7 @@ Links use the implicit flow, so they also work in another browser or on another 
 | Conversation requests and messages | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | On-demand translation | Prepared sentences only | Web: works in the browser, all 30 directions run. Mobile: not available, no server engine deployed |
 | Report and block | Simulated | Database rules tested, app link not run live |
+| Chat screen: messages in order, your own on the right, hold or click a message to reply, translate or copy | Working | Tried in a browser with sample data at phone width; reply rules checked on the live database; not yet tried on two phones |
 | Alias chats (tap USX0 in a discussion, chat without names, later become close friends) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | Close friend requests (tap a name on a post, accept, decline, cancel, list) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | Notifications (comments, replies, upvotes, friends, chats, close friends' posts; never anonymous posts) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |

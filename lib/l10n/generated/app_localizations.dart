@@ -1218,6 +1218,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A photo is no longer available. Remove it and add it again.'**
   String get errorPhotoGone;
+
+  /// No description provided for @newestMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest messages'**
+  String get newestMessages;
+
+  /// No description provided for @earlierMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier message'**
+  String get earlierMessage;
 }
 
 class _AppLocalizationsDelegate

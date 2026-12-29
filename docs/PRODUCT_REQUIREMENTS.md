@@ -15,7 +15,7 @@
 | Take part | Posts, comments, replies, upvotes and downvotes | Built |
 | Share photos | Up to four per post, comment or anonymous discussion, always with text | Built for the web |
 | Speak freely | Anonymous discussions, new alias in each | Built |
-| Talk privately | Conversation requests, messages | Built |
+| Talk privately | Conversation requests, messages, replies to a message | Built |
 | Understand each other | Translate on demand, original always available | Works on the web; not in the mobile apps yet |
 | Stay safe | Report, block | Built; moderation tool missing |
 | Meet anonymously | Tap an alias to ask for a chat. Both keep their aliases, with the start of the discussion shown | Built; database rules checked live |

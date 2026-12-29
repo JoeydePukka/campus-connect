@@ -185,5 +185,7 @@
   "photoNoticeAnonymous": "La position et les données de l’appareil sont retirées, mais ce que montre la photo peut encore révéler qui vous êtes.",
   "errorPhotoUnreadable": "Une photo n’a pas pu être ouverte. Essayez un fichier JPEG ou PNG.",
   "errorPhotoFull": "Plus de place pour des photos pour le moment. Vous pouvez toujours publier du texte.",
-  "errorPhotoGone": "Une photo n’est plus disponible. Retirez-la et ajoutez-la de nouveau."
+  "errorPhotoGone": "Une photo n’est plus disponible. Retirez-la et ajoutez-la de nouveau.",
+  "newestMessages": "Messages les plus récents",
+  "earlierMessage": "Message précédent"
 }

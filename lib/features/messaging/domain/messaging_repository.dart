@@ -23,12 +23,16 @@ class ChatMessage {
     required this.senderId,
     required this.content,
     required this.sentAt,
+    this.replyTo,
   });
 
   final String id;
   final String senderId;
   final UserContent content;
   final DateTime sentAt;
+
+  /// The message this one answers.
+  final String? replyTo;
 }
 
 abstract interface class MessagingRepository {
@@ -37,6 +41,12 @@ abstract interface class MessagingRepository {
   /// Returns the existing conversation if there already is one.
   Future<String> requestConversation(String userId);
   Future<void> acceptConversation(String conversationId);
+
+  /// The latest messages, in no particular order.
   Stream<List<ChatMessage>> watchMessages(String conversationId);
-  Future<void> sendMessage(String conversationId, String body);
+  Future<void> sendMessage(
+    String conversationId,
+    String body, {
+    String? replyTo,
+  });
 }

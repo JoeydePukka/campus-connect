@@ -394,5 +394,7 @@
   "photoNoticeAnonymous": "Location and camera details are removed, but what the photo shows can still reveal who you are.",
   "errorPhotoUnreadable": "A photo couldn’t be opened. Try a JPEG or PNG.",
   "errorPhotoFull": "No space for more photos right now. You can still post text.",
-  "errorPhotoGone": "A photo is no longer available. Remove it and add it again."
+  "errorPhotoGone": "A photo is no longer available. Remove it and add it again.",
+  "newestMessages": "Newest messages",
+  "earlierMessage": "Earlier message"
 }

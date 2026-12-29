@@ -667,4 +667,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get errorPhotoGone =>
       'Uma foto não está mais disponível. Remova-a e adicione-a de novo.';
+
+  @override
+  String get newestMessages => 'Mensagens mais recentes';
+
+  @override
+  String get earlierMessage => 'Mensagem anterior';
 }

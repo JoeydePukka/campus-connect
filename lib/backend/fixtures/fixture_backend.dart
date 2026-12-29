@@ -83,6 +83,20 @@ class FixtureBackend
     _live.add(LiveArea.anonymous);
   }
 
+  /// João writes in the open named chat. [sentAt] lets it arrive out of order.
+  void receiveMessage(String text, {DateTime? sentAt}) {
+    final content = _add(ContentType.message, text);
+    _messages['dev-chat-1']!.add(
+      ChatMessage(
+        id: content.ref.id,
+        senderId: _joao.id,
+        content: content,
+        sentAt: sentAt ?? DateTime.now(),
+      ),
+    );
+    _messageChanges.add(null);
+  }
+
   // The other side of an alias chat, so that tests and previews can play it.
 
   void _aliasNotice(_AliasRecord c, NotificationKind kind) {
@@ -100,7 +114,12 @@ class FixtureBackend
     _notificationChanges.add(null);
   }
 
-  void _addAliasMessage(_AliasRecord c, String text, {required bool mine}) {
+  void _addAliasMessage(
+    _AliasRecord c,
+    String text, {
+    required bool mine,
+    String? replyTo,
+  }) {
     final content = _add(ContentType.anonymousMessage, text);
     c.messages.add(
       AliasMessage(
@@ -108,6 +127,7 @@ class FixtureBackend
         mine: mine,
         content: content,
         sentAt: DateTime.now(),
+        replyTo: replyTo,
       ),
     );
   }
@@ -595,7 +615,11 @@ class FixtureBackend
   }
 
   @override
-  Future<void> sendMessage(String conversationId, String body) async {
+  Future<void> sendMessage(
+    String conversationId,
+    String body, {
+    String? replyTo,
+  }) async {
     final content = _add(ContentType.message, body);
     (_messages[conversationId] ??= []).add(
       ChatMessage(
@@ -603,6 +627,7 @@ class FixtureBackend
         senderId: _user!.id,
         content: content,
         sentAt: DateTime.now(),
+        replyTo: replyTo,
       ),
     );
     _messageChanges.add(null);
@@ -972,9 +997,13 @@ class _FixtureAliasChats implements AliasChatsRepository {
   }
 
   @override
-  Future<void> sendMessage(String chatId, String body) async {
+  Future<void> sendMessage(
+    String chatId,
+    String body, {
+    String? replyTo,
+  }) async {
     await _store._wait();
-    _store._addAliasMessage(_open(chatId), body, mine: true);
+    _store._addAliasMessage(_open(chatId), body, mine: true, replyTo: replyTo);
   }
 
   @override

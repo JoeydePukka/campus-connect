@@ -644,4 +644,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorPhotoGone => '有照片已不可用。请移除后重新添加。';
+
+  @override
+  String get newestMessages => '最新消息';
+
+  @override
+  String get earlierMessage => '较早的消息';
 }

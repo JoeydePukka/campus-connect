@@ -51,12 +51,14 @@ class AliasMessage {
     required this.mine,
     required this.content,
     required this.sentAt,
+    this.replyTo,
   });
 
   final String id;
   final bool mine;
   final UserContent content;
   final DateTime sentAt;
+  final String? replyTo;
 }
 
 /// Methods throw a permission failure when the action is not allowed. A request
@@ -72,7 +74,7 @@ abstract interface class AliasChatsRepository {
   Future<void> cancelRequest(String chatId);
 
   Future<List<AliasMessage>> fetchMessages(String chatId);
-  Future<void> sendMessage(String chatId, String body);
+  Future<void> sendMessage(String chatId, String body, {String? replyTo});
 
   /// For good: neither can start another chat from the same discussion.
   Future<void> endChat(String chatId);

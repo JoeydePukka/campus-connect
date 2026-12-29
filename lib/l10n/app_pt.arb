@@ -185,5 +185,7 @@
   "photoNoticeAnonymous": "A localização e os dados da câmera são removidos, mas o que a foto mostra ainda pode revelar quem você é.",
   "errorPhotoUnreadable": "Não foi possível abrir uma foto. Tente JPEG ou PNG.",
   "errorPhotoFull": "Não há espaço para mais fotos no momento. Você ainda pode publicar texto.",
-  "errorPhotoGone": "Uma foto não está mais disponível. Remova-a e adicione-a de novo."
+  "errorPhotoGone": "Uma foto não está mais disponível. Remova-a e adicione-a de novo.",
+  "newestMessages": "Mensagens mais recentes",
+  "earlierMessage": "Mensagem anterior"
 }

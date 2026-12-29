@@ -26,6 +26,7 @@ class Composer extends ConsumerStatefulWidget {
     this.maxLength = 1000,
     this.focusNode,
     this.replyingTo,
+    this.replyingToText,
     this.onCancelReply,
   });
 
@@ -38,6 +39,9 @@ class Composer extends ConsumerStatefulWidget {
   final Future<void> Function(String text, List<String> photos) onSend;
   final FocusNode? focusNode;
   final String? replyingTo;
+
+  /// Start of the message being answered, where it is not in view.
+  final String? replyingToText;
   final VoidCallback? onCancelReply;
 
   @override
@@ -124,7 +128,22 @@ class _ComposerState extends ConsumerState<Composer> {
         if (widget.replyingTo case final name?)
           Row(
             children: [
-              Expanded(child: Text(l.replyingTo(name))),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.replyingTo(name)),
+                    if (widget.replyingToText case final text?)
+                      Text(
+                        text.replaceAll(RegExp(r'\s+'), ' '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textDirection: contentDirection(text),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                  ],
+                ),
+              ),
               IconButton(
                 tooltip: l.cancel,
                 onPressed: widget.onCancelReply,
