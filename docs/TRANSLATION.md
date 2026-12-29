@@ -11,7 +11,7 @@ The output still needs scoring by native speakers.
 ## On-device translation (web)
 
 - **Languages:** all 30 directions ran with real models on 29 December 2026. Each language has a model to and from English; other pairs go through English.
-- **Files:** 24 to 38 MB per direction, so 25 to 75 MB the first time for a pair. The browser keeps them. Memory use is high, roughly 200 to 600 MB while translating, and is released after two idle minutes. Older phones may fail; that shows the normal error with Retry.
+- **Files:** 24 to 38 MB per direction, so 25 to 75 MB the first time for a pair. The browser keeps them. Memory use is high, roughly 200 to 600 MB while translating, and is released after two idle minutes. Requests run one at a time and at most two models are ever loaded, so many quick taps cannot exceed this. Older phones may fail; that shows the normal error with Retry.
 - **Delivery:** the npm packages `@langle/mt-*`, from the npmmirror.com mirror first and npmjs.org second. The mirror reached 5 to 14 MB/s from mainland China without a VPN; GitHub Pages, Mozilla's and Cloudflare's servers reached 0.02 to 0.12 MB/s.
 - **Trust:** those packages are published by a third party. All model files were compared with Mozilla's official ones and are identical, except one English to Chinese shortlist, which is a speed-up and is not used. The app refuses any package whose SHA-256 differs from the one pinned in `web/translator/worker.js`.
 - **Source language:** by script for Arabic and Chinese, by frequent words for the other four (`latin_language.dart`). Very short or mixed texts may not be recognised, and then fail with the normal error.

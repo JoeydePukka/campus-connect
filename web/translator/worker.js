@@ -157,14 +157,11 @@ async function translate(text, pairs) {
   }
 }
 
-let queue = Promise.resolve();
-onmessage = ({ data: { id, text, pairs } }) => {
-  // One at a time: the engine is not reentrant.
-  queue = queue.then(async () => {
-    try {
-      postMessage({ id, text: await translate(text, pairs) });
-    } catch (error) {
-      postMessage({ id, error: String(error?.message ?? error) });
-    }
-  });
+// translator.js sends one request at a time: the engine is not reentrant.
+onmessage = async ({ data: { text, pairs } }) => {
+  try {
+    postMessage({ text: await translate(text, pairs) });
+  } catch (error) {
+    postMessage({ error: String(error?.message ?? error) });
+  }
 };
