@@ -6,6 +6,8 @@ import 'package:campus_connect/core/localization/app_language.dart';
 import 'package:campus_connect/core/localization/preferences_controller.dart';
 import 'package:campus_connect/features/photos/domain/photos.dart';
 import 'package:campus_connect/features/photos/presentation/photo_providers.dart';
+import 'package:campus_connect/features/push/domain/push.dart';
+import 'package:campus_connect/features/push/presentation/push_controller.dart';
 import 'package:campus_connect/l10n/generated/app_localizations.dart';
 import 'package:campus_connect/shared/live/app_update.dart';
 import 'package:campus_connect/shared/models/person.dart';
@@ -24,6 +26,7 @@ Future<FixtureBackend> pumpCampusConnect(
   FixtureBackend? backend,
   PhotoDevice? camera,
   AppUpdateSource? updates,
+  PushDevice? pushDevice,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -43,6 +46,8 @@ Future<FixtureBackend> pumpCampusConnect(
         backendProvider.overrideWithValue(backend.asBackend()),
         if (updates != null) appUpdateSourceProvider.overrideWithValue(updates),
         if (camera != null) photoDeviceProvider.overrideWithValue(camera),
+        if (pushDevice != null)
+          pushDeviceProvider.overrideWithValue(pushDevice),
         systemLocaleProvider.overrideWithValue(const Locale('en')),
         sharedPreferencesProvider.overrideWithValue(
           await SharedPreferences.getInstance(),
