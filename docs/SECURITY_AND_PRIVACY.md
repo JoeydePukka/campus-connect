@@ -10,6 +10,8 @@ Students see only an alias that differs in every discussion. The server can link
 
 Two aliases can chat privately without learning each other's name. Names appear only if both later ask to be close friends, after a warning that this cannot be undone. The server returns no name or account id before that, and refusals and blocks are never revealed. Students can still give themselves away by what they write.
 
+Answers in an anonymous discussion notify its author and the person answered, by alias only. Someone looking at an unlocked phone's notification list can therefore see which discussions its owner takes part in, as in My activity.
+
 Alias messages are private: like other messages, only the two students can read them in the app. Someone with full database access could.
 
 ## In place
@@ -45,7 +47,7 @@ Settle these before a public launch, and get the university's view before the be
 
 ## Notifications while the app is closed
 
-- **On the lock screen:** only the kind of event, such as "New message". Never a name, any content, or that a chat came from an anonymous discussion.
+- **On the lock screen:** only the kind of event, such as "New message". Never a name, any content, or that a chat or comment came from an anonymous discussion.
 - **Who carries them:** the browser maker's service (Google, Apple, Mozilla or Microsoft). The text is encrypted for the device, so the service sees only that something was sent to it, and when.
 - **Stored:** each device's address and encryption keys, in the private schema, at most ten per student. Removed when the student turns notifications off, signs out in Settings, deletes the account, or the browser reports the address gone.
 - **Known gap:** a session that expires, or signing out on the new-password page, leaves the device registered until it is turned off or another student turns it on there.

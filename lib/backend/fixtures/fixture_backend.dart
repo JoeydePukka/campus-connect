@@ -99,6 +99,36 @@ class FixtureBackend
 
   // The other side of an alias chat, so that tests and previews can play it.
 
+  /// Another student (sample data only) comments in a discussion of the reader.
+  void receiveAnswerInMyDiscussion(String threadId, String body) {
+    final aliases = _aliases[threadId]!;
+    final alias = aliases[_lin.id] ??= aliases.length;
+    final content = _add(ContentType.anonymousComment, body);
+    (_anonymousComments[threadId] ??= []).add(
+      AnonymousComment(
+        id: content.ref.id,
+        aliasNumber: alias,
+        content: content,
+        createdAt: DateTime.now(),
+      ),
+    );
+    _notifications
+      ..removeWhere((n) => n.threadId == threadId)
+      ..insert(
+        0,
+        AppNotification(
+          id: 'dev-n-${_nextId++}',
+          kind: NotificationKind.anonymousComment,
+          aliasNumber: alias,
+          threadId: threadId,
+          createdAt: DateTime.now(),
+          read: false,
+        ),
+      );
+    _live.add(LiveArea.anonymous);
+    _notificationChanges.add(null);
+  }
+
   void _aliasNotice(_AliasRecord c, NotificationKind kind) {
     _notifications.insert(
       0,
@@ -1065,6 +1095,7 @@ class _FixtureNotifications implements NotificationsRepository {
         actor: n.actor,
         aliasNumber: n.aliasNumber,
         aliasChatId: n.aliasChatId,
+        threadId: n.threadId,
         createdAt: n.createdAt,
         read: true,
         postId: n.postId,

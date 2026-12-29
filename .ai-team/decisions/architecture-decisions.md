@@ -42,6 +42,7 @@
 | AD-32 | Closed-app notifications with standard Web Push from our own function, no Firebase or other account. The function runs without JWT checking because a single-use random job id is the only input with any effect | Technical review of the function and its keys |
 | AD-33 | Votes replace likes. Voters stay private; existing likes became upvotes | Technical review of the vote rules |
 | AD-34 | Photos sit in a private bucket only the server writes to; metadata is removed on the device and again on the server. Text stays required | Technical review of storage and anonymity |
+| AD-36 | Anonymous discussions create notifications, by alias only and regardless of blocks. This reverses the earlier choice to leave them out | Privacy review (issue #33) |
 | AD-16 | Task state travels on the task branch, one task at a time | Infrastructure review |
 | AD-17 | Claude gets read-only access; a job without AI publishes its output | Infrastructure review |
 | AD-18 | ~~A dedicated GitHub App for publishing~~ | Superseded by AD-22 |

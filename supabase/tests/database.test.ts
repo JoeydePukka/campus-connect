@@ -47,7 +47,7 @@ before(async () => {
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated, service_role;
     grant usage on schema public to anon, authenticated, service_role;`);
-  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000007_phone_notifications.sql", "20261229000008_votes.sql", "20261229000009_photos.sql", "20261229000010_message_replies.sql"]) {
+  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000007_phone_notifications.sql", "20261229000008_votes.sql", "20261229000009_photos.sql", "20261229000010_message_replies.sql", "20261229000012_anonymous_notifications.sql"]) {
     await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
   }
   for (const [u, name] of [[ana, "Ana"], [ben, "Ben"], [eve, "Eve"], [out, "Out"]]) {
@@ -265,7 +265,7 @@ test("friend requests: lifecycle, direction, campus and no direct writes", async
   assert.equal((await server("select * from friend_requests")).length, 3);
 });
 
-test("notifications: right person, own only, no forging, nothing anonymous", async () => {
+test("notifications: right person, own only, no forging", async () => {
   await server("delete from notifications");
   await server("delete from friend_requests");
   await server("delete from conversations");
@@ -325,11 +325,46 @@ test("notifications: right person, own only, no forging, nothing anonymous", asy
   assert.deepEqual(await kinds(ben), []);
   await as(ben, "delete from blocks where blocker_id = $1", [ben]);
 
-  // Anonymous discussions leave no trace.
-  const before = (await server("select * from notifications")).length;
-  const t = (await as(ana, "select create_anonymous_thread('quiet') id"))[0].id;
-  await as(ben, "select add_anonymous_comment($1, 'me')", [t]);
-  assert.equal((await server("select * from notifications")).length, before);
+});
+
+test("notifications: anonymous discussions tell the author and whoever was answered, by alias only", async () => {
+  const [sue, tom, una] = [await student("d1", "Sue"), await student("d2", "Tom"), await student("d3", "Una")];
+  const t = (await as(sue, "select create_anonymous_thread('hello') id"))[0].id as string;
+  const say = async (u: string, parent: string | null = null) =>
+    (await as(u, "select add_anonymous_comment($1, 'secret words', $2) id", [t, parent]))[0].id as string;
+  const mine = (u: string) => as(u, "select kind, alias_no, thread_id, read_at is null as unread from notifications");
+  const entry = (kind: string, alias_no: number) => [{ kind, alias_no, thread_id: t, unread: true }];
+
+  await say(sue);
+  assert.deepEqual(await mine(sue), [], "not about oneself");
+  const c = await say(tom);
+  assert.deepEqual(await mine(sue), entry("anonymous_comment", 1));
+  assert.deepEqual(await mine(tom), []);
+
+  // Una answers Tom: Tom hears about a reply, Sue about a comment, still in one entry.
+  await as(sue, "select mark_notifications_read()");
+  const u = await say(una, c);
+  assert.deepEqual(await mine(tom), entry("anonymous_reply", 2));
+  assert.deepEqual(await mine(sue), entry("anonymous_comment", 2), "one entry, unread again");
+  assert.deepEqual(await mine(una), []);
+  const own = await say(sue, u);
+  assert.deepEqual(await mine(una), entry("anonymous_reply", 0), "the author answering");
+  await say(tom, own);
+  assert.deepEqual(await mine(sue), entry("anonymous_reply", 1), "an answer to the author counts once");
+
+  // Nothing in a row points to the person who wrote.
+  const rows = await as(sue, "select * from notifications");
+  assert.equal(rows[0].actor_id, null);
+  assert.ok(![tom, una].some((x) => JSON.stringify(rows).includes(x)) && !JSON.stringify(rows).includes("secret"));
+
+  // Blocking by name changes nothing, or it would reveal who an alias is.
+  await as(sue, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [sue, tom]);
+  await as(sue, "select mark_notifications_read()");
+  await say(tom);
+  assert.deepEqual(await mine(sue), entry("anonymous_comment", 1));
+
+  await db.query("delete from anonymous_threads where id = $1", [t]);
+  for (const x of [sue, tom, una]) assert.deepEqual(await mine(x), [], "gone with the discussion");
 });
 
 test("my anonymous activity: the caller's own history only, no identity data", async () => {
@@ -638,6 +673,34 @@ test("phone notifications: one job per event, without names or content", async (
   assert.ok(!/secret words|Pol|Pia/.test(JSON.stringify(data)) && !JSON.stringify(data).includes(pol));
   assert.equal(await claim(job), null, "a job works once");
   assert.equal(await claim(id(9)), null);
+});
+
+test("phone notifications: anonymous answers, and at most one a minute in a steady conversation", async () => {
+  const t = (await as(pia, "select create_anonymous_thread('busy') id"))[0].id;
+  const say = () => as(pol, "select add_anonymous_comment($1, 'secret words')", [t]);
+  // Moves this conversation's history back in time.
+  const wait = (seconds: number) => server(`update notifications set created_at = created_at - interval '${seconds} seconds',
+    pushed_at = pushed_at - interval '${seconds} seconds' where thread_id = $1`, [t]);
+  await calls();
+  await say();
+  const data = await claim((await calls())[0]);
+  assert.equal(data.kind, "anonymous_comment");
+  assert.ok(!JSON.stringify(data).includes(pol) && !JSON.stringify(data).includes(t) && !/secret/.test(JSON.stringify(data)));
+
+  // An answer every 40 seconds: the second is quiet, the third is not.
+  const sent: number[] = [];
+  for (let i = 0; i < 4; i++) {
+    await db.exec("alter table notifications disable trigger push_due; alter table notifications disable trigger push");
+    await wait(40);
+    await db.exec("alter table notifications enable trigger push_due; alter table notifications enable trigger push");
+    await say();
+    sent.push((await calls()).length);
+  }
+  assert.deepEqual(sent, [0, 1, 0, 1]);
+  await as(pia, "select mark_notifications_read()");
+  assert.deepEqual(await calls(), [], "reading sends nothing");
+  await say();
+  assert.equal((await calls()).length, 1, "after reading, the next answer counts as new");
 });
 
 test("phone notifications: a failing sender never stops a message", async () => {
