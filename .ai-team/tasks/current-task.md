@@ -44,6 +44,13 @@ Prepare instructions, a communication contract and a GitHub Actions design, so t
 - [x] The job with the token runs no project code
 - [x] Documents say plainly that reviews are started by the owner, and only the owner merges
 - [x] A supervised, documentation-only test is prepared
-- [ ] The [supervised test](../SUPERVISED_TEST.md) has been run with the real token
 - [ ] Independent technical audit
 - [ ] Owner's infrastructure review and merge
+
+## Required before activation, after this task
+
+**Owner's decision, 29 December 2026 (AD-27):** the inactive automation may be merged before the supervised test. This replaces the earlier criterion "the supervised test has been run with the real token".
+
+- [ ] The [supervised test](../SUPERVISED_TEST.md) has passed with the real token, and its result is recorded there
+
+Until then, `AI_TEAM_ENABLED` stays off, except while running that test, and the automation is used for no other task.

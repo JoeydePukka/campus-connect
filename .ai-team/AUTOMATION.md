@@ -1,6 +1,6 @@
 # Automation
 
-**Built, switched off, and never yet run with Claude.** Not ready for real work until the [supervised test](SUPERVISED_TEST.md) has passed.
+**Built, switched off, and never yet run with Claude.** The [supervised test](SUPERVISED_TEST.md) must pass before it is used for real work (AD-27).
 
 It uses the owner's Claude subscription. There is no Anthropic or OpenAI API billing. An earlier design with a paid OpenAI reviewer job was dropped: ChatGPT reviews in the owner's existing conversation instead.
 

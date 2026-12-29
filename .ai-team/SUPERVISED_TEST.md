@@ -1,6 +1,6 @@
 # Supervised test
 
-**Not run yet.** The token is stored, but nothing has used it. Until every step has passed, the automation is unproven. Switch it on only for this test, as the steps say.
+**Not run yet.** The token is stored, but nothing has used it. Until every step has passed, the automation is unproven. Switch it on only for this test, as the steps say. **Passing it is required before the automation is used for any other task** (AD-27).
 
 **It can only run after the automation is merged.** GitHub offers these workflows, and the environment holding the token, only from `main`. Allowing another branch would weaken the token's protection. Merging starts nothing: the automation stays off until step 2.
 

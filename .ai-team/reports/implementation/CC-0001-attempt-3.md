@@ -35,10 +35,10 @@ Checked with the workflow's own commands and real Git: the folder has no `.git` 
 
 | Finding | Answer |
 |---|---|
-| F2, supervised test is still an acceptance criterion | **Waiting for the owner's decision.** Nothing in the task has been changed |
+| F2, supervised test is still an acceptance criterion | **Decided by the owner on 29 December 2026:** the test is required before activation, not before merging. Recorded in the task and as AD-27. The test has still not run |
 | F3, approvals relied on the state file | **Fixed.** Correct finding. An approval now depends on GitHub's own `quality-checks` result for the exact commit. Failed, cancelled, running or missing checks, or a green result for another commit, are refused. No new permission was needed |
 
-Tested in the rule tests, and by running the approval step with GitHub's real answer for `1fe9cbb`. For CC-0001 itself the approval script does not run, because it only handles `ai/` branches; the `checks` value in its state was entered by hand and refers to `1fe9cbb`.
+Tested in the rule tests, and by running the approval step with GitHub's real answer for `1fe9cbb`. For CC-0001 itself the approval script does not run, because it only handles `ai/` branches; the `checks` value in its state was entered by hand and refers to the last code change, `b4de784`.
 
 ## Also found while fixing F1
 

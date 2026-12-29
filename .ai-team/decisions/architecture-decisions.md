@@ -19,6 +19,7 @@
 | AD-20 | Claude runs on the owner's subscription. No Anthropic or OpenAI API billing | Automation brief |
 | AD-21 | ChatGPT reviews from the owner's existing conversation, not from GitHub Actions. The owner starts each review | Automation brief, review F2 |
 | AD-24 | Only the owner merges. An approval by the reviewer is advice, not a merge | Review F4 |
+| AD-27 | The inactive automation may be merged before the supervised test. The test must pass before the automation is used for anything else | Owner, 29 December 2026, answering F2 of the review of attempt 3 |
 
 ## In use
 
