@@ -5,23 +5,26 @@
     "title": "Build the private profile and activity dashboard",
     "status": "escalated",
     "branch": "ai/CC-0004",
-    "pull_request": null,
-    "based_on_sha": "210abe3ecff8c71f54b420fbdc638a1d87b9f0a2",
-    "attempt": 1,
+    "pull_request": 11,
+    "based_on_sha": "bfffd9602ce60ea3f839ebde1c91ac6d302234aa",
+    "attempt": 2,
     "max_attempts": 3,
-    "checks": "failed",
+    "checks": "passed",
     "created_at": "2026-12-29T14:51:10.315Z",
-    "updated_at": "2026-12-29T14:51:10.315Z",
+    "updated_at": "2026-12-29T15:16:46.797Z",
     "reports": {
       "implementation": [
-        ".ai-team/reports/implementation/CC-0004-attempt-1.md"
+        ".ai-team/reports/implementation/CC-0004-attempt-1.md",
+        ".ai-team/reports/implementation/CC-0004-attempt-2.md"
       ],
-      "review": []
+      "review": [
+        ".ai-team/reports/reviews/CC-0004-attempt-1.json"
+      ]
     },
     "escalation": {
       "reason": "Claude could not finish. See the report.",
       "raised_by": "developer",
-      "raised_at": "2026-12-29T14:51:10.315Z"
+      "raised_at": "2026-12-29T15:16:46.797Z"
     }
   },
   "history": [

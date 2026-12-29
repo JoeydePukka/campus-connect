@@ -171,9 +171,11 @@ void main() {
         sql,
         contains(
           'grant execute on function public.my_anonymous_activity() '
-          'to authenticated, service_role',
+          'to authenticated;',
         ),
       );
+      expect(sql, isNot(contains('to authenticated,')));
+      expect(sql, isNot(matches(RegExp('grant execute[^;]*service_role'))));
       expect(sql, isNot(contains('to anon')));
       expect(sql, isNot(contains('to public')));
     });

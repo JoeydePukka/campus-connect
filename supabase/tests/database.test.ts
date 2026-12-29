@@ -362,13 +362,15 @@ test("my anonymous activity: the caller's own history only, no identity data", a
   // Fixed search path, security definer, executable by signed-in students only.
   const fn = (await db.query<Row>(`select prosecdef, proconfig::text cfg, proacl::text acl,
       has_function_privilege('anon', oid, 'execute') anon_ok,
-      has_function_privilege('authenticated', oid, 'execute') auth_ok
+      has_function_privilege('authenticated', oid, 'execute') auth_ok,
+      has_function_privilege('service_role', oid, 'execute') service_ok
     from pg_proc where proname = 'my_anonymous_activity'`)).rows;
   assert.equal(fn.length, 1);
   assert.equal(fn[0].prosecdef, true);
   assert.match(fn[0].cfg, /search_path=\\?"\\?"/);
   assert.equal(fn[0].anon_ok, false);
   assert.equal(fn[0].auth_ok, true);
+  assert.equal(fn[0].service_ok, false);
   assert.ok(!/(^\{|,)=/.test(fn[0].acl), `no public grant: ${fn[0].acl}`);
 
   // Public responses gain no identity-mapping fields.

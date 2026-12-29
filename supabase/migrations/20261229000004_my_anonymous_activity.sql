@@ -47,5 +47,5 @@ begin
 end $$;
 
 -- Newer Supabase projects grant new functions to every role by default.
-revoke all on function public.my_anonymous_activity() from public, anon, authenticated;
-grant execute on function public.my_anonymous_activity() to authenticated, service_role;
+revoke all on function public.my_anonymous_activity() from public, anon, authenticated, service_role;
+grant execute on function public.my_anonymous_activity() to authenticated;
