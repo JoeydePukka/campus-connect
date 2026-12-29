@@ -12,6 +12,7 @@ import '../features/profile/domain/profile_repository.dart';
 import '../features/push/domain/push.dart';
 import '../features/safety/domain/safety_repository.dart';
 import '../features/translation/domain/translation_provider.dart';
+import '../features/voting/domain/votes.dart';
 import '../shared/live/live_updates.dart';
 import '../shared/models/person.dart';
 
@@ -22,6 +23,7 @@ class Backend {
     required this.auth,
     required this.feed,
     required this.anonymous,
+    required this.votes,
     required this.aliasChats,
     required this.messaging,
     required this.friends,
@@ -36,6 +38,7 @@ class Backend {
   final AuthRepository auth;
   final FeedRepository feed;
   final AnonymousRepository anonymous;
+  final VotesRepository votes;
   final AliasChatsRepository aliasChats;
   final MessagingRepository messaging;
   final FriendsRepository friends;

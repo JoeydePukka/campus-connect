@@ -1,4 +1,5 @@
 import '../../../shared/models/content.dart';
+import '../../voting/domain/votes.dart';
 
 /// Deliberately has no user id: the server never sends one.
 class AnonymousThread {
@@ -7,12 +8,14 @@ class AnonymousThread {
     required this.content,
     required this.createdAt,
     required this.commentCount,
+    this.votes = const Votes(),
   });
 
   final String id;
   final UserContent content;
   final DateTime createdAt;
   final int commentCount;
+  final Votes votes;
 }
 
 class AnonymousComment {
@@ -22,6 +25,7 @@ class AnonymousComment {
     required this.content,
     required this.createdAt,
     this.parentId,
+    this.votes = const Votes(),
   });
 
   final String id;
@@ -31,6 +35,7 @@ class AnonymousComment {
   final int aliasNumber;
   final UserContent content;
   final DateTime createdAt;
+  final Votes votes;
 
   String get alias => aliasName(aliasNumber);
 }

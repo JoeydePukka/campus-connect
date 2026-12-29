@@ -64,8 +64,8 @@
       }
     }
   },
-  "like": "Like",
-  "unlike": "Remove like",
+  "upvote": "Upvote",
+  "downvote": "Downvote",
   "anonymousTitle": "Anonymous discussions",
   "anonymousHint": "Start an anonymous discussion",
   "anonymousNotice": "Other students only see an alias that is different in each discussion. Authorised moderators can still act on abuse. Tap an alias to ask for a private chat.",
@@ -137,7 +137,7 @@
       }
     }
   },
-  "notifyLike": "{name} liked your post.",
+  "notifyLike": "{name} upvoted your post.",
   "@notifyLike": {
     "placeholders": {
       "name": {
@@ -279,12 +279,11 @@
       }
     }
   },
-  "likeCount": "{count, plural, =0{No likes} one{{count} like} other{{count} likes}}",
-  "@likeCount": {
+  "voteScore": "Score: {score}",
+  "@voteScore": {
     "placeholders": {
-      "count": {
-        "type": "int",
-        "format": "decimalPattern"
+      "score": {
+        "type": "String"
       }
     }
   },

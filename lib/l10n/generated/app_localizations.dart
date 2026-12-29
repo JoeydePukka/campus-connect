@@ -397,17 +397,17 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{No comments} one{{count} comment} other{{count} comments}}'**
   String commentCount(int count);
 
-  /// No description provided for @like.
+  /// No description provided for @upvote.
   ///
   /// In en, this message translates to:
-  /// **'Like'**
-  String get like;
+  /// **'Upvote'**
+  String get upvote;
 
-  /// No description provided for @unlike.
+  /// No description provided for @downvote.
   ///
   /// In en, this message translates to:
-  /// **'Remove like'**
-  String get unlike;
+  /// **'Downvote'**
+  String get downvote;
 
   /// No description provided for @anonymousTitle.
   ///
@@ -586,7 +586,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifyLike.
   ///
   /// In en, this message translates to:
-  /// **'{name} liked your post.'**
+  /// **'{name} upvoted your post.'**
   String notifyLike(String name);
 
   /// No description provided for @notifyFriendAccepted.
@@ -973,11 +973,11 @@ abstract class AppLocalizations {
   /// **'In: {thread}'**
   String activityInDiscussion(String thread);
 
-  /// No description provided for @likeCount.
+  /// No description provided for @voteScore.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{No likes} one{{count} like} other{{count} likes}}'**
-  String likeCount(int count);
+  /// **'Score: {score}'**
+  String voteScore(String score);
 
   /// No description provided for @notFound.
   ///

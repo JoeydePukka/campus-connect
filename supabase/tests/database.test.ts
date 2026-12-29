@@ -23,6 +23,8 @@ const post = async (user: string, body: string) => {
   await as(user, "insert into posts (body) values ($1)", [body]);
   return (await as(user, "select id from posts where body = $1", [body]))[0].id as string;
 };
+const vote = (user: string | null, type: string, item: string, value: number | null, role = "authenticated") =>
+  as(user, "select cast_vote($1, $2, $3)", [type, item, value], role);
 
 before(async () => {
   await db.exec(`
@@ -38,7 +40,7 @@ before(async () => {
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated, service_role;
     grant usage on schema public to anon, authenticated, service_role;`);
-  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000007_phone_notifications.sql"]) {
+  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000007_phone_notifications.sql", "20261229000008_votes.sql"]) {
     await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
   }
   for (const [u, name] of [[ana, "Ana"], [ben, "Ben"], [eve, "Eve"], [out, "Out"]]) {
@@ -276,9 +278,11 @@ test("notifications: right person, own only, no forging, nothing anonymous", asy
   assert.equal((await as(ana, "select actor_id a from notifications limit 1"))[0].a, ben);
 
   // Taking a like back, or deleting a comment, takes its notification back.
-  await as(ben, "insert into post_likes (post_id) values ($1)", [p]);
+  await vote(ben, "post", p, 1);
   assert.equal((await kinds(ana)).filter((k) => k === "like").length, 1);
-  await as(ben, "delete from post_likes where post_id = $1", [p]);
+  await vote(ben, "post", p, -1);
+  assert.equal((await kinds(ana)).filter((k) => k === "like").length, 0, "a downvote never notifies");
+  await vote(ben, "post", p, 0);
   await as(ben, "delete from post_comments where id = $1", [c]);
   assert.deepEqual(await kinds(ana), []);
 
@@ -615,7 +619,7 @@ test("phone notifications: one job per event, without names or content", async (
   assert.deepEqual(await calls(), [], "no device, no call");
 
   await saveDevice(pia, endpoint("pia-1"));
-  await as(pol, "insert into post_likes (post_id) values ($1)", [p]);
+  await vote(pol, "post", p, 1);
   assert.deepEqual(await calls(), [], "likes stay in the app");
   await as(pol, "insert into post_comments (post_id, body) values ($1, 'secret words')", [p]);
   const [job, ...more] = await calls();
@@ -665,4 +669,99 @@ test("phone notifications: devices belong to whoever is signed in", async () => 
     await denied(as(pam, `select ${call}`));
     await denied(as(null, `select ${call}`, [], "anon"));
   }
+});
+
+test("votes: one per student, private, and only on what they can see", async () => {
+  const people = [21, 22, 23, 24].map((n) => `00000000-0000-4000-8000-0000000000${n}`);
+  const [uma, vic, wen, far] = people;
+  for (const [i, u] of people.entries()) {
+    await db.query("insert into auth.users values ($1, $2)", [u, { display_name: `Voter ${i}`, preferred_language: "en" }]);
+  }
+  await db.query("update profiles set campus_id = (select id from campuses where code='OTHER') where id = $1", [far]);
+  const p = await post(uma, "vote on me");
+  const c = (await as(vic, "insert into post_comments (post_id, body) values ($1, 'c') returning id", [p]))[0].id;
+  const nested = (await as(uma, "insert into post_comments (post_id, parent_id, body) values ($1, $2, 'n') returning id", [p, c]))[0].id;
+  const t = (await as(uma, "select create_anonymous_thread('secret') id"))[0].id;
+  const a = (await as(vic, "select add_anonymous_comment($1, 'a') id", [t]))[0].id;
+  const items = [["post", p, "post_feed"], ["comment", c, "comment_feed"], ["comment", nested, "comment_feed"],
+    ["anonymous_thread", t, "anonymous_feed"], ["anonymous_comment", a, "anonymous_comment_feed"]];
+  await server("delete from notifications");
+
+  for (const [type, item, view] of items) {
+    const seen = async (u: string) => {
+      const [r] = await as(u, `select score, my_vote from ${view} where id = $1`, [item]);
+      return [r.score, r.my_vote];
+    };
+    await vote(vic, type, item, 1);
+    await vote(vic, type, item, 1); // a repeated request changes nothing
+    assert.deepEqual(await seen(vic), [1, 1], type);
+    await vote(wen, type, item, -1);
+    assert.deepEqual(await seen(wen), [0, -1], type);
+    await vote(vic, type, item, -1); // switching moves the score by two
+    assert.deepEqual(await seen(vic), [-2, -1], type);
+    await vote(vic, type, item, 0);
+    await vote(vic, type, item, 0);
+    assert.deepEqual(await seen(vic), [-1, 0], type);
+    assert.deepEqual(await seen(uma), [-1, 0], "one student's vote is never shown as another's");
+    await denied(vote(far, type, item, 1));
+    await denied(vote(null, type, item, 1, "anon"));
+    await denied(vote(null, type, item, 1));
+    await denied(vote(wen, type, item, 5), "22023");
+    await denied(vote(wen, type, item, null), "22023");
+  }
+  assert.equal((await server("select 1 from notifications")).length, 0, "nothing left after the votes were taken back");
+  await vote(vic, "anonymous_thread", t, 1);
+  await vote(vic, "anonymous_comment", a, 1);
+  assert.equal((await server("select 1 from notifications")).length, 0, "anonymous votes never notify");
+  await denied(vote(wen, "message", p, 1));
+  await denied(vote(wen, "post", c, 1));
+
+  // Nobody can list voters, set a score or use the old likes.
+  await denied(as(wen, "select * from private.votes"));
+  await denied(as(uma, "update posts set score = 99 where id = $1", [p]));
+  await denied(as(uma, "insert into posts (body, score) values ('x', 99)"));
+  await denied(as(vic, "insert into post_likes (post_id) values ($1)", [p]));
+
+  // Blocking works both ways; being suspended stops voting.
+  await as(uma, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [uma, wen]);
+  await denied(vote(wen, "post", p, 1));
+  await denied(vote(wen, "comment", c, 1));
+  await as(uma, "delete from blocks");
+  await server("update profiles set suspended_at = now() where id = $1", [wen]);
+  await denied(vote(wen, "post", p, 1));
+
+  // A deleted account takes its votes along; a deleted item leaves none behind.
+  await vote(vic, "post", p, 1);
+  assert.equal((await as(uma, "select score from posts where id = $1", [p]))[0].score, 0);
+  await db.query("delete from auth.users where id = $1", [wen]);
+  assert.equal((await as(uma, "select score from posts where id = $1", [p]))[0].score, 1);
+  await as(uma, "delete from posts where id = $1", [p]);
+  const left = await db.query("select 1 from private.votes where content_id = any($1)", [[p, c, nested]]);
+  assert.equal(left.rows.length, 0);
+
+  // Voting does not count as editing.
+  assert.equal((await as(vic, "select version from anonymous_threads where id = $1", [t]))[0].version, 1);
+});
+
+test("votes: at most sixty in a minute", async () => {
+  const [zoe] = ["00000000-0000-4000-8000-000000000025"];
+  await db.query("insert into auth.users values ($1, $2)", [zoe, { display_name: "Zoe", preferred_language: "en" }]);
+  await db.query(`insert into private.votes (content_type, content_id, user_id, value)
+    select 'post', gen_random_uuid(), $1, 1 from generate_series(1, 60)`, [zoe]);
+  await denied(vote(zoe, "post", await post(zoe, "one too many"), 1), "P0429");
+});
+
+test("likes from before the change become upvotes", async () => {
+  const old = new PGlite();
+  const setup = readFileSync(new URL(import.meta.url), "utf8").match(/await db\.exec\(`([\s\S]*?)`\);/)![1];
+  await old.exec(setup);
+  const files = ["1_mvp", "2_friend_requests", "3_notifications", "4_my_anonymous_activity", "5_alias_chats", "6_live_updates", "7_phone_notifications", "8_votes"];
+  const load = (f: string) => old.exec(readFileSync(new URL(`../migrations/2026122900000${f}.sql`, import.meta.url), "utf8"));
+  for (const f of files.slice(0, 7)) await load(f);
+  await old.query("insert into auth.users values ($1, '{\"display_name\":\"Ana\"}'), ($2, '{\"display_name\":\"Ben\"}')", [ana, ben]);
+  await old.exec(`insert into posts (author_id, campus_id, body) select id, campus_id, 'old' from profiles where id = '${ana}';
+    insert into post_likes (post_id, user_id) select posts.id, profiles.id from posts, profiles;`);
+  await load(files[7]);
+  assert.equal((await old.query<Row>("select score from posts")).rows[0].score, 2);
+  assert.equal((await old.query("select 1 from notifications")).rows.length, 0);
 });

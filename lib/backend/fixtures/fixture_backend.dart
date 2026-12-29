@@ -15,6 +15,7 @@ import '../../features/push/domain/push.dart';
 import '../../features/safety/domain/safety_repository.dart';
 import '../../features/translation/domain/translation_provider.dart';
 import '../../features/translation/models/translation.dart';
+import '../../features/voting/domain/votes.dart';
 import '../../shared/live/live_updates.dart';
 import '../../shared/models/content.dart';
 import '../../shared/models/person.dart';
@@ -32,7 +33,8 @@ class FixtureBackend
         MessagingRepository,
         ProfileRepository,
         SafetyRepository,
-        TranslationProvider {
+        TranslationProvider,
+        VotesRepository {
   FixtureBackend({
     this.latency = const Duration(milliseconds: 350),
     SessionUser? signedInAs,
@@ -58,9 +60,7 @@ class FixtureBackend
         author: _lin,
         content: content,
         createdAt: DateTime.now(),
-        likeCount: 0,
         commentCount: 0,
-        likedByMe: false,
       ),
     );
     if (announced) _live.add(LiveArea.feed);
@@ -162,6 +162,7 @@ class FixtureBackend
     auth: this,
     feed: this,
     anonymous: _FixtureAnonymous(this),
+    votes: this,
     aliasChats: _FixtureAliasChats(this),
     messaging: this,
     friends: _FixtureFriends(this),
@@ -191,6 +192,7 @@ class FixtureBackend
   final _threads = <AnonymousThread>[];
   final _anonymousComments = <String, List<AnonymousComment>>{};
   final _aliases = <String, Map<String, int>>{};
+  final _votes = <String, Votes>{};
   final _conversations = <Conversation>[];
   final _messages = <String, List<ChatMessage>>{};
   final _blocked = <String>{};
@@ -233,15 +235,14 @@ class FixtureBackend
     ];
     for (final (i, text) in texts.indexed) {
       final content = _fixture(ContentType.post, text);
+      _votes[content.ref.id] = Votes(score: (i * 5) % 13);
       _posts.add(
         Post(
           id: content.ref.id,
           author: _people[i % _people.length],
           content: content,
           createdAt: now.subtract(Duration(minutes: 7 + i * 53)),
-          likeCount: (i * 5) % 13,
           commentCount: 0,
-          likedByMe: false,
         ),
       );
     }
@@ -426,14 +427,21 @@ class FixtureBackend
 
   // Feed -------------------------------------------------------------------
 
-  Post _withCount(Post p, {int? likes, bool? liked}) => Post(
+  Votes _votesOn(UserContent content) =>
+      _votes[content.ref.id] ?? const Votes();
+
+  @override
+  Future<void> cast(ContentRef item, Vote? vote) async {
+    _votes[item.id] = (_votes[item.id] ?? const Votes()).after(vote);
+  }
+
+  Post _withCount(Post p) => Post(
     id: p.id,
     author: p.author,
     content: p.content,
     createdAt: p.createdAt,
-    likeCount: likes ?? p.likeCount,
     commentCount: _comments[p.id]?.length ?? 0,
-    likedByMe: liked ?? p.likedByMe,
+    votes: _votesOn(p.content),
   );
 
   @override
@@ -467,21 +475,8 @@ class FixtureBackend
         author: _user!,
         content: content,
         createdAt: DateTime.now(),
-        likeCount: 0,
         commentCount: 0,
-        likedByMe: false,
       ),
-    );
-  }
-
-  @override
-  Future<void> setLiked(String postId, {required bool liked}) async {
-    final i = _posts.indexWhere((p) => p.id == postId);
-    if (i < 0 || _posts[i].likedByMe == liked) return;
-    _posts[i] = _withCount(
-      _posts[i],
-      likes: _posts[i].likeCount + (liked ? 1 : -1),
-      liked: liked,
     );
   }
 
@@ -490,7 +485,15 @@ class FixtureBackend
     await _wait();
     return [
       for (final c in _comments[postId] ?? const <PostComment>[])
-        if (!_blocked.contains(c.author.id)) c,
+        if (!_blocked.contains(c.author.id))
+          PostComment(
+            id: c.id,
+            parentId: c.parentId,
+            author: c.author,
+            content: c.content,
+            createdAt: c.createdAt,
+            votes: _votesOn(c.content),
+          ),
     ];
   }
 
@@ -1023,6 +1026,7 @@ class _FixtureAnonymous implements AnonymousRepository {
     content: t.content,
     createdAt: t.createdAt,
     commentCount: _store._anonymousComments[t.id]?.length ?? 0,
+    votes: _store._votesOn(t.content),
   );
 
   @override
@@ -1061,7 +1065,18 @@ class _FixtureAnonymous implements AnonymousRepository {
   @override
   Future<List<AnonymousComment>> fetchComments(String threadId) async {
     await _store._wait();
-    return [...?_store._anonymousComments[threadId]];
+    return [
+      for (final c
+          in _store._anonymousComments[threadId] ?? const <AnonymousComment>[])
+        AnonymousComment(
+          id: c.id,
+          parentId: c.parentId,
+          aliasNumber: c.aliasNumber,
+          content: c.content,
+          createdAt: c.createdAt,
+          votes: _store._votesOn(c.content),
+        ),
+    ];
   }
 
   @override

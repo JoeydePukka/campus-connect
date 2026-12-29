@@ -13,6 +13,7 @@ import '../../../shared/widgets/hold_menu.dart';
 import '../../alias_chats/presentation/alias_sheet.dart';
 import '../../safety/presentation/safety_menu.dart';
 import '../../translation/presentation/translatable_text.dart';
+import '../../voting/presentation/vote_bar.dart';
 import '../domain/anonymous_repository.dart';
 
 final _repositoryProvider = Provider(
@@ -171,7 +172,16 @@ class _ThreadCard extends ConsumerWidget {
                 selectable: !HoldMenu.replacesSelection,
               ),
               Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
+                  VoteBar(
+                    item: thread.content.ref,
+                    votes: thread.votes,
+                    onVoted: () {
+                      ref.invalidate(threadsProvider);
+                      ref.invalidate(_threadProvider(thread.id));
+                    },
+                  ),
                   if (onReply case final reply?)
                     ReplyButton(name: aliasName(0), onPressed: reply),
                   if (showOpen)
@@ -243,6 +253,8 @@ class AnonymousThreadScreen extends ConsumerWidget {
                       : null,
                   content: c.content,
                   createdAt: c.createdAt,
+                  votes: c.votes,
+                  onVoted: refresh,
                   menu: SafetyMenu(content: c.content.ref),
                 ),
             ],

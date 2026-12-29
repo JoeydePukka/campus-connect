@@ -180,10 +180,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get like => 'Curtir';
+  String get upvote => 'Votar a favor';
 
   @override
-  String get unlike => 'Remover curtida';
+  String get downvote => 'Votar contra';
 
   @override
   String get anonymousTitle => 'Discussões anônimas';
@@ -288,7 +288,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String notifyLike(String name) {
-    return '$name curtiu sua publicação.';
+    return '$name votou a favor da sua publicação.';
   }
 
   @override
@@ -511,19 +511,8 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String likeCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString curtidas',
-      one: '$countString curtida',
-      zero: 'Nenhuma curtida',
-    );
-    return '$_temp0';
+  String voteScore(String score) {
+    return 'Pontuação: $score';
   }
 
   @override

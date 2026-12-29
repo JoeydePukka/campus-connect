@@ -13,7 +13,7 @@ erDiagram
   profiles ||--o{ posts : writes
   posts ||--o{ post_comments : has
   post_comments |o--o{ post_comments : "replied to by"
-  posts ||--o{ post_likes : has
+  profiles ||--o{ votes : casts
   anonymous_threads ||--o{ anonymous_comments : has
   anonymous_threads ||--o{ anonymous_participants : "private mapping"
   profiles ||--o{ anonymous_participants : "private mapping"
@@ -28,7 +28,7 @@ erDiagram
 |---|---|---|
 | `profiles` | Same campus | Own name and biography |
 | `user_settings` | Self | Self |
-| `posts`, `post_comments`, `post_likes` | Same campus, minus blocked people | Own, unless suspended |
+| `posts`, `post_comments` | Same campus, minus blocked people | Own, unless suspended |
 | `anonymous_threads`, `anonymous_comments` | Same campus | Only through functions |
 | `private.anonymous_participants` | **No client** | Only through functions |
 | `conversations`, `messages` | The two members | Members, after acceptance, unless blocked |
@@ -46,9 +46,10 @@ erDiagram
 - **Versions.** Changing `body` raises `version`, clears `lang` and drops cached translations, by trigger.
 - **Conversations** are one-to-one, with one row per pair. Group chat would need a members table.
 - **Friend requests** are one row per pair (a unique index on the ordered pair), `pending` or `accepted`. Four functions change them: `send_friend_request`, `accept_friend_request`, `decline_friend_request`, `cancel_friend_request`. Clients have no write grant on the table. Sending is refused for yourself, another campus, a suspended account or a blocked student in either direction. Repeating a send returns the existing request; if the other student already asked, the request is accepted instead. Accepting twice is harmless. Declining and cancelling delete the row (pending only), so the pair can ask again; repeating one is refused as "not allowed". Accepting is refused while blocked. Blocks hide the row from both students but do not delete it. Sending is rate limited to 10 per minute. Unfriending is not supported yet.
-- **Notifications** are written only by triggers, with the caller as the actor, and read only by their owner. Withdrawing the cause (a like, comment, request) removes the notification, a block hides it, and one chat has at most one message notification. Close friends also get one for each other's new named posts. **Posting in an anonymous discussion never creates one.** Alias chats do, but with no actor: only the alias number and the chat's own id.
+- **Notifications** are written only by triggers, with the caller as the actor, and read only by their owner. Withdrawing the cause (an upvote, comment, request) removes the notification, a block hides it, and one chat has at most one message notification. Close friends also get one for each other's new named posts. **Posting in an anonymous discussion never creates one.** Alias chats do, but with no actor: only the alias number and the chat's own id.
 - **Live updates** (`20261229000006_live_updates.sql`). New posts, comments and anonymous discussions are announced through Supabase Realtime, under the same row-level security as reading. The app uses an announcement only as a signal to read again, and also reads again after a lost connection and on returning to the app. `post_likes` is not announced: deletions are sent without access checks, and its key says who liked what.
-- **Notifications while the app is closed** (`20261229000007_phone_notifications.sql`, `supabase/functions/push`). A notification creates a row in `private.push_jobs`; `pg_net` sends only its random id to the `push` function, which claims it once. Likes are left out, and an unread chat interrupts at most once a minute. `private.push_config.function_url` is set per project by hand; then `select private.start_push_job(null)` makes the function create its own keys. Never replace those keys: every device would have to turn notifications on again.
+- **Notifications while the app is closed** (`20261229000007_phone_notifications.sql`, `supabase/functions/push`). A notification creates a row in `private.push_jobs`; `pg_net` sends only its random id to the `push` function, which claims it once. Upvotes are left out, and an unread chat interrupts at most once a minute. `private.push_config.function_url` is set per project by hand; then `select private.start_push_job(null)` makes the function create its own keys. Never replace those keys: every device would have to turn notifications on again.
+- **Votes** (`20261229000008_votes.sql`). One row per student and item in `private.votes`, which no client role can read; `cast_vote` is the only way in and `my_vote` returns only the caller's own. A trigger keeps the net `score` on the item, so a vote is announced like any other change to it. Someone upvoting a post notifies its author by name; downvotes, comment votes and votes on anonymous content notify nobody. Scores never hide or reorder anything. `post_likes` was copied over and is unused; a later migration can drop it.
 - **Alias chats** (`private.alias_chats`, `private.alias_messages`, `private.close_friend_asks`). A student asks an alias of a discussion to chat; if accepted, both chat while seeing only aliases and the start of the discussion. Either may then ask to be close friends. Only when both have asked is a `friend_requests` row created and a name returned. No client role can read these tables; nine functions derive the caller from `auth.uid()`. Requests are limited to 20 a day and messages to 40 a minute.
   - A declined request, and one to or from someone blocked by name, look like an unanswered request.
   - Blocking by name does not affect an open alias chat, because its vanishing would reveal who it was. `end_alias_chat` stops it, for good in that discussion.

@@ -90,15 +90,15 @@ Links use the implicit flow, so they also work in another browser or on another 
 |---|---|---|
 | Six-language interface, Arabic right-to-left | Working | Same code |
 | Sign-up, sign-in, language saved to account | Simulated | Sign-up, email confirmation and sign-in used live by the owner; language saving not checked |
-| Feed, comments, replies, likes | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
+| Feed, comments, replies, upvotes and downvotes | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | Anonymous discussions, per-thread aliases | Working | Database rules checked live; starting a discussion used in the app, comments not yet |
 | Conversation requests and messages | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | On-demand translation | Prepared sentences only | Web: works in the browser, all 30 directions run. Mobile: not available, no server engine deployed |
 | Report and block | Simulated | Database rules tested, app link not run live |
 | Alias chats (tap USX0 in a discussion, chat without names, later become close friends) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | Close friend requests (tap a name on a post, accept, decline, cancel, list) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
-| Notifications (comments, replies, likes, friends, chats, close friends' posts; never anonymous posts) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
-| Live updates: posts, comments, anonymous discussions, chats and the bell change without a refresh | Working in automated tests | Live database announces the changes; not yet watched on two devices. Like counts follow at the next update. |
+| Notifications (comments, replies, upvotes, friends, chats, close friends' posts; never anonymous posts) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
+| Live updates: posts, comments, anonymous discussions, chats and the bell change without a refresh | Working in automated tests | Live database announces the changes; not yet watched on two devices. Scores are announced too. |
 | Notifications while the app is closed (web) | Sending checked end to end on 29 December 2026 with a test client on Mozilla's live service | Not yet tried on a real phone. iPhone and iPad: only after Add to Home Screen. Chrome uses Google's service, which did not answer from Shaoxing without a VPN; Apple's, Mozilla's and Microsoft's did. Not in the Android and iOS apps |
 | Profile dashboard and private "My activity" (own posts, comments, anonymous threads and comments; never shown to others) | Built, covered by automated tests | Migration applied live on 29 December 2026 and checked there with temporary students; app screens not yet tried live |
 | Password reset by emailed link | Simulated | Built; not yet tried with a real email |

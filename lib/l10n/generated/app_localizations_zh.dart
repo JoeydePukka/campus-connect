@@ -171,10 +171,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get like => '点赞';
+  String get upvote => '赞成';
 
   @override
-  String get unlike => '取消点赞';
+  String get downvote => '反对';
 
   @override
   String get anonymousTitle => '匿名讨论';
@@ -278,7 +278,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String notifyLike(String name) {
-    return '$name 赞了你的帖子。';
+    return '$name 赞成了你的帖子。';
   }
 
   @override
@@ -496,18 +496,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String likeCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString 个赞',
-      zero: '暂无点赞',
-    );
-    return '$_temp0';
+  String voteScore(String score) {
+    return '得分：$score';
   }
 
   @override

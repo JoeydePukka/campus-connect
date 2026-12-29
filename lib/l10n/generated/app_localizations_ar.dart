@@ -182,10 +182,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get like => 'إعجاب';
+  String get upvote => 'تصويت بالموافقة';
 
   @override
-  String get unlike => 'إلغاء الإعجاب';
+  String get downvote => 'تصويت بالمعارضة';
 
   @override
   String get anonymousTitle => 'نقاشات مجهولة';
@@ -290,7 +290,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String notifyLike(String name) {
-    return 'إعجاب جديد من $name بمنشورك.';
+    return 'تصويت إيجابي جديد من $name على منشورك.';
   }
 
   @override
@@ -510,22 +510,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String likeCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString إعجاب',
-      many: '$countString إعجابًا',
-      few: '$countString إعجابات',
-      two: 'إعجابان',
-      one: 'إعجاب واحد',
-      zero: 'لا إعجابات',
-    );
-    return '$_temp0';
+  String voteScore(String score) {
+    return 'النتيجة: $score';
   }
 
   @override

@@ -180,10 +180,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get like => 'Me gusta';
+  String get upvote => 'Votar a favor';
 
   @override
-  String get unlike => 'Quitar me gusta';
+  String get downvote => 'Votar en contra';
 
   @override
   String get anonymousTitle => 'Debates anónimos';
@@ -288,7 +288,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String notifyLike(String name) {
-    return 'A $name le gusta tu publicación.';
+    return '$name votó a favor de tu publicación.';
   }
 
   @override
@@ -512,19 +512,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String likeCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString me gusta',
-      one: '$countString me gusta',
-      zero: 'Sin me gusta',
-    );
-    return '$_temp0';
+  String voteScore(String score) {
+    return 'Puntuación: $score';
   }
 
   @override

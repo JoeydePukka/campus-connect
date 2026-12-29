@@ -49,6 +49,8 @@ class PostScreen extends ConsumerWidget {
                         : () => showPersonSheet(context, ref, c.author),
                     content: c.content,
                     createdAt: c.createdAt,
+                    votes: c.votes,
+                    onVoted: refresh,
                     menu: SafetyMenu(
                       content: c.content.ref,
                       author: c.author,

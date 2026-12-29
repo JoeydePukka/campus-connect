@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../features/translation/presentation/translatable_text.dart';
+import '../../features/voting/domain/votes.dart';
+import '../../features/voting/presentation/vote_bar.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../models/content.dart';
 import 'common.dart';
@@ -16,6 +18,8 @@ class DiscussionEntry {
     required this.content,
     required this.createdAt,
     required this.menu,
+    required this.votes,
+    required this.onVoted,
     this.parentId,
     this.badge,
     this.onNameTap,
@@ -29,6 +33,8 @@ class DiscussionEntry {
   final UserContent content;
   final DateTime createdAt;
   final Widget menu;
+  final Votes votes;
+  final VoidCallback onVoted;
 }
 
 /// Parents followed by their replies. Deeper replies stay at one indent so
@@ -241,9 +247,16 @@ class _EntryCard extends StatelessWidget {
                   selectable: !HoldMenu.replacesSelection,
                 ),
               ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: ReplyButton(name: entry.name, onPressed: onReply),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  VoteBar(
+                    item: entry.content.ref,
+                    votes: entry.votes,
+                    onVoted: entry.onVoted,
+                  ),
+                  ReplyButton(name: entry.name, onPressed: onReply),
+                ],
               ),
             ],
           ),
