@@ -11,6 +11,7 @@ import '../../features/friends/domain/friends_repository.dart';
 import '../../features/messaging/domain/messaging_repository.dart';
 import '../../features/notifications/domain/notifications_repository.dart';
 import '../../features/profile/domain/profile_repository.dart';
+import '../../features/push/domain/push.dart';
 import '../../features/safety/domain/safety_repository.dart';
 import '../../features/translation/domain/translation_provider.dart';
 import '../../features/translation/models/translation.dart';
@@ -166,6 +167,7 @@ class FixtureBackend
     friends: _FixtureFriends(this),
     notifications: _FixtureNotifications(this),
     live: this,
+    push: _FixturePush(this),
     profiles: this,
     safety: this,
     translation: this,
@@ -195,6 +197,9 @@ class FixtureBackend
   final _friendRecords = <_FriendRecord>[];
   final _notifications = <AppNotification>[];
   final _aliasChats = <_AliasRecord>[];
+
+  /// Devices the server would notify.
+  final pushDevices = <String>{};
   final _live = StreamController<LiveArea>.broadcast();
   final _notificationChanges = StreamController<void>.broadcast();
   UserContent? _biography;
@@ -958,6 +963,20 @@ class _FixtureAliasChats implements AliasChatsRepository {
     await _store._wait();
     _open(chatId).askedByThem = false;
   }
+}
+
+class _FixturePush implements PushRepository {
+  _FixturePush(this._store);
+  final FixtureBackend _store;
+
+  @override
+  Future<String?> publicKey() async => 'fixture-key';
+  @override
+  Future<void> save(PushSubscription subscription) async =>
+      _store.pushDevices.add(subscription.endpoint);
+  @override
+  Future<void> remove(String endpoint) async =>
+      _store.pushDevices.remove(endpoint);
 }
 
 class _FixtureNotifications implements NotificationsRepository {

@@ -1,13 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../backend/backend_providers.dart';
 import '../../../backend/on_device/on_device_translation.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/localization/preferences_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
+import '../../push/presentation/push_card.dart';
+import '../../push/presentation/push_controller.dart';
 
 /// Used in onboarding, on the sign-in screen and in Settings.
 class LanguagePicker extends ConsumerWidget {
@@ -69,6 +70,8 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
+            const PushCard(),
+            const SizedBox(height: AppSpacing.lg),
             Text(l.translationPrivacyTitle, style: text.titleMedium),
             const SizedBox(height: AppSpacing.xs),
             Text(
@@ -82,10 +85,8 @@ class SettingsScreen extends ConsumerWidget {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: OutlinedButton.icon(
-                onPressed: () => runAction(
-                  context,
-                  ref.read(authRepositoryProvider).signOut,
-                ),
+                onPressed: () =>
+                    runAction(context, ref.read(pushProvider.notifier).signOut),
                 icon: const Icon(Icons.logout, size: 18),
                 label: Text(l.signOut),
               ),

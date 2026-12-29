@@ -596,4 +596,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String notifyFriendPost(String name) {
     return 'نشر $name منشورًا جديدًا.';
   }
+
+  @override
+  String get pushTitle => 'الإشعارات عندما يكون التطبيق مغلقًا';
+
+  @override
+  String get pushOn =>
+      'يعرض هذا الجهاز تنبيهًا عند وصول جديد. لا يُظهر أبدًا الأسماء أو الرسائل.';
+
+  @override
+  String get pushOff =>
+      'احصل على تنبيه على هذا الجهاز عندما يكتب إليك أحد، حتى لو كان Campus Connect مغلقًا. لا يُظهر أبدًا الأسماء أو الرسائل.';
+
+  @override
+  String get pushInstall =>
+      'على iPhone وiPad: افتح هذا الموقع في Safari، واضغط على مشاركة، ثم إضافة إلى الشاشة الرئيسية. افتح Campus Connect من هناك وعد إلى هذه الصفحة.';
+
+  @override
+  String get pushBlocked =>
+      'يحظر متصفحك إشعارات هذا الموقع. اسمح بها من إعدادات المتصفح.';
+
+  @override
+  String get pushUnsupported =>
+      'لا يمكن لهذا المتصفح عرض الإشعارات عندما يكون التطبيق مغلقًا.';
+
+  @override
+  String get pushTurnOn => 'تفعيل';
+
+  @override
+  String get pushTurnOff => 'إيقاف';
+
+  @override
+  String get errorPushUnavailable =>
+      'تعذّر تفعيل الإشعارات. قد تكون خدمة إشعارات المتصفح محظورة على هذه الشبكة. في بر الصين الرئيسي يحتاج Chrome عادةً إلى VPN، وقد يعمل Firefox بدونه.';
 }

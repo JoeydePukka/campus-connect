@@ -42,3 +42,11 @@ This is a list of questions for a qualified adviser, not legal advice. A public 
 - **University approval** to recruit students or use its name.
 
 Settle these before a public launch, and get the university's view before the beta. Hosting overseas does not automatically avoid them.
+
+## Notifications while the app is closed
+
+- **On the lock screen:** only the kind of event, such as "New message". Never a name, any content, or that a chat came from an anonymous discussion.
+- **Who carries them:** the browser maker's service (Google, Apple, Mozilla or Microsoft). The text is encrypted for the device, so the service sees only that something was sent to it, and when.
+- **Stored:** each device's address and encryption keys, in the private schema, at most ten per student. Removed when the student turns notifications off, signs out in Settings, deletes the account, or the browser reports the address gone.
+- **Known gap:** a session that expires, or signing out on the new-password page, leaves the device registered until it is turned off or another student turns it on there.
+- **The sender's private key** was created by the function and is stored unencrypted in `private.push_config`, readable only by the database owner and, through a claimed job, the function.

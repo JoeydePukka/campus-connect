@@ -578,4 +578,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String notifyFriendPost(String name) {
     return '$name 发布了新帖子。';
   }
+
+  @override
+  String get pushTitle => '应用关闭时的通知';
+
+  @override
+  String get pushOn => '有新动态时,此设备会显示提醒。提醒不会显示姓名或消息内容。';
+
+  @override
+  String get pushOff =>
+      '即使 Campus Connect 已关闭,有人给你写信时也能在此设备上收到提醒。提醒不会显示姓名或消息内容。';
+
+  @override
+  String get pushInstall =>
+      '在 iPhone 和 iPad 上:用 Safari 打开本网站,点按“共享”,再选择“添加到主屏幕”。从主屏幕打开 Campus Connect,然后回到此页面。';
+
+  @override
+  String get pushBlocked => '你的浏览器屏蔽了本网站的通知。请在浏览器设置中允许。';
+
+  @override
+  String get pushUnsupported => '此浏览器无法在应用关闭时显示通知。';
+
+  @override
+  String get pushTurnOn => '开启';
+
+  @override
+  String get pushTurnOff => '关闭';
+
+  @override
+  String get errorPushUnavailable =>
+      '无法开启通知。浏览器的通知服务可能在此网络中被屏蔽。在中国大陆,Chrome 通常需要 VPN;Firefox 可能无需 VPN。';
 }

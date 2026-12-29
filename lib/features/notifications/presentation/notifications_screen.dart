@@ -6,6 +6,7 @@ import '../../../backend/backend_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
+import '../../push/presentation/push_card.dart';
 import '../domain/notifications_repository.dart';
 import 'notifications_providers.dart';
 
@@ -76,21 +77,22 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         child: AsyncBody(
           value: ref.watch(notificationsProvider),
           onRetry: () => ref.invalidate(notificationsProvider),
-          builder: (items) => items.isEmpty
-              ? EmptyState(
+          builder: (items) => ListView.separated(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            itemCount: items.isEmpty ? 2 : items.length + 1,
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+            itemBuilder: (context, i) {
+              if (i == 0) return const PushCard(asInvitation: true);
+              if (items.isEmpty) {
+                return EmptyState(
                   icon: Icons.notifications_none,
                   text: l.notificationsEmpty,
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  itemCount: items.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.sm),
-                  itemBuilder: (context, i) => _NotificationTile(
-                    items[i],
-                    isNew: _new.contains(items[i].id),
-                  ),
-                ),
+                );
+              }
+              final item = items[i - 1];
+              return _NotificationTile(item, isNew: _new.contains(item.id));
+            },
+          ),
         ),
       ),
     );

@@ -28,13 +28,17 @@ before(async () => {
   await db.exec(`
     create role anon; create role authenticated; create role service_role bypassrls;
     create publication supabase_realtime;
+    create schema net; -- stands in for pg_net
+    create table net.calls (url text, body jsonb);
+    create function net.http_post(url text, body jsonb) returns bigint language sql as
+      $$ insert into net.calls values (url, body); select 1::bigint $$;
     create schema auth;
     create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated, service_role;
     grant usage on schema public to anon, authenticated, service_role;`);
-  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql"]) {
+  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000007_phone_notifications.sql"]) {
     await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
   }
   for (const [u, name] of [[ana, "Ana"], [ben, "Ben"], [eve, "Eve"], [out, "Out"]]) {
@@ -584,4 +588,81 @@ test("only what is meant to be live is announced", async () => {
   const columns = await db.query<Row>(
     "select column_name c from information_schema.columns where table_name in ('anonymous_threads', 'anonymous_comments')");
   assert.ok(!columns.rows.some((r) => /user|author|owner/.test(r.c)));
+});
+
+const endpoint = (n: string) => `https://web.push.apple.com/${n}`;
+const saveDevice = (user: string | null, url: string, role = "authenticated") => as(user,
+  "select save_push_subscription($1, $2, $3)", [url, "B".repeat(87), "a".repeat(22)], role);
+const [pia, pol, pam] = [1, 2, 3].map((n) => `00000000-0000-4000-9000-00000000000${n}`);
+const calls = async () => {
+  const rows = (await db.query<Row>("select body->>'job' job from net.calls")).rows.map((r) => r.job as string);
+  await db.exec("delete from net.calls");
+  return rows;
+};
+const claim = async (job: string) => (await server("select claim_push_job($1) j", [job]))[0].j;
+
+test("phone notifications: one job per event, without names or content", async () => {
+  for (const [u, name] of [[pia, "Pia"], [pol, "Pol"], [pam, "Pam"]]) {
+    await db.query("insert into auth.users values ($1, $2)", [u, { display_name: name, preferred_language: "ar" }]);
+  }
+  await db.exec("update private.push_config set function_url = 'https://example.invalid/push'");
+  await server("select store_push_keys('pub', 'priv')");
+  await server("select store_push_keys('other', 'other')");
+  assert.equal((await as(pia, "select push_public_key() k"))[0].k, "pub");
+
+  const p = await post(pia, "post for push");
+  await as(pol, "insert into post_comments (post_id, body) values ($1, 'before')", [p]);
+  assert.deepEqual(await calls(), [], "no device, no call");
+
+  await saveDevice(pia, endpoint("pia-1"));
+  await as(pol, "insert into post_likes (post_id) values ($1)", [p]);
+  assert.deepEqual(await calls(), [], "likes stay in the app");
+  await as(pol, "insert into post_comments (post_id, body) values ($1, 'secret words')", [p]);
+  const [job, ...more] = await calls();
+  assert.equal(more.length, 0);
+  const data = await claim(job);
+  assert.equal(data.kind, "comment");
+  assert.equal(data.lang, "ar");
+  assert.deepEqual(data.subscriptions.map((s: Row) => s.endpoint), [endpoint("pia-1")]);
+  assert.ok(!/secret words|Pol|Pia/.test(JSON.stringify(data)) && !JSON.stringify(data).includes(pol));
+  assert.equal(await claim(job), null, "a job works once");
+  assert.equal(await claim(id(9)), null);
+});
+
+test("phone notifications: a failing sender never stops a message", async () => {
+  const p = await post(pia, "post while push is broken");
+  await db.exec("alter function net.http_post(text, jsonb) rename to broken");
+  await as(pol, "insert into post_comments (post_id, body) values ($1, 'still saved')", [p]);
+  await db.exec("alter function net.broken(text, jsonb) rename to http_post");
+  assert.equal((await as(pia, "select 1 from post_comments where body = 'still saved'")).length, 1);
+  assert.equal((await as(pia, "select 1 from notifications where post_id = $1", [p])).length, 1);
+});
+
+test("phone notifications: devices belong to whoever is signed in", async () => {
+  await saveDevice(pam, endpoint("shared"));
+  await saveDevice(pol, endpoint("shared"));
+  const owners = async (n: string) => (await db.query<Row>(
+    "select user_id u from private.push_subscriptions where endpoint = $1", [endpoint(n)])).rows.map((r) => r.u);
+  assert.deepEqual(await owners("shared"), [pol]);
+  await as(pam, "select remove_push_subscription($1)", [endpoint("shared")]);
+  assert.deepEqual(await owners("shared"), [pol], "only the owner removes it");
+  await as(pol, "select remove_push_subscription($1)", [endpoint("shared")]);
+  assert.deepEqual(await owners("shared"), []);
+
+  for (let i = 0; i < 12; i++) await saveDevice(pam, endpoint(`pam-${i}`));
+  const count = await db.query<Row>("select count(*)::int n from private.push_subscriptions where user_id = $1", [pam]);
+  assert.equal(count.rows[0].n, 10);
+  await db.query("delete from private.push_subscriptions where user_id = $1", [pam]);
+
+  for (const bad of ["http://web.push.apple.com/x", "https://example.com/x", "https://web.push.apple.com.example.com/x",
+    "https://169.254.169.254/x", "https://web.push.apple.com@example.com/x", "https://push.apple.com:81/x"]) {
+    await denied(saveDevice(pam, bad), "23514");
+  }
+  await denied(saveDevice(null, endpoint("x"), "anon"));
+  await denied(as(pam, "select * from private.push_subscriptions"));
+  await denied(as(pam, "select * from private.push_config"));
+  for (const call of ["claim_push_job(gen_random_uuid())", "store_push_keys('a', 'b')", "drop_push_subscription(gen_random_uuid())"]) {
+    await denied(as(pam, `select ${call}`));
+    await denied(as(null, `select ${call}`, [], "anon"));
+  }
 });

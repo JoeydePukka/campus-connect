@@ -162,5 +162,14 @@
   "endChatExplain": "Esta conversa desaparece para você, e {alias} não poderá mais escrever a partir desta discussão.",
   "chatEnded": "Esta conversa foi encerrada.",
   "alreadyFriends": "Vocês são amigos próximos.",
-  "notifyFriendPost": "{name} fez uma nova publicação."
+  "notifyFriendPost": "{name} fez uma nova publicação.",
+  "pushTitle": "Notificações com o aplicativo fechado",
+  "pushOn": "Este dispositivo mostra um aviso quando há novidades. Nunca mostra nomes nem mensagens.",
+  "pushOff": "Receba um aviso neste dispositivo quando alguém escrever para você, mesmo com o Campus Connect fechado. Nunca mostra nomes nem mensagens.",
+  "pushInstall": "No iPhone e iPad: abra este site no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início. Abra o Campus Connect por lá e volte a esta página.",
+  "pushBlocked": "Seu navegador está bloqueando as notificações deste site. Permita-as nas configurações do navegador.",
+  "pushUnsupported": "Este navegador não consegue mostrar notificações com o aplicativo fechado.",
+  "pushTurnOn": "Ativar",
+  "pushTurnOff": "Desativar",
+  "errorPushUnavailable": "Não foi possível ativar as notificações. O serviço de notificações do navegador pode estar bloqueado nesta rede. Na China continental, o Chrome geralmente precisa de VPN; o Firefox pode funcionar sem ela."
 }

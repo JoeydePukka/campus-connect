@@ -1080,6 +1080,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} published a new post.'**
   String notifyFriendPost(String name);
+
+  /// No description provided for @pushTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications when the app is closed'**
+  String get pushTitle;
+
+  /// No description provided for @pushOn.
+  ///
+  /// In en, this message translates to:
+  /// **'This device shows a notice when something new arrives. It never shows names or messages.'**
+  String get pushOn;
+
+  /// No description provided for @pushOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a notice on this device when someone writes to you, even when Campus Connect is closed. It never shows names or messages.'**
+  String get pushOff;
+
+  /// No description provided for @pushInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'On iPhone and iPad: open this site in Safari, tap Share, then Add to Home Screen. Open Campus Connect from there and come back to this page.'**
+  String get pushInstall;
+
+  /// No description provided for @pushBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser is blocking notifications for this site. Allow them in the browser\'s settings.'**
+  String get pushBlocked;
+
+  /// No description provided for @pushUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This browser can\'t show notifications while the app is closed.'**
+  String get pushUnsupported;
+
+  /// No description provided for @pushTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get pushTurnOn;
+
+  /// No description provided for @pushTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get pushTurnOff;
+
+  /// No description provided for @errorPushUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t turn on notifications. The browser\'s notification service may be blocked on this network. In mainland China, Chrome usually needs a VPN; Firefox may work without one.'**
+  String get errorPushUnavailable;
 }
 
 class _AppLocalizationsDelegate

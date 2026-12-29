@@ -370,5 +370,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "pushTitle": "Notifications when the app is closed",
+  "pushOn": "This device shows a notice when something new arrives. It never shows names or messages.",
+  "pushOff": "Get a notice on this device when someone writes to you, even when Campus Connect is closed. It never shows names or messages.",
+  "pushInstall": "On iPhone and iPad: open this site in Safari, tap Share, then Add to Home Screen. Open Campus Connect from there and come back to this page.",
+  "pushBlocked": "Your browser is blocking notifications for this site. Allow them in the browser's settings.",
+  "pushUnsupported": "This browser can't show notifications while the app is closed.",
+  "pushTurnOn": "Turn on",
+  "pushTurnOff": "Turn off",
+  "errorPushUnavailable": "Couldn't turn on notifications. The browser's notification service may be blocked on this network. In mainland China, Chrome usually needs a VPN; Firefox may work without one."
 }

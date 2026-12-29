@@ -9,6 +9,7 @@ import '../features/friends/domain/friends_repository.dart';
 import '../features/messaging/domain/messaging_repository.dart';
 import '../features/notifications/domain/notifications_repository.dart';
 import '../features/profile/domain/profile_repository.dart';
+import '../features/push/domain/push.dart';
 import '../features/safety/domain/safety_repository.dart';
 import '../features/translation/domain/translation_provider.dart';
 import '../shared/live/live_updates.dart';
@@ -26,6 +27,7 @@ class Backend {
     required this.friends,
     required this.notifications,
     required this.live,
+    required this.push,
     required this.profiles,
     required this.safety,
     required this.translation,
@@ -39,6 +41,7 @@ class Backend {
   final FriendsRepository friends;
   final NotificationsRepository notifications;
   final LiveUpdates live;
+  final PushRepository push;
   final ProfileRepository profiles;
   final SafetyRepository safety;
   final TranslationProvider translation;
