@@ -415,5 +415,70 @@ class AppLocalizationsPt extends AppLocalizations {
   String get errorUnknown => 'Algo deu errado.';
 
   @override
+  String get profileShortcuts => 'Atalhos';
+
+  @override
+  String get activityTitle => 'Minha atividade';
+
+  @override
+  String get activityPosts => 'Minhas publicações';
+
+  @override
+  String get activityPostsEmpty => 'Você ainda não publicou nada.';
+
+  @override
+  String get activityComments => 'Meus comentários e respostas';
+
+  @override
+  String get activityCommentsEmpty => 'Você ainda não comentou nada.';
+
+  @override
+  String activityOnPost(String post) {
+    return 'Em: $post';
+  }
+
+  @override
+  String get activityContextUnavailable =>
+      'uma publicação que você não pode mais ver';
+
+  @override
+  String get activityAnonymous => 'Minha atividade anônima';
+
+  @override
+  String get activityAnonymousPrivate =>
+      'Privado: só você vê esta lista. Ela nunca aparece no seu perfil nem para outros estudantes.';
+
+  @override
+  String get activityAnonymousEmpty =>
+      'Você ainda não participou de nenhuma discussão anônima.';
+
+  @override
+  String get activityAnonymousThread => 'Discussão que você iniciou';
+
+  @override
+  String get activityAnonymousComment => 'Seu comentário anônimo';
+
+  @override
+  String activityInDiscussion(String thread) {
+    return 'Em: $thread';
+  }
+
+  @override
+  String likeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString curtidas',
+      one: '$countString curtida',
+      zero: 'Nenhuma curtida',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get notFound => 'Página não encontrada';
 }

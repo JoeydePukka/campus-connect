@@ -19,6 +19,7 @@
 | Stay safe | Report, block | Built; moderation tool missing |
 | Know people | Friend requests | Built; database rules checked live |
 | Keep up | Basic notifications | Built; database rules checked live |
+| See my own contributions | Profile dashboard and private "My activity": own posts, comments, and anonymous threads and comments, visible only to the account owner | Built and tested on development data and embedded Postgres; the migration is not applied live and the screens are not yet tried against a real server |
 
 "Built" means working on development data. See the README for what has run against a real server.
 

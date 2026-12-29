@@ -12,6 +12,7 @@ import '../../features/home/presentation/app_shell.dart';
 import '../../features/messaging/presentation/messages_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
+import '../../features/profile/presentation/activity_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -130,6 +131,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'friends',
                     builder: (_, _) => const FriendsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'activity',
+                    builder: (_, _) => const ActivityScreen(),
                   ),
                   GoRoute(
                     path: 'settings',

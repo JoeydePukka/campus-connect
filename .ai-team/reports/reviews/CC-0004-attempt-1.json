@@ -1,0 +1,27 @@
+{
+  "task_id": "CC-0004",
+  "attempt": 1,
+  "reviewed_sha": "bfffd9602ce60ea3f839ebde1c91ac6d302234aa",
+  "decision": "changes_requested",
+  "summary": "The implementation is substantial and the private anonymous-activity design is directionally sound, but I cannot approve this commit because the independent Flutter test suite failed: 8 tests failed, including the 320px Portuguese activity-navigation test. The new migration also grants the RPC to service_role even though the task requires execution to be limited to authenticated users; please remove that extra grant unless a documented server-side use case requires it.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocking",
+      "file": "test/activity_test.dart",
+      "line": 275,
+      "problem": "The independent Flutter suite fails with 8 failed tests. The report shows the 320px Portuguese activity test cannot find the activity button text 'Minha atividade' after opening Profile. The implementation is not verified and does not meet the acceptance criterion that all focused Flutter tests pass.",
+      "evidence": "Quality run 52545615271: policy and backend passed, Flutter failed at 'Run flutter test'; report .ai-team/reports/implementation/CC-0004-attempt-1.md records 72 passed and 8 failed, with the visible failure in activity fits a 320px phone in pt.",
+      "required_change": "Inspect and fix all eight failing Flutter tests and the underlying UI/layout/localization issues, regenerate localization output, then rerun the full quality workflow. Publish a new implementation report that records the actual passing results and ask for review of the new exact commit SHA."
+    },
+    {
+      "id": "F2",
+      "severity": "suggestion",
+      "file": "supabase/migrations/20261229000004_my_anonymous_activity.sql",
+      "line": 44,
+      "problem": "The function is granted to service_role as well as authenticated, while the task's acceptance criterion says execution is granted only to authenticated users. The service-role grant is unnecessary for the client RPC path and expands the ACL beyond the stated contract.",
+      "evidence": "The migration ends with 'grant execute ... to authenticated, service_role'; the database test checks anon=false and authenticated=true but does not assert service_role=false.",
+      "required_change": "Remove the service_role grant unless a specific, necessary server-side call is documented; extend the ACL test to assert the intended role permissions explicitly."
+    }
+  ]
+}

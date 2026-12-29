@@ -416,5 +416,70 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorUnknown => 'Algo salió mal.';
 
   @override
+  String get profileShortcuts => 'Accesos directos';
+
+  @override
+  String get activityTitle => 'Mi actividad';
+
+  @override
+  String get activityPosts => 'Mis publicaciones';
+
+  @override
+  String get activityPostsEmpty => 'Todavía no has publicado nada.';
+
+  @override
+  String get activityComments => 'Mis comentarios y respuestas';
+
+  @override
+  String get activityCommentsEmpty => 'Todavía no has comentado nada.';
+
+  @override
+  String activityOnPost(String post) {
+    return 'En: $post';
+  }
+
+  @override
+  String get activityContextUnavailable =>
+      'una publicación que ya no puedes ver';
+
+  @override
+  String get activityAnonymous => 'Mi actividad anónima';
+
+  @override
+  String get activityAnonymousPrivate =>
+      'Privado: solo tú ves esta lista. Nunca aparece en tu perfil ni ante otros estudiantes.';
+
+  @override
+  String get activityAnonymousEmpty =>
+      'Todavía no has participado en ninguna conversación anónima.';
+
+  @override
+  String get activityAnonymousThread => 'Conversación que iniciaste';
+
+  @override
+  String get activityAnonymousComment => 'Tu comentario anónimo';
+
+  @override
+  String activityInDiscussion(String thread) {
+    return 'En: $thread';
+  }
+
+  @override
+  String likeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString me gusta',
+      one: '$countString me gusta',
+      zero: 'Sin me gusta',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get notFound => 'Página no encontrada';
 }

@@ -81,6 +81,7 @@ If the Android build stops with "did not install NDK", install it once from Andr
 | Report and block | Simulated | Database rules tested, app link not run live |
 | Friend requests (send from a post, accept, decline, cancel, friends list) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | Notifications (comments, replies, likes, friends, chats; never anonymous discussions) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
+| Profile dashboard and private "My activity" (own posts, comments, anonymous threads and comments; never shown to others) | Built, covered by automated tests | New migration `20261229000004` is **not applied to the live project**. Neither the function nor the screens have been run against a real server or tried live |
 | Moderation tools, password reset, account deletion screen | Not built | Not built |
 
 ## Documents

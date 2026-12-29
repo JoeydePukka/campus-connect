@@ -406,5 +406,66 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorUnknown => '出了点问题。';
 
   @override
+  String get profileShortcuts => '快捷入口';
+
+  @override
+  String get activityTitle => '我的动态';
+
+  @override
+  String get activityPosts => '我的帖子';
+
+  @override
+  String get activityPostsEmpty => '你还没有发过帖子。';
+
+  @override
+  String get activityComments => '我的评论和回复';
+
+  @override
+  String get activityCommentsEmpty => '你还没有评论过。';
+
+  @override
+  String activityOnPost(String post) {
+    return '所属帖子：$post';
+  }
+
+  @override
+  String get activityContextUnavailable => '你已无法查看的帖子';
+
+  @override
+  String get activityAnonymous => '我的匿名动态';
+
+  @override
+  String get activityAnonymousPrivate => '仅你自己可见。这个列表不会显示在你的个人资料中，其他同学也看不到。';
+
+  @override
+  String get activityAnonymousEmpty => '你还没有参与过匿名讨论。';
+
+  @override
+  String get activityAnonymousThread => '你发起的讨论';
+
+  @override
+  String get activityAnonymousComment => '你的匿名评论';
+
+  @override
+  String activityInDiscussion(String thread) {
+    return '所在讨论：$thread';
+  }
+
+  @override
+  String likeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 个赞',
+      zero: '暂无点赞',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get notFound => '页面不存在';
 }

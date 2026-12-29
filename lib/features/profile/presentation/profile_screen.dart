@@ -53,6 +53,30 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: AppSpacing.md),
+              // Shortcuts sit right under the name so they are always on the
+              // first screen, even on a 320px-wide phone.
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  FilledButton.tonalIcon(
+                    onPressed: () => context.go('/profile/activity'),
+                    icon: const Icon(Icons.history, size: 18),
+                    label: Text(l.activityTitle),
+                  ),
+                  FilledButton.tonalIcon(
+                    onPressed: () => context.go('/profile/friends'),
+                    icon: const Icon(Icons.group_outlined, size: 18),
+                    label: Text(l.friendsTitle),
+                  ),
+                  FilledButton.tonalIcon(
+                    onPressed: () => context.go('/profile/settings'),
+                    icon: const Icon(Icons.settings_outlined, size: 18),
+                    label: Text(l.settingsTitle),
+                  ),
+                ],
+              ),
               const SizedBox(height: AppSpacing.lg),
               Text(l.bio, style: theme.textTheme.titleMedium),
               const SizedBox(height: AppSpacing.sm),
@@ -72,11 +96,6 @@ class ProfileScreen extends ConsumerWidget {
                           _edit(context, ref, profile.biography.text),
                       icon: const Icon(Icons.edit_outlined, size: 18),
                       label: Text(l.editBio),
-                    ),
-                    FilledButton.tonalIcon(
-                      onPressed: () => context.go('/profile/friends'),
-                      icon: const Icon(Icons.group_outlined, size: 18),
-                      label: Text(l.friendsTitle),
                     ),
                   ],
                 ),

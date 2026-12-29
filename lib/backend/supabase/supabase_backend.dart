@@ -517,6 +517,84 @@ class _SupabaseProfiles implements ProfileRepository {
   });
 
   @override
+  Future<List<Post>> fetchMyPosts() => _guard(() async {
+    final rows = await _db
+        .from('post_feed')
+        .select()
+        .eq('author_id', _db.auth.currentUser!.id)
+        .order('created_at', ascending: false)
+        .limit(100);
+    return [
+      for (final r in rows)
+        Post(
+          id: r['id'] as String,
+          author: Person(
+            id: r['author_id'] as String,
+            name: r['author_name'] as String,
+          ),
+          content: _content(ContentType.post, r),
+          createdAt: _date(r),
+          likeCount: r['like_count'] as int,
+          commentCount: r['comment_count'] as int,
+          likedByMe: r['liked_by_me'] as bool,
+        ),
+    ];
+  });
+
+  @override
+  Future<List<MyComment>> fetchMyComments() => _guard(() async {
+    // Row-level security hides comments under posts the reader cannot see.
+    final rows = await _db
+        .from('post_comments')
+        .select(
+          'id, post_id, body, version, lang, created_at, '
+          'post:posts!post_id(body)',
+        )
+        .eq('author_id', _db.auth.currentUser!.id)
+        .order('created_at', ascending: false)
+        .limit(100);
+    return [
+      for (final r in rows)
+        MyComment(
+          id: r['id'] as String,
+          postId: r['post_id'] as String,
+          content: _content(ContentType.comment, r),
+          createdAt: _date(r),
+          postPreview: (r['post'] as _Row?)?['body'] as String?,
+        ),
+    ];
+  });
+
+  /// The function takes no arguments: the server reads the caller from the
+  /// session. The client never names a user.
+  @override
+  Future<List<MyAnonymousActivity>> fetchMyAnonymousActivity() =>
+      _guard(() async {
+        final rows = await _db.rpc<List<dynamic>>('my_anonymous_activity');
+        return [
+          for (final r in rows.cast<_Row>())
+            () {
+              final isThread = r['kind'] == 'thread';
+              return MyAnonymousActivity(
+                kind: isThread
+                    ? AnonymousActivityKind.thread
+                    : AnonymousActivityKind.comment,
+                id: r['id'] as String,
+                threadId: r['thread_id'] as String,
+                content: _content(
+                  isThread
+                      ? ContentType.anonymousThread
+                      : ContentType.anonymousComment,
+                  r,
+                ),
+                createdAt: _date(r),
+                threadPreview: r['thread_body'] as String,
+              );
+            }(),
+        ];
+      });
+
+  @override
   Future<void> updateBiography(String text) => _guard(
     () => _db
         .from('profiles')
