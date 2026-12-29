@@ -174,5 +174,16 @@
   "errorPushUnavailable": "无法开启通知。浏览器的通知服务可能在此网络中被屏蔽。在中国大陆,Chrome 通常需要 VPN;Firefox 可能无需 VPN。",
   "copyText": "复制文字",
   "textCopied": "文字已复制。",
-  "errorGone": "此内容已不可用。"
+  "errorGone": "此内容已不可用。",
+  "addPhotos": "添加照片（最多 {count} 张）",
+  "choosePhotos": "选择照片",
+  "takePhoto": "拍照",
+  "removePhoto": "移除照片",
+  "photoUploading": "正在上传照片",
+  "photoNumber": "第 {number} 张，共 {total} 张",
+  "photoNotice": "照片中的位置和相机信息会被移除。",
+  "photoNoticeAnonymous": "位置和相机信息会被移除，但照片内容仍可能暴露你的身份。",
+  "errorPhotoUnreadable": "有照片无法打开。请尝试 JPEG 或 PNG 格式。",
+  "errorPhotoFull": "目前没有空间存放更多照片。你仍然可以发布文字。",
+  "errorPhotoGone": "有照片已不可用。请移除后重新添加。"
 }

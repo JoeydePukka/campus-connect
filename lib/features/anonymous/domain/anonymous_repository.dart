@@ -1,4 +1,5 @@
 import '../../../shared/models/content.dart';
+import '../../photos/domain/photos.dart';
 import '../../voting/domain/votes.dart';
 
 /// Deliberately has no user id: the server never sends one.
@@ -9,6 +10,7 @@ class AnonymousThread {
     required this.createdAt,
     required this.commentCount,
     this.votes = const Votes(),
+    this.photos = const [],
   });
 
   final String id;
@@ -16,6 +18,7 @@ class AnonymousThread {
   final DateTime createdAt;
   final int commentCount;
   final Votes votes;
+  final List<Photo> photos;
 }
 
 class AnonymousComment {
@@ -26,6 +29,7 @@ class AnonymousComment {
     required this.createdAt,
     this.parentId,
     this.votes = const Votes(),
+    this.photos = const [],
   });
 
   final String id;
@@ -36,6 +40,7 @@ class AnonymousComment {
   final UserContent content;
   final DateTime createdAt;
   final Votes votes;
+  final List<Photo> photos;
 
   String get alias => aliasName(aliasNumber);
 }
@@ -45,10 +50,15 @@ String aliasName(int number) => 'USX$number';
 abstract interface class AnonymousRepository {
   Future<List<AnonymousThread>> fetchThreads();
   Future<AnonymousThread> fetchThread(String threadId);
-  Future<void> createThread(String body);
+  Future<void> createThread(String body, {List<String> photos = const []});
   Future<List<AnonymousComment>> fetchComments(String threadId);
 
   /// The caller's own alias number in this thread, or null before joining.
   Future<int?> myAlias(String threadId);
-  Future<void> addComment(String threadId, String body, {String? parentId});
+  Future<void> addComment(
+    String threadId,
+    String body, {
+    String? parentId,
+    List<String> photos = const [],
+  });
 }

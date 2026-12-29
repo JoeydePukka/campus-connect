@@ -11,6 +11,7 @@ import '../../../shared/widgets/composer.dart';
 import '../../../shared/widgets/discussion.dart';
 import '../../../shared/widgets/hold_menu.dart';
 import '../../alias_chats/presentation/alias_sheet.dart';
+import '../../photos/presentation/photo_grid.dart';
 import '../../safety/presentation/safety_menu.dart';
 import '../../translation/presentation/translatable_text.dart';
 import '../../voting/presentation/vote_bar.dart';
@@ -67,8 +68,11 @@ class AnonymousScreen extends ConsumerWidget {
                   hint: l.anonymousHint,
                   sendLabel: l.publish,
                   maxLength: 2000,
-                  onSend: (text) async {
-                    await ref.read(_repositoryProvider).createThread(text);
+                  photos: ComposerPhotos.anonymous,
+                  onSend: (text, photos) async {
+                    await ref
+                        .read(_repositoryProvider)
+                        .createThread(text, photos: photos);
                     ref.invalidate(threadsProvider);
                   },
                 ),
@@ -171,6 +175,7 @@ class _ThreadCard extends ConsumerWidget {
                 thread.content,
                 selectable: !HoldMenu.replacesSelection,
               ),
+              PhotoGrid(thread.photos),
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
@@ -254,14 +259,21 @@ class AnonymousThreadScreen extends ConsumerWidget {
                   content: c.content,
                   createdAt: c.createdAt,
                   votes: c.votes,
+                  photos: c.photos,
                   onVoted: refresh,
                   menu: SafetyMenu(content: c.content.ref),
                 ),
             ],
-            onSend: (text, parentId) async {
+            photos: ComposerPhotos.anonymous,
+            onSend: (text, parentId, photos) async {
               await ref
                   .read(_repositoryProvider)
-                  .addComment(threadId, text, parentId: parentId);
+                  .addComment(
+                    threadId,
+                    text,
+                    parentId: parentId,
+                    photos: photos,
+                  );
               refresh();
             },
           ),

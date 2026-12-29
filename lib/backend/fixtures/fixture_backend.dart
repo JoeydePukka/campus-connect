@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import '../../core/errors/app_failure.dart';
 import '../../core/localization/app_language.dart';
@@ -10,6 +11,7 @@ import '../../features/campus_feed/domain/feed_repository.dart';
 import '../../features/friends/domain/friends_repository.dart';
 import '../../features/messaging/domain/messaging_repository.dart';
 import '../../features/notifications/domain/notifications_repository.dart';
+import '../../features/photos/domain/photos.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/push/domain/push.dart';
 import '../../features/safety/domain/safety_repository.dart';
@@ -31,6 +33,7 @@ class FixtureBackend
         FeedRepository,
         LiveUpdates,
         MessagingRepository,
+        PhotosRepository,
         ProfileRepository,
         SafetyRepository,
         TranslationProvider,
@@ -163,6 +166,7 @@ class FixtureBackend
     feed: this,
     anonymous: _FixtureAnonymous(this),
     votes: this,
+    photos: this,
     aliasChats: _FixtureAliasChats(this),
     messaging: this,
     friends: _FixtureFriends(this),
@@ -193,6 +197,10 @@ class FixtureBackend
   final _anonymousComments = <String, List<AnonymousComment>>{};
   final _aliases = <String, Map<String, int>>{};
   final _votes = <String, Votes>{};
+  final _photoFiles = <String, Uint8List>{};
+
+  /// Photos by the id of the item they belong to.
+  final _photosOf = <String, List<Photo>>{};
   final _conversations = <Conversation>[];
   final _messages = <String, List<ChatMessage>>{};
   final _blocked = <String>{};
@@ -427,6 +435,22 @@ class FixtureBackend
 
   // Feed -------------------------------------------------------------------
 
+  @override
+  Future<String> upload(Uint8List jpeg) async {
+    await _wait();
+    final id = 'dev-photo-${_photoFiles.length}';
+    _photoFiles[id] = jpeg;
+    return id;
+  }
+
+  @override
+  Future<Uint8List> download(String id) async => _photoFiles[id]!;
+
+  void _attach(UserContent content, List<String> photos) =>
+      _photosOf[content.ref.id] = [
+        for (final id in photos) Photo(id: id, width: 4, height: 3),
+      ];
+
   Votes _votesOn(UserContent content) =>
       _votes[content.ref.id] ?? const Votes();
 
@@ -442,6 +466,7 @@ class FixtureBackend
     createdAt: p.createdAt,
     commentCount: _comments[p.id]?.length ?? 0,
     votes: _votesOn(p.content),
+    photos: _photosOf[p.content.ref.id] ?? const [],
   );
 
   @override
@@ -465,9 +490,10 @@ class FixtureBackend
   }
 
   @override
-  Future<void> createPost(String body) async {
+  Future<void> createPost(String body, {List<String> photos = const []}) async {
     await _wait();
     final content = _add(ContentType.post, body);
+    _attach(content, photos);
     _posts.insert(
       0,
       Post(
@@ -493,6 +519,7 @@ class FixtureBackend
             content: c.content,
             createdAt: c.createdAt,
             votes: _votesOn(c.content),
+            photos: _photosOf[c.content.ref.id] ?? const [],
           ),
     ];
   }
@@ -502,9 +529,11 @@ class FixtureBackend
     String postId,
     String body, {
     String? parentId,
+    List<String> photos = const [],
   }) async {
     await _wait();
     final content = _add(ContentType.comment, body);
+    _attach(content, photos);
     (_comments[postId] ??= []).add(
       PostComment(
         id: content.ref.id,
@@ -1027,6 +1056,7 @@ class _FixtureAnonymous implements AnonymousRepository {
     createdAt: t.createdAt,
     commentCount: _store._anonymousComments[t.id]?.length ?? 0,
     votes: _store._votesOn(t.content),
+    photos: _store._photosOf[t.content.ref.id] ?? const [],
   );
 
   @override
@@ -1047,9 +1077,13 @@ class _FixtureAnonymous implements AnonymousRepository {
   }
 
   @override
-  Future<void> createThread(String body) async {
+  Future<void> createThread(
+    String body, {
+    List<String> photos = const [],
+  }) async {
     await _store._wait();
     final content = _store._add(ContentType.anonymousThread, body);
+    _store._attach(content, photos);
     _store._aliases[content.ref.id] = {_store._user!.id: 0};
     _store._threads.insert(
       0,
@@ -1075,6 +1109,7 @@ class _FixtureAnonymous implements AnonymousRepository {
           content: c.content,
           createdAt: c.createdAt,
           votes: _store._votesOn(c.content),
+          photos: _store._photosOf[c.content.ref.id] ?? const [],
         ),
     ];
   }
@@ -1088,11 +1123,13 @@ class _FixtureAnonymous implements AnonymousRepository {
     String threadId,
     String body, {
     String? parentId,
+    List<String> photos = const [],
   }) async {
     await _store._wait();
     final aliases = _store._aliases[threadId]!;
     final alias = aliases[_store._user!.id] ??= aliases.length;
     final content = _store._add(ContentType.anonymousComment, body);
+    _store._attach(content, photos);
     (_store._anonymousComments[threadId] ??= []).add(
       AnonymousComment(
         id: content.ref.id,

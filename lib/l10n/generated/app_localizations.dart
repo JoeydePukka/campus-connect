@@ -1152,6 +1152,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is no longer available.'**
   String get errorGone;
+
+  /// No description provided for @addPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos (up to {count})'**
+  String addPhotos(int count);
+
+  /// No description provided for @choosePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photos'**
+  String get choosePhotos;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get takePhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @photoUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photo'**
+  String get photoUploading;
+
+  /// No description provided for @photoNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {number} of {total}'**
+  String photoNumber(int number, int total);
+
+  /// No description provided for @photoNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Location and camera details are removed from photos.'**
+  String get photoNotice;
+
+  /// No description provided for @photoNoticeAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Location and camera details are removed, but what the photo shows can still reveal who you are.'**
+  String get photoNoticeAnonymous;
+
+  /// No description provided for @errorPhotoUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo couldn’t be opened. Try a JPEG or PNG.'**
+  String get errorPhotoUnreadable;
+
+  /// No description provided for @errorPhotoFull.
+  ///
+  /// In en, this message translates to:
+  /// **'No space for more photos right now. You can still post text.'**
+  String get errorPhotoFull;
+
+  /// No description provided for @errorPhotoGone.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo is no longer available. Remove it and add it again.'**
+  String get errorPhotoGone;
 }
 
 class _AppLocalizationsDelegate

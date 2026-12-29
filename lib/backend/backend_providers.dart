@@ -8,6 +8,7 @@ import '../features/campus_feed/domain/feed_repository.dart';
 import '../features/friends/domain/friends_repository.dart';
 import '../features/messaging/domain/messaging_repository.dart';
 import '../features/notifications/domain/notifications_repository.dart';
+import '../features/photos/domain/photos.dart';
 import '../features/profile/domain/profile_repository.dart';
 import '../features/push/domain/push.dart';
 import '../features/safety/domain/safety_repository.dart';
@@ -24,6 +25,7 @@ class Backend {
     required this.feed,
     required this.anonymous,
     required this.votes,
+    required this.photos,
     required this.aliasChats,
     required this.messaging,
     required this.friends,
@@ -39,6 +41,7 @@ class Backend {
   final FeedRepository feed;
   final AnonymousRepository anonymous;
   final VotesRepository votes;
+  final PhotosRepository photos;
   final AliasChatsRepository aliasChats;
   final MessagingRepository messaging;
   final FriendsRepository friends;

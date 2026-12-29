@@ -607,4 +607,41 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorGone => '此内容已不可用。';
+
+  @override
+  String addPhotos(int count) {
+    return '添加照片（最多 $count 张）';
+  }
+
+  @override
+  String get choosePhotos => '选择照片';
+
+  @override
+  String get takePhoto => '拍照';
+
+  @override
+  String get removePhoto => '移除照片';
+
+  @override
+  String get photoUploading => '正在上传照片';
+
+  @override
+  String photoNumber(int number, int total) {
+    return '第 $number 张，共 $total 张';
+  }
+
+  @override
+  String get photoNotice => '照片中的位置和相机信息会被移除。';
+
+  @override
+  String get photoNoticeAnonymous => '位置和相机信息会被移除，但照片内容仍可能暴露你的身份。';
+
+  @override
+  String get errorPhotoUnreadable => '有照片无法打开。请尝试 JPEG 或 PNG 格式。';
+
+  @override
+  String get errorPhotoFull => '目前没有空间存放更多照片。你仍然可以发布文字。';
+
+  @override
+  String get errorPhotoGone => '有照片已不可用。请移除后重新添加。';
 }

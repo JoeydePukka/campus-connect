@@ -625,4 +625,46 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get errorGone => 'Isto não está mais disponível.';
+
+  @override
+  String addPhotos(int count) {
+    return 'Adicionar fotos (até $count)';
+  }
+
+  @override
+  String get choosePhotos => 'Escolher fotos';
+
+  @override
+  String get takePhoto => 'Tirar uma foto';
+
+  @override
+  String get removePhoto => 'Remover foto';
+
+  @override
+  String get photoUploading => 'Enviando foto';
+
+  @override
+  String photoNumber(int number, int total) {
+    return 'Foto $number de $total';
+  }
+
+  @override
+  String get photoNotice =>
+      'A localização e os dados da câmera são removidos das fotos.';
+
+  @override
+  String get photoNoticeAnonymous =>
+      'A localização e os dados da câmera são removidos, mas o que a foto mostra ainda pode revelar quem você é.';
+
+  @override
+  String get errorPhotoUnreadable =>
+      'Não foi possível abrir uma foto. Tente JPEG ou PNG.';
+
+  @override
+  String get errorPhotoFull =>
+      'Não há espaço para mais fotos no momento. Você ainda pode publicar texto.';
+
+  @override
+  String get errorPhotoGone =>
+      'Uma foto não está mais disponível. Remova-a e adicione-a de novo.';
 }

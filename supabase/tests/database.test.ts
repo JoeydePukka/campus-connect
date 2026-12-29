@@ -34,6 +34,13 @@ before(async () => {
     create table net.calls (url text, body jsonb);
     create function net.http_post(url text, body jsonb) returns bigint language sql as
       $$ insert into net.calls values (url, body); select 1::bigint $$;
+    create schema storage; -- stands in for Supabase Storage
+    create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+    create table storage.objects (bucket_id text, name text, metadata jsonb, created_at timestamptz default now());
+    alter table storage.objects enable row level security;
+    grant usage on schema storage to authenticated, service_role;
+    grant select on storage.objects to authenticated;
+    grant all on storage.objects to service_role;
     create schema auth;
     create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
     create function auth.uid() returns uuid language sql stable as
@@ -48,7 +55,7 @@ before(async () => {
       $$ select jsonb_build_object('session_id', auth.uid()) $$;
     grant usage on schema auth to anon, authenticated, service_role;
     grant usage on schema public to anon, authenticated, service_role;`);
-  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000007_phone_notifications.sql", "20261229000008_votes.sql", "20261229000013_hide_blocked_requests.sql", "20261229000014_devices_follow_sessions.sql", "20261229000015_vote_limit.sql"]) {
+  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000007_phone_notifications.sql", "20261229000008_votes.sql", "20261229000009_photos.sql", "20261229000013_hide_blocked_requests.sql", "20261229000014_devices_follow_sessions.sql", "20261229000015_vote_limit.sql"]) {
     await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
   }
   for (const [u, name] of [[ana, "Ana"], [ben, "Ben"], [eve, "Eve"], [out, "Out"]]) {
@@ -854,4 +861,105 @@ test("likes from before the change become upvotes", async () => {
   await load(files[7]);
   assert.equal((await old.query<Row>("select score from posts")).rows[0].score, 2);
   assert.equal((await old.query("select 1 from notifications")).rows.length, 0);
+});
+
+test("photos follow their item and never say who uploaded them", async () => {
+  const people = [31, 32, 33].map((n) => `00000000-0000-4000-8000-0000000000${n}`);
+  const [kim, lee, far] = people;
+  for (const [i, u] of people.entries()) {
+    await db.query("insert into auth.users values ($1, $2)", [u, { display_name: `Photo ${i}`, preferred_language: "en" }]);
+  }
+  await db.query("update profiles set campus_id = (select id from campuses where code='OTHER') where id = $1", [far]);
+  const upload = async (user: string) => {
+    const id = (await server("select claim_photo_upload($1, 800, 600) id", [user]))[0].id as string;
+    await server("insert into storage.objects (bucket_id, name, metadata) values ('photos', $1, '{\"size\": 1000}')", [`${id}.jpg`]);
+    return id;
+  };
+  const opens = async (user: string | null, id: string, role = "authenticated") =>
+    (await as(user, "select 1 from storage.objects where name = $1", [`${id}.jpg`], role)).length === 1;
+
+  // Unused photos can be opened by nobody, not even the uploader.
+  const [p1, p2, c1, t1, a1, spare] = [await upload(kim), await upload(kim), await upload(lee), await upload(kim), await upload(lee), await upload(kim)];
+  assert.equal(await opens(kim, p1), false);
+
+  const p = (await as(kim, "select create_post('with photos', $1) id", [[p2, p1]]))[0].id;
+  const c = (await as(lee, "select add_comment($1, 'c', null, $2) id", [p, [c1]]))[0].id;
+  const t = (await as(kim, "select create_anonymous_thread('secret', $1) id", [[t1]]))[0].id;
+  const a = (await as(lee, "select add_anonymous_comment($1, 'a', null, $2) id", [t, [a1]]))[0].id;
+  const seen = async (u: string, view: string, id: string) => (await as(u, `select * from ${view} where id = $1`, [id]))[0];
+  assert.deepEqual((await seen(lee, "post_feed", p)).photos.map((x: Row) => x.id), [p2, p1], "in the chosen order");
+  for (const [view, item, photo] of [["comment_feed", c, c1], ["anonymous_feed", t, t1], ["anonymous_comment_feed", a, a1]]) {
+    assert.deepEqual((await seen(kim, view, item)).photos, [{ id: photo, width: 800, height: 600 }], view);
+  }
+  for (const photo of [p1, p2, c1, t1, a1]) {
+    assert.ok(await opens(kim, photo) && await opens(lee, photo));
+    assert.equal(await opens(far, photo), false, "another campus");
+    await assert.doesNotReject(async () => assert.equal(await opens(null, photo), false));
+  }
+
+  // Nothing readable links a photo to a person.
+  const row = JSON.stringify([await seen(lee, "anonymous_feed", t), await seen(lee, "anonymous_comment_feed", a),
+    await as(lee, "select * from photos")]);
+  for (const secret of [kim, "Photo 0"]) assert.ok(!row.includes(secret));
+  await denied(as(kim, "select * from private.photo_uploads"));
+
+  // Only your own, once, recent, at most four, and never written directly.
+  const theirs = await upload(lee);
+  for (const list of [[theirs], [p1], [spare, spare], [id(9)]]) {
+    await denied(as(kim, "select create_post('no', $1)", [list]), "P0410");
+  }
+  await denied(as(kim, "select create_post('no', $1)", [[spare, p1, p2, t1, c1]]), "22023");
+  assert.equal((await as(kim, "select 1 from posts where body = 'no'")).length, 0, "a refused photo leaves no post");
+  await db.query("update private.photo_uploads set created_at = now() - interval '51 minutes' where id = $1", [theirs]);
+  await denied(as(lee, "select create_post('late', $1)", [[theirs]]), "P0410");
+  await denied(as(kim, "insert into photos (id, content_type, content_id, position, width, height) values ($1, 'post', $2, 3, 1, 1)", [spare, p]));
+  await denied(as(kim, "select private.attach_photos('post', $1, $2)", [p, [spare]]));
+  await denied(as(kim, "select claim_photo_upload($1, 1, 1)", [kim]));
+  await denied(as(kim, "select leftover_photos()"));
+
+  // The new ways to write keep the old rules.
+  await denied(as(far, "select add_comment($1, 'hi')", [p]));
+  await denied(as(null, "select create_post('hi')"));
+  await denied(as(null, "select create_post('hi')", [], "anon"));
+  await denied(as(kim, "select create_post('  ')"), "23514");
+
+  // Blocking hides photos with the post, but not in anonymous discussions.
+  await as(kim, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [kim, lee]);
+  assert.equal(await opens(lee, p1), false);
+  assert.equal(await opens(lee, t1), true);
+  await denied(as(lee, "select add_comment($1, 'hi')", [p]));
+  await as(kim, "delete from blocks");
+
+  // Clean-up: unused and deleted ones, but nothing new and nothing in use.
+  const leftovers = async () => (await server("select leftover_photos() n")).map((r) => r.n).sort();
+  assert.deepEqual(await leftovers(), []);
+  await server("update storage.objects set created_at = now() - interval '2 hours'");
+  assert.deepEqual(await leftovers(), [`${spare}.jpg`, `${theirs}.jpg`].sort());
+  await db.exec("begin; delete from net.calls; update private.push_config set function_url = 'https://x.test/functions/v1/push'");
+  await db.exec("select private.sweep_photos()");
+  assert.deepEqual((await db.query<Row>("select url from net.calls")).rows, [{ url: "https://x.test/functions/v1/photos?sweep=1" }]);
+  await db.exec("rollback");
+  await as(kim, "delete from posts where id = $1", [p]);
+  assert.equal(await opens(kim, p1), false, "deleted with its post, at once");
+  assert.deepEqual(await leftovers(), [spare, theirs, p1, p2, c1].map((x) => `${x}.jpg`).sort());
+
+  // A deleted account's anonymous photos stay with the discussion, linked to nobody.
+  await db.query("delete from auth.users where id = $1", [lee]);
+  assert.equal(await opens(kim, a1), true);
+  assert.equal((await db.query("select 1 from private.photo_uploads where user_id = $1", [lee])).rows.length, 0);
+});
+
+test("photo limits: per student and for the whole app", async () => {
+  const max = "00000000-0000-4000-8000-000000000034";
+  await db.query("insert into auth.users values ($1, $2)", [max, { display_name: "Max", preferred_language: "en" }]);
+  const claim = () => server("select claim_photo_upload($1, 1, 1)", [max]);
+  await db.query("insert into private.photo_uploads (user_id, width, height) select $1, 1, 1 from generate_series(1, 39)", [max]);
+  await claim();
+  await denied(claim(), "P0429");
+  await db.query("delete from private.photo_uploads where user_id = $1", [max]);
+  await server("insert into storage.objects (bucket_id, name, metadata) values ('photos', 'big', '{\"size\": 800000001}')");
+  await denied(claim(), "P0507");
+  await server("delete from storage.objects where name = 'big'");
+  await db.query("update profiles set suspended_at = now() where id = $1", [max]);
+  await denied(claim());
 });

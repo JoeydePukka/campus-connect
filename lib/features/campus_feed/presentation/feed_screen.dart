@@ -37,8 +37,11 @@ class FeedScreen extends ConsumerWidget {
                     hint: l.composerHint,
                     sendLabel: l.publish,
                     maxLength: 2000,
-                    onSend: (text) async {
-                      await ref.read(feedRepositoryProvider).createPost(text);
+                    photos: ComposerPhotos.named,
+                    onSend: (text, photos) async {
+                      await ref
+                          .read(feedRepositoryProvider)
+                          .createPost(text, photos: photos);
                       ref.invalidate(postsProvider);
                     },
                   );

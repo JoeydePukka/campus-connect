@@ -174,5 +174,16 @@
   "errorPushUnavailable": "No se pudieron activar las notificaciones. Puede que el servicio de notificaciones del navegador esté bloqueado en esta red. En China continental, Chrome suele necesitar una VPN; Firefox puede funcionar sin ella.",
   "copyText": "Copiar texto",
   "textCopied": "Texto copiado.",
-  "errorGone": "Esto ya no está disponible."
+  "errorGone": "Esto ya no está disponible.",
+  "addPhotos": "Añadir fotos (hasta {count})",
+  "choosePhotos": "Elegir fotos",
+  "takePhoto": "Hacer una foto",
+  "removePhoto": "Quitar foto",
+  "photoUploading": "Subiendo foto",
+  "photoNumber": "Foto {number} de {total}",
+  "photoNotice": "Se eliminan la ubicación y los datos de la cámara de las fotos.",
+  "photoNoticeAnonymous": "Se eliminan la ubicación y los datos de la cámara, pero lo que muestra la foto aún puede revelar quién eres.",
+  "errorPhotoUnreadable": "No se pudo abrir una foto. Prueba con JPEG o PNG.",
+  "errorPhotoFull": "No hay espacio para más fotos por ahora. Aún puedes publicar texto.",
+  "errorPhotoGone": "Una foto ya no está disponible. Quítala y añádela de nuevo."
 }

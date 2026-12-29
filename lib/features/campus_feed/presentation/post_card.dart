@@ -8,6 +8,7 @@ import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/discussion.dart';
 import '../../../shared/widgets/hold_menu.dart';
 import '../../friends/presentation/person_sheet.dart';
+import '../../photos/presentation/photo_grid.dart';
 import '../../safety/presentation/safety_menu.dart';
 import '../../translation/presentation/translatable_text.dart';
 import '../../voting/presentation/vote_bar.dart';
@@ -76,6 +77,7 @@ class PostCard extends ConsumerWidget {
                   selectable: !HoldMenu.replacesSelection,
                 ),
               ),
+              PhotoGrid(post.photos),
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [

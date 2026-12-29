@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../features/photos/domain/photos.dart';
+import '../../features/photos/presentation/photo_grid.dart';
 import '../../features/translation/presentation/translatable_text.dart';
 import '../../features/voting/domain/votes.dart';
 import '../../features/voting/presentation/vote_bar.dart';
@@ -20,6 +22,7 @@ class DiscussionEntry {
     required this.menu,
     required this.votes,
     required this.onVoted,
+    this.photos = const [],
     this.parentId,
     this.badge,
     this.onNameTap,
@@ -35,6 +38,7 @@ class DiscussionEntry {
   final Widget menu;
   final Votes votes;
   final VoidCallback onVoted;
+  final List<Photo> photos;
 }
 
 /// Parents followed by their replies. Deeper replies stay at one indent so
@@ -76,6 +80,7 @@ class DiscussionView extends StatefulWidget {
     required this.author,
     required this.entries,
     required this.onSend,
+    this.photos = ComposerPhotos.named,
     this.startWithReply = false,
   });
 
@@ -88,7 +93,13 @@ class DiscussionView extends StatefulWidget {
   /// Opens ready to answer the opening item.
   final bool startWithReply;
   final List<DiscussionEntry> entries;
-  final Future<void> Function(String text, String? parentId) onSend;
+  final ComposerPhotos photos;
+  final Future<void> Function(
+    String text,
+    String? parentId,
+    List<String> photos,
+  )
+  onSend;
 
   @override
   State<DiscussionView> createState() => _DiscussionViewState();
@@ -166,8 +177,9 @@ class _DiscussionViewState extends State<DiscussionView> {
               sendLabel: l.send,
               replyingTo: _replyTo?.name,
               onCancelReply: () => setState(() => _replyTo = null),
-              onSend: (text) async {
-                await widget.onSend(text, _replyTo?.id);
+              photos: widget.photos,
+              onSend: (text, photos) async {
+                await widget.onSend(text, _replyTo?.id, photos);
                 if (mounted) setState(() => _replyTo = null);
               },
             ),
@@ -247,6 +259,7 @@ class _EntryCard extends StatelessWidget {
                   selectable: !HoldMenu.replacesSelection,
                 ),
               ),
+              PhotoGrid(entry.photos),
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [

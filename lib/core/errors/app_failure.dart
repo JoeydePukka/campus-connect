@@ -12,6 +12,9 @@ enum FailureCode {
   samePassword,
   linkExpired,
   pushUnavailable,
+  photoUnreadable,
+  photoFull,
+  photoGone,
   unknown,
 }
 
@@ -39,6 +42,9 @@ class AppFailure implements Exception {
     FailureCode.samePassword => l.samePassword,
     FailureCode.linkExpired => l.linkExpired,
     FailureCode.pushUnavailable => l.errorPushUnavailable,
+    FailureCode.photoUnreadable => l.errorPhotoUnreadable,
+    FailureCode.photoFull => l.errorPhotoFull,
+    FailureCode.photoGone => l.errorPhotoGone,
     FailureCode.unknown => l.errorUnknown,
   };
 
