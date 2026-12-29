@@ -50,7 +50,7 @@ Future<Backend> connectSupabase({
     messaging: _SupabaseMessaging(client),
     friends: _SupabaseFriends(client),
     notifications: _SupabaseNotifications(client),
-    live: _SupabaseLive(client),
+    live: SupabaseLive(client),
     push: _SupabasePush(client),
     profiles: _SupabaseProfiles(client),
     safety: _SupabaseSafety(client),
@@ -628,8 +628,9 @@ class _SupabasePush implements PushRepository {
   );
 }
 
-class _SupabaseLive implements LiveUpdates {
-  _SupabaseLive(this._db);
+/// Public only so that a test can see what it asks the server for.
+class SupabaseLive implements LiveUpdates {
+  SupabaseLive(this._db);
   final SupabaseClient _db;
 
   static const _tables = {
@@ -638,6 +639,13 @@ class _SupabaseLive implements LiveUpdates {
     'anonymous_threads': LiveArea.anonymous,
     'anonymous_comments': LiveArea.anonymous,
   };
+
+  /// Not deletions: Supabase announces those without checking access rules.
+  /// A deleted item goes away on the next refresh.
+  static const _events = [
+    PostgresChangeEvent.insert,
+    PostgresChangeEvent.update,
+  ];
 
   @override
   Stream<LiveArea> watchChanges() {
@@ -648,12 +656,14 @@ class _SupabaseLive implements LiveUpdates {
         var connected = false;
         var c = _db.channel('live-updates');
         for (final MapEntry(key: table, value: area) in _tables.entries) {
-          c = c.onPostgresChanges(
-            event: PostgresChangeEvent.all,
-            schema: 'public',
-            table: table,
-            callback: (_) => changes.add(area),
-          );
+          for (final event in _events) {
+            c = c.onPostgresChanges(
+              event: event,
+              schema: 'public',
+              table: table,
+              callback: (_) => changes.add(area),
+            );
+          }
         }
         channel = c.subscribe((status, _) {
           if (status != RealtimeSubscribeStatus.subscribed) return;

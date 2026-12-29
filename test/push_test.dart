@@ -1,10 +1,13 @@
 import 'package:campus_connect/backend/backend_providers.dart';
 import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
+import 'package:campus_connect/features/authentication/presentation/auth_screen.dart';
+import 'package:campus_connect/features/authentication/presentation/new_password_screen.dart';
 import 'package:campus_connect/features/push/domain/push.dart';
 import 'package:campus_connect/features/push/presentation/push_card.dart';
 import 'package:campus_connect/features/push/presentation/push_controller.dart';
 import 'package:campus_connect/l10n/generated/app_localizations.dart';
+import 'package:campus_connect/shared/models/person.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -138,6 +141,58 @@ void main() {
     expect(phone.current, PushStatus.off);
     expect(backend.pushDevices, isEmpty);
   });
+
+  group('in the whole app, notifications stop when', () {
+    testWidgets('signing out on the new-password page', (tester) async {
+      final phone = _Phone(current: PushStatus.on);
+      final backend = await pumpCampusConnect(tester, pushDevice: phone);
+      expect(backend.pushDevices, {'here'});
+      backend.openResetLink();
+      await tester.pumpAndSettle();
+      expect(find.byType(NewPasswordScreen), findsOneWidget);
+      await tester.ensureVisible(find.text(l.signOut));
+      await tester.tap(find.text(l.signOut));
+      await tester.pumpAndSettle();
+      expect(find.byType(AuthScreen), findsOneWidget);
+      expect(phone.current, PushStatus.off);
+      expect(backend.pushDevices, isEmpty);
+    });
+
+    testWidgets('the session ends without anyone signing out', (tester) async {
+      final phone = _Phone(current: PushStatus.on);
+      final backend = await pumpCampusConnect(tester, pushDevice: phone);
+      await backend.asBackend().auth.signOut();
+      await tester.pumpAndSettle();
+      expect(find.byType(AuthScreen), findsOneWidget);
+      expect(phone.current, PushStatus.off);
+    });
+
+    testWidgets('the app opens after the session has ended', (tester) async {
+      final phone = _Phone(current: PushStatus.on);
+      await pumpCampusConnect(tester, user: null, pushDevice: phone);
+      expect(phone.current, PushStatus.off);
+    });
+  });
+
+  for (final session in [
+    const Stream<SessionUser?>.empty(),
+    Stream<SessionUser?>.error('offline'),
+  ]) {
+    test('an unknown session is not a sign-out', () async {
+      final phone = _Phone(current: PushStatus.on);
+      final container = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          sessionProvider.overrideWith((_) => session),
+          pushDeviceProvider.overrideWithValue(phone),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(pushProvider, (_, _) {});
+      await pumpEventQueue();
+      expect(phone.current, PushStatus.on);
+    });
+  }
 
   testWidgets('the invitation shows only when there is something to do', (
     tester,
