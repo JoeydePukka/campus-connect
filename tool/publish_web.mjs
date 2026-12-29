@@ -23,9 +23,17 @@ function run(command, args, options = {}) {
 }
 const git = (folder, ...args) => run("git", args, { cwd: folder });
 
+// Where a push would go, too: it can be set apart from where the files came from.
+const isCampusConnect = (folder) => [[], ["--push"]].every((kind) =>
+  git(folder, "remote", "get-url", "--all", ...kind, "origin").split(/\r?\n/).every((url) =>
+    /^(https:\/\/([^/@]+@)?github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)JoeydePukka\/campus-connect(\.git)?\/?$/i.test(url)));
+
 // Everything in the folder is replaced, so be sure it is the right one.
 if (!site || !existsSync(join(site, ".git")) || git(site, "branch", "--show-current") !== "gh-pages") {
   throw new Error("give the folder of a gh-pages checkout");
+}
+for (const folder of [site, project]) {
+  if (!isCampusConnect(folder)) throw new Error(`${folder} is not a checkout of the Campus Connect repository`);
 }
 git(site, "var", "GIT_AUTHOR_IDENT"); // Fails now, not after the build, if no author is set.
 if (git(site, "status", "--porcelain")) throw new Error("the gh-pages checkout has uncommitted changes");
