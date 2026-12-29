@@ -8,6 +8,7 @@ import '../../features/authentication/domain/auth_repository.dart';
 import '../../features/campus_feed/domain/feed_repository.dart';
 import '../../features/friends/domain/friends_repository.dart';
 import '../../features/messaging/domain/messaging_repository.dart';
+import '../../features/notifications/domain/notifications_repository.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/safety/domain/safety_repository.dart';
 import '../../features/translation/domain/translation_provider.dart';
@@ -46,6 +47,7 @@ class FixtureBackend
     anonymous: _FixtureAnonymous(this),
     messaging: this,
     friends: _FixtureFriends(this),
+    notifications: _FixtureNotifications(this),
     profiles: this,
     safety: this,
     translation: this,
@@ -73,6 +75,8 @@ class FixtureBackend
   final _messages = <String, List<ChatMessage>>{};
   final _blocked = <String>{};
   final _friendRecords = <_FriendRecord>[];
+  final _notifications = <AppNotification>[];
+  final _notificationChanges = StreamController<void>.broadcast();
   UserContent? _biography;
   int _nextId = 0;
 
@@ -191,6 +195,32 @@ class FixtureBackend
         sentByMe: true,
         accepted: true,
         createdAt: now.subtract(const Duration(days: 2)),
+      ),
+    ]);
+
+    _notifications.addAll([
+      AppNotification(
+        id: 'dev-n0',
+        kind: NotificationKind.message,
+        actor: _joao,
+        createdAt: now.subtract(const Duration(minutes: 12)),
+        read: false,
+        conversationId: 'dev-chat-1',
+      ),
+      AppNotification(
+        id: 'dev-n1',
+        kind: NotificationKind.friendRequest,
+        actor: _amina,
+        createdAt: now.subtract(const Duration(hours: 3)),
+        read: false,
+      ),
+      AppNotification(
+        id: 'dev-n2',
+        kind: NotificationKind.reply,
+        actor: _lin,
+        createdAt: now.subtract(const Duration(days: 1)),
+        read: true,
+        postId: first,
       ),
     ]);
   }
@@ -555,6 +585,39 @@ class _FixtureFriends implements FriendsRepository {
       throw const AppFailure(FailureCode.permission);
     }
     _store._friendRecords.remove(r);
+  }
+}
+
+class _FixtureNotifications implements NotificationsRepository {
+  _FixtureNotifications(this._store);
+  final FixtureBackend _store;
+
+  @override
+  Stream<List<AppNotification>> watchNotifications() async* {
+    List<AppNotification> current() => [
+      for (final n in _store._notifications)
+        if (!_store._blocked.contains(n.actor.id)) n,
+    ];
+    yield current();
+    yield* _store._notificationChanges.stream.map((_) => current());
+  }
+
+  @override
+  Future<void> markAllRead() async {
+    await _store._wait();
+    final items = _store._notifications;
+    for (final (i, n) in items.indexed) {
+      items[i] = AppNotification(
+        id: n.id,
+        kind: n.kind,
+        actor: n.actor,
+        createdAt: n.createdAt,
+        read: true,
+        postId: n.postId,
+        conversationId: n.conversationId,
+      );
+    }
+    _store._notificationChanges.add(null);
   }
 }
 

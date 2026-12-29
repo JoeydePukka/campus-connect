@@ -73,14 +73,15 @@ If the Android build stops with "did not install NDK", install it once from Andr
 | Area | With development data | With Supabase |
 |---|---|---|
 | Six-language interface, Arabic right-to-left | Working | Same code |
-| Sign-up, sign-in, language saved to account | Simulated | Written, not run against a live project |
-| Feed, comments, replies, likes | Working | Written, not run live |
-| Anonymous discussions, per-thread aliases | Working | Database rules tested, app link not run live |
-| Conversation requests and messages | Working | Written, not run live |
+| Sign-up, sign-in, language saved to account | Simulated | Sign-up, email confirmation and sign-in used live by the owner; language saving not checked |
+| Feed, comments, replies, likes | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
+| Anonymous discussions, per-thread aliases | Working | Database rules checked live; starting a discussion used in the app, comments not yet |
+| Conversation requests and messages | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | On-demand translation | Prepared sentences only | Server logic tested with a stand-in engine, not run live |
 | Report and block | Simulated | Database rules tested, app link not run live |
-| Friend requests (send from a post, accept, decline, cancel, friends list) | Working | Database rules written with tests on embedded Postgres (run by the checks job, not by the developer agent); app link not run live |
-| Notifications, moderation tools, password reset, account deletion screen | Not built | Not built |
+| Friend requests (send from a post, accept, decline, cancel, friends list) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
+| Notifications (comments, replies, likes, friends, chats; never anonymous discussions) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
+| Moderation tools, password reset, account deletion screen | Not built | Not built |
 
 ## Documents
 

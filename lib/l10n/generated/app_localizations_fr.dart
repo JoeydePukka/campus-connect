@@ -232,6 +232,42 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cancelRequest => 'Annuler la demande';
 
   @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsEmpty => 'Rien de nouveau pour l’instant.';
+
+  @override
+  String notifyComment(String name) {
+    return '$name a commenté votre publication.';
+  }
+
+  @override
+  String notifyReply(String name) {
+    return '$name a répondu à votre commentaire.';
+  }
+
+  @override
+  String notifyLike(String name) {
+    return '$name a aimé votre publication.';
+  }
+
+  @override
+  String notifyFriendAccepted(String name) {
+    return '$name a accepté votre demande d’ami.';
+  }
+
+  @override
+  String notifyChatAccepted(String name) {
+    return '$name a accepté votre demande de discussion.';
+  }
+
+  @override
+  String notifyMessage(String name) {
+    return '$name vous a envoyé un message.';
+  }
+
+  @override
   String get profileTitle => 'Profil';
 
   @override

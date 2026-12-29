@@ -33,7 +33,7 @@ before(async () => {
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated, service_role;
     grant usage on schema public to anon, authenticated, service_role;`);
-  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql"]) {
+  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql"]) {
     await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
   }
   for (const [u, name] of [[ana, "Ana"], [ben, "Ben"], [eve, "Eve"], [out, "Out"]]) {
@@ -249,6 +249,71 @@ test("friend requests: lifecycle, direction, campus and no direct writes", async
   assert.equal((await rows(ana)).filter((r) => r.id === first).length, 1);
 
   assert.equal((await server("select * from friend_requests")).length, 3);
+});
+
+test("notifications: right person, own only, no forging, nothing anonymous", async () => {
+  await server("delete from notifications");
+  await server("delete from friend_requests");
+  await server("delete from conversations");
+  const kinds = async (u: string) => (await as(u, "select kind from notifications order by created_at, kind")).map((r) => r.kind);
+  const unread = async (u: string) => (await as(u, "select 1 from notifications where read_at is null")).length;
+
+  // Comments and replies. Nobody is notified about themselves, or twice for one reply.
+  const p = await post(ana, "notify me");
+  const comment = async (u: string, parent: string | null) => (await as(u,
+    "insert into post_comments (post_id, parent_id, body) values ($1, $2, 'c') returning id", [p, parent]))[0].id as string;
+  await comment(ana, null);
+  assert.deepEqual(await kinds(ana), []);
+  const c = await comment(ben, null);
+  await comment(eve, c);
+  assert.deepEqual(await kinds(ana), ["comment", "comment"]);
+  assert.deepEqual(await kinds(ben), ["reply"]);
+  assert.equal((await as(ana, "select actor_id a from notifications limit 1"))[0].a, ben);
+
+  // Taking a like back, or deleting a comment, takes its notification back.
+  await as(ben, "insert into post_likes (post_id) values ($1)", [p]);
+  assert.equal((await kinds(ana)).filter((k) => k === "like").length, 1);
+  await as(ben, "delete from post_likes where post_id = $1", [p]);
+  await as(ben, "delete from post_comments where id = $1", [c]);
+  assert.deepEqual(await kinds(ana), []);
+
+  // Friends.
+  const f = (await as(ana, "select send_friend_request($1) id", [ben]))[0].id;
+  assert.deepEqual(await kinds(ben), ["friend_request"]);
+  await as(ben, "select accept_friend_request($1)", [f]);
+  assert.deepEqual(await kinds(ana), ["friend_accepted"]);
+
+  // Chat: many messages are one notification, which becomes unread again.
+  const chat = (await as(ana, "select request_conversation($1) id", [ben]))[0].id;
+  await as(ben, "select accept_conversation($1)", [chat]);
+  const say = (u: string) => as(u, "insert into messages (conversation_id, body) values ($1, 'hey')", [chat]);
+  await say(ana); await say(ana);
+  assert.deepEqual((await kinds(ben)).sort(), ["chat_request", "friend_request", "message"]);
+  assert.deepEqual((await kinds(ana)).sort(), ["chat_accepted", "friend_accepted"]);
+  await as(ben, "select mark_notifications_read()");
+  assert.equal(await unread(ben), 0);
+  assert.equal(await unread(ana), 2, "only the caller's own are marked");
+  await say(ana);
+  assert.equal(await unread(ben), 1);
+
+  // Clients cannot write, forge or call the internals, and signed-out visitors see nothing.
+  await denied(as(eve, "insert into notifications (user_id, actor_id, kind) values ($1, $2, 'like')", [ana, ben]));
+  await denied(as(ben, "update notifications set read_at = null"));
+  await denied(as(ben, "delete from notifications"));
+  await denied(as(eve, "select private.notify($1, 'like')", [ana]));
+  await denied(as(null, "select * from notifications", [], "anon"));
+  await denied(as(null, "select mark_notifications_read()", [], "anon"));
+
+  // Blocking hides old notifications and stops new ones.
+  await as(ben, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [ben, ana]);
+  assert.deepEqual(await kinds(ben), []);
+  await as(ben, "delete from blocks where blocker_id = $1", [ben]);
+
+  // Anonymous discussions leave no trace.
+  const before = (await server("select * from notifications")).length;
+  const t = (await as(ana, "select create_anonymous_thread('quiet') id"))[0].id;
+  await as(ben, "select add_anonymous_comment($1, 'me')", [t]);
+  assert.equal((await server("select * from notifications")).length, before);
 });
 
 test("spam limit, suspension without naming, and account deletion", async () => {

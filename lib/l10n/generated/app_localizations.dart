@@ -487,6 +487,54 @@ abstract class AppLocalizations {
   /// **'Cancel request'**
   String get cancelRequest;
 
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new yet.'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notifyComment.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} commented on your post.'**
+  String notifyComment(String name);
+
+  /// No description provided for @notifyReply.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} replied to your comment.'**
+  String notifyReply(String name);
+
+  /// No description provided for @notifyLike.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} liked your post.'**
+  String notifyLike(String name);
+
+  /// No description provided for @notifyFriendAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} accepted your friend request.'**
+  String notifyFriendAccepted(String name);
+
+  /// No description provided for @notifyChatAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} accepted your chat request.'**
+  String notifyChatAccepted(String name);
+
+  /// No description provided for @notifyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} sent you a message.'**
+  String notifyMessage(String name);
+
   /// No description provided for @profileTitle.
   ///
   /// In en, this message translates to:

@@ -6,6 +6,7 @@ import '../features/authentication/domain/auth_repository.dart';
 import '../features/campus_feed/domain/feed_repository.dart';
 import '../features/friends/domain/friends_repository.dart';
 import '../features/messaging/domain/messaging_repository.dart';
+import '../features/notifications/domain/notifications_repository.dart';
 import '../features/profile/domain/profile_repository.dart';
 import '../features/safety/domain/safety_repository.dart';
 import '../features/translation/domain/translation_provider.dart';
@@ -20,6 +21,7 @@ class Backend {
     required this.anonymous,
     required this.messaging,
     required this.friends,
+    required this.notifications,
     required this.profiles,
     required this.safety,
     required this.translation,
@@ -30,6 +32,7 @@ class Backend {
   final AnonymousRepository anonymous;
   final MessagingRepository messaging;
   final FriendsRepository friends;
+  final NotificationsRepository notifications;
   final ProfileRepository profiles;
   final SafetyRepository safety;
   final TranslationProvider translation;

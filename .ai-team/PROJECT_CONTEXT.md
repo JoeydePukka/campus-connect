@@ -8,7 +8,7 @@ A summary for the agents. The linked documents are authoritative.
 
 - **Built, working on development data:** six-language interface with Arabic right-to-left, sign-in screens, feed, comments, anonymous discussions, conversation requests and messages, on-demand translation, report and block.
 - **Tested locally:** database access rules, alias assignment, translation server logic.
-- **Never run live:** no Supabase project exists, and no real translation engine has been run.
+- **Live since 29 December 2026:** a free Supabase project in Singapore holds the schema. The app is not deployed anywhere yet, and no real translation engine has been run.
 - **Not built:** friend requests, notifications, moderation tools, password reset, account deletion screen.
 - **Platforms:** see the status table in the [README](../README.md). iOS has never been built.
 

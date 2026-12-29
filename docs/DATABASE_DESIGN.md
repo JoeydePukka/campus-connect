@@ -1,6 +1,8 @@
 # Database design
 
-PostgreSQL. The source of truth is the files in `supabase/migrations/` (`20261229000001_mvp.sql`, then `20261229000002_friend_requests.sql`); `supabase/tests` runs them on embedded Postgres. Neither has been applied to a live Supabase project.
+PostgreSQL. The source of truth is the files in `supabase/migrations/` (`20261229000001_mvp.sql`, then `20261229000002_friend_requests.sql` and `20261229000003_notifications.sql`); `supabase/tests` runs them on embedded Postgres. The files describe the schema; they do not show what a given server has.
+
+**Live project.** All three were applied to the free Supabase project in Singapore on 29 December 2026, through Supabase's management tools rather than the command line. Its history therefore records them under other version numbers: `20261229140451` (mvp), `20261229141228` (friend_requests) and `20261229142255` (notifications). Before using `supabase db push` on that project, align the history with `supabase migration repair`; otherwise it would try to apply the same files again.
 
 ```mermaid
 erDiagram
@@ -44,8 +46,9 @@ erDiagram
 - **Versions.** Changing `body` raises `version`, clears `lang` and drops cached translations, by trigger.
 - **Conversations** are one-to-one, with one row per pair. Group chat would need a members table.
 - **Friend requests** are one row per pair (a unique index on the ordered pair), `pending` or `accepted`. Four functions change them: `send_friend_request`, `accept_friend_request`, `decline_friend_request`, `cancel_friend_request`. Clients have no write grant on the table. Sending is refused for yourself, another campus, a suspended account or a blocked student in either direction. Repeating a send returns the existing request; if the other student already asked, the request is accepted instead. Accepting twice is harmless. Declining and cancelling delete the row (pending only), so the pair can ask again; repeating one is refused as "not allowed". Accepting is refused while blocked. Blocks hide the row from both students but do not delete it. Sending is rate limited to 10 per minute. Unfriending is not supported yet.
+- **Notifications** are written only by triggers, with the caller as the actor, and read only by their owner. Withdrawing the cause (a like, comment, request) removes the notification, a block hides it, and one chat has at most one message notification. **Anonymous discussions never create one**: it would store who belongs to which discussion outside the private schema.
 - **Column permissions** stop clients from setting authors, versions, dates or languages.
 
 ## Later
 
-Unfriending, notifications, announcements, events, media, marketplace, orders, moderator roles. Each new kind of text needs a value in `content_type`, the version trigger, and a line in `translation_source` and `store_translation`.
+Unfriending, announcements, events, media, marketplace, orders, moderator roles. Each new kind of text needs a value in `content_type`, the version trigger, and a line in `translation_source` and `store_translation`.
