@@ -152,6 +152,11 @@ export const CHECKS = [
   { name: 'Backend packages', command: 'npm ci', folder: 'supabase/tests' },
   { name: 'Backend tests', command: 'npm test', folder: 'supabase/tests' },
 ];
+/** Seen after Claude's first run: empty files in the project root that Claude had not written. */
+const LEFTOVERS = ['.gitmodules', '.npmrc', '.yarnrc', '.yarnrc.yml', 'bunfig.toml', 'package-lock.json', 'package.json', 'pnpm-lock.yaml', 'yarn.lock'];
+/** A leftover is a new, empty, ordinary file with one of these names. Anything else is judged by checkChange. */
+export const isLeftover = ({ path, tracked, regular, size }) => LEFTOVERS.includes(path) && !tracked && regular && size === 0;
+
 export const GENERATED = ['lib/l10n/generated', 'pubspec.lock'];
 export const isGenerated = (path) => path === 'pubspec.lock' || /^lib\/l10n\/generated\/[\w-]+\.dart$/.test(path);
 

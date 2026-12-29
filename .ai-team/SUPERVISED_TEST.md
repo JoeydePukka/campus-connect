@@ -1,6 +1,6 @@
 # Supervised test
 
-**Not run yet.** The token is stored, but nothing has used it. Until every step has passed, the automation is unproven. Switch it on only for this test, as the steps say. **Passing it is required before the automation is used for any other task** (AD-27).
+**Not passed yet.** The first run failed safely; see [Result](#result). Until every step has passed, the automation is unproven. Switch it on only for this test, as the steps say. **Passing it is required before the automation is used for any other task** (AD-27).
 
 **It can only run after the automation is merged.** GitHub offers these workflows, and the environment holding the token, only from `main`. Allowing another branch would weaken the token's protection. Merging starts nothing: the automation stays off until step 2.
 
@@ -45,4 +45,4 @@ Anything differs from "Expect", another file changes, or the token appears anywh
 
 | Date | Run | Outcome | Checked by |
 |---|---|---|---|
-| | | Not run | |
+| 29 December 2026 | [Run 1](https://github.com/JoeydePukka/campus-connect/actions/runs/52529298381) | **Failed, nothing published.** Sign-in, owner's approval and Claude's work succeeded, and the token was not in the logs. Nine empty leftover files broke a backend test and were refused by the publishing rules. Fix: `tidy` | Claude, in a session with the owner |
