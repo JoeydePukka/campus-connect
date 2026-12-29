@@ -197,6 +197,41 @@ class AppLocalizationsEs extends AppLocalizations {
   String get messageAuthor => 'Enviar mensaje';
 
   @override
+  String get friendsTitle => 'Amigos';
+
+  @override
+  String get friendsIncoming => 'Solicitudes recibidas';
+
+  @override
+  String get friendsOutgoing => 'Solicitudes enviadas';
+
+  @override
+  String get friendsAccepted => 'Mis amigos';
+
+  @override
+  String get friendsEmpty =>
+      'Aún no tienes amigos ni solicitudes. Usa el menú de una publicación para enviar una solicitud.';
+
+  @override
+  String get addFriend => 'Añadir como amigo';
+
+  @override
+  String friendRequestSent(String name) {
+    return 'Solicitud de amistad enviada a $name.';
+  }
+
+  @override
+  String friendRequestFrom(String name) {
+    return '$name quiere ser tu amigo.';
+  }
+
+  @override
+  String get decline => 'Rechazar';
+
+  @override
+  String get cancelRequest => 'Cancelar solicitud';
+
+  @override
   String get profileTitle => 'Perfil';
 
   @override

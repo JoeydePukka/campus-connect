@@ -7,6 +7,7 @@ import '../../features/anonymous/presentation/anonymous_screens.dart';
 import '../../features/authentication/presentation/auth_screen.dart';
 import '../../features/campus_feed/presentation/feed_screen.dart';
 import '../../features/campus_feed/presentation/post_screen.dart';
+import '../../features/friends/presentation/friends_screen.dart';
 import '../../features/home/presentation/app_shell.dart';
 import '../../features/messaging/presentation/messages_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
@@ -121,6 +122,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/profile',
                 builder: (_, _) => const ProfileScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'friends',
+                    builder: (_, _) => const FriendsScreen(),
+                  ),
                   GoRoute(
                     path: 'settings',
                     builder: (_, _) => const SettingsScreen(),

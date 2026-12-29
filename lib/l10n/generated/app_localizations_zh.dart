@@ -190,6 +190,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get messageAuthor => '发消息';
 
   @override
+  String get friendsTitle => '好友';
+
+  @override
+  String get friendsIncoming => '收到的请求';
+
+  @override
+  String get friendsOutgoing => '已发送的请求';
+
+  @override
+  String get friendsAccepted => '我的好友';
+
+  @override
+  String get friendsEmpty => '还没有好友或请求。可通过帖子菜单发送好友请求。';
+
+  @override
+  String get addFriend => '添加好友';
+
+  @override
+  String friendRequestSent(String name) {
+    return '已向 $name 发送好友请求。';
+  }
+
+  @override
+  String friendRequestFrom(String name) {
+    return '$name 想加你为好友。';
+  }
+
+  @override
+  String get decline => '拒绝';
+
+  @override
+  String get cancelRequest => '取消请求';
+
+  @override
   String get profileTitle => '个人资料';
 
   @override

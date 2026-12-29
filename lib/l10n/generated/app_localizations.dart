@@ -427,6 +427,66 @@ abstract class AppLocalizations {
   /// **'Message'**
   String get messageAuthor;
 
+  /// No description provided for @friendsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get friendsTitle;
+
+  /// No description provided for @friendsIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests for you'**
+  String get friendsIncoming;
+
+  /// No description provided for @friendsOutgoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent requests'**
+  String get friendsOutgoing;
+
+  /// No description provided for @friendsAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'My friends'**
+  String get friendsAccepted;
+
+  /// No description provided for @friendsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No friends or requests yet. Use the menu on a student\'s post to send a request.'**
+  String get friendsEmpty;
+
+  /// No description provided for @addFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add friend'**
+  String get addFriend;
+
+  /// No description provided for @friendRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Friend request sent to {name}.'**
+  String friendRequestSent(String name);
+
+  /// No description provided for @friendRequestFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wants to be your friend.'**
+  String friendRequestFrom(String name);
+
+  /// No description provided for @decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get decline;
+
+  /// No description provided for @cancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get cancelRequest;
+
   /// No description provided for @profileTitle.
   ///
   /// In en, this message translates to:

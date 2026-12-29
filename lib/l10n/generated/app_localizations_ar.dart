@@ -199,6 +199,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String get messageAuthor => 'مراسلة';
 
   @override
+  String get friendsTitle => 'الأصدقاء';
+
+  @override
+  String get friendsIncoming => 'الطلبات الواردة';
+
+  @override
+  String get friendsOutgoing => 'الطلبات المرسلة';
+
+  @override
+  String get friendsAccepted => 'أصدقائي';
+
+  @override
+  String get friendsEmpty =>
+      'لا يوجد أصدقاء أو طلبات بعد. استخدم قائمة أي منشور لإرسال طلب.';
+
+  @override
+  String get addFriend => 'إضافة صديق';
+
+  @override
+  String friendRequestSent(String name) {
+    return 'تم إرسال طلب الصداقة إلى $name.';
+  }
+
+  @override
+  String friendRequestFrom(String name) {
+    return 'يرغب $name في أن يكون صديقك.';
+  }
+
+  @override
+  String get decline => 'رفض';
+
+  @override
+  String get cancelRequest => 'إلغاء الطلب';
+
+  @override
   String get profileTitle => 'الملف الشخصي';
 
   @override

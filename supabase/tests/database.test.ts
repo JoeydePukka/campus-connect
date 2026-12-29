@@ -33,7 +33,9 @@ before(async () => {
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated, service_role;
     grant usage on schema public to anon, authenticated, service_role;`);
-  await db.exec(readFileSync(new URL("../migrations/20261229000001_mvp.sql", import.meta.url), "utf8"));
+  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql"]) {
+    await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
+  }
   for (const [u, name] of [[ana, "Ana"], [ben, "Ben"], [eve, "Eve"], [out, "Out"]]) {
     await db.query("insert into auth.users values ($1, $2)",
       [u, { display_name: name, preferred_language: "fr" }]);
@@ -162,6 +164,91 @@ test("translation quota is per user and for the whole month", async () => {
   assert.equal(await claim(ben, 81), false);
   assert.equal(await claim(ben, 80), true);
   await denied(as(ana, "select claim_translation_quota($1, 1, 9999, 9999)", [ana]));
+});
+
+test("friend requests: lifecycle, direction, campus and no direct writes", async () => {
+  const send = (u: string, other: string) => as(u, "select send_friend_request($1) id", [other]);
+  const act = (u: string, fn: string, request: string) => as(u, `select ${fn}($1)`, [request]);
+  const rows = (u: string) => as(u, "select id, status, requester_id from friend_requests");
+  const statusOf = async (request: string) =>
+    (await server("select status from friend_requests where id = $1", [request]))[0]?.status;
+
+  // Ana asks Ben. Repeating returns the same request.
+  const first = (await send(ana, ben))[0].id;
+  assert.equal((await send(ana, ben))[0].id, first);
+  assert.equal((await server("select * from friend_requests")).length, 1);
+  assert.equal((await rows(ana)).length, 1);
+  assert.equal((await rows(ben)).length, 1);
+  assert.equal((await rows(eve)).length, 0, "strangers see nothing");
+
+  // Wrong people, wrong direction.
+  await denied(act(ana, "accept_friend_request", first));
+  await denied(act(eve, "accept_friend_request", first));
+  await denied(act(eve, "cancel_friend_request", first));
+  await denied(act(eve, "decline_friend_request", first));
+  await denied(act(ben, "cancel_friend_request", first));
+  await denied(act(ana, "decline_friend_request", first));
+  await denied(act(ben, "accept_friend_request", "00000000-0000-4000-8000-0000000000ff"));
+  assert.equal(await statusOf(first), "pending");
+
+  // Accepting works once for the recipient and twice does no harm.
+  await act(ben, "accept_friend_request", first);
+  await act(ben, "accept_friend_request", first);
+  assert.equal(await statusOf(first), "accepted");
+  assert.equal((await send(ben, ana))[0].id, first, "friends stay one row");
+  await denied(act(ana, "cancel_friend_request", first));
+  await denied(act(ben, "decline_friend_request", first));
+
+  // Not yourself, not another campus, in either direction.
+  await denied(send(ana, ana));
+  await denied(send(ana, out));
+  await denied(send(out, ana));
+
+  // Clients cannot write to the table directly.
+  await denied(as(ana, "insert into friend_requests (requester_id, recipient_id) values ($1, $2)", [ana, eve]));
+  await denied(as(ben, "update friend_requests set status = 'accepted'"));
+  await denied(as(ben, "delete from friend_requests"));
+  await denied(as(null, "select * from friend_requests", [], "anon"));
+  assert.equal(await statusOf(first), "accepted");
+
+  // Decline and cancel remove the row, so the pair can start again.
+  const second = (await send(ben, eve))[0].id;
+  await act(eve, "decline_friend_request", second);
+  assert.equal(await statusOf(second), undefined);
+  await denied(act(eve, "decline_friend_request", second));
+  const third = (await send(ben, eve))[0].id;
+  await act(ben, "cancel_friend_request", third);
+  assert.equal(await statusOf(third), undefined);
+
+  // Blocking, in either direction, hides the request and stops accepting.
+  const fourth = (await send(ben, eve))[0].id;
+  await as(eve, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [eve, ben]);
+  await denied(act(eve, "accept_friend_request", fourth));
+  await denied(send(ben, eve));
+  await denied(send(eve, ben));
+  assert.equal((await rows(ben)).filter((r) => r.id === fourth).length, 0);
+  assert.equal((await rows(eve)).length, 0);
+  await as(eve, "delete from blocks where blocker_id = $1", [eve]);
+  assert.equal((await rows(eve)).length, 1, "unblocking brings it back");
+
+  // Repeated and simultaneous requests end as a single friendship.
+  const both = await Promise.all([send(ben, eve), send(eve, ben), send(ben, eve)]);
+  assert.deepEqual([...new Set(both.map((r) => r[0].id))], [fourth]);
+  assert.equal((await server("select * from friend_requests where status = 'accepted' and id = $1", [fourth])).length, 1);
+
+  // Ana asks Eve while Eve asks Ana: one friendship.
+  const mutual = await Promise.all([send(ana, eve), send(eve, ana)]);
+  assert.equal(mutual[0][0].id, mutual[1][0].id);
+  assert.equal(await statusOf(mutual[0][0].id), "accepted");
+
+  // An existing friendship is hidden while either student has blocked the other.
+  await as(ana, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [ana, ben]);
+  assert.equal((await rows(ben)).filter((r) => r.id === first).length, 0);
+  assert.equal((await rows(ana)).filter((r) => r.id === first).length, 0);
+  await as(ana, "delete from blocks where blocker_id = $1", [ana]);
+  assert.equal((await rows(ana)).filter((r) => r.id === first).length, 1);
+
+  assert.equal((await server("select * from friend_requests")).length, 3);
 });
 
 test("spam limit, suspension without naming, and account deletion", async () => {
