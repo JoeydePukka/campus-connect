@@ -520,7 +520,7 @@ test("alias chat: asking each other opens it, and ending it is final", async () 
 });
 
 test("alias chat: a block hides requests that were already waiting", async () => {
-  for (const [n, blockerIsAsked] of [["c", true], ["d", false]] as const) {
+  for (const [n, blockerIsAsked] of [["7", true], ["8", false]] as const) {
     const [ned, ora] = [await student(`${n}1`, "Ned"), await student(`${n}2`, "Ora")];
     const [by, who] = blockerIsAsked ? [ned, ora] : [ora, ned];
     const block = () => as(by, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [by, who]);
