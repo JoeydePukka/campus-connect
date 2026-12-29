@@ -29,6 +29,17 @@ Also fixed: that review was plain JSON without a code block, which our script wo
 
 Checked with the workflow's own commands and real Git: the folder has no `.git` while Claude works, the change is still collected and applies cleanly, and a planted `.git` stops the job. At the pinned commit, Claude's action catches a failed Git setup and continues, so it should not need the folder. The supervised test will confirm that.
 
+## Second correction, after the review of commit `1fe9cbb`
+
+[That review](../reviews/CC-0001-attempt-3-second.json) confirmed F1 as fixed.
+
+| Finding | Answer |
+|---|---|
+| F2, supervised test is still an acceptance criterion | **Waiting for the owner's decision.** Nothing in the task has been changed |
+| F3, approvals relied on the state file | **Fixed.** Correct finding. An approval now depends on GitHub's own `quality-checks` result for the exact commit. Failed, cancelled, running or missing checks, or a green result for another commit, are refused. No new permission was needed |
+
+Tested in the rule tests, and by running the approval step with GitHub's real answer for `1fe9cbb`. For CC-0001 itself the approval script does not run, because it only handles `ai/` branches; the `checks` value in its state was entered by hand and refers to `1fe9cbb`.
+
 ## Also found while fixing F1
 
 1. Claude could have edited the helper scripts that ran later in its own job. They are now moved out of its reach first.

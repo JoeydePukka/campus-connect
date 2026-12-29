@@ -58,8 +58,16 @@ export function parseReview(body) {
   return null;
 }
 
+/** GitHub's own result of quality-checks.yml for one exact commit. `runs` is newest first, as GitHub lists them. */
+export function qualityStatus(runs, sha) {
+  const latest = (Array.isArray(runs) ? runs : []).find((run) => run?.head_sha === sha);
+  if (!latest) return 'missing';
+  if (latest.status !== 'completed') return 'running';
+  return latest.conclusion === 'success' ? 'passed' : 'failed';
+}
+
 /** What should a review comment on a pull request lead to? */
-export function decideReview({ body, author, reviewers, pull, state, developerRunning }) {
+export function decideReview({ body, author, reviewers, pull, state, checks, developerRunning }) {
   if (!reviewers.includes(author)) return ignore('The author is not a reviewer.');
   const id = pull.branch.startsWith('ai/') ? pull.branch.slice(3) : '';
   if (!ID.test(id) || !pull.sameRepository) return ignore('This is not a task pull request.');
@@ -78,7 +86,7 @@ export function decideReview({ body, author, reviewers, pull, state, developerRu
   switch (review.decision) {
     case 'approved':
       if (blocking.length) return refuse('An approval cannot contain blocking findings.');
-      if (state.current_task.checks !== 'passed') return refuse('The checks did not all pass, so this attempt cannot be approved.');
+      if (checks !== 'passed') return refuse(`GitHub's quality checks for this commit are not green (${checks ?? 'unknown'}), so it cannot be approved.`);
       return { action: 'approved', id, attempt };
     case 'escalated':
       return { action: 'escalate', id, attempt, reason: 'The reviewer asked for the owner.' };

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { checkChange, checksSection, CHECKS, decideReview, decideTask, hasSecret, isGenerated, nextState, parseReview, readChecks, reportFor } from './rules.mjs';
+import { checkChange, checksSection, CHECKS, decideReview, decideTask, hasSecret, isGenerated, nextState, parseReview, qualityStatus, readChecks, reportFor } from './rules.mjs';
 
 const task = (header = {}) => {
   const all = { id: 'CC-0002', title: 'Example', status: 'ready', ...header };
@@ -38,7 +38,7 @@ const body = (over = {}) => `Review:\n\`\`\`json\n${JSON.stringify({
 const review = (over = {}, context = {}) => decideReview({
   body: body(over), author: 'owner', reviewers: ['owner'], developerRunning: false,
   pull: { branch: 'ai/CC-0002', head: HEAD, state: 'open', sameRepository: true },
-  state: { current_task: { id: 'CC-0002', attempt: over.attempt ?? 1, checks: 'passed' } }, ...context });
+  state: { current_task: { id: 'CC-0002', attempt: over.attempt ?? 1 } }, checks: 'passed', ...context });
 
 test('requested changes start the next attempt', () => {
   assert.deepEqual(review(), { action: 'correct', id: 'CC-0002', attempt: 2 });
@@ -92,11 +92,20 @@ test('protected files, links, secrets and missing reports stop publishing', () =
   assert.equal(hasSecret('ordinary text about a task-based-approach'), false);
 });
 
-test('an attempt with failed or missing checks cannot be approved', () => {
-  for (const checks of ['failed', 'incomplete', undefined]) {
-    const state = { current_task: { id: 'CC-0002', attempt: 1, checks } };
-    assert.equal(review({ decision: 'approved', findings: [] }, { state }).action, 'refuse');
-  }
+test('approval follows GitHub\'s checks of the exact commit, not the state file', () => {
+  const approve = (runs, recorded = 'incomplete') => review({ decision: 'approved', findings: [] }, {
+    checks: qualityStatus(runs, HEAD), state: { current_task: { id: 'CC-0002', attempt: 1, checks: recorded } } }).action;
+  const run = (over = {}) => ({ head_sha: HEAD, status: 'completed', conclusion: 'success', ...over });
+
+  for (const recorded of ['passed', 'incomplete', 'failed']) assert.equal(approve([run()], recorded), 'approved', recorded);
+  assert.equal(approve([run(), run({ conclusion: 'failure' })]), 'approved', 'a newer green run replaces an older failure');
+
+  assert.equal(approve([run({ conclusion: 'failure' }), run()], 'passed'), 'refuse', 'a newer failure counts');
+  for (const conclusion of ['failure', 'cancelled', 'skipped', 'timed_out', null]) assert.equal(approve([run({ conclusion })], 'passed'), 'refuse', conclusion);
+  assert.equal(approve([run({ status: 'in_progress', conclusion: null })], 'passed'), 'refuse');
+  assert.equal(approve([run({ head_sha: 'b'.repeat(40) })], 'passed'), 'refuse', 'another commit');
+  for (const runs of [[], null, undefined]) assert.equal(approve(runs, 'passed'), 'refuse');
+  assert.equal(review({ decision: 'approved', findings: [] }, { checks: undefined }).action, 'refuse');
 });
 test('check results from the untrusted job are read strictly', () => {
   const all = CHECKS.map(({ name }) => ({ name, ok: true }));

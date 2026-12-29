@@ -85,7 +85,7 @@ An ordinary comment on the pull request, not a formal GitHub review and not an i
 - `decision`: `approved`, `changes_requested` or `escalated`.
 - `severity`: `blocking` or `suggestion`. Requested changes need a blocking finding; an approval cannot have one.
 - A review for an older commit or attempt is refused, with a comment saying why.
-- An approval is refused unless every independent check passed.
+- An approval is refused unless GitHub's quality checks are green for that exact commit. The script asks GitHub each time; it does not rely on the state file.
 
 ## Implementation report format
 
@@ -114,7 +114,7 @@ An ordinary comment on the pull request, not a formal GitHub review and not an i
 | `escalated` | Claude reported it was blocked; the owner decides |
 | `completed`, `cancelled` | In `history`, recorded when the next task is published |
 
-"Working now" is not stored: it is the running workflow itself, so it can never be left wrong by a crash. `based_on_sha` is the commit an attempt started from. `checks` is `passed`, `failed` or `incomplete`. A merged pull request always means completed, even though the file then still says `in_review`.
+"Working now" is not stored: it is the running workflow itself, so it can never be left wrong by a crash. `based_on_sha` is the commit an attempt started from. `checks` records how the separate `verify` job ended (`passed`, `failed` or `incomplete`). It is information only and does not decide approvals. A merged pull request always means completed, even though the file then still says `in_review`.
 
 ## Failures and disagreements
 

@@ -4,7 +4,7 @@ import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, writ
 import { dirname, join, resolve } from 'node:path';
 import {
   branchFor, checkChange, CHECKS, checksSection, decideReview, decideTask, GENERATED, hasSecret, isGenerated, nextState, parseHeader,
-  parseReview, readChecks, reportFor, reviewFor,
+  parseReview, qualityStatus, readChecks, reportFor, reviewFor,
 } from './rules.mjs';
 
 const { GITHUB_REPOSITORY: repo, GITHUB_REPOSITORY_OWNER: owner } = process.env;
@@ -67,6 +67,7 @@ function review(event) {
     reviewers,
     pull: { branch: pull.head.ref, head: pull.head.sha, state: pull.state, sameRepository },
     state,
+    checks: qualityStatus(api(`repos/${repo}/actions/workflows/quality-checks.yml/runs?head_sha=${pull.head.sha}&per_page=20`).workflow_runs, pull.head.sha),
     developerRunning: developerRunning(),
   });
   switch (decision.action) {
@@ -77,7 +78,7 @@ function review(event) {
       comment(number, `Review received. Claude is starting attempt ${decision.attempt}.`);
       break;
     case 'approved':
-      comment(number, `The reviewer approved commit \`${pull.head.sha.slice(0, 7)}\`. @${owner}, check that the tests are green, then merge to complete ${decision.id}.`);
+      comment(number, `The reviewer approved commit \`${pull.head.sha.slice(0, 7)}\`. Its quality checks are green. @${owner}, merge it to complete ${decision.id}.`);
       break;
     case 'escalate':
       comment(number, `@${owner}, your decision is needed on ${decision.id}. ${decision.reason}`);
