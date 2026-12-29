@@ -11,6 +11,7 @@ import '../../../shared/widgets/composer.dart';
 import '../../../shared/widgets/discussion.dart';
 import '../../../shared/widgets/hold_menu.dart';
 import '../../alias_chats/presentation/alias_sheet.dart';
+import '../../authoring/presentation/own_content_menu.dart';
 import '../../photos/presentation/photo_grid.dart';
 import '../../safety/presentation/safety_menu.dart';
 import '../../translation/presentation/translatable_text.dart';
@@ -111,21 +112,16 @@ class AnonymousScreen extends ConsumerWidget {
 }
 
 class _ThreadCard extends ConsumerWidget {
-  const _ThreadCard(
-    this.thread, {
-    this.onReply,
-    this.showOpen = false,
-    this.isMine = false,
-  });
+  const _ThreadCard(this.thread, {this.onReply, this.showOpen = false});
   final VoidCallback? onReply;
   final AnonymousThread thread;
   final bool showOpen;
-  final bool isMine;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final isMine = thread.isMine;
     return HoldMenu(
       text: thread.content.text,
       onReply: onReply,
@@ -159,7 +155,11 @@ class _ThreadCard extends ConsumerWidget {
                         Text(
                           [
                             if (isMine) l.you else l.originalPoster,
-                            formatTimestamp(context, thread.createdAt),
+                            writtenAt(
+                              context,
+                              thread.createdAt,
+                              thread.content,
+                            ),
                           ].join(' · '),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
@@ -168,7 +168,20 @@ class _ThreadCard extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  if (!isMine) SafetyMenu(content: thread.content.ref),
+                  if (isMine)
+                    OwnContentMenu(
+                      content: thread.content,
+                      onEdited: () {
+                        ref.invalidate(threadsProvider);
+                        ref.invalidate(_threadProvider(thread.id));
+                      },
+                      onDeleted: () {
+                        ref.invalidate(threadsProvider);
+                        if (!showOpen) context.go('/anonymous');
+                      },
+                    )
+                  else
+                    SafetyMenu(content: thread.content.ref),
                 ],
               ),
               TranslatableText(
@@ -229,11 +242,7 @@ class AnonymousThreadScreen extends ConsumerWidget {
           value: ref.watch(_threadProvider(threadId)),
           onRetry: refresh,
           builder: (detail) => DiscussionView(
-            header: (reply) => _ThreadCard(
-              detail.thread,
-              isMine: detail.myAlias == 0,
-              onReply: reply,
-            ),
+            header: (reply) => _ThreadCard(detail.thread, onReply: reply),
             author: aliasName(0),
             startWithReply: startWithReply,
             entries: [
@@ -241,6 +250,7 @@ class AnonymousThreadScreen extends ConsumerWidget {
                 DiscussionEntry(
                   id: c.id,
                   parentId: c.parentId,
+                  deleted: c.deleted,
                   name: c.alias,
                   onNameTap: c.aliasNumber == detail.myAlias
                       ? null
@@ -261,7 +271,13 @@ class AnonymousThreadScreen extends ConsumerWidget {
                   votes: c.votes,
                   photos: c.photos,
                   onVoted: refresh,
-                  menu: SafetyMenu(content: c.content.ref),
+                  menu: c.aliasNumber == detail.myAlias
+                      ? OwnContentMenu(
+                          content: c.content,
+                          onEdited: refresh,
+                          onDeleted: refresh,
+                        )
+                      : SafetyMenu(content: c.content.ref),
                 ),
             ],
             photos: ComposerPhotos.anonymous,

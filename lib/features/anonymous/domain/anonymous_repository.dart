@@ -9,6 +9,7 @@ class AnonymousThread {
     required this.content,
     required this.createdAt,
     required this.commentCount,
+    this.isMine = false,
     this.votes = const Votes(),
     this.photos = const [],
   });
@@ -17,6 +18,9 @@ class AnonymousThread {
   final UserContent content;
   final DateTime createdAt;
   final int commentCount;
+
+  /// Whether the reader started it. Nothing says who else did.
+  final bool isMine;
   final Votes votes;
   final List<Photo> photos;
 }
@@ -28,12 +32,16 @@ class AnonymousComment {
     required this.content,
     required this.createdAt,
     this.parentId,
+    this.deleted = false,
     this.votes = const Votes(),
     this.photos = const [],
   });
 
   final String id;
   final String? parentId;
+
+  /// Only a placeholder that keeps its replies in place.
+  final bool deleted;
 
   /// Meaningful only inside its own thread. 0 is the thread's author.
   final int aliasNumber;

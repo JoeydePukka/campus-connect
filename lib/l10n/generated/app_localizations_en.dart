@@ -671,4 +671,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get earlierMessage => 'Earlier message';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get edited => 'Edited';
+
+  @override
+  String get editWindow => 'You can edit for 5 minutes after posting.';
+
+  @override
+  String get deletePostTitle => 'Delete this post?';
+
+  @override
+  String get deletePostScope =>
+      'All its comments and replies will be deleted too. This can’t be undone.';
+
+  @override
+  String get deleteThreadTitle => 'Delete this discussion?';
+
+  @override
+  String get deleteThreadScope =>
+      'All its comments and replies will be deleted too. Private chats that started here stay. This can’t be undone.';
+
+  @override
+  String get deleteCommentTitle => 'Delete this comment?';
+
+  @override
+  String get deleteCommentScope =>
+      'Replies from others stay, under a note that the comment was deleted. This can’t be undone.';
+
+  @override
+  String get deletedComment => 'This comment was deleted.';
+
+  @override
+  String get discussionDeleted => 'The discussion was deleted.';
+
+  @override
+  String get errorEditExpired => 'The 5 minutes for editing are over.';
+
+  @override
+  String get errorEditConflict =>
+      'This was changed on another device. Close this window to see the latest version.';
 }

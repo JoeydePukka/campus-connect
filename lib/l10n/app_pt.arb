@@ -187,5 +187,19 @@
   "errorPhotoFull": "Não há espaço para mais fotos no momento. Você ainda pode publicar texto.",
   "errorPhotoGone": "Uma foto não está mais disponível. Remova-a e adicione-a de novo.",
   "newestMessages": "Mensagens mais recentes",
-  "earlierMessage": "Mensagem anterior"
+  "earlierMessage": "Mensagem anterior",
+  "edit": "Editar",
+  "delete": "Excluir",
+  "edited": "Editado",
+  "editWindow": "Você pode editar por 5 minutos após publicar.",
+  "deletePostTitle": "Excluir esta publicação?",
+  "deletePostScope": "Todos os comentários e respostas também serão excluídos. Isso não pode ser desfeito.",
+  "deleteThreadTitle": "Excluir esta discussão?",
+  "deleteThreadScope": "Todos os comentários e respostas também serão excluídos. As conversas privadas que começaram aqui permanecem. Isso não pode ser desfeito.",
+  "deleteCommentTitle": "Excluir este comentário?",
+  "deleteCommentScope": "As respostas de outras pessoas permanecem, com um aviso de que o comentário foi excluído. Isso não pode ser desfeito.",
+  "deletedComment": "Este comentário foi excluído.",
+  "discussionDeleted": "A discussão foi excluída.",
+  "errorEditExpired": "Os 5 minutos para editar terminaram.",
+  "errorEditConflict": "Este texto foi alterado em outro dispositivo. Feche esta janela para ver a versão mais recente."
 }

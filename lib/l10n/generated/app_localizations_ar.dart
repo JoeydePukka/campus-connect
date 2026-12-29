@@ -671,4 +671,50 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get earlierMessage => 'رسالة سابقة';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get edited => 'معدّل';
+
+  @override
+  String get editWindow => 'يمكنك التعديل خلال 5 دقائق من النشر.';
+
+  @override
+  String get deletePostTitle => 'هل تريد حذف هذا المنشور؟';
+
+  @override
+  String get deletePostScope =>
+      'ستُحذف جميع تعليقاته وردوده أيضًا. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get deleteThreadTitle => 'هل تريد حذف هذا النقاش؟';
+
+  @override
+  String get deleteThreadScope =>
+      'ستُحذف جميع تعليقاته وردوده أيضًا. تبقى المحادثات الخاصة التي بدأت هنا. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get deleteCommentTitle => 'هل تريد حذف هذا التعليق؟';
+
+  @override
+  String get deleteCommentScope =>
+      'تبقى ردود الآخرين تحت ملاحظة بأن التعليق حُذف. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get deletedComment => 'حُذف هذا التعليق.';
+
+  @override
+  String get discussionDeleted => 'حُذف النقاش.';
+
+  @override
+  String get errorEditExpired => 'انتهت الدقائق الخمس المتاحة للتعديل.';
+
+  @override
+  String get errorEditConflict =>
+      'جرى تغيير هذا النص على جهاز آخر. أغلق هذه النافذة لرؤية أحدث نسخة.';
 }

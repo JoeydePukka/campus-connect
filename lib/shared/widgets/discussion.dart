@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../features/authoring/presentation/own_content_menu.dart';
 import '../../features/photos/domain/photos.dart';
 import '../../features/photos/presentation/photo_grid.dart';
 import '../../features/translation/presentation/translatable_text.dart';
@@ -26,12 +27,16 @@ class DiscussionEntry {
     this.parentId,
     this.badge,
     this.onNameTap,
+    this.deleted = false,
   });
 
   final String id;
   final String? parentId;
   final String name;
   final String? badge;
+
+  /// Shown only as a placeholder above its replies.
+  final bool deleted;
   final VoidCallback? onNameTap;
   final UserContent content;
   final DateTime createdAt;
@@ -205,6 +210,17 @@ class _EntryCard extends StatelessWidget {
     final quiet = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
+    if (entry.deleted) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Text(
+            l.deletedComment,
+            style: quiet?.copyWith(fontStyle: FontStyle.italic),
+          ),
+        ),
+      );
+    }
     return HoldMenu(
       text: entry.content.text,
       onReply: onReply,
@@ -230,7 +246,7 @@ class _EntryCard extends StatelessWidget {
                             ),
                           ),
                         Text(
-                          formatTimestamp(context, entry.createdAt),
+                          writtenAt(context, entry.createdAt, entry.content),
                           style: quiet,
                         ),
                       ],
@@ -240,7 +256,7 @@ class _EntryCard extends StatelessWidget {
                 ],
               ),
               // All replies share one indent, so say which comment this answers.
-              if (parent case final parent?)
+              if (parent case final parent? when !parent.deleted)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(end: 8, bottom: 4),
                   child: Text(

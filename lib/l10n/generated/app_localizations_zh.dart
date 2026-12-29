@@ -650,4 +650,46 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get earlierMessage => '较早的消息';
+
+  @override
+  String get edit => '编辑';
+
+  @override
+  String get delete => '删除';
+
+  @override
+  String get edited => '已编辑';
+
+  @override
+  String get editWindow => '发布后 5 分钟内可以编辑。';
+
+  @override
+  String get deletePostTitle => '删除这条帖子？';
+
+  @override
+  String get deletePostScope => '其所有评论和回复也会被删除。此操作无法撤销。';
+
+  @override
+  String get deleteThreadTitle => '删除这个讨论？';
+
+  @override
+  String get deleteThreadScope => '其所有评论和回复也会被删除。从这里开始的私聊会保留。此操作无法撤销。';
+
+  @override
+  String get deleteCommentTitle => '删除这条评论？';
+
+  @override
+  String get deleteCommentScope => '其他人的回复会保留，并显示该评论已被删除。此操作无法撤销。';
+
+  @override
+  String get deletedComment => '此评论已删除。';
+
+  @override
+  String get discussionDeleted => '该讨论已删除。';
+
+  @override
+  String get errorEditExpired => '5 分钟的编辑时间已过。';
+
+  @override
+  String get errorEditConflict => '此内容已在其他设备上更改。请关闭此窗口查看最新版本。';
 }

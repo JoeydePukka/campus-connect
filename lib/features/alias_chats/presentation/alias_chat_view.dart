@@ -60,7 +60,9 @@ class _ThreadStart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-    chat.threadStart.replaceAll(RegExp(r'\s+'), ' '),
+    chat.threadStart.isEmpty
+        ? AppLocalizations.of(context).discussionDeleted
+        : chat.threadStart.replaceAll(RegExp(r'\s+'), ' '),
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
     textDirection: contentDirection(chat.threadStart),

@@ -187,5 +187,19 @@
   "errorPhotoFull": "Plus de place pour des photos pour le moment. Vous pouvez toujours publier du texte.",
   "errorPhotoGone": "Une photo n’est plus disponible. Retirez-la et ajoutez-la de nouveau.",
   "newestMessages": "Messages les plus récents",
-  "earlierMessage": "Message précédent"
+  "earlierMessage": "Message précédent",
+  "edit": "Modifier",
+  "delete": "Supprimer",
+  "edited": "Modifié",
+  "editWindow": "Vous pouvez modifier pendant 5 minutes après la publication.",
+  "deletePostTitle": "Supprimer cette publication ?",
+  "deletePostScope": "Tous ses commentaires et réponses seront aussi supprimés. Cette action est irréversible.",
+  "deleteThreadTitle": "Supprimer cette discussion ?",
+  "deleteThreadScope": "Tous ses commentaires et réponses seront aussi supprimés. Les discussions privées commencées ici sont conservées. Cette action est irréversible.",
+  "deleteCommentTitle": "Supprimer ce commentaire ?",
+  "deleteCommentScope": "Les réponses des autres restent, sous une mention indiquant que le commentaire a été supprimé. Cette action est irréversible.",
+  "deletedComment": "Ce commentaire a été supprimé.",
+  "discussionDeleted": "La discussion a été supprimée.",
+  "errorEditExpired": "Les 5 minutes pour modifier sont écoulées.",
+  "errorEditConflict": "Ce texte a été modifié sur un autre appareil. Fermez cette fenêtre pour voir la dernière version."
 }

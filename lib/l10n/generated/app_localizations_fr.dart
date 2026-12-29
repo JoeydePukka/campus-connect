@@ -674,4 +674,51 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get earlierMessage => 'Message précédent';
+
+  @override
+  String get edit => 'Modifier';
+
+  @override
+  String get delete => 'Supprimer';
+
+  @override
+  String get edited => 'Modifié';
+
+  @override
+  String get editWindow =>
+      'Vous pouvez modifier pendant 5 minutes après la publication.';
+
+  @override
+  String get deletePostTitle => 'Supprimer cette publication ?';
+
+  @override
+  String get deletePostScope =>
+      'Tous ses commentaires et réponses seront aussi supprimés. Cette action est irréversible.';
+
+  @override
+  String get deleteThreadTitle => 'Supprimer cette discussion ?';
+
+  @override
+  String get deleteThreadScope =>
+      'Tous ses commentaires et réponses seront aussi supprimés. Les discussions privées commencées ici sont conservées. Cette action est irréversible.';
+
+  @override
+  String get deleteCommentTitle => 'Supprimer ce commentaire ?';
+
+  @override
+  String get deleteCommentScope =>
+      'Les réponses des autres restent, sous une mention indiquant que le commentaire a été supprimé. Cette action est irréversible.';
+
+  @override
+  String get deletedComment => 'Ce commentaire a été supprimé.';
+
+  @override
+  String get discussionDeleted => 'La discussion a été supprimée.';
+
+  @override
+  String get errorEditExpired => 'Les 5 minutes pour modifier sont écoulées.';
+
+  @override
+  String get errorEditConflict =>
+      'Ce texte a été modifié sur un autre appareil. Fermez cette fenêtre pour voir la dernière version.';
 }

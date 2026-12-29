@@ -5,6 +5,7 @@ import '../../../backend/backend_providers.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/discussion.dart';
+import '../../authoring/presentation/own_content_menu.dart';
 import '../../friends/presentation/person_sheet.dart';
 import '../../safety/presentation/safety_menu.dart';
 import 'feed_providers.dart';
@@ -43,6 +44,7 @@ class PostScreen extends ConsumerWidget {
                   DiscussionEntry(
                     id: c.id,
                     parentId: c.parentId,
+                    deleted: c.deleted,
                     name: c.author.name,
                     onNameTap: c.author.id == me
                         ? null
@@ -52,11 +54,17 @@ class PostScreen extends ConsumerWidget {
                     votes: c.votes,
                     photos: c.photos,
                     onVoted: refresh,
-                    menu: SafetyMenu(
-                      content: c.content.ref,
-                      author: c.author,
-                      onBlocked: refresh,
-                    ),
+                    menu: c.author.id == me
+                        ? OwnContentMenu(
+                            content: c.content,
+                            onEdited: refresh,
+                            onDeleted: refresh,
+                          )
+                        : SafetyMenu(
+                            content: c.content.ref,
+                            author: c.author,
+                            onBlocked: refresh,
+                          ),
                   ),
               ],
               onSend: (text, parentId, photos) async {
