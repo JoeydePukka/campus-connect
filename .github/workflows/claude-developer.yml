@@ -10,7 +10,7 @@ on:
       task_id: { description: Task ID, required: true, type: string }
       attempt: { description: Attempt number, required: true, type: string }
       head_sha: { description: Commit to start from, required: true, type: string }
-      comment_id: { description: Review comment, or 0, required: true, type: string }
+      comment_id: { description: 'Review comment, or 0', required: true, type: string }
 
 permissions: {}
 

@@ -29,7 +29,7 @@ outcome: done
 | Rule tests | 13 of 13 passed |
 | Rehearsal with a local Git repository and a stand-in for GitHub | Task started once; tampered change refused; first attempt published; repeat refused; review started attempt 2; old review refused |
 | Secret scan of all tracked files | Nothing found |
-| Quality checks on GitHub | See the pull request |
+| Quality checks on GitHub | App and database tests passed. The workflow checker found one syntax mistake in `claude-developer.yml`, now fixed; latest result on the pull request |
 
 ## Not verified
 
