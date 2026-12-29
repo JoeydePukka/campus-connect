@@ -33,7 +33,7 @@ before(async () => {
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated, service_role;
     grant usage on schema public to anon, authenticated, service_role;`);
-  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql"]) {
+  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql"]) {
     await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
   }
   for (const [u, name] of [[ana, "Ana"], [ben, "Ben"], [eve, "Eve"], [out, "Out"]]) {
@@ -314,6 +314,69 @@ test("notifications: right person, own only, no forging, nothing anonymous", asy
   const t = (await as(ana, "select create_anonymous_thread('quiet') id"))[0].id;
   await as(ben, "select add_anonymous_comment($1, 'me')", [t]);
   assert.equal((await server("select * from notifications")).length, before);
+});
+
+test("my anonymous activity: the caller's own history only, no identity data", async () => {
+  const mine = (u: string) => as(u, "select * from my_anonymous_activity()");
+  const started = (await as(eve, "select create_anonymous_thread('eve started') id"))[0].id as string;
+  await as(ben, "select add_anonymous_comment($1, 'ben says')", [started]);
+  await as(eve, "select add_anonymous_comment($1, 'eve replies')", [started]);
+  await as(ana, "select add_anonymous_comment($1, 'ana says')", [started]);
+  const here = async (u: string) =>
+    (await mine(u)).filter((r) => r.thread_id === started).map((r) => `${r.kind}:${r.body}`).sort();
+
+  // Each student sees exactly their own entries, in the discussion they share.
+  assert.deepEqual(await here(eve), ["comment:eve replies", "thread:eve started"]);
+  assert.deepEqual(await here(ben), ["comment:ben says"]);
+  assert.deepEqual(await here(ana), ["comment:ana says"]);
+  const benRow = (await mine(ben)).find((r) => r.thread_id === started)!;
+  assert.equal(benRow.thread_body, "eve started", "context is the public thread text");
+
+  // Newest first, and nothing from other people or other campuses.
+  const eveRows = await mine(eve);
+  const times = eveRows.map((r) => new Date(r.created_at).getTime());
+  assert.deepEqual(times, [...times].sort((a, b) => b - a));
+  assert.deepEqual(await mine(out), []);
+
+  // Only the minimum fields: no account id, alias number or email.
+  assert.deepEqual(Object.keys(benRow).sort(),
+    ["body", "created_at", "id", "kind", "lang", "thread_body", "thread_id", "version"]);
+  assert.ok(!JSON.stringify(eveRows).includes(ben) && !JSON.stringify(eveRows).includes(ana));
+
+  // No way to ask about someone else: the function has no parameters at all.
+  await assert.rejects(as(ana, "select * from my_anonymous_activity($1)", [eve]), { code: "42883" });
+  await assert.rejects(as(ana, "select * from my_anonymous_activity(user_id => $1)", [eve]), { code: "42883" });
+
+  // Signed-out callers fail, whatever the role.
+  await denied(as(null, "select * from my_anonymous_activity()", [], "anon"));
+  await denied(as(null, "select * from my_anonymous_activity()"));
+  await denied(as(null, "select * from my_anonymous_activity()", [], "service_role"));
+
+  // The mapping stays closed: no direct reads, and no view exposes it.
+  for (const role of ["anon", "authenticated"]) {
+    await denied(as(ana, "select * from private.anonymous_participants", [], role));
+  }
+  const views = await db.query<Row>("select viewname from pg_views where definition ilike '%anonymous_participants%'");
+  assert.equal(views.rows.length, 0);
+
+  // Fixed search path, security definer, executable by signed-in students only.
+  const fn = (await db.query<Row>(`select prosecdef, proconfig::text cfg, proacl::text acl,
+      has_function_privilege('anon', oid, 'execute') anon_ok,
+      has_function_privilege('authenticated', oid, 'execute') auth_ok
+    from pg_proc where proname = 'my_anonymous_activity'`)).rows;
+  assert.equal(fn.length, 1);
+  assert.equal(fn[0].prosecdef, true);
+  assert.match(fn[0].cfg, /search_path=\\?"\\?"/);
+  assert.equal(fn[0].anon_ok, false);
+  assert.equal(fn[0].auth_ok, true);
+  assert.ok(!/(^\{|,)=/.test(fn[0].acl), `no public grant: ${fn[0].acl}`);
+
+  // Public responses gain no identity-mapping fields.
+  for (const t of ["anonymous_threads", "anonymous_comments", "anonymous_feed"]) {
+    const cols = (await db.query<Row>(`select column_name c from information_schema.columns
+      where table_schema = 'public' and table_name = '${t}'`)).rows.map((r) => r.c);
+    assert.ok(!cols.some((c) => /user|author|sender|account|email/.test(c)), `${t}: ${cols.join()}`);
+  }
 });
 
 test("spam limit, suspension without naming, and account deletion", async () => {

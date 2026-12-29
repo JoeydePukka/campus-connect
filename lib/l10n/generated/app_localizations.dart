@@ -805,6 +805,96 @@ abstract class AppLocalizations {
   /// **'Something went wrong.'**
   String get errorUnknown;
 
+  /// No description provided for @profileShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts'**
+  String get profileShortcuts;
+
+  /// No description provided for @activityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My activity'**
+  String get activityTitle;
+
+  /// No description provided for @activityPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'My posts'**
+  String get activityPosts;
+
+  /// No description provided for @activityPostsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven’t posted anything yet.'**
+  String get activityPostsEmpty;
+
+  /// No description provided for @activityComments.
+  ///
+  /// In en, this message translates to:
+  /// **'My comments and replies'**
+  String get activityComments;
+
+  /// No description provided for @activityCommentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven’t commented yet.'**
+  String get activityCommentsEmpty;
+
+  /// No description provided for @activityOnPost.
+  ///
+  /// In en, this message translates to:
+  /// **'On: {post}'**
+  String activityOnPost(String post);
+
+  /// No description provided for @activityContextUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'a post you can no longer see'**
+  String get activityContextUnavailable;
+
+  /// No description provided for @activityAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'My anonymous activity'**
+  String get activityAnonymous;
+
+  /// No description provided for @activityAnonymousPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Private to you. Only you can see this list. It is never shown on your profile or to other students.'**
+  String get activityAnonymousPrivate;
+
+  /// No description provided for @activityAnonymousEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven’t taken part in an anonymous discussion yet.'**
+  String get activityAnonymousEmpty;
+
+  /// No description provided for @activityAnonymousThread.
+  ///
+  /// In en, this message translates to:
+  /// **'Discussion you started'**
+  String get activityAnonymousThread;
+
+  /// No description provided for @activityAnonymousComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Your anonymous comment'**
+  String get activityAnonymousComment;
+
+  /// No description provided for @activityInDiscussion.
+  ///
+  /// In en, this message translates to:
+  /// **'In: {thread}'**
+  String activityInDiscussion(String thread);
+
+  /// No description provided for @likeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No likes} one{{count} like} other{{count} likes}}'**
+  String likeCount(int count);
+
   /// No description provided for @notFound.
   ///
   /// In en, this message translates to:

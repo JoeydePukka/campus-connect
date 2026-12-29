@@ -416,5 +416,71 @@ class AppLocalizationsAr extends AppLocalizations {
   String get errorUnknown => 'حدث خطأ ما.';
 
   @override
+  String get profileShortcuts => 'اختصارات';
+
+  @override
+  String get activityTitle => 'نشاطي';
+
+  @override
+  String get activityPosts => 'منشوراتي';
+
+  @override
+  String get activityPostsEmpty => 'لم تنشر أي شيء بعد.';
+
+  @override
+  String get activityComments => 'تعليقاتي وردودي';
+
+  @override
+  String get activityCommentsEmpty => 'لم تعلّق على أي شيء بعد.';
+
+  @override
+  String activityOnPost(String post) {
+    return 'على: $post';
+  }
+
+  @override
+  String get activityContextUnavailable => 'منشور لم يعد بإمكانك رؤيته';
+
+  @override
+  String get activityAnonymous => 'نشاطي المجهول';
+
+  @override
+  String get activityAnonymousPrivate =>
+      'خاص بك. أنت وحدك ترى هذه القائمة، ولا تظهر في ملفك الشخصي ولا للطلاب الآخرين.';
+
+  @override
+  String get activityAnonymousEmpty => 'لم تشارك في أي نقاش مجهول بعد.';
+
+  @override
+  String get activityAnonymousThread => 'نقاش بدأتَه';
+
+  @override
+  String get activityAnonymousComment => 'تعليقك المجهول';
+
+  @override
+  String activityInDiscussion(String thread) {
+    return 'في: $thread';
+  }
+
+  @override
+  String likeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString إعجاب',
+      many: '$countString إعجابًا',
+      few: '$countString إعجابات',
+      two: 'إعجابان',
+      one: 'إعجاب واحد',
+      zero: 'لا إعجابات',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get notFound => 'الصفحة غير موجودة';
 }

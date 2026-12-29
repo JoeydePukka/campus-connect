@@ -8,7 +8,7 @@
 3. Run LibreTranslate, score all 30 directions, choose the engine.
 4. Decide how students prove they belong to USX.
 
-**Phase 3: ready for 100 people.** Friend requests and in-app notifications are built. Left: password reset, account deletion, moderation tool, privacy notice, self-hosted fonts, native review of all translations, own Android signing key, backups.
+**Phase 3: ready for 100 people.** Friend requests, in-app notifications and the profile dashboard with private activity are built. Left for the activity area: apply migration `20261229000004` to the live project (owner's decision) and try it in the app with two real accounts, including that one student never sees another's anonymous history. Also left: password reset, account deletion, moderation tool, privacy notice, self-hosted fonts, native review of all translations, own Android signing key, backups.
 
 **Phase 4: beta.** Invite 10, then 30, then 100. Watch the signs in the product requirements.
 

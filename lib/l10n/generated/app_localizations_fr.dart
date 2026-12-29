@@ -415,5 +415,70 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errorUnknown => 'Un problème est survenu.';
 
   @override
+  String get profileShortcuts => 'Raccourcis';
+
+  @override
+  String get activityTitle => 'Mon activité';
+
+  @override
+  String get activityPosts => 'Mes publications';
+
+  @override
+  String get activityPostsEmpty => 'Vous n’avez encore rien publié.';
+
+  @override
+  String get activityComments => 'Mes commentaires et réponses';
+
+  @override
+  String get activityCommentsEmpty => 'Vous n’avez encore rien commenté.';
+
+  @override
+  String activityOnPost(String post) {
+    return 'Sur : $post';
+  }
+
+  @override
+  String get activityContextUnavailable =>
+      'une publication que vous ne pouvez plus voir';
+
+  @override
+  String get activityAnonymous => 'Mon activité anonyme';
+
+  @override
+  String get activityAnonymousPrivate =>
+      'Privé : vous seul voyez cette liste. Elle n’apparaît jamais sur votre profil ni chez les autres étudiants.';
+
+  @override
+  String get activityAnonymousEmpty =>
+      'Vous n’avez encore participé à aucune discussion anonyme.';
+
+  @override
+  String get activityAnonymousThread => 'Discussion que vous avez lancée';
+
+  @override
+  String get activityAnonymousComment => 'Votre commentaire anonyme';
+
+  @override
+  String activityInDiscussion(String thread) {
+    return 'Dans : $thread';
+  }
+
+  @override
+  String likeCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString j’aime',
+      one: '$countString j’aime',
+      zero: 'Aucun j’aime',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get notFound => 'Page introuvable';
 }

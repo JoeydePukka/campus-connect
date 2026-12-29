@@ -445,6 +445,82 @@ class FixtureBackend
   }
 
   @override
+  Future<List<Post>> fetchMyPosts() async {
+    await _wait();
+    final me = _user!.id;
+    return [
+      for (final p in _posts)
+        if (p.author.id == me) _withCount(p),
+    ];
+  }
+
+  @override
+  Future<List<MyComment>> fetchMyComments() async {
+    await _wait();
+    final me = _user!.id;
+    final mine = <MyComment>[];
+    for (final entry in _comments.entries) {
+      final post = _posts.where((p) => p.id == entry.key).firstOrNull;
+      // Like the database, hide comments under posts the reader cannot see.
+      if (post == null || _blocked.contains(post.author.id)) continue;
+      for (final c in entry.value) {
+        if (c.author.id != me) continue;
+        mine.add(
+          MyComment(
+            id: c.id,
+            postId: entry.key,
+            content: c.content,
+            createdAt: c.createdAt,
+            postPreview: post.content.text,
+          ),
+        );
+      }
+    }
+    mine.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return mine;
+  }
+
+  /// Same rule as `my_anonymous_activity()`: only entries whose alias in that
+  /// thread belongs to the signed-in student. Nothing here takes a user id.
+  @override
+  Future<List<MyAnonymousActivity>> fetchMyAnonymousActivity() async {
+    await _wait();
+    final me = _user!.id;
+    final mine = <MyAnonymousActivity>[];
+    for (final thread in _threads) {
+      final alias = _aliases[thread.id]?[me];
+      if (alias == null) continue;
+      if (alias == 0) {
+        mine.add(
+          MyAnonymousActivity(
+            kind: AnonymousActivityKind.thread,
+            id: thread.id,
+            threadId: thread.id,
+            content: thread.content,
+            createdAt: thread.createdAt,
+            threadPreview: thread.content.text,
+          ),
+        );
+      }
+      for (final c in _anonymousComments[thread.id] ?? const []) {
+        if (c.aliasNumber != alias) continue;
+        mine.add(
+          MyAnonymousActivity(
+            kind: AnonymousActivityKind.comment,
+            id: c.id,
+            threadId: thread.id,
+            content: c.content,
+            createdAt: c.createdAt,
+            threadPreview: thread.content.text,
+          ),
+        );
+      }
+    }
+    mine.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return mine;
+  }
+
+  @override
   Future<void> report(ContentRef content, ReportReason reason) => _wait();
 
   @override

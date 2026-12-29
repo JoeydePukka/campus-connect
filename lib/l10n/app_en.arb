@@ -237,5 +237,42 @@
   "errorTranslation": "Translation isn’t available right now.",
   "errorTooLong": "This text is too long.",
   "errorUnknown": "Something went wrong.",
+  "profileShortcuts": "Shortcuts",
+  "activityTitle": "My activity",
+  "activityPosts": "My posts",
+  "activityPostsEmpty": "You haven’t posted anything yet.",
+  "activityComments": "My comments and replies",
+  "activityCommentsEmpty": "You haven’t commented yet.",
+  "activityOnPost": "On: {post}",
+  "@activityOnPost": {
+    "placeholders": {
+      "post": {
+        "type": "String"
+      }
+    }
+  },
+  "activityContextUnavailable": "a post you can no longer see",
+  "activityAnonymous": "My anonymous activity",
+  "activityAnonymousPrivate": "Private to you. Only you can see this list. It is never shown on your profile or to other students.",
+  "activityAnonymousEmpty": "You haven’t taken part in an anonymous discussion yet.",
+  "activityAnonymousThread": "Discussion you started",
+  "activityAnonymousComment": "Your anonymous comment",
+  "activityInDiscussion": "In: {thread}",
+  "@activityInDiscussion": {
+    "placeholders": {
+      "thread": {
+        "type": "String"
+      }
+    }
+  },
+  "likeCount": "{count, plural, =0{No likes} one{{count} like} other{{count} likes}}",
+  "@likeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "notFound": "Page not found"
 }
