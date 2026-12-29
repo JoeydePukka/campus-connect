@@ -3,11 +3,12 @@
 // Deployed without JWT checking because the hourly clean-up has no user; every
 // upload is checked here.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { clean, MAX_BYTES, PhotoError } from "./core.ts";
+import { clean, MAX_BYTES, PhotoError, readUpTo } from "./core.ts";
 
 const env = (name: string, fallback = "") => Deno.env.get(name) ?? fallback;
 const CORS = {
   "Access-Control-Allow-Origin": env("ALLOWED_ORIGIN", "*"),
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 const answer = (status: number, body: unknown) => Response.json(body, { status, headers: CORS });
@@ -33,8 +34,9 @@ Deno.serve(async (req) => {
     const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer /i, "");
     const { data: { user } } = await db.auth.getUser(token);
     if (!user) return answer(401, { error: "unauthorized" });
-    if (Number(req.headers.get("Content-Length") ?? 0) > MAX_BYTES) return answer(413, { error: "too_large" });
-    const photo = clean(new Uint8Array(await req.arrayBuffer()));
+    const body = await readUpTo(req, MAX_BYTES);
+    if (!body) return answer(413, { error: "too_large" });
+    const photo = clean(body);
 
     const { data: id, error } = await db.rpc("claim_photo_upload",
       { p_user: user.id, p_width: photo.width, p_height: photo.height });
