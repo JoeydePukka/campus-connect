@@ -70,17 +70,17 @@ If the Android build stops with "did not install NDK", install it once from Andr
 
 ## The public web app
 
-<https://joeydepukka.github.io/campus-connect/>, served by GitHub Pages from the `gh-pages` branch, which holds only build output. To publish by hand:
+<https://joeydepukka.github.io/campus-connect/>, served by GitHub Pages from the `gh-pages` branch, which holds only build output. Always publish with this command, never by copying `build/web`:
 
 ```
-flutter build web --release --no-web-resources-cdn --base-href /campus-connect/ --dart-define-from-file=config/supabase.local.json
+node tool/publish_web.mjs <folder with a checkout of gh-pages>
 ```
 
-```
-node tool/stamp_web_build.mjs build/web
-```
+It builds from the current commit, gives the build its own addresses and version, removes source maps, refuses anything incomplete, and commits to that checkout. Pushing the commit publishes it. Open apps then offer the new version. A build published any other way has no version, and open apps would not notice it.
 
-Then replace the contents of `gh-pages` with `build/web`. The second command gives the build its own addresses, removes files that must not be published and lets open apps offer the new version. Without it, students can keep an old version. It opens in mainland China without a VPN, but the first visit is slow there: 25 to 60 KB/s when measured on 29 December 2026.
+**First time only:** the version students had before this feature cannot show the notice. They may have to close and reopen the app, or wait ten minutes and refresh.
+
+It opens in mainland China without a VPN, but the first visit is slow there: 25 to 60 KB/s when measured on 29 December 2026.
 
 ## Email
 

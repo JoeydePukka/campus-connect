@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 // @ts-ignore: plain JavaScript
-import { stamp } from "../../tool/stamp_web_build.mjs";
+import { stamp, verify } from "../../tool/stamp_web_build.mjs";
 
 const page = readFileSync(new URL("../../web/index.html", import.meta.url), "utf8");
 
@@ -21,6 +21,7 @@ test("every build gets its own addresses, and source maps are not published", ()
     write("main.dart.js.map", "source");
     write("assets/fonts/Icons.otf", icon);
     write("assets/NOTICES", "x".repeat(200_000));
+    assert.throws(() => verify(dir), /not publishable/, "never without the stamp");
     const build = stamp(dir);
     const read = (name: string) => readFileSync(join(dir, name), "utf8");
     return { dir, build, index: read("index.html"), boot: read("flutter_bootstrap.js"), info: JSON.parse(read("build.json")) };
@@ -38,6 +39,21 @@ test("every build gets its own addresses, and source maps are not published", ()
     assert.deepEqual(one.info, { build: one.build, files: ["assets/fonts/Icons.otf"] });
     assert.ok(!existsSync(join(one.dir, "main.dart.js.map")) && existsSync(join(one.dir, ".nojekyll")));
     assert.throws(() => stamp(one.dir), /already stamped/);
+
+    // Nothing incomplete passes the check that guards publishing.
+    assert.equal(verify(one.dir), one.build);
+    const spoil = (name: string, text: string) => {
+      const file = join(one.dir, name), old = existsSync(file) ? readFileSync(file) : null;
+      writeFileSync(file, text);
+      assert.throws(() => verify(one.dir), /not publishable/, name);
+      if (old) writeFileSync(file, old); else rmSync(file);
+      assert.equal(verify(one.dir), one.build);
+    };
+    spoil("build.json", "{}");
+    spoil("index.html", page);
+    spoil("index.html", one.index.replace(`push/push.js?v=${one.build}`, "push/push.js"));
+    spoil("flutter_bootstrap.js", '{"builds":[{"mainJsPath":"main.dart.js"}]}');
+    spoil("main.dart.js.map", "source");
   } finally {
     for (const x of [one, same, two, icons]) rmSync(x.dir, { recursive: true });
   }

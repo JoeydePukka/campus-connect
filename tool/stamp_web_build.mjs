@@ -1,12 +1,11 @@
-// Prepares a finished web build for publishing: node tool/stamp_web_build.mjs <folder>
+// Prepares a finished web build for publishing. Used by tool/publish_web.mjs.
 //
 // Browsers may reuse a file for ten minutes under the same address, so students
 // could keep running an old version. This gives every build its own addresses and
 // writes build.json, which open apps read to offer the new version.
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { pathToFileURL } from "node:url";
 
 const SMALL = 100_000;
 
@@ -43,6 +42,24 @@ export function stamp(folder) {
   return build;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  console.log(stamp(process.argv[2]));
+/** Throws unless the folder may be published. Returns the version. */
+export function verify(folder) {
+  const read = (name) => {
+    if (!existsSync(join(folder, name))) throw new Error(`not publishable: ${name} is missing`);
+    return readFileSync(join(folder, name), "utf8");
+  };
+  const { build } = JSON.parse(read("build.json"));
+  if (!/^[0-9a-f]{12}$/.test(build ?? "")) throw new Error("not publishable: no version in build.json");
+  const index = read("index.html");
+  const local = [...index.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
+  for (const [ok, what] of [
+    [index.includes(`name="campus-build" content="${build}"`), "version in index.html"],
+    [local.some((src) => src.startsWith("flutter_bootstrap.js?")), "bootstrap script"],
+    [local.every((src) => src.endsWith(`.js?v=${build}`)), "version on every script"],
+    [read("flutter_bootstrap.js").includes(`"mainJsPath":"main.dart.js?v=${build}"`), "version on the app itself"],
+    [read("main.dart.js").length > 0, "app"],
+    [existsSync(join(folder, ".nojekyll")), ".nojekyll"],
+    [!readdirSync(folder, { recursive: true }).some((f) => /\.(map|symbols)$/.test(f)), "removal of source maps"],
+  ]) if (!ok) throw new Error(`not publishable: check the ${what}`);
+  return build;
 }
