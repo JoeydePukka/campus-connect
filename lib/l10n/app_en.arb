@@ -396,5 +396,7 @@
   "errorPhotoFull": "No space for more photos right now. You can still post text.",
   "errorPhotoGone": "A photo is no longer available. Remove it and add it again.",
   "newestMessages": "Newest messages",
-  "earlierMessage": "Earlier message"
+  "earlierMessage": "Earlier message",
+  "updateReady": "A new version is ready.",
+  "updateNow": "Update"
 }

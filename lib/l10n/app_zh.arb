@@ -187,5 +187,7 @@
   "errorPhotoFull": "目前没有空间存放更多照片。你仍然可以发布文字。",
   "errorPhotoGone": "有照片已不可用。请移除后重新添加。",
   "newestMessages": "最新消息",
-  "earlierMessage": "较早的消息"
+  "earlierMessage": "较早的消息",
+  "updateReady": "新版本已准备好。",
+  "updateNow": "更新"
 }

@@ -650,4 +650,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get earlierMessage => '较早的消息';
+
+  @override
+  String get updateReady => '新版本已准备好。';
+
+  @override
+  String get updateNow => '更新';
 }

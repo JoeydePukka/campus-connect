@@ -674,4 +674,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get earlierMessage => 'Mensaje anterior';
+
+  @override
+  String get updateReady => 'Hay una nueva versión.';
+
+  @override
+  String get updateNow => 'Actualizar';
 }
