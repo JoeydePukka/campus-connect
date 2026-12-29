@@ -6,6 +6,12 @@ Students see only an alias that differs in every discussion. The server can link
 
 `suspend_anonymous_participant` lets a moderator stop an abuser by thread and alias without being shown who it is, and logs it. There is no feature for revealing identities, on purpose.
 
+## Alias chats and close friends
+
+Two aliases can chat privately without learning each other's name. Names appear only if both later ask to be close friends, after a warning that this cannot be undone. The server returns no name or account id before that, and refusals and blocks are never revealed. Students can still give themselves away by what they write.
+
+Alias messages are private: like other messages, only the two students can read them in the app. Someone with full database access could.
+
 ## In place
 
 - Row-level access rules on every table, tested, including attempts to read across campuses, forge authors and read other people's messages.

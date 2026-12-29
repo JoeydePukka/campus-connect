@@ -193,7 +193,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get anonymousNotice =>
-      'Other students only see an alias that is different in each discussion. Authorised moderators can still act on abuse.';
+      'Other students only see an alias that is different in each discussion. Authorised moderators can still act on abuse. Tap an alias to ask for a private chat.';
 
   @override
   String get emptyAnonymous => 'No discussions yet.';
@@ -236,7 +236,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageAuthor => 'Message';
 
   @override
-  String get friendsTitle => 'Friends';
+  String get friendsTitle => 'Close friends';
 
   @override
   String get friendsIncoming => 'Requests for you';
@@ -245,23 +245,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get friendsOutgoing => 'Sent requests';
 
   @override
-  String get friendsAccepted => 'My friends';
+  String get friendsAccepted => 'My close friends';
 
   @override
   String get friendsEmpty =>
-      'No friends or requests yet. Use the menu on a student\'s post to send a request.';
+      'No close friends or requests yet. Tap a student\'s name on a post to send a request.';
 
   @override
-  String get addFriend => 'Add friend';
+  String get addFriend => 'Add as close friend';
 
   @override
   String friendRequestSent(String name) {
-    return 'Friend request sent to $name.';
+    return 'Close friend request sent to $name.';
   }
 
   @override
   String friendRequestFrom(String name) {
-    return '$name wants to be your friend.';
+    return '$name wants to be close friends.';
   }
 
   @override
@@ -293,7 +293,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifyFriendAccepted(String name) {
-    return '$name accepted your friend request.';
+    return '$name is now your close friend.';
   }
 
   @override
@@ -526,4 +526,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notFound => 'Page not found';
+
+  @override
+  String get askToChat => 'Ask to chat';
+
+  @override
+  String aliasSheetInfo(String alias) {
+    return 'You both stay anonymous. $alias will only see your alias in this discussion, not your name.';
+  }
+
+  @override
+  String get aliasIsYou => 'This is you.';
+
+  @override
+  String get openChat => 'Open chat';
+
+  @override
+  String aliasRequestSent(String alias) {
+    return 'Request sent to $alias.';
+  }
+
+  @override
+  String youAreAlias(String alias) {
+    return 'You are $alias';
+  }
+
+  @override
+  String closeFriendExplain(String alias) {
+    return 'If $alias agrees, you will both see each other\'s real name and profile, and hear about each other\'s new posts. Names cannot be hidden again.';
+  }
+
+  @override
+  String closeFriendAsked(String alias) {
+    return 'You asked $alias to be close friends.';
+  }
+
+  @override
+  String closeFriendRequest(String alias) {
+    return '$alias wants to be close friends.';
+  }
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String aliasRevealed(String alias, String name) {
+    return '$alias is $name';
+  }
+
+  @override
+  String get endChat => 'End chat';
+
+  @override
+  String endChatExplain(String alias) {
+    return 'This chat disappears for you, and $alias can no longer write to you from this discussion.';
+  }
+
+  @override
+  String get chatEnded => 'This chat has ended.';
+
+  @override
+  String get alreadyFriends => 'You are close friends.';
+
+  @override
+  String notifyFriendPost(String name) {
+    return '$name published a new post.';
+  }
 }

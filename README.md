@@ -95,8 +95,9 @@ Links use the implicit flow, so they also work in another browser or on another 
 | Conversation requests and messages | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | On-demand translation | Prepared sentences only | Web: works in the browser, all 30 directions run. Mobile: not available, no server engine deployed |
 | Report and block | Simulated | Database rules tested, app link not run live |
-| Friend requests (send from a post, accept, decline, cancel, friends list) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
-| Notifications (comments, replies, likes, friends, chats; never anonymous discussions) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
+| Alias chats (tap USX0 in a discussion, chat without names, later become close friends) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
+| Close friend requests (tap a name on a post, accept, decline, cancel, list) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
+| Notifications (comments, replies, likes, friends, chats, close friends' posts; never anonymous posts) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | Profile dashboard and private "My activity" (own posts, comments, anonymous threads and comments; never shown to others) | Built, covered by automated tests | Migration applied live on 29 December 2026 and checked there with temporary students; app screens not yet tried live |
 | Password reset by emailed link | Simulated | Built; not yet tried with a real email |
 | Moderation tools, account deletion screen | Not built | Not built |

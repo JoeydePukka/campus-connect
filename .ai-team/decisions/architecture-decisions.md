@@ -37,6 +37,8 @@
 |---|---|---|
 | AD-15 | Self-hosted LibreTranslate as the first engine | Superseded on the web by AD-29. Mobile: quality test, server cost approval |
 | AD-29 | Translate on the reader's device on the web, with Mozilla's Bergamot engine and hash-pinned language files | Technical review, scoring by native speakers |
+| AD-30 | Emailed links use the implicit flow, so they work in another browser or on another device | Technical review |
+| AD-31 | Alias chats: aliases until both ask to be close friends. The owner chose the two steps on 29 December 2026 | Technical review of the privacy rules |
 | AD-16 | Task state travels on the task branch, one task at a time | Infrastructure review |
 | AD-17 | Claude gets read-only access; a job without AI publishes its output | Infrastructure review |
 | AD-18 | ~~A dedicated GitHub App for publishing~~ | Superseded by AD-22 |

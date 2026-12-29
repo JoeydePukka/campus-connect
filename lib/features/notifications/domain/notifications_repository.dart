@@ -1,4 +1,5 @@
 import '../../../shared/models/person.dart';
+import '../../anonymous/domain/anonymous_repository.dart';
 
 enum NotificationKind {
   comment('comment'),
@@ -8,7 +9,12 @@ enum NotificationKind {
   friendAccepted('friend_accepted'),
   chatRequest('chat_request'),
   chatAccepted('chat_accepted'),
-  message('message');
+  message('message'),
+  friendPost('friend_post'),
+  aliasRequest('alias_request'),
+  aliasAccepted('alias_accepted'),
+  aliasMessage('alias_message'),
+  aliasClose('alias_close');
 
   const NotificationKind(this.wireName);
   final String wireName;
@@ -18,26 +24,32 @@ enum NotificationKind {
       values.where((kind) => kind.wireName == name).firstOrNull;
 }
 
-/// Something another student did that concerns the reader. Anonymous
-/// discussions never cause one, because it would connect a name to an alias.
+/// Something another student did that concerns the reader. The alias kinds have
+/// no [actor], only an [aliasNumber]: a name would reveal who is behind it.
 class AppNotification {
   const AppNotification({
     required this.id,
     required this.kind,
-    required this.actor,
     required this.createdAt,
     required this.read,
+    this.actor,
+    this.aliasNumber,
     this.postId,
     this.conversationId,
+    this.aliasChatId,
   });
 
   final String id;
   final NotificationKind kind;
-  final Person actor;
+  final Person? actor;
+  final int? aliasNumber;
   final DateTime createdAt;
   final bool read;
   final String? postId;
   final String? conversationId;
+  final String? aliasChatId;
+
+  String get name => actor?.name ?? aliasName(aliasNumber!);
 }
 
 abstract interface class NotificationsRepository {

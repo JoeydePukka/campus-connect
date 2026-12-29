@@ -183,7 +183,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get anonymousHint => '发起匿名讨论';
 
   @override
-  String get anonymousNotice => '其他同学只能看到你的代号,且每个讨论中的代号各不相同。获授权的管理员仍可处理违规行为。';
+  String get anonymousNotice =>
+      '其他同学只能看到你的代号,且每个讨论中的代号各不相同。获授权的管理员仍可处理违规行为。点击代号可请求私聊。';
 
   @override
   String get emptyAnonymous => '还没有讨论。';
@@ -226,7 +227,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get messageAuthor => '发消息';
 
   @override
-  String get friendsTitle => '好友';
+  String get friendsTitle => '密友';
 
   @override
   String get friendsIncoming => '收到的请求';
@@ -235,22 +236,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get friendsOutgoing => '已发送的请求';
 
   @override
-  String get friendsAccepted => '我的好友';
+  String get friendsAccepted => '我的密友';
 
   @override
-  String get friendsEmpty => '还没有好友或请求。可通过帖子菜单发送好友请求。';
+  String get friendsEmpty => '还没有密友或请求。点击帖子上的同学姓名即可发送请求。';
 
   @override
-  String get addFriend => '添加好友';
+  String get addFriend => '添加为密友';
 
   @override
   String friendRequestSent(String name) {
-    return '已向 $name 发送好友请求。';
+    return '已向 $name 发送密友请求。';
   }
 
   @override
   String friendRequestFrom(String name) {
-    return '$name 想加你为好友。';
+    return '$name 想和你成为密友。';
   }
 
   @override
@@ -282,7 +283,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String notifyFriendAccepted(String name) {
-    return '$name 接受了你的好友请求。';
+    return '$name 已成为你的密友。';
   }
 
   @override
@@ -511,4 +512,70 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get notFound => '页面不存在';
+
+  @override
+  String get askToChat => '请求聊天';
+
+  @override
+  String aliasSheetInfo(String alias) {
+    return '你们双方都保持匿名。$alias 只能看到你在此讨论中的代号，看不到你的姓名。';
+  }
+
+  @override
+  String get aliasIsYou => '这是你自己。';
+
+  @override
+  String get openChat => '打开聊天';
+
+  @override
+  String aliasRequestSent(String alias) {
+    return '已向 $alias 发送请求。';
+  }
+
+  @override
+  String youAreAlias(String alias) {
+    return '你是 $alias';
+  }
+
+  @override
+  String closeFriendExplain(String alias) {
+    return '如果 $alias 同意，你们将看到彼此的真实姓名和个人资料，并收到对方新帖子的通知。姓名公开后无法再隐藏。';
+  }
+
+  @override
+  String closeFriendAsked(String alias) {
+    return '你已邀请 $alias 成为密友。';
+  }
+
+  @override
+  String closeFriendRequest(String alias) {
+    return '$alias 想和你成为密友。';
+  }
+
+  @override
+  String get notNow => '暂不';
+
+  @override
+  String aliasRevealed(String alias, String name) {
+    return '$alias 是 $name';
+  }
+
+  @override
+  String get endChat => '结束聊天';
+
+  @override
+  String endChatExplain(String alias) {
+    return '此聊天将从你这里消失，$alias 无法再通过此讨论联系你。';
+  }
+
+  @override
+  String get chatEnded => '此聊天已结束。';
+
+  @override
+  String get alreadyFriends => '你们是密友。';
+
+  @override
+  String notifyFriendPost(String name) {
+    return '$name 发布了新帖子。';
+  }
 }

@@ -138,6 +138,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, s) =>
                     MessagesScreen(conversationId: s.pathParameters['id']),
               ),
+              GoRoute(
+                path: '/messages/alias/:id',
+                builder: (_, s) =>
+                    MessagesScreen(aliasChatId: s.pathParameters['id']),
+              ),
             ],
           ),
           StatefulShellBranch(

@@ -8,6 +8,7 @@ enum ContentType {
   anonymousThread('anonymous_thread'),
   anonymousComment('anonymous_comment'),
   message('message'),
+  anonymousMessage('anonymous_message'),
   biography('biography');
 
   const ContentType(this.wireName);

@@ -193,7 +193,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get anonymousNotice =>
-      'Os outros estudantes veem apenas um apelido, diferente em cada discussão. Moderadores autorizados ainda podem agir em caso de abuso.';
+      'Os outros estudantes veem apenas um apelido, diferente em cada discussão. Moderadores autorizados ainda podem agir em caso de abuso. Toque em um apelido para pedir uma conversa privada.';
 
   @override
   String get emptyAnonymous => 'Ainda não há discussões.';
@@ -236,7 +236,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get messageAuthor => 'Enviar mensagem';
 
   @override
-  String get friendsTitle => 'Amigos';
+  String get friendsTitle => 'Amigos próximos';
 
   @override
   String get friendsIncoming => 'Solicitações recebidas';
@@ -245,23 +245,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get friendsOutgoing => 'Solicitações enviadas';
 
   @override
-  String get friendsAccepted => 'Meus amigos';
+  String get friendsAccepted => 'Meus amigos próximos';
 
   @override
   String get friendsEmpty =>
-      'Ainda não há amigos nem solicitações. Use o menu de uma publicação para enviar uma solicitação.';
+      'Ainda não há amigos próximos nem solicitações. Toque no nome de um estudante em uma publicação para enviar uma.';
 
   @override
-  String get addFriend => 'Adicionar amigo';
+  String get addFriend => 'Adicionar como amigo próximo';
 
   @override
   String friendRequestSent(String name) {
-    return 'Solicitação de amizade enviada para $name.';
+    return 'Solicitação de amigo próximo enviada para $name.';
   }
 
   @override
   String friendRequestFrom(String name) {
-    return '$name quer ser seu amigo.';
+    return '$name quer ser seu amigo próximo.';
   }
 
   @override
@@ -293,7 +293,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String notifyFriendAccepted(String name) {
-    return '$name aceitou sua solicitação de amizade.';
+    return '$name agora é seu amigo próximo.';
   }
 
   @override
@@ -528,4 +528,70 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get notFound => 'Página não encontrada';
+
+  @override
+  String get askToChat => 'Pedir para conversar';
+
+  @override
+  String aliasSheetInfo(String alias) {
+    return 'Vocês dois continuam anônimos. $alias verá apenas seu apelido nesta discussão, não seu nome.';
+  }
+
+  @override
+  String get aliasIsYou => 'É você.';
+
+  @override
+  String get openChat => 'Abrir conversa';
+
+  @override
+  String aliasRequestSent(String alias) {
+    return 'Solicitação enviada para $alias.';
+  }
+
+  @override
+  String youAreAlias(String alias) {
+    return 'Você é $alias';
+  }
+
+  @override
+  String closeFriendExplain(String alias) {
+    return 'Se $alias aceitar, vocês verão o nome real e o perfil um do outro e serão avisados de novas publicações. Os nomes não poderão ser ocultados de novo.';
+  }
+
+  @override
+  String closeFriendAsked(String alias) {
+    return 'Você pediu a $alias para serem amigos próximos.';
+  }
+
+  @override
+  String closeFriendRequest(String alias) {
+    return '$alias quer ser seu amigo próximo.';
+  }
+
+  @override
+  String get notNow => 'Agora não';
+
+  @override
+  String aliasRevealed(String alias, String name) {
+    return '$alias é $name';
+  }
+
+  @override
+  String get endChat => 'Encerrar conversa';
+
+  @override
+  String endChatExplain(String alias) {
+    return 'Esta conversa desaparece para você, e $alias não poderá mais escrever a partir desta discussão.';
+  }
+
+  @override
+  String get chatEnded => 'Esta conversa foi encerrada.';
+
+  @override
+  String get alreadyFriends => 'Vocês são amigos próximos.';
+
+  @override
+  String notifyFriendPost(String name) {
+    return '$name fez uma nova publicação.';
+  }
 }

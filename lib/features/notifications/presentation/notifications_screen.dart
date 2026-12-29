@@ -105,7 +105,7 @@ class _NotificationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final name = item.actor.name;
+    final name = item.name;
     final (icon, text, target) = switch (item.kind) {
       NotificationKind.comment => (
         Icons.chat_bubble_outline,
@@ -146,6 +146,31 @@ class _NotificationTile extends StatelessWidget {
         Icons.mail_outline,
         l.notifyMessage(name),
         '/messages/${item.conversationId}',
+      ),
+      NotificationKind.friendPost => (
+        Icons.article_outlined,
+        l.notifyFriendPost(name),
+        '/home/post/${item.postId}',
+      ),
+      NotificationKind.aliasRequest => (
+        Icons.chat_outlined,
+        l.conversationRequest(name),
+        '/messages/alias/${item.aliasChatId}',
+      ),
+      NotificationKind.aliasAccepted => (
+        Icons.chat_outlined,
+        l.notifyChatAccepted(name),
+        '/messages/alias/${item.aliasChatId}',
+      ),
+      NotificationKind.aliasMessage => (
+        Icons.mail_outline,
+        l.notifyMessage(name),
+        '/messages/alias/${item.aliasChatId}',
+      ),
+      NotificationKind.aliasClose => (
+        Icons.group_add_outlined,
+        l.closeFriendRequest(name),
+        '/messages/alias/${item.aliasChatId}',
       ),
     };
     return Card(

@@ -7,36 +7,56 @@ import '../../../core/responsive/breakpoints.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
-import '../../../shared/widgets/composer.dart';
-import '../../translation/presentation/translatable_text.dart';
+import '../../../shared/widgets/chat_view.dart';
+import '../../alias_chats/domain/alias_chats_repository.dart';
+import '../../alias_chats/presentation/alias_chat_view.dart';
+import '../../alias_chats/presentation/alias_chats_providers.dart';
 import '../domain/messaging_repository.dart';
 import 'messaging_providers.dart';
 
-/// One pane on phones, list and conversation side by side on wide screens.
+/// Named chats and alias chats in one list. One pane on phones, list and conversation side by side on wide screens.
 class MessagesScreen extends ConsumerWidget {
-  const MessagesScreen({super.key, this.conversationId});
+  const MessagesScreen({super.key, this.conversationId, this.aliasChatId});
   final String? conversationId;
+  final String? aliasChatId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final wide = Breakpoints.of(context) != ScreenSize.compact;
     final conversations = ref.watch(conversationsProvider);
-    void retry() => ref.invalidate(conversationsProvider);
+    final aliasChats = ref.watch(aliasChatsProvider);
+    void retry() {
+      ref.invalidate(conversationsProvider);
+      ref.invalidate(aliasChatsProvider);
+    }
 
     Conversation? selected;
     for (final c in conversations.value ?? const <Conversation>[]) {
       if (c.id == conversationId) selected = c;
     }
+    final selectedAlias = aliasChats.value
+        ?.where((c) => c.id == aliasChatId)
+        .firstOrNull;
+    final AsyncValue<(List<Conversation>, List<AliasChat>)> everything =
+        conversations.hasValue && aliasChats.hasValue
+        ? AsyncData((conversations.value!, aliasChats.value!))
+        : conversations.hasError
+        ? AsyncError(conversations.error!, StackTrace.current)
+        : aliasChats.hasError
+        ? AsyncError(aliasChats.error!, StackTrace.current)
+        : const AsyncLoading();
 
     final list = AsyncBody(
-      value: conversations,
+      value: everything,
       onRetry: retry,
-      builder: (items) => items.isEmpty
+      builder: (items) => items.$1.isEmpty && items.$2.isEmpty
           ? EmptyState(icon: Icons.chat_outlined, text: l.emptyConversations)
           : ListView(
               children: [
-                for (final c in items)
+                for (final c in items.$2)
+                  AliasChatTile(c, selected: wide && c.id == aliasChatId),
+                for (final c in items.$1)
                   ListTile(
                     selected: wide && c.id == conversationId,
                     leading: PersonAvatar(c.other.name),
@@ -53,14 +73,18 @@ class MessagesScreen extends ConsumerWidget {
               ],
             ),
     );
-    final chat = switch ((selected, conversationId)) {
+    final chat = switch ((selected, conversationId ?? aliasChatId)) {
+      _ when selectedAlias != null => AliasChatView(
+        selectedAlias,
+        key: ValueKey(selectedAlias.id),
+      ),
       (final c?, _) => _Chat(c, key: ValueKey(c.id)),
       (null, null) => EmptyState(
         icon: Icons.chat_outlined,
         text: l.selectConversation,
       ),
       _ => AsyncBody(
-        value: conversations,
+        value: everything,
         onRetry: retry,
         builder: (_) => EmptyState(icon: Icons.search_off, text: l.notFound),
       ),
@@ -81,15 +105,16 @@ class MessagesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          conversationId == null
-              ? l.messagesTitle
-              : selected?.other.name ?? l.messagesTitle,
+          selectedAlias?.friend?.name ??
+              selectedAlias?.alias ??
+              selected?.other.name ??
+              l.messagesTitle,
         ),
-        leading: conversationId == null
+        leading: conversationId == null && aliasChatId == null
             ? null
             : BackButton(onPressed: () => context.go('/messages')),
       ),
-      body: conversationId == null ? list : chat,
+      body: conversationId == null && aliasChatId == null ? list : chat,
     );
   }
 }
@@ -129,47 +154,24 @@ class _Chat extends ConsumerWidget {
             );
     }
     final me = ref.watch(currentUserIdProvider);
-    return Column(
-      children: [
-        Expanded(
-          child: AsyncBody(
-            value: ref.watch(messagesProvider(conversation.id)),
-            onRetry: () => ref.invalidate(messagesProvider(conversation.id)),
-            builder: (messages) => messages.isEmpty
-                ? EmptyState(
-                    icon: Icons.waving_hand_outlined,
-                    text: l.emptyMessages,
-                  )
-                : ListView.builder(
-                    reverse: true,
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    itemCount: messages.length,
-                    itemBuilder: (context, i) {
-                      final message = messages[messages.length - 1 - i];
-                      return _Bubble(
-                        key: ValueKey(message.id),
-                        message,
-                        mine: message.senderId == me,
-                      );
-                    },
-                  ),
+    return ChatView(
+      messages: ref
+          .watch(messagesProvider(conversation.id))
+          .whenData(
+            (messages) => [
+              for (final m in messages)
+                (
+                  id: m.id,
+                  content: m.content,
+                  sentAt: m.sentAt,
+                  mine: m.senderId == me,
+                ),
+            ],
           ),
-        ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: Composer(
-              hint: l.messageHint,
-              sendLabel: l.send,
-              maxLength: 2000,
-              onSend: (text) => ref
-                  .read(messagingRepositoryProvider)
-                  .sendMessage(conversation.id, text),
-            ),
-          ),
-        ),
-      ],
+      onRetry: () => ref.invalidate(messagesProvider(conversation.id)),
+      onSend: (text) => ref
+          .read(messagingRepositoryProvider)
+          .sendMessage(conversation.id, text),
     );
   }
 
@@ -181,58 +183,5 @@ class _Chat extends ConsumerWidget {
     )) {
       ref.invalidate(conversationsProvider);
     }
-  }
-}
-
-class _Bubble extends StatelessWidget {
-  const _Bubble(this.message, {super.key, required this.mine});
-  final ChatMessage message;
-  final bool mine;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Align(
-      alignment: mine
-          ? AlignmentDirectional.centerEnd
-          : AlignmentDirectional.centerStart,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: mine ? scheme.primaryContainer : scheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(AppSpacing.radius),
-          ),
-          child: IntrinsicWidth(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Your own words need no translating.
-                if (mine)
-                  SelectableText(
-                    message.content.text,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: scheme.onPrimaryContainer,
-                    ),
-                  )
-                else
-                  TranslatableText(message.content),
-                Text(
-                  formatTimestamp(context, message.sentAt),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: mine
-                        ? scheme.onPrimaryContainer
-                        : scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

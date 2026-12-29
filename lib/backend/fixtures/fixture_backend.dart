@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../core/errors/app_failure.dart';
 import '../../core/localization/app_language.dart';
 import '../../core/text/text_language.dart';
+import '../../features/alias_chats/domain/alias_chats_repository.dart';
 import '../../features/anonymous/domain/anonymous_repository.dart';
 import '../../features/authentication/domain/auth_repository.dart';
 import '../../features/campus_feed/domain/feed_repository.dart';
@@ -41,10 +42,89 @@ class FixtureBackend
     SessionUser? signedInAs,
   }) => FixtureBackend(latency: latency, signedInAs: signedInAs).asBackend();
 
+  // The other side of an alias chat, so that tests and previews can play it.
+
+  void _aliasNotice(_AliasRecord c, NotificationKind kind) {
+    _notifications.insert(
+      0,
+      AppNotification(
+        id: 'dev-n-${_nextId++}',
+        kind: kind,
+        aliasNumber: _aliases[c.threadId]![c.other.id],
+        aliasChatId: c.id,
+        createdAt: DateTime.now(),
+        read: false,
+      ),
+    );
+    _notificationChanges.add(null);
+  }
+
+  void _addAliasMessage(_AliasRecord c, String text, {required bool mine}) {
+    final content = _add(ContentType.anonymousMessage, text);
+    c.messages.add(
+      AliasMessage(
+        id: content.ref.id,
+        mine: mine,
+        content: content,
+        sentAt: DateTime.now(),
+      ),
+    );
+  }
+
+  void _befriendIfAgreed(_AliasRecord c) {
+    if (!c.askedByMe || !c.askedByThem) return;
+    _friendRecords
+      ..removeWhere((r) => r.other.id == c.other.id)
+      ..add(
+        _FriendRecord(
+          id: 'dev-fr-${_nextId++}',
+          other: c.other,
+          sentByMe: false,
+          accepted: true,
+          createdAt: DateTime.now(),
+        ),
+      );
+  }
+
+  /// USX1 of the first discussion asks the signed-in student to chat.
+  void receiveAliasRequest() {
+    final threadId = _threads.last.id;
+    final aliases = _aliases[threadId]!;
+    aliases[_user!.id] ??= aliases.length;
+    final c = _AliasRecord(
+      id: 'dev-alias-${_nextId++}',
+      threadId: threadId,
+      other: _amina,
+      fromMe: false,
+    );
+    _aliasChats.insert(0, c);
+    _aliasNotice(c, NotificationKind.aliasRequest);
+  }
+
+  void acceptMyAliasRequest() {
+    final c = _aliasChats.first..opened = AliasChatStatus.open;
+    _aliasNotice(c, NotificationKind.aliasAccepted);
+  }
+
+  void receiveAliasMessage(String text) {
+    _addAliasMessage(_aliasChats.first, text, mine: false);
+    _aliasNotice(_aliasChats.first, NotificationKind.aliasMessage);
+  }
+
+  void receiveCloseFriendAsk() {
+    final c = _aliasChats.first..askedByThem = true;
+    _befriendIfAgreed(c);
+    _aliasNotice(c, NotificationKind.aliasClose);
+  }
+
+  void endAliasChatFromOtherSide() =>
+      _aliasChats.first.opened = AliasChatStatus.ended;
+
   Backend asBackend() => Backend(
     auth: this,
     feed: this,
     anonymous: _FixtureAnonymous(this),
+    aliasChats: _FixtureAliasChats(this),
     messaging: this,
     friends: _FixtureFriends(this),
     notifications: _FixtureNotifications(this),
@@ -76,6 +156,7 @@ class FixtureBackend
   final _blocked = <String>{};
   final _friendRecords = <_FriendRecord>[];
   final _notifications = <AppNotification>[];
+  final _aliasChats = <_AliasRecord>[];
   final _notificationChanges = StreamController<void>.broadcast();
   UserContent? _biography;
   int _nextId = 0;
@@ -450,7 +531,17 @@ class FixtureBackend
   @override
   Future<Profile> fetchProfile(String userId) async {
     await _wait();
-    return Profile(person: _user!, biography: _biography!);
+    if (userId == _user!.id) {
+      return Profile(person: _user!, biography: _biography!);
+    }
+    return Profile(
+      person: _people.firstWhere((p) => p.id == userId),
+      biography: UserContent(
+        ref: ContentRef(ContentType.biography, userId),
+        text: FixtureTexts.biography.original,
+        language: FixtureTexts.biography.source,
+      ),
+    );
   }
 
   @override
@@ -686,6 +777,144 @@ class _FixtureFriends implements FriendsRepository {
   }
 }
 
+class _AliasRecord {
+  _AliasRecord({
+    required this.id,
+    required this.threadId,
+    required this.other,
+    required this.fromMe,
+  });
+
+  final String id;
+  final String threadId;
+  final Person other;
+  final bool fromMe;
+  AliasChatStatus? opened;
+  bool askedByMe = false;
+  bool askedByThem = false;
+  final messages = <AliasMessage>[];
+
+  AliasChatStatus get status =>
+      opened ?? (fromMe ? AliasChatStatus.outgoing : AliasChatStatus.incoming);
+}
+
+/// Follows the same rules as the database functions, for one signed-in student.
+class _FixtureAliasChats implements AliasChatsRepository {
+  _FixtureAliasChats(this._store);
+  final FixtureBackend _store;
+
+  _AliasRecord _open(String id) => _store._aliasChats.firstWhere(
+    (c) => c.id == id && c.opened == AliasChatStatus.open,
+    orElse: () => throw const AppFailure(FailureCode.permission),
+  );
+
+  @override
+  Future<List<AliasChat>> fetchChats() async {
+    await _store._wait();
+    return [
+      for (final c in _store._aliasChats)
+        AliasChat(
+          id: c.id,
+          status: c.status,
+          aliasNumber: _store._aliases[c.threadId]![c.other.id]!,
+          myAliasNumber: _store._aliases[c.threadId]![_store._user!.id]!,
+          threadId: c.threadId,
+          threadStart: _store._threads
+              .firstWhere((t) => t.id == c.threadId)
+              .content
+              .text,
+          close: c.askedByMe && c.askedByThem
+              ? CloseFriendState.friends
+              : c.askedByMe
+              ? CloseFriendState.askedByMe
+              : c.askedByThem
+              ? CloseFriendState.askedByThem
+              : CloseFriendState.none,
+          friend: c.askedByMe && c.askedByThem ? c.other : null,
+        ),
+    ];
+  }
+
+  @override
+  Future<void> requestChat(String threadId, int aliasNumber) async {
+    await _store._wait();
+    final aliases = _store._aliases[threadId]!;
+    final otherId = aliases.entries
+        .where((e) => e.value == aliasNumber)
+        .firstOrNull
+        ?.key;
+    if (otherId == null || otherId == _store._user!.id) {
+      throw const AppFailure(FailureCode.permission);
+    }
+    aliases[_store._user!.id] ??= aliases.length;
+    final existing = _store._aliasChats
+        .where((c) => c.threadId == threadId && c.other.id == otherId)
+        .firstOrNull;
+    if (existing == null) {
+      _store._aliasChats.insert(
+        0,
+        _AliasRecord(
+          id: 'dev-alias-${_store._nextId++}',
+          threadId: threadId,
+          other: FixtureBackend._people.firstWhere((p) => p.id == otherId),
+          fromMe: true,
+        ),
+      );
+    } else if (existing.status == AliasChatStatus.incoming) {
+      existing.opened = AliasChatStatus.open;
+    }
+  }
+
+  @override
+  Future<void> answerRequest(String chatId, {required bool accept}) async {
+    await _store._wait();
+    final c = _store._aliasChats.firstWhere(
+      (c) => c.id == chatId && c.status == AliasChatStatus.incoming,
+      orElse: () => throw const AppFailure(FailureCode.permission),
+    );
+    accept ? c.opened = AliasChatStatus.open : _store._aliasChats.remove(c);
+  }
+
+  @override
+  Future<void> cancelRequest(String chatId) async {
+    await _store._wait();
+    _store._aliasChats.removeWhere(
+      (c) => c.id == chatId && c.status == AliasChatStatus.outgoing,
+    );
+  }
+
+  @override
+  Future<List<AliasMessage>> fetchMessages(String chatId) async {
+    await _store._wait();
+    return [..._store._aliasChats.firstWhere((c) => c.id == chatId).messages];
+  }
+
+  @override
+  Future<void> sendMessage(String chatId, String body) async {
+    await _store._wait();
+    _store._addAliasMessage(_open(chatId), body, mine: true);
+  }
+
+  @override
+  Future<void> endChat(String chatId) async {
+    await _store._wait();
+    _store._aliasChats.removeWhere((c) => c.id == chatId);
+  }
+
+  @override
+  Future<void> askCloseFriend(String chatId) async {
+    await _store._wait();
+    final c = _open(chatId)..askedByMe = true;
+    _store._befriendIfAgreed(c);
+  }
+
+  @override
+  Future<void> dismissCloseFriend(String chatId) async {
+    await _store._wait();
+    _open(chatId).askedByThem = false;
+  }
+}
+
 class _FixtureNotifications implements NotificationsRepository {
   _FixtureNotifications(this._store);
   final FixtureBackend _store;
@@ -694,7 +923,7 @@ class _FixtureNotifications implements NotificationsRepository {
   Stream<List<AppNotification>> watchNotifications() async* {
     List<AppNotification> current() => [
       for (final n in _store._notifications)
-        if (!_store._blocked.contains(n.actor.id)) n,
+        if (!_store._blocked.contains(n.actor?.id)) n,
     ];
     yield current();
     yield* _store._notificationChanges.stream.map((_) => current());
@@ -709,6 +938,8 @@ class _FixtureNotifications implements NotificationsRepository {
         id: n.id,
         kind: n.kind,
         actor: n.actor,
+        aliasNumber: n.aliasNumber,
+        aliasChatId: n.aliasChatId,
         createdAt: n.createdAt,
         read: true,
         postId: n.postId,
