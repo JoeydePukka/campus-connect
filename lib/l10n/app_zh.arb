@@ -185,5 +185,7 @@
   "photoNoticeAnonymous": "位置和相机信息会被移除，但照片内容仍可能暴露你的身份。",
   "errorPhotoUnreadable": "有照片无法打开。请尝试 JPEG 或 PNG 格式。",
   "errorPhotoFull": "目前没有空间存放更多照片。你仍然可以发布文字。",
-  "errorPhotoGone": "有照片已不可用。请移除后重新添加。"
+  "errorPhotoGone": "有照片已不可用。请移除后重新添加。",
+  "newestMessages": "最新消息",
+  "earlierMessage": "较早的消息"
 }

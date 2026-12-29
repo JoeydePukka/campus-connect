@@ -155,23 +155,21 @@ class _Chat extends ConsumerWidget {
     }
     final me = ref.watch(currentUserIdProvider);
     return ChatView(
-      messages: ref
-          .watch(messagesProvider(conversation.id))
-          .whenData(
-            (messages) => [
-              for (final m in messages)
-                (
-                  id: m.id,
-                  content: m.content,
-                  sentAt: m.sentAt,
-                  mine: m.senderId == me,
-                ),
-            ],
-          ),
+      otherName: name,
+      messages: chatLines(
+        ref.watch(messagesProvider(conversation.id)),
+        (m) => (
+          id: m.id,
+          content: m.content,
+          sentAt: m.sentAt,
+          mine: m.senderId == me,
+          replyTo: m.replyTo,
+        ),
+      ),
       onRetry: () => ref.invalidate(messagesProvider(conversation.id)),
-      onSend: (text) => ref
+      onSend: (text, replyTo) => ref
           .read(messagingRepositoryProvider)
-          .sendMessage(conversation.id, text),
+          .sendMessage(conversation.id, text, replyTo: replyTo),
     );
   }
 

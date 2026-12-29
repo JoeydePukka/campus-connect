@@ -47,7 +47,7 @@ before(async () => {
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated, service_role;
     grant usage on schema public to anon, authenticated, service_role;`);
-  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000007_phone_notifications.sql", "20261229000008_votes.sql", "20261229000009_photos.sql"]) {
+  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000007_phone_notifications.sql", "20261229000008_votes.sql", "20261229000009_photos.sql", "20261229000010_message_replies.sql"]) {
     await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
   }
   for (const [u, name] of [[ana, "Ana"], [ben, "Ben"], [eve, "Eve"], [out, "Out"]]) {
@@ -471,7 +471,7 @@ test("alias chat: names stay hidden until both ask to be close friends", async (
   const read = (u: string) => as(u, "select * from alias_chat_messages($1)", [c]);
   assert.deepEqual((await read(gus)).map((m) => [m.body, m.mine]),
     [["hello", false], ["again", false], ["hi", true]]);
-  assert.deepEqual(Object.keys((await read(gus))[0]).sort(), ["body", "created_at", "id", "mine"]);
+  assert.deepEqual(Object.keys((await read(gus))[0]).sort(), ["body", "created_at", "id", "mine", "reply_to"]);
   assert.deepEqual(await kinds(gus), ["alias_message"], "one notification per chat");
   await denied(read(ivy));
   await denied(say(ivy, c, "intruder"));
@@ -872,4 +872,46 @@ test("photo limits: per student and for the whole app", async () => {
   await server("delete from storage.objects where name = 'big'");
   await db.query("update profiles set suspended_at = now() where id = $1", [max]);
   await denied(claim());
+});
+
+test("a message can answer one of the same chat, never of another", async () => {
+  const [ana, ben, cat] = [await student("c1", "Ana"), await student("c2", "Ben"), await student("c3", "Cat")];
+  const chatOf = async (a: string, b: string) => {
+    const c = (await as(a, "select request_conversation($1) id", [b]))[0].id as string;
+    await as(b, "select accept_conversation($1)", [c]);
+    return c;
+  };
+  const [ab, ac] = [await chatOf(ana, ben), await chatOf(ana, cat)];
+  const send = async (u: string, c: string, body: string, to: string | null = null) =>
+    (await as(u, "insert into messages (conversation_id, body, reply_to) values ($1, $2, $3) returning id", [c, body, to]))[0].id as string;
+  const first = await send(ana, ab, "first");
+  const answerId = await send(ben, ab, "answer", first);
+  await denied(send(cat, ac, "sneaky", first), "23503");
+  await denied(send(ana, ac, "sneaky", first), "23503");
+  await denied(as(ben, "update messages set reply_to = null"));
+  await as(ana, "delete from messages where id = $1", [first]);
+  const left = await as(ana, "select body, reply_to, conversation_id from messages where id = $1", [answerId]);
+  assert.deepEqual(left, [{ body: "answer", reply_to: null, conversation_id: ab }]);
+
+  // The same between aliases.
+  const open = async (a: string, b: string) => {
+    const t = await anonThread(a, "t");
+    await ask(b, t, 0);
+    const c = (await chats(a)).find((x) => x.thread_id === t)!.id as string;
+    await answer(a, c, true);
+    return c;
+  };
+  const [x, y] = [await open(ana, ben), await open(ana, cat)];
+  const reply = async (u: string, c: string, to: string | null) =>
+    (await as(u, "select send_alias_message($1, 'm', $2) id", [c, to]))[0].id as string;
+  const m1 = await reply(ana, x, null);
+  const m2 = await reply(ben, x, m1);
+  await denied(reply(cat, y, m1), "23503");
+  const seen = await as(ana, "select * from alias_chat_messages($1)", [x]);
+  assert.deepEqual(seen.find((m) => m.id === m2)!.reply_to, m1);
+  await denied(as(null, "select send_alias_message($1, 'm', null)", [x], "anon"));
+
+  // Equal times keep one order.
+  await db.query("update private.alias_messages set created_at = '2026-01-01' where chat_id = $1", [x]);
+  assert.deepEqual((await as(ben, "select * from alias_chat_messages($1)", [x])).map((m) => m.id), [m1, m2].sort());
 });

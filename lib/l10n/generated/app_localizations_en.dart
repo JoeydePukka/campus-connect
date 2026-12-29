@@ -665,4 +665,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorPhotoGone =>
       'A photo is no longer available. Remove it and add it again.';
+
+  @override
+  String get newestMessages => 'Newest messages';
+
+  @override
+  String get earlierMessage => 'Earlier message';
 }

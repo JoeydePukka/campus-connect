@@ -499,13 +499,18 @@ class _SupabaseAliasChats implements AliasChatsRepository {
             text: r['body'] as String,
           ),
           sentAt: _date(r),
+          replyTo: r['reply_to'] as String?,
         ),
     ];
   });
 
   @override
-  Future<void> sendMessage(String chatId, String body) =>
-      _call('send_alias_message', {'p_chat': chatId, 'p_body': body});
+  Future<void> sendMessage(String chatId, String body, {String? replyTo}) =>
+      _call('send_alias_message', {
+        'p_chat': chatId,
+        'p_body': body,
+        'p_reply_to': replyTo,
+      });
 
   @override
   Future<void> endChat(String chatId) =>
@@ -574,7 +579,8 @@ class _SupabaseMessaging implements MessagingRepository {
       .from('messages')
       .stream(primaryKey: ['id'])
       .eq('conversation_id', conversationId)
-      .order('created_at', ascending: true)
+      .order('created_at', ascending: false)
+      .limit(200)
       .map(
         (rows) => [
           for (final r in rows)
@@ -583,15 +589,21 @@ class _SupabaseMessaging implements MessagingRepository {
               senderId: r['sender_id'] as String,
               content: _content(ContentType.message, r),
               sentAt: _date(r),
+              replyTo: r['reply_to'] as String?,
             ),
         ],
       );
 
   @override
-  Future<void> sendMessage(String conversationId, String body) => _guard(
+  Future<void> sendMessage(
+    String conversationId,
+    String body, {
+    String? replyTo,
+  }) => _guard(
     () => _db.from('messages').insert({
       'conversation_id': conversationId,
       'body': body,
+      'reply_to': replyTo,
     }),
   );
 }

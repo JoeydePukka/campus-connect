@@ -18,6 +18,7 @@ class TranslatableText extends ConsumerWidget {
     super.key,
     this.style,
     this.selectable = true,
+    this.offer = true,
   });
 
   final UserContent content;
@@ -25,6 +26,9 @@ class TranslatableText extends ConsumerWidget {
 
   /// Off inside a [HoldMenu] that takes over holding.
   final bool selectable;
+
+  /// Whether Translate itself is shown. Chats keep it in the message's menu.
+  final bool offer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -45,7 +49,7 @@ class TranslatableText extends ConsumerWidget {
 
     final List<Widget> controls = switch (view) {
       ShowingOriginal(ready: null) => [
-        if (service.canOffer(content, target))
+        if (offer && service.canOffer(content, target))
           _Action(
             l.translateTo(target.nameIn(l)),
             icon: Icons.translate,

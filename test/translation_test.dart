@@ -238,7 +238,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('João (fixture)'));
       await tester.pumpAndSettle();
-      await tapTranslate(tester, AppLanguage.en, FixtureTexts.study);
+      final l = strings(AppLanguage.en);
+      await tester.longPress(find.text(FixtureTexts.study.original));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.translateTo(AppLanguage.en.nameIn(l))));
+      await tester.pumpAndSettle();
       expect(find.text(FixtureTexts.study.en), findsOneWidget);
     });
 

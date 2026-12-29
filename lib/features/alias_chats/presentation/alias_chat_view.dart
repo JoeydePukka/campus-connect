@@ -144,25 +144,23 @@ class AliasChatView extends ConsumerWidget {
         ],
       ),
       AliasChatStatus.open || AliasChatStatus.ended => ChatView(
-        messages: ref
-            .watch(aliasMessagesProvider(chat.id))
-            .whenData(
-              (messages) => [
-                for (final m in messages)
-                  (
-                    id: m.id,
-                    content: m.content,
-                    sentAt: m.sentAt,
-                    mine: m.mine,
-                  ),
-              ],
-            ),
+        otherName: chat.alias,
+        messages: chatLines(
+          ref.watch(aliasMessagesProvider(chat.id)),
+          (m) => (
+            id: m.id,
+            content: m.content,
+            sentAt: m.sentAt,
+            mine: m.mine,
+            replyTo: m.replyTo,
+          ),
+        ),
         onRetry: () => ref.invalidate(aliasMessagesProvider(chat.id)),
         onSend: chat.status == AliasChatStatus.ended
             ? null
-            : (text) async {
+            : (text, replyTo) async {
                 try {
-                  await repository.sendMessage(chat.id, text);
+                  await repository.sendMessage(chat.id, text, replyTo: replyTo);
                 } catch (_) {
                   // The other student may have ended the chat.
                   if (context.mounted) ref.invalidate(aliasChatsProvider);
