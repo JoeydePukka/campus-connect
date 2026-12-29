@@ -48,7 +48,7 @@ before(async () => {
       $$ select jsonb_build_object('session_id', auth.uid()) $$;
     grant usage on schema auth to anon, authenticated, service_role;
     grant usage on schema public to anon, authenticated, service_role;`);
-  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000007_phone_notifications.sql", "20261229000008_votes.sql", "20261229000013_hide_blocked_requests.sql", "20261229000014_devices_follow_sessions.sql"]) {
+  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000007_phone_notifications.sql", "20261229000008_votes.sql", "20261229000013_hide_blocked_requests.sql", "20261229000014_devices_follow_sessions.sql", "20261229000015_vote_limit.sql"]) {
     await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
   }
   for (const [u, name] of [[ana, "Ana"], [ben, "Ben"], [eve, "Eve"], [out, "Out"]]) {
@@ -816,12 +816,29 @@ test("votes: one per student, private, and only on what they can see", async () 
   assert.equal((await as(vic, "select version from anonymous_threads where id = $1", [t]))[0].version, 1);
 });
 
-test("votes: at most sixty in a minute", async () => {
-  const [zoe] = ["00000000-0000-4000-8000-000000000025"];
-  await db.query("insert into auth.users values ($1, $2)", [zoe, { display_name: "Zoe", preferred_language: "en" }]);
-  await db.query(`insert into private.votes (content_type, content_id, user_id, value)
-    select 'post', gen_random_uuid(), $1, 1 from generate_series(1, 60)`, [zoe]);
-  await denied(vote(zoe, "post", await post(zoe, "one too many"), 1), "P0429");
+test("votes: at most sixty changes in a minute, even on one item", async () => {
+  const [zoe, yan] = [await student("25", "Zoe"), await student("26", "Yan")];
+  const [p, other] = [await post(yan, "switch on me"), await post(yan, "another")];
+  const inbox = async () => (await notices(yan)).length;
+  // Up, down, up, down: thirty returns to an upvote, then no more.
+  for (let i = 0; i < 60; i++) {
+    await vote(zoe, "post", p, i % 2 ? -1 : 1);
+    await vote(zoe, "post", p, i % 2 ? -1 : 1); // repeats are free
+    assert.ok(await inbox() <= 1);
+  }
+  await denied(vote(zoe, "post", p, 1), "P0429");
+  await denied(vote(zoe, "post", p, 0), "P0429");
+  await denied(vote(zoe, "post", other, 1), "P0429");
+  await vote(zoe, "post", p, -1);
+  assert.equal((await as(yan, "select score from posts where id = $1", [p]))[0].score, -1);
+  assert.equal(await inbox(), 0, "a refused vote notifies nobody");
+  await vote(yan, "post", p, 1); // others are not affected
+
+  await db.query("update private.vote_actions set acted_at = acted_at - interval '61 seconds' where user_id = $1", [zoe]);
+  await vote(zoe, "post", p, 1);
+  const kept = await db.query("select 1 from private.vote_actions where user_id = $1", [zoe]);
+  assert.equal(kept.rows.length, 1, "old entries are removed");
+  await denied(as(zoe, "select * from private.vote_actions"));
 });
 
 test("likes from before the change become upvotes", async () => {
