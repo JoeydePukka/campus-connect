@@ -27,6 +27,7 @@ const git = (folder, ...args) => run("git", args, { cwd: folder });
 if (!site || !existsSync(join(site, ".git")) || git(site, "branch", "--show-current") !== "gh-pages") {
   throw new Error("give the folder of a gh-pages checkout");
 }
+git(site, "var", "GIT_AUTHOR_IDENT"); // Fails now, not after the build, if no author is set.
 if (git(site, "status", "--porcelain")) throw new Error("the gh-pages checkout has uncommitted changes");
 if (git(project, "status", "--porcelain")) throw new Error("commit the project first: the site must match a commit");
 
