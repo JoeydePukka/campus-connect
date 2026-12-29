@@ -23,9 +23,11 @@ flutter build web --release --no-web-resources-cdn --dart-define-from-file=confi
 cd supabase/tests && npm ci && npm test
 ```
 
+In GitHub Actions, Claude cannot run these itself: a separate job does, and also updates `lib/l10n/generated/` and `pubspec.lock`.
+
 6. Every check must pass. Do not remove, skip or loosen a test to get there.
 7. New behaviour needs a test. A bug fix needs a test that failed before it.
-8. A changed interface string changes in all six `.arb` files. Run `flutter gen-l10n` and commit the generated files. Mark machine-written translations as needing native review.
+8. A changed interface string changes in all six `.arb` files. Run `flutter gen-l10n` where you can, and commit the generated files. Mark machine-written translations as needing native review.
 9. Check visible changes in Arabic and at phone and desktop widths.
 10. Never edit a migration that has been applied to a live project. Add a new one.
 

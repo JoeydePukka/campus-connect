@@ -1,0 +1,44 @@
+{
+  "task_id": "CC-0001",
+  "attempt": 2,
+  "reviewed_sha": null,
+  "decision": "changes_requested",
+  "summary": "Promising, but not yet approved for merging or activation. Condensed by the developer from ChatGPT's review of pull request 3, which the owner passed on by hand because ChatGPT could not post on GitHub. The review did not name a commit.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocking",
+      "file": ".github/workflows/claude-developer.yml",
+      "problem": "The subscription token is in the same job as dependency installation and tests.",
+      "required_change": "Separate untrusted execution from the job with the token, and document the boundary and its limits."
+    },
+    {
+      "id": "F2",
+      "severity": "blocking",
+      "file": ".ai-team/README.md",
+      "problem": "ChatGPT cannot notice pushes or review by itself.",
+      "required_change": "State clearly that each review is started separately. Add no OpenAI API agent."
+    },
+    {
+      "id": "F3",
+      "severity": "suggestion",
+      "file": ".ai-team/ACTIONS_DESIGN.md",
+      "problem": "An outdated design describes a paid OpenAI reviewer.",
+      "required_change": "Remove it or mark it superseded, and remove contradictory instructions."
+    },
+    {
+      "id": "F4",
+      "severity": "suggestion",
+      "file": ".ai-team/AUTOMATION.md",
+      "problem": "Approval and merge rules need checking against the real settings and a single owner.",
+      "required_change": "Verify the settings, keep merging with the owner, and document what is automatic."
+    },
+    {
+      "id": "F5",
+      "severity": "suggestion",
+      "file": ".ai-team/AUTOMATION.md",
+      "problem": "No real run on the subscription has been proven.",
+      "required_change": "Prepare a supervised, documentation-only test and report honestly that it has not run."
+    }
+  ]
+}

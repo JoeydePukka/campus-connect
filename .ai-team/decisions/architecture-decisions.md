@@ -17,7 +17,8 @@
 | AD-09 | The product is named Campus Connect | Owner's choice |
 | AD-10 | GitHub is the shared workspace. Neither agent merges to `main` or deploys | Workflow brief |
 | AD-20 | Claude runs on the owner's subscription. No Anthropic or OpenAI API billing | Automation brief |
-| AD-21 | ChatGPT reviews from the owner's existing conversation, not from GitHub Actions | Automation brief |
+| AD-21 | ChatGPT reviews from the owner's existing conversation, not from GitHub Actions. The owner starts each review | Automation brief, review F2 |
+| AD-24 | Only the owner merges. An approval by the reviewer is advice, not a merge | Review F4 |
 
 ## In use
 
@@ -38,6 +39,8 @@
 | AD-18 | ~~A dedicated GitHub App for publishing~~ | Superseded by AD-22 |
 | AD-19 | At most three attempts, then escalate | Infrastructure review |
 | AD-22 | Publish with the workflow's own short-lived token. No GitHub App, including Claude's, whose permissions cannot be reduced | Infrastructure review: this differs from the brief, which asked for the App |
+| AD-25 | The job with Claude's token runs no project code. Claude gets no shell; a separate job runs the checks | Second review: answers F1 |
+| AD-26 | No required GitHub approval while there is one owner, because authors cannot approve their own pull requests | Second review: answers F4 |
 | AD-23 | Merging a task pull request is the go-ahead, because `main` only accepts pull requests | Infrastructure review |
 
 ## Open

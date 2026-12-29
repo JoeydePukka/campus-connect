@@ -9,9 +9,11 @@
 3. The app may contain only Supabase's *publishable* key. The service-role key and translation keys stay on the server.
 4. A secret that reaches GitHub is compromised, even if it is deleted. Revoke it first, then clean up.
 
+The token boundary: **the job that holds Claude's token runs no project code, and jobs that run project code hold no secret and no write access.** Never add an install, build, test or shell permission to the `implement` job. A test enforces this.
+
 ## Agents
 
-5. Neither agent may merge, push to `main`, approve its own work, deploy, publish a release, or change repository settings.
+5. Only the owner merges and deploys. Neither agent may merge, push to `main`, approve its own work, deploy, publish a release, or change repository settings.
 6. Neither agent holds a token that can write to the repository. A separate job without AI publishes their output after checking it.
 7. The developer and reviewer never share a key. The reviewer works outside GitHub Actions and has none here.
 8. Agents may not change `.github/`, `.claude/`, `CLAUDE.md`, `AGENTS.md`, or the rules and state in `.ai-team/`. The owner makes those changes.

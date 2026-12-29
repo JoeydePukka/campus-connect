@@ -6,31 +6,47 @@
 |---|---|---|---|
 | Owner | Repository owner (human) | Merges tasks and results, settles disputes, deploys | |
 | Developer | Claude, in GitHub Actions, on the owner's subscription | Implements one task, reports honestly | Reviews its own work, merges, deploys |
-| Reviewer | ChatGPT, in its conversation with the owner | Writes tasks, reviews results | Edits application code, merges results, deploys |
+| Reviewer | ChatGPT, in its conversation with the owner. **Started by the owner, not automatic** | Writes tasks, reviews results | Edits application code, merges results, deploys |
 | Orchestrator | Plain scripts, no AI | Checks tasks and reviews, starts Claude, publishes its output | Makes judgements |
 
 ## Read in this order
 
 [Project context](PROJECT_CONTEXT.md) → [Architecture rules](ARCHITECTURE_RULES.md) → [Security rules](SECURITY_RULES.md) → [Development rules](DEVELOPMENT_RULES.md) → [Decisions](decisions/architecture-decisions.md) → [Current task](tasks/current-task.md). How the automation works: [AUTOMATION.md](AUTOMATION.md). If these files and `docs/` disagree, stop and escalate.
 
+## What is automatic, and what is not
+
+| Step | Automatic? |
+|---|---|
+| Writing a task | No: the owner asks ChatGPT |
+| Merging the task into `main` | **No: owner only** |
+| Starting Claude, checking and publishing its work | Yes, once switched on |
+| Running the tests | Yes |
+| Reviewing | **No: the owner asks ChatGPT.** It does not notice pushes, watch the repository or wake up by itself |
+| Starting a correction after a review comment | Yes |
+| Merging the result | **No: owner only** |
+| Deploying | Not part of this system |
+
+If ChatGPT can read the repository but not write to it, the owner posts its review as the comment, word for word. The result is the same.
+
 ## The cycle
 
 1. **Task.** ChatGPT replaces `tasks/current-task.md` on a new branch and opens a pull request to `main`. **Merging it is the go-ahead.** Claude starts by itself.
 2. **Work.** Claude reads the instructions and implements the task. A script checks the result, pushes `ai/<task-id>` and opens a pull request.
-3. **Tests.** They run separately from Claude and show on the pull request.
-4. **Review.** ChatGPT posts **one ordinary comment** on that pull request, containing the review below.
+3. **Tests.** They run after Claude, on a machine without its token. A script adds the results to the report. Claude cannot run commands itself.
+4. **Review.** The owner asks ChatGPT to review. It posts **one ordinary comment** on that pull request, containing the review below.
 5. **Correction.** `changes_requested` starts Claude again on the same branch, at most three attempts in total.
 6. **Completion.** After `approved`, the owner merges. That merge completes the task. Only then can the next one start.
 
 ## Task format
 
-`tasks/current-task.md` must start with this header and contain these four sections. `status: ready` starts the work once merged; `draft` does not. IDs are never reused.
+`tasks/current-task.md` must start with this header and contain these four sections. `status: ready` starts the work once merged; `draft` does not. IDs are never reused. `scope: docs` is optional and limits the task to `docs/*.md`; leave it out for other work.
 
 ```
 ---
 id: CC-0002
 title: Short title
 status: ready
+scope: docs
 ---
 
 ## Goal
@@ -69,11 +85,11 @@ An ordinary comment on the pull request, not a formal GitHub review and not an i
 - `decision`: `approved`, `changes_requested` or `escalated`.
 - `severity`: `blocking` or `suggestion`. Requested changes need a blocking finding; an approval cannot have one.
 - A review for an older commit or attempt is refused, with a comment saying why.
-- Do not approve while the tests are failing or still running.
+- An approval is refused unless every independent check passed.
 
 ## Implementation report format
 
-`reports/implementation/<task-id>-attempt-<n>.md`, starting with a header containing `outcome: done` or `outcome: blocked`. Then: what changed and why · changed files · each acceptance criterion, met or not · checks run, with real results · what was **not** done or verified · every earlier finding, `fixed` or `disputed` with a reason · new dependencies, costs or risks · questions.
+`reports/implementation/<task-id>-attempt-<n>.md`, starting with a header containing `outcome: done` or `outcome: blocked`. Then: what changed and why · changed files · each acceptance criterion, met or not · what was **not** done or verified · every earlier finding, `fixed` or `disputed` with a reason · new dependencies, costs or risks · questions. Claude does not report test results: a script adds them under "Independent checks".
 
 ## Where things live
 
@@ -98,7 +114,7 @@ An ordinary comment on the pull request, not a formal GitHub review and not an i
 | `escalated` | Claude reported it was blocked; the owner decides |
 | `completed`, `cancelled` | In `history`, recorded when the next task is published |
 
-"Working now" is not stored: it is the running workflow itself, so it can never be left wrong by a crash. `based_on_sha` is the commit an attempt started from. A merged pull request always means completed, even though the file then still says `in_review`.
+"Working now" is not stored: it is the running workflow itself, so it can never be left wrong by a crash. `based_on_sha` is the commit an attempt started from. `checks` is `passed`, `failed` or `incomplete`. A merged pull request always means completed, even though the file then still says `in_review`.
 
 ## Failures and disagreements
 

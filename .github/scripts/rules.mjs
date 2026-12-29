@@ -34,6 +34,7 @@ export function decideTask({ taskText, usedIds, openTaskBranches, developerRunni
   if (task.status !== 'ready') return ignore(`${task.id} is "${task.status}", not "ready".`);
   if (usedIds.includes(task.id)) return ignore(`${task.id} was already started. A new task needs a new ID.`);
   if (!task.title) return refuse('The task has no title.');
+  if (task.scope && task.scope !== 'docs') return refuse('scope can only be "docs", or left out.');
   for (const section of ['Goal', 'In scope', 'Out of scope', 'Acceptance criteria']) {
     if (!new RegExp(`^## ${section}\\s*$`, 'm').test(taskText)) return refuse(`The task has no "${section}" section.`);
   }
@@ -74,7 +75,9 @@ export function decideReview({ body, author, reviewers, pull, state, developerRu
 
   switch (review.decision) {
     case 'approved':
-      return blocking.length ? refuse('An approval cannot contain blocking findings.') : { action: 'approved', id, attempt };
+      if (blocking.length) return refuse('An approval cannot contain blocking findings.');
+      if (state.current_task.checks !== 'passed') return refuse('The checks did not all pass, so this attempt cannot be approved.');
+      return { action: 'approved', id, attempt };
     case 'escalated':
       return { action: 'escalate', id, attempt, reason: 'The reviewer asked for the owner.' };
     case 'changes_requested':
@@ -114,12 +117,13 @@ const PROTECTED = [
  * Checks what Claude wants to publish.
  * `files` has `path` and `mode` (the new Git mode) for every changed file.
  */
-export function checkChange({ files, patch, id, attempt, maxFiles = 150, maxBytes = 2_000_000 }) {
+export function checkChange({ files, patch, id, attempt, scope, maxFiles = 150, maxBytes = 2_000_000 }) {
   const report = reportFor(id, attempt);
   const problems = [];
   if (!files.some((file) => file.path === report && file.mode === '100644')) problems.push(`The report ${report} is missing.`);
   for (const { path, mode } of files) {
     if (path !== report && PROTECTED.some((rule) => rule.test(path))) problems.push(`${path} is protected.`);
+    if (scope === 'docs' && path !== report && !/^docs\/[^/]+\.md$/.test(path)) problems.push(`${path} is outside this documentation-only task.`);
     if (mode === '120000' || mode === '160000') problems.push(`${path} is a link or submodule.`);
   }
   if (files.length > maxFiles) problems.push(`${files.length} files changed; the limit is ${maxFiles}.`);
@@ -128,8 +132,48 @@ export function checkChange({ files, patch, id, attempt, maxFiles = 150, maxByte
   return problems;
 }
 
+/** Commands the verify job runs. Files they may change are in GENERATED. */
+export const CHECKS = [
+  { name: 'Packages', command: 'flutter pub get' },
+  { name: 'Language files', command: 'flutter gen-l10n' },
+  { name: 'Analyzer', command: 'flutter analyze' },
+  { name: 'App tests', command: 'flutter test' },
+  { name: 'Web build', command: 'flutter build web --release --no-web-resources-cdn --dart-define-from-file=config/fixtures.json' },
+  { name: 'Backend packages', command: 'npm ci', folder: 'supabase/tests' },
+  { name: 'Backend tests', command: 'npm test', folder: 'supabase/tests' },
+];
+export const GENERATED = ['lib/l10n/generated', 'pubspec.lock'];
+export const isGenerated = (path) => path === 'pubspec.lock' || /^lib\/l10n\/generated\/[\w-]+\.dart$/.test(path);
+
+/** Reads check results. They come from a job that ran untrusted code, so accept only the expected shape. */
+export function readChecks(text) {
+  let results;
+  try {
+    results = JSON.parse(text);
+  } catch {
+    results = null;
+  }
+  const list = CHECKS.map(({ name }) => {
+    const found = Array.isArray(results) ? results.find((entry) => entry?.name === name) : null;
+    const output = typeof found?.output === 'string' ? found.output.slice(-3000) : '';
+    return { name, ok: typeof found?.ok === 'boolean' ? found.ok : null, output: hasSecret(output) ? '(hidden)' : output };
+  });
+  const status = list.some((entry) => entry.ok === null) ? 'incomplete' : list.every((entry) => entry.ok) ? 'passed' : 'failed';
+  return { status, list };
+}
+
+/** The section a script adds to Claude's report. */
+export function checksSection({ list }) {
+  const clean = (text) => text.replace(/[^\n\x20-\x7e]/g, '').replaceAll('`', "'");
+  const rows = list.map(({ name, ok }) => `| ${name} | ${ok === null ? '**Did not finish**' : ok ? 'Passed' : '**Failed**'} |`);
+  const failures = list.filter(({ ok, output }) => ok === false && output)
+    .map(({ name, output }) => `\n### ${name}: end of the output\n\n\`\`\`text\n${clean(output)}\n\`\`\`\n`);
+  return ['', '## Independent checks', '', 'Added by a script. Run after Claude finished, on a machine without its token.', '',
+    '| Check | Result |', '|---|---|', ...rows, ...failures, ''].join('\n');
+}
+
 /** The state file to commit with an attempt. */
-export function nextState({ previous, previousMerged, id, title, attempt, basedOn, pull, blocked, reviewed, now }) {
+export function nextState({ previous, previousMerged, id, title, attempt, basedOn, pull, blocked, reviewed, checks, now }) {
   const old = previous.current_task;
   const same = old?.id === id;
   const history = [...previous.history];
@@ -147,6 +191,7 @@ export function nextState({ previous, previousMerged, id, title, attempt, basedO
       based_on_sha: basedOn,
       attempt,
       max_attempts: MAX_ATTEMPTS,
+      checks,
       created_at: same ? old.created_at : now,
       updated_at: now,
       reports: {

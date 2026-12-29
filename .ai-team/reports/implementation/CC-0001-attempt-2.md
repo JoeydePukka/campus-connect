@@ -4,6 +4,8 @@ outcome: done
 
 # CC-0001, attempt 2: working automation
 
+> **Superseded by [attempt 3](CC-0001-attempt-3.md)**, which corrects the token boundary described here.
+
 **Result:** the automation is built and switched off. The first real run still has to happen. No application file was changed.
 
 | Question | Answer |

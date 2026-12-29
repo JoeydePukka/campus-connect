@@ -1,5 +1,7 @@
 # CC-0001, attempt 1: implementation report
 
+> **Superseded. Do not follow this report.** Its OpenAI reviewer job, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, Codex action and custom GitHub App are not part of the system and must not be set up. See [how it works now](../../AUTOMATION.md). Kept as history only.
+
 **Result:** the documents and design are ready for audit. Nothing runs automatically. No existing file was changed.
 
 ## 1. What was created

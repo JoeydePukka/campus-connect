@@ -1,9 +1,10 @@
 // Connects the rules to GitHub. Runs only from the main branch's copy.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import {
-  branchFor, checkChange, decideReview, decideTask, hasSecret, nextState, parseHeader, parseReview, reportFor, reviewFor,
+  branchFor, checkChange, CHECKS, checksSection, decideReview, decideTask, GENERATED, hasSecret, isGenerated, nextState, parseHeader,
+  parseReview, readChecks, reportFor, reviewFor,
 } from './rules.mjs';
 
 const { GITHUB_REPOSITORY: repo, GITHUB_REPOSITORY_OWNER: owner } = process.env;
@@ -103,8 +104,26 @@ function scan([file]) {
   if (hasSecret(readFileSync(file, 'utf8'))) throw new Error('The change contains something that looks like a secret. Nothing was saved.');
 }
 
+/** Verifier: apply the change, run every check and keep the results. Runs untrusted code, so it has no secrets. */
+function verify([work, patchFile, out]) {
+  const git = (...args) => run('git', ['-C', work, ...args]);
+  git('apply', '--index', '--binary', resolve(patchFile));
+  const before = git('write-tree').trim();
+  const results = CHECKS.map(({ name, command, folder = '.' }) => {
+    const done = spawnSync(command, { cwd: join(work, folder), shell: true, encoding: 'utf8', timeout: 10 * 60_000, maxBuffer: 64 * 1024 * 1024 });
+    const output = `${done.stdout ?? ''}${done.stderr ?? ''}`.trim().split('\n').slice(-40).join('\n');
+    say(`${done.status === 0 ? 'Passed' : 'FAILED'}: ${name}`);
+    if (done.status !== 0) console.log(output);
+    return { name, ok: done.status === 0, output: done.status === 0 ? '' : output };
+  });
+  git('add', '-A', '--', ...GENERATED);
+  mkdirSync(out, { recursive: true });
+  writeFileSync(join(out, 'generated.patch'), git('diff', '--binary', '--no-renames', before, git('write-tree').trim()));
+  writeFileSync(join(out, 'checks.json'), JSON.stringify(results));
+}
+
 /** Publisher: check the change in `work`, then push it and open the pull request. */
-function publish([work, patchFile]) {
+function publish([work, patchFile, checksFolder]) {
   const { TASK_ID: id, HEAD_SHA: head, COMMENT_ID: commentId } = process.env;
   const attempt = Number(process.env.ATTEMPT);
   const branch = branchFor(id);
@@ -113,10 +132,21 @@ function publish([work, patchFile]) {
   const remote = git('ls-remote', 'origin', `refs/heads/${branch}`).split('\t')[0];
   if (attempt === 1 ? remote : remote !== head) throw new Error(`${branch} changed in the meantime. Nothing was published.`);
 
-  git('apply', '--index', '--binary', patchFile);
-  const files = git('diff', '--cached', '--raw', '--no-renames', '-z').split('\0').filter(Boolean)
+  const changed = (...args) => git('diff', '--raw', '--no-renames', '-z', ...args).split('\0').filter(Boolean)
     .reduce((list, part, i) => (i % 2 ? (list.at(-1).path = part) : list.push({ mode: part.split(' ')[1] }), list), []);
-  const problems = checkChange({ files, patch: readFileSync(patchFile, 'utf8'), id, attempt });
+  const { title, scope } = parseHeader(readFileSync(join(work, TASK), 'utf8'));
+  git('apply', '--index', '--binary', resolve(patchFile));
+  let patch = readFileSync(patchFile, 'utf8');
+  const problems = [];
+
+  const generatedFile = join(checksFolder, 'generated.patch');
+  if (scope !== 'docs' && existsSync(generatedFile) && readFileSync(generatedFile, 'utf8').trim()) {
+    const before = git('write-tree').trim();
+    git('apply', '--index', '--binary', resolve(generatedFile));
+    patch += readFileSync(generatedFile, 'utf8');
+    problems.push(...changed(before, git('write-tree').trim()).filter((file) => !isGenerated(file.path)).map((file) => `The checks changed ${file.path}.`));
+  }
+  problems.push(...checkChange({ files: changed('--cached'), patch, id, attempt, scope }));
   if (problems.length) {
     say(`Nothing was published:\n\n${problems.map((problem) => `- ${problem}`).join('\n')}`);
     process.exitCode = 1;
@@ -124,14 +154,17 @@ function publish([work, patchFile]) {
   }
 
   const now = new Date().toISOString();
-  const report = readFileSync(join(work, reportFor(id, attempt)), 'utf8');
+  const checksFile = join(checksFolder, 'checks.json');
+  const checks = readChecks(existsSync(checksFile) ? readFileSync(checksFile, 'utf8') : '');
+  const reportFile = join(work, reportFor(id, attempt));
+  const report = readFileSync(reportFile, 'utf8');
+  appendFileSync(reportFile, checksSection(checks));
   const blocked = parseHeader(report)?.outcome !== 'done';
   const previous = JSON.parse(readFileSync(join(work, STATE), 'utf8'));
-  const task = parseHeader(readFileSync(join(work, TASK), 'utf8'));
   const pulls = api(`repos/${repo}/pulls?state=all&per_page=100`, '--paginate', '--slurp').flat();
   const existing = pulls.find((pull) => pull.head.ref === branch && pull.state === 'open' && pull.head.repo?.full_name === repo);
   const state = nextState({
-    previous, id, attempt, blocked, now, title: task.title, basedOn: head, pull: existing?.number, reviewed: attempt > 1,
+    previous, id, attempt, blocked, now, title, checks: checks.status, basedOn: head, pull: existing?.number, reviewed: attempt > 1,
     previousMerged: Boolean(pulls.find((pull) => pull.number === previous.current_task?.pull_request)?.merged_at
       ?? pulls.find((pull) => pull.head.ref === previous.current_task?.branch)?.merged_at),
   });
@@ -142,7 +175,7 @@ function publish([work, patchFile]) {
   copyFileSync(join(work, TASK), join(work, `.ai-team/tasks/completed/${id}.md`));
   git('add', '--', '.ai-team');
   git('-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com',
-    'commit', '--no-verify', '-m', `${id}: ${task.title} (attempt ${attempt})`,
+    'commit', '--no-verify', '-m', `${id}: ${title} (attempt ${attempt})`,
     '-m', 'Co-Authored-By: Claude <noreply@anthropic.com>');
   git('push', 'origin', `HEAD:refs/heads/${branch}`);
   const sha = git('rev-parse', 'HEAD').trim();
@@ -152,11 +185,11 @@ function publish([work, patchFile]) {
   const text = [
     blocked ? `**@${owner}, Claude could not finish this task and needs a decision.**` : `Attempt ${attempt} is ready for independent review.`,
     '', `- Report: ${link}`, `- Commit to review: \`${sha}\``, `- Attempt: ${attempt}`,
-    '', 'Test results appear in the checks below. They are run separately from Claude.',
-    '', `The reviewer answers with one ordinary comment in the [review format](https://github.com/${repo}/blob/main/.ai-team/README.md#review-format).`,
+    `- Independent checks: **${checks.status}**. Details are at the end of the report.`,
+    '', `@${owner}, please ask ChatGPT to review this pull request; it does not start by itself. The answer is one ordinary comment in the [review format](https://github.com/${repo}/blob/main/.ai-team/README.md#review-format).`,
   ].join('\n');
   if (existing) comment(existing.number, text);
-  else run('gh', ['pr', 'create', '-R', repo, '--base', 'main', '--head', branch, '--title', `${id}: ${task.title}`, '--body', text]);
+  else run('gh', ['pr', 'create', '-R', repo, '--base', 'main', '--head', branch, '--title', `${id}: ${title}`, '--body', text]);
   say(`Published ${branch}, attempt ${attempt}.`);
 }
 
@@ -167,4 +200,4 @@ function scanRepository() {
 }
 
 const [command, ...rest] = process.argv.slice(2);
-({ decide, 'fetch-review': fetchReview, scan, publish, 'scan-repository': scanRepository })[command](rest);
+({ decide, 'fetch-review': fetchReview, scan, verify, publish, 'scan-repository': scanRepository })[command](rest);
