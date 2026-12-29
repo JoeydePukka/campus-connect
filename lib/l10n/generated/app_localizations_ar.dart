@@ -1,0 +1,349 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get tagline => 'منصة واحدة. لكل حرم جامعي.';
+
+  @override
+  String get navHome => 'الرئيسية';
+
+  @override
+  String get navAnonymous => 'مجهول';
+
+  @override
+  String get navMessages => 'الرسائل';
+
+  @override
+  String get navProfile => 'الملف الشخصي';
+
+  @override
+  String get navSettings => 'الإعدادات';
+
+  @override
+  String get devBanner => 'بيانات تطوير. لا شيء هنا حقيقي أو محفوظ.';
+
+  @override
+  String get notConfiguredTitle => 'الخادم غير مُهيأ';
+
+  @override
+  String get notConfiguredBody =>
+      'هذا الإصدار غير متصل بأي خادم. راجع ملف README لخطوات الإعداد.';
+
+  @override
+  String get chooseLanguage => 'اختر لغتك';
+
+  @override
+  String get chooseLanguageHint =>
+      'يغيّر هذا واجهة التطبيق. يمكنك الكتابة بأي لغة.';
+
+  @override
+  String get continueLabel => 'متابعة';
+
+  @override
+  String get signIn => 'تسجيل الدخول';
+
+  @override
+  String get signUp => 'إنشاء حساب';
+
+  @override
+  String get signOut => 'تسجيل الخروج';
+
+  @override
+  String get haveAccount => 'لديّ حساب بالفعل';
+
+  @override
+  String get needAccount => 'أنا جديد هنا';
+
+  @override
+  String get email => 'البريد الإلكتروني';
+
+  @override
+  String get password => 'كلمة المرور';
+
+  @override
+  String get displayName => 'الاسم المعروض';
+
+  @override
+  String get invalidEmail => 'أدخل بريدًا إلكترونيًا صالحًا.';
+
+  @override
+  String get passwordTooShort => 'استخدم 8 أحرف على الأقل.';
+
+  @override
+  String get fieldRequired => 'هذا الحقل مطلوب.';
+
+  @override
+  String get confirmEmail =>
+      'تحقق من بريدك الإلكتروني لتأكيد حسابك، ثم سجّل الدخول.';
+
+  @override
+  String get unofficialNotice =>
+      'مشروع مجتمعي طلابي. ليس خدمة رسمية لجامعة شاوشينغ.';
+
+  @override
+  String get feedTitle => 'منشورات الحرم الجامعي';
+
+  @override
+  String get composerHint => 'ماذا يحدث في الحرم الجامعي؟';
+
+  @override
+  String get publish => 'نشر';
+
+  @override
+  String get emptyFeed => 'لا توجد منشورات بعد. ابدأ المحادثة.';
+
+  @override
+  String get commentsTitle => 'التعليقات';
+
+  @override
+  String get commentHint => 'اكتب تعليقًا';
+
+  @override
+  String replyingTo(String name) {
+    return 'ردًا على $name';
+  }
+
+  @override
+  String get reply => 'رد';
+
+  @override
+  String get send => 'إرسال';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get emptyComments => 'لا توجد تعليقات بعد.';
+
+  @override
+  String commentCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString تعليق',
+      many: '$countString تعليقًا',
+      few: '$countString تعليقات',
+      two: 'تعليقان',
+      one: 'تعليق واحد',
+      zero: 'لا تعليقات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get like => 'إعجاب';
+
+  @override
+  String get unlike => 'إلغاء الإعجاب';
+
+  @override
+  String get anonymousTitle => 'نقاشات مجهولة';
+
+  @override
+  String get anonymousHint => 'ابدأ نقاشًا مجهولًا';
+
+  @override
+  String get anonymousNotice =>
+      'لا يرى الطلاب الآخرون سوى اسم مستعار يختلف في كل نقاش. ويظل بإمكان المشرفين المخوّلين التعامل مع الإساءة.';
+
+  @override
+  String get emptyAnonymous => 'لا توجد نقاشات بعد.';
+
+  @override
+  String get originalPoster => 'صاحب النقاش';
+
+  @override
+  String get you => 'أنت';
+
+  @override
+  String get messagesTitle => 'الرسائل';
+
+  @override
+  String get messageHint => 'اكتب رسالة';
+
+  @override
+  String get emptyConversations => 'لا توجد محادثات بعد.';
+
+  @override
+  String get emptyMessages => 'ألقِ التحية.';
+
+  @override
+  String get selectConversation => 'اختر محادثة';
+
+  @override
+  String conversationRequest(String name) {
+    return 'يرغب $name في التحدث معك.';
+  }
+
+  @override
+  String requestPending(String name) {
+    return 'في انتظار قبول $name.';
+  }
+
+  @override
+  String get accept => 'قبول';
+
+  @override
+  String get messageAuthor => 'مراسلة';
+
+  @override
+  String get profileTitle => 'الملف الشخصي';
+
+  @override
+  String get bio => 'نبذة عني';
+
+  @override
+  String get bioEmpty => 'لا شيء هنا بعد.';
+
+  @override
+  String get editBio => 'تعديل النبذة';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get appearance => 'المظهر';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get translationPrivacyTitle => 'حول الترجمة';
+
+  @override
+  String get translationPrivacyBody =>
+      'لا يُترجم المحتوى إلا عندما يضغط أحدهم على «ترجمة». عندها يُرسل النص من خادمنا إلى خدمة الترجمة. ولا تُرسل الرسائل الخاصة إلا إلى خدمة ترجمة نديرها بأنفسنا.';
+
+  @override
+  String translateTo(String language) {
+    return 'ترجمة إلى $language';
+  }
+
+  @override
+  String get translating => 'جارٍ الترجمة…';
+
+  @override
+  String translatedFrom(String language) {
+    return 'مترجم من $language';
+  }
+
+  @override
+  String get translatedLabel => 'مترجم';
+
+  @override
+  String get originalLabel => 'النص الأصلي';
+
+  @override
+  String get showOriginal => 'عرض النص الأصلي';
+
+  @override
+  String get seeTranslation => 'عرض الترجمة';
+
+  @override
+  String alreadyInLanguage(String language) {
+    return 'النص مكتوب بالفعل بـ$language.';
+  }
+
+  @override
+  String get langEn => 'الإنجليزية';
+
+  @override
+  String get langFr => 'الفرنسية';
+
+  @override
+  String get langAr => 'العربية';
+
+  @override
+  String get langZh => 'الصينية';
+
+  @override
+  String get langEs => 'الإسبانية';
+
+  @override
+  String get langPt => 'البرتغالية';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get more => 'خيارات أخرى';
+
+  @override
+  String get report => 'إبلاغ';
+
+  @override
+  String get reportTitle => 'لماذا تبلّغ عن هذا؟';
+
+  @override
+  String get reasonHarassment => 'مضايقة أو تهديد';
+
+  @override
+  String get reasonPrivacy => 'نشر معلومات خاصة';
+
+  @override
+  String get reasonSexual => 'محتوى جنسي أو حميمي';
+
+  @override
+  String get reasonSpam => 'رسائل مزعجة أو احتيال';
+
+  @override
+  String get reasonOther => 'سبب آخر';
+
+  @override
+  String get reportSent => 'تم إرسال البلاغ. شكرًا لك.';
+
+  @override
+  String block(String name) {
+    return 'حظر $name';
+  }
+
+  @override
+  String blocked(String name) {
+    return 'تم حظر $name.';
+  }
+
+  @override
+  String get errorNetwork => 'تعذر الوصول إلى الخادم. تحقق من اتصالك.';
+
+  @override
+  String get errorCredentials => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+
+  @override
+  String get errorPermission => 'ليس لديك إذن للوصول إلى هذا.';
+
+  @override
+  String get errorRateLimited => 'طلبات كثيرة جدًا. حاول لاحقًا.';
+
+  @override
+  String get errorTranslation => 'الترجمة غير متاحة حاليًا.';
+
+  @override
+  String get errorTooLong => 'هذا النص طويل جدًا.';
+
+  @override
+  String get errorUnknown => 'حدث خطأ ما.';
+
+  @override
+  String get notFound => 'الصفحة غير موجودة';
+}

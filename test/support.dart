@@ -1,0 +1,51 @@
+import 'package:campus_connect/app.dart';
+import 'package:campus_connect/backend/backend_providers.dart';
+import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
+import 'package:campus_connect/core/config/app_config.dart';
+import 'package:campus_connect/core/localization/app_language.dart';
+import 'package:campus_connect/core/localization/preferences_controller.dart';
+import 'package:campus_connect/l10n/generated/app_localizations.dart';
+import 'package:campus_connect/shared/models/person.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Starts the whole app on fixtures, signed in unless told otherwise.
+Future<FixtureBackend> pumpCampusConnect(
+  WidgetTester tester, {
+  AppLanguage? language = AppLanguage.en,
+  Size size = const Size(390, 844),
+  SessionUser? user = FixtureBackend.me,
+  bool keepStorage = false,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  if (!keepStorage) {
+    SharedPreferences.setMockInitialValues({
+      'interface_language': ?language?.tag,
+    });
+  }
+  final backend = FixtureBackend(latency: Duration.zero, signedInAs: user);
+  await tester.pumpWidget(
+    ProviderScope(
+      key: UniqueKey(),
+      retry: (_, _) => null,
+      overrides: [
+        appConfigProvider.overrideWithValue(const AppConfig(useFixtures: true)),
+        backendProvider.overrideWithValue(backend.asBackend()),
+        systemLocaleProvider.overrideWithValue(const Locale('en')),
+        sharedPreferencesProvider.overrideWithValue(
+          await SharedPreferences.getInstance(),
+        ),
+      ],
+      child: const CampusConnectApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return backend;
+}
+
+AppLocalizations strings(AppLanguage language) =>
+    lookupAppLocalizations(language.locale);

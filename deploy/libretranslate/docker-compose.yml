@@ -1,0 +1,16 @@
+# Self-hosted translation. Loads only the six languages Campus Connect uses.
+# Pin an exact image tag before the beta, and raise LIBRETRANSLATE_MODEL_VERSION
+# whenever the image or models change, so old cached translations are not reused.
+services:
+  libretranslate:
+    image: libretranslate/libretranslate:latest
+    restart: unless-stopped
+    ports: ["127.0.0.1:5000:5000"] # put HTTPS and an API key in front for remote use
+    environment:
+      LT_LOAD_ONLY: en,fr,ar,zh,es,pt
+      LT_CHAR_LIMIT: "2000"
+      LT_REQ_LIMIT: "120"
+      LT_DISABLE_WEB_UI: "true"
+    volumes: ["models:/home/libretranslate/.local"]
+volumes:
+  models:

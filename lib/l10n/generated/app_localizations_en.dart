@@ -1,0 +1,346 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get tagline => 'One platform. Every campus.';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navAnonymous => 'Anonymous';
+
+  @override
+  String get navMessages => 'Messages';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get devBanner => 'Development data. Nothing here is real or saved.';
+
+  @override
+  String get notConfiguredTitle => 'Backend not configured';
+
+  @override
+  String get notConfiguredBody =>
+      'This build has no server connection. See the README for setup steps.';
+
+  @override
+  String get chooseLanguage => 'Choose your language';
+
+  @override
+  String get chooseLanguageHint =>
+      'This changes the app’s interface. You can write in any language.';
+
+  @override
+  String get continueLabel => 'Continue';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signUp => 'Create account';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get haveAccount => 'I already have an account';
+
+  @override
+  String get needAccount => 'I’m new here';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get displayName => 'Display name';
+
+  @override
+  String get invalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get passwordTooShort => 'Use at least 8 characters.';
+
+  @override
+  String get fieldRequired => 'This field is required.';
+
+  @override
+  String get confirmEmail =>
+      'Check your email to confirm your account, then sign in.';
+
+  @override
+  String get unofficialNotice =>
+      'A student community project. Not an official Shaoxing University service.';
+
+  @override
+  String get feedTitle => 'Campus feed';
+
+  @override
+  String get composerHint => 'What’s happening on campus?';
+
+  @override
+  String get publish => 'Post';
+
+  @override
+  String get emptyFeed => 'No posts yet. Start the conversation.';
+
+  @override
+  String get commentsTitle => 'Comments';
+
+  @override
+  String get commentHint => 'Write a comment';
+
+  @override
+  String replyingTo(String name) {
+    return 'Replying to $name';
+  }
+
+  @override
+  String get reply => 'Reply';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get emptyComments => 'No comments yet.';
+
+  @override
+  String commentCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString comments',
+      one: '$countString comment',
+      zero: 'No comments',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get like => 'Like';
+
+  @override
+  String get unlike => 'Remove like';
+
+  @override
+  String get anonymousTitle => 'Anonymous discussions';
+
+  @override
+  String get anonymousHint => 'Start an anonymous discussion';
+
+  @override
+  String get anonymousNotice =>
+      'Other students only see an alias that is different in each discussion. Authorised moderators can still act on abuse.';
+
+  @override
+  String get emptyAnonymous => 'No discussions yet.';
+
+  @override
+  String get originalPoster => 'Author';
+
+  @override
+  String get you => 'You';
+
+  @override
+  String get messagesTitle => 'Messages';
+
+  @override
+  String get messageHint => 'Write a message';
+
+  @override
+  String get emptyConversations => 'No conversations yet.';
+
+  @override
+  String get emptyMessages => 'Say hello.';
+
+  @override
+  String get selectConversation => 'Select a conversation';
+
+  @override
+  String conversationRequest(String name) {
+    return '$name wants to chat with you.';
+  }
+
+  @override
+  String requestPending(String name) {
+    return 'Waiting for $name to accept.';
+  }
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get messageAuthor => 'Message';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get bio => 'About me';
+
+  @override
+  String get bioEmpty => 'Nothing here yet.';
+
+  @override
+  String get editBio => 'Edit bio';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get translationPrivacyTitle => 'About translation';
+
+  @override
+  String get translationPrivacyBody =>
+      'Content is translated only when someone taps Translate. The text is then sent from our server to the translation service. Private messages are sent only to a translation service we run ourselves.';
+
+  @override
+  String translateTo(String language) {
+    return 'Translate to $language';
+  }
+
+  @override
+  String get translating => 'Translating…';
+
+  @override
+  String translatedFrom(String language) {
+    return 'Translated from $language';
+  }
+
+  @override
+  String get translatedLabel => 'Translated';
+
+  @override
+  String get originalLabel => 'Original';
+
+  @override
+  String get showOriginal => 'Show original';
+
+  @override
+  String get seeTranslation => 'See translation';
+
+  @override
+  String alreadyInLanguage(String language) {
+    return 'Already in $language.';
+  }
+
+  @override
+  String get langEn => 'English';
+
+  @override
+  String get langFr => 'French';
+
+  @override
+  String get langAr => 'Arabic';
+
+  @override
+  String get langZh => 'Chinese';
+
+  @override
+  String get langEs => 'Spanish';
+
+  @override
+  String get langPt => 'Portuguese';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get more => 'More options';
+
+  @override
+  String get report => 'Report';
+
+  @override
+  String get reportTitle => 'Why are you reporting this?';
+
+  @override
+  String get reasonHarassment => 'Harassment or threats';
+
+  @override
+  String get reasonPrivacy => 'Shares private information';
+
+  @override
+  String get reasonSexual => 'Sexual or intimate content';
+
+  @override
+  String get reasonSpam => 'Spam or scam';
+
+  @override
+  String get reasonOther => 'Something else';
+
+  @override
+  String get reportSent => 'Report sent. Thank you.';
+
+  @override
+  String block(String name) {
+    return 'Block $name';
+  }
+
+  @override
+  String blocked(String name) {
+    return '$name is blocked.';
+  }
+
+  @override
+  String get errorNetwork => 'Can’t reach the server. Check your connection.';
+
+  @override
+  String get errorCredentials => 'Wrong email or password.';
+
+  @override
+  String get errorPermission => 'You don’t have access to this.';
+
+  @override
+  String get errorRateLimited => 'Too many requests. Try again later.';
+
+  @override
+  String get errorTranslation => 'Translation isn’t available right now.';
+
+  @override
+  String get errorTooLong => 'This text is too long.';
+
+  @override
+  String get errorUnknown => 'Something went wrong.';
+
+  @override
+  String get notFound => 'Page not found';
+}

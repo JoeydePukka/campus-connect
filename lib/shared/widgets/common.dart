@@ -1,0 +1,161 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/errors/app_failure.dart';
+import '../../core/responsive/breakpoints.dart';
+import '../../core/theme/app_theme.dart';
+import '../../l10n/generated/app_localizations.dart';
+
+/// Loading, error with retry, and data, handled the same way everywhere.
+class AsyncBody<T> extends StatelessWidget {
+  const AsyncBody({
+    super.key,
+    required this.value,
+    required this.onRetry,
+    required this.builder,
+  });
+
+  final AsyncValue<T> value;
+  final VoidCallback onRetry;
+  final Widget Function(T data) builder;
+
+  @override
+  Widget build(BuildContext context) => switch (value) {
+    AsyncValue(hasValue: true, :final value) => builder(value as T),
+    AsyncValue(:final error?) => ErrorState(error: error, onRetry: onRetry),
+    _ => const Center(
+      child: Padding(
+        padding: EdgeInsets.all(AppSpacing.xl),
+        child: CircularProgressIndicator(),
+      ),
+    ),
+  };
+}
+
+class ErrorState extends StatelessWidget {
+  const ErrorState({super.key, required this.error, this.onRetry});
+  final Object error;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return _Centered(
+      icon: Icons.cloud_off_outlined,
+      text: AppFailure.from(error).message(l),
+      action: onRetry == null
+          ? null
+          : FilledButton.tonal(onPressed: onRetry, child: Text(l.retry)),
+    );
+  }
+}
+
+class EmptyState extends StatelessWidget {
+  const EmptyState({super.key, required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => _Centered(icon: icon, text: text);
+}
+
+class _Centered extends StatelessWidget {
+  const _Centered({required this.icon, required this.text, this.action});
+  final IconData icon;
+  final String text;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.md,
+          children: [
+            Icon(icon, size: 40, color: theme.colorScheme.onSurfaceVariant),
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge,
+            ),
+            ?action,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Keeps reading width comfortable on wide screens.
+class ContentWidth extends StatelessWidget {
+  const ContentWidth({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: Breakpoints.contentMaxWidth),
+      child: child,
+    ),
+  );
+}
+
+class PersonAvatar extends StatelessWidget {
+  const PersonAvatar(this.name, {super.key, this.radius = 20});
+  final String name;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ExcludeSemantics(
+      child: CircleAvatar(
+        radius: radius,
+        backgroundColor: scheme.primaryContainer,
+        foregroundColor: scheme.onPrimaryContainer,
+        child: Text(name.characters.first.toUpperCase()),
+      ),
+    );
+  }
+}
+
+String formatTimestamp(BuildContext context, DateTime time) {
+  final locale = Localizations.localeOf(context).toString();
+  final now = DateTime.now();
+  final today =
+      time.year == now.year && time.month == now.month && time.day == now.day;
+  final format = today
+      ? DateFormat.jm(locale)
+      : DateFormat.MMMd(locale).add_jm();
+  // Arabic dates default to Arabic-Indic digits but counts do not. Use the same
+  // digits everywhere.
+  format.useNativeDigits = false;
+  return format.format(time);
+}
+
+String formatNumber(BuildContext context, int value) =>
+    NumberFormat.compact(locale: Localizations.localeOf(context).toString())
+        .format(value);
+
+/// Runs a user action and shows its failure, if any. Returns whether it worked.
+Future<bool> runAction(
+  BuildContext context,
+  Future<void> Function() action,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l = AppLocalizations.of(context);
+  try {
+    await action();
+    return true;
+  } catch (error) {
+    final failure = AppFailure.from(error);
+    debugPrint('$failure');
+    messenger.showSnackBar(SnackBar(content: Text(failure.message(l))));
+    return false;
+  }
+}

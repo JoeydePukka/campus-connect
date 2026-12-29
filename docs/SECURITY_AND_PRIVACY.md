@@ -1,0 +1,37 @@
+# Security and privacy
+
+## What "anonymous" means here
+
+Students see only an alias that differs in every discussion. The server can link an alias to an account, so abuse can be dealt with. **Never call the app untraceable.** Anyone with full database access could read the link, so keep that to one or two people.
+
+`suspend_anonymous_participant` lets a moderator stop an abuser by thread and alias without being shown who it is, and logs it. There is no feature for revealing identities, on purpose.
+
+## In place
+
+- Row-level access rules on every table, tested, including attempts to read across campuses, forge authors and read other people's messages.
+- Messages only after the other person accepts; blocking stops messages and hides posts in both directions.
+- Reports, write limits against spam, suspension.
+- No keys in the app beyond Supabase's publishable one. Translation keys stay on the server.
+- Translation follows the original's permissions; private messages stay on our own engine.
+- Deleting an account in the database removes its posts, comments, messages and alias links. **Anonymous threads and comments stay**, no longer linked to anyone: say this in the privacy notice, or change it.
+- Only an email and display name are collected. No student ID documents.
+
+## Before real users
+
+- [ ] Email verification on, and decide how to confirm someone is a USX student. **Anyone who signs up currently joins USX.**
+- [ ] Password reset and in-app account deletion
+- [ ] A privacy notice and community rules in six languages, naming where data is stored
+- [ ] Someone responsible for reading reports, and a simple tool for it
+- [ ] Retention periods for reports and logs
+- [ ] A tested backup and restore
+
+## Legal review needed
+
+This is a list of questions for a qualified adviser, not legal advice. A public social platform for people in mainland China raises:
+
+- **Personal information law (PIPL):** consent, and storing data outside China.
+- **ICP filing**, and possibly licensing, for hosting or app distribution in China.
+- **Real-name registration and content moderation duties** for services where users post, which also bear on anonymous discussions.
+- **University approval** to recruit students or use its name.
+
+Settle these before a public launch, and get the university's view before the beta. Hosting overseas does not automatically avoid them.

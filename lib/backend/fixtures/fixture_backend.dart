@@ -1,0 +1,504 @@
+import 'dart:async';
+
+import '../../core/errors/app_failure.dart';
+import '../../core/localization/app_language.dart';
+import '../../core/text/text_language.dart';
+import '../../features/anonymous/domain/anonymous_repository.dart';
+import '../../features/authentication/domain/auth_repository.dart';
+import '../../features/campus_feed/domain/feed_repository.dart';
+import '../../features/messaging/domain/messaging_repository.dart';
+import '../../features/profile/domain/profile_repository.dart';
+import '../../features/safety/domain/safety_repository.dart';
+import '../../features/translation/domain/translation_provider.dart';
+import '../../features/translation/models/translation.dart';
+import '../../shared/models/content.dart';
+import '../../shared/models/person.dart';
+import '../backend_providers.dart';
+import 'fixture_texts.dart';
+
+/// DEVELOPMENT ONLY. An in-memory stand-in used when a build is started with
+/// `DEV_FIXTURES=true`. Accounts are not checked, nothing is saved, and the app
+/// shows a permanent banner while it is active.
+class FixtureBackend
+    implements
+        AuthRepository,
+        FeedRepository,
+        MessagingRepository,
+        ProfileRepository,
+        SafetyRepository,
+        TranslationProvider {
+  FixtureBackend({
+    this.latency = const Duration(milliseconds: 350),
+    SessionUser? signedInAs,
+  }) : _user = signedInAs {
+    _seed();
+  }
+
+  static Backend create({
+    Duration latency = const Duration(milliseconds: 350),
+    SessionUser? signedInAs,
+  }) => FixtureBackend(latency: latency, signedInAs: signedInAs).asBackend();
+
+  Backend asBackend() => Backend(
+    auth: this,
+    feed: this,
+    anonymous: _FixtureAnonymous(this),
+    messaging: this,
+    profiles: this,
+    safety: this,
+    translation: this,
+  );
+
+  static const me = SessionUser(id: 'dev-me', name: 'Dev Student');
+  static const _lin = Person(id: 'dev-lin', name: 'Lin (fixture)');
+  static const _amina = Person(id: 'dev-amina', name: 'Amina (fixture)');
+  static const _joao = Person(id: 'dev-joao', name: 'João (fixture)');
+  static const _people = [_lin, _amina, _joao];
+
+  final Duration latency;
+  int translationCalls = 0;
+
+  SessionUser? _user;
+  final _session = StreamController<SessionUser?>.broadcast();
+  final _messageChanges = StreamController<void>.broadcast();
+  final _contents = <ContentRef, UserContent>{};
+  final _posts = <Post>[];
+  final _comments = <String, List<PostComment>>{};
+  final _threads = <AnonymousThread>[];
+  final _anonymousComments = <String, List<AnonymousComment>>{};
+  final _aliases = <String, Map<String, int>>{};
+  final _conversations = <Conversation>[];
+  final _messages = <String, List<ChatMessage>>{};
+  final _blocked = <String>{};
+  UserContent? _biography;
+  int _nextId = 0;
+
+  Future<void> _wait() =>
+      latency == Duration.zero ? Future.value() : Future<void>.delayed(latency);
+
+  UserContent _add(ContentType type, String text, [AppLanguage? language]) {
+    final content = UserContent(
+      ref: ContentRef(type, 'dev-${_nextId++}'),
+      text: text,
+      language: language ?? detectByScript(text),
+    );
+    _contents[content.ref] = content;
+    return content;
+  }
+
+  UserContent _fixture(ContentType type, FixtureText text) =>
+      _add(type, text.original, text.source);
+
+  void _seed() {
+    final now = DateTime.now();
+    const texts = [
+      FixtureTexts.restaurant,
+      FixtureTexts.football,
+      FixtureTexts.library,
+      FixtureTexts.exchange,
+      FixtureTexts.music,
+      FixtureTexts.bicycle,
+    ];
+    for (final (i, text) in texts.indexed) {
+      final content = _fixture(ContentType.post, text);
+      _posts.add(
+        Post(
+          id: content.ref.id,
+          author: _people[i % _people.length],
+          content: content,
+          createdAt: now.subtract(Duration(minutes: 7 + i * 53)),
+          likeCount: (i * 5) % 13,
+          commentCount: 0,
+          likedByMe: false,
+        ),
+      );
+    }
+    final first = _posts.first.id;
+    final comment = PostComment(
+      id: 'dev-c0',
+      author: _lin,
+      content: _fixture(ContentType.comment, FixtureTexts.noodles),
+      createdAt: now.subtract(const Duration(minutes: 5)),
+    );
+    _comments[first] = [
+      comment,
+      PostComment(
+        id: 'dev-c1',
+        parentId: comment.id,
+        author: _amina,
+        content: _fixture(ContentType.comment, FixtureTexts.thanks),
+        createdAt: now.subtract(const Duration(minutes: 3)),
+      ),
+    ];
+
+    final thread = _fixture(ContentType.anonymousThread, FixtureTexts.homesick);
+    _threads.add(
+      AnonymousThread(
+        id: thread.ref.id,
+        content: thread,
+        createdAt: now.subtract(const Duration(hours: 2)),
+        commentCount: 0,
+      ),
+    );
+    _aliases[thread.ref.id] = {_joao.id: 0, _amina.id: 1};
+    _anonymousComments[thread.ref.id] = [
+      AnonymousComment(
+        id: 'dev-a0',
+        aliasNumber: 1,
+        content: _fixture(ContentType.anonymousComment, FixtureTexts.normal),
+        createdAt: now.subtract(const Duration(hours: 1)),
+      ),
+    ];
+
+    _conversations.addAll(const [
+      Conversation(
+        id: 'dev-chat-1',
+        other: _joao,
+        status: ConversationStatus.accepted,
+        requestedByMe: false,
+      ),
+      Conversation(
+        id: 'dev-chat-2',
+        other: _amina,
+        status: ConversationStatus.pending,
+        requestedByMe: false,
+      ),
+    ]);
+    _messages['dev-chat-1'] = [
+      ChatMessage(
+        id: 'dev-m0',
+        senderId: _joao.id,
+        content: _fixture(ContentType.message, FixtureTexts.study),
+        sentAt: now.subtract(const Duration(minutes: 12)),
+      ),
+    ];
+    _biography = _fixture(ContentType.biography, FixtureTexts.biography);
+  }
+
+  // Authentication ---------------------------------------------------------
+
+  @override
+  Stream<SessionUser?> watchSession() async* {
+    yield _user;
+    yield* _session.stream;
+  }
+
+  void _setUser(SessionUser? user) {
+    _user = user;
+    _session.add(user);
+  }
+
+  @override
+  Future<void> signIn({required String email, required String password}) async {
+    await _wait();
+    _setUser(me);
+  }
+
+  @override
+  Future<void> signUp({
+    required String email,
+    required String password,
+    required String displayName,
+    required AppLanguage language,
+  }) async {
+    await _wait();
+    _setUser(
+      SessionUser(id: me.id, name: displayName, preferredLanguage: language),
+    );
+  }
+
+  @override
+  Future<void> signOut() async => _setUser(null);
+
+  @override
+  Future<void> savePreferredLanguage(AppLanguage language) async {
+    final user = _user;
+    if (user == null) return;
+    _user = SessionUser(
+      id: user.id,
+      name: user.name,
+      preferredLanguage: language,
+    );
+  }
+
+  // Feed -------------------------------------------------------------------
+
+  Post _withCount(Post p, {int? likes, bool? liked}) => Post(
+    id: p.id,
+    author: p.author,
+    content: p.content,
+    createdAt: p.createdAt,
+    likeCount: likes ?? p.likeCount,
+    commentCount: _comments[p.id]?.length ?? 0,
+    likedByMe: liked ?? p.likedByMe,
+  );
+
+  @override
+  Future<List<Post>> fetchPosts() async {
+    await _wait();
+    return [
+      for (final p in _posts)
+        if (!_blocked.contains(p.author.id)) _withCount(p),
+    ];
+  }
+
+  @override
+  Future<Post> fetchPost(String postId) async {
+    await _wait();
+    return _withCount(
+      _posts.firstWhere(
+        (p) => p.id == postId,
+        orElse: () => throw const AppFailure(FailureCode.permission),
+      ),
+    );
+  }
+
+  @override
+  Future<void> createPost(String body) async {
+    await _wait();
+    final content = _add(ContentType.post, body);
+    _posts.insert(
+      0,
+      Post(
+        id: content.ref.id,
+        author: _user!,
+        content: content,
+        createdAt: DateTime.now(),
+        likeCount: 0,
+        commentCount: 0,
+        likedByMe: false,
+      ),
+    );
+  }
+
+  @override
+  Future<void> setLiked(String postId, {required bool liked}) async {
+    final i = _posts.indexWhere((p) => p.id == postId);
+    if (i < 0 || _posts[i].likedByMe == liked) return;
+    _posts[i] = _withCount(
+      _posts[i],
+      likes: _posts[i].likeCount + (liked ? 1 : -1),
+      liked: liked,
+    );
+  }
+
+  @override
+  Future<List<PostComment>> fetchComments(String postId) async {
+    await _wait();
+    return [
+      for (final c in _comments[postId] ?? const <PostComment>[])
+        if (!_blocked.contains(c.author.id)) c,
+    ];
+  }
+
+  @override
+  Future<void> addComment(
+    String postId,
+    String body, {
+    String? parentId,
+  }) async {
+    await _wait();
+    final content = _add(ContentType.comment, body);
+    (_comments[postId] ??= []).add(
+      PostComment(
+        id: content.ref.id,
+        parentId: parentId,
+        author: _user!,
+        content: content,
+        createdAt: DateTime.now(),
+      ),
+    );
+  }
+
+  // Messaging --------------------------------------------------------------
+
+  @override
+  Future<List<Conversation>> fetchConversations() async {
+    await _wait();
+    return [
+      for (final c in _conversations)
+        if (!_blocked.contains(c.other.id)) c,
+    ];
+  }
+
+  @override
+  Future<String> requestConversation(String userId) async {
+    await _wait();
+    for (final c in _conversations) {
+      if (c.other.id == userId) return c.id;
+    }
+    final id = 'dev-chat-${_nextId++}';
+    _conversations.insert(
+      0,
+      Conversation(
+        id: id,
+        other: _people.firstWhere((p) => p.id == userId),
+        status: ConversationStatus.pending,
+        requestedByMe: true,
+      ),
+    );
+    return id;
+  }
+
+  @override
+  Future<void> acceptConversation(String conversationId) async {
+    await _wait();
+    final i = _conversations.indexWhere((c) => c.id == conversationId);
+    _conversations[i] = Conversation(
+      id: conversationId,
+      other: _conversations[i].other,
+      status: ConversationStatus.accepted,
+      requestedByMe: _conversations[i].requestedByMe,
+    );
+  }
+
+  @override
+  Stream<List<ChatMessage>> watchMessages(String conversationId) async* {
+    List<ChatMessage> current() => [...?_messages[conversationId]];
+    yield current();
+    yield* _messageChanges.stream.map((_) => current());
+  }
+
+  @override
+  Future<void> sendMessage(String conversationId, String body) async {
+    final content = _add(ContentType.message, body);
+    (_messages[conversationId] ??= []).add(
+      ChatMessage(
+        id: content.ref.id,
+        senderId: _user!.id,
+        content: content,
+        sentAt: DateTime.now(),
+      ),
+    );
+    _messageChanges.add(null);
+  }
+
+  // Profile and safety -----------------------------------------------------
+
+  @override
+  Future<Profile> fetchProfile(String userId) async {
+    await _wait();
+    return Profile(person: _user!, biography: _biography!);
+  }
+
+  @override
+  Future<void> updateBiography(String text) async {
+    await _wait();
+    final old = _biography!.ref;
+    _contents.remove(old);
+    _biography = UserContent(
+      ref: ContentRef(old.type, old.id, version: old.version + 1),
+      text: text,
+      language: detectByScript(text),
+    );
+    _contents[_biography!.ref] = _biography!;
+  }
+
+  @override
+  Future<void> report(ContentRef content, ReportReason reason) => _wait();
+
+  @override
+  Future<void> block(String userId) async {
+    await _wait();
+    _blocked.add(userId);
+  }
+
+  // Translation ------------------------------------------------------------
+
+  /// Knows only the hand-written fixture translations. Anything typed during
+  /// development fails, which also exercises the error and Retry states.
+  @override
+  Future<Translation> translate(TranslationRequest request) async {
+    await _wait();
+    translationCalls++;
+    final content = _contents[request.content];
+    if (content == null) throw const AppFailure(FailureCode.permission);
+    for (final text in FixtureTexts.all) {
+      if (text.original == content.text) {
+        return Translation(
+          text: text.into(request.target),
+          source: text.source,
+          target: request.target,
+          engine: 'fixture/1',
+        );
+      }
+    }
+    throw const AppFailure(FailureCode.translationUnavailable);
+  }
+}
+
+class _FixtureAnonymous implements AnonymousRepository {
+  _FixtureAnonymous(this._store);
+  final FixtureBackend _store;
+
+  AnonymousThread _withCount(AnonymousThread t) => AnonymousThread(
+    id: t.id,
+    content: t.content,
+    createdAt: t.createdAt,
+    commentCount: _store._anonymousComments[t.id]?.length ?? 0,
+  );
+
+  @override
+  Future<List<AnonymousThread>> fetchThreads() async {
+    await _store._wait();
+    return _store._threads.map(_withCount).toList();
+  }
+
+  @override
+  Future<AnonymousThread> fetchThread(String threadId) async {
+    await _store._wait();
+    return _withCount(
+      _store._threads.firstWhere(
+        (t) => t.id == threadId,
+        orElse: () => throw const AppFailure(FailureCode.permission),
+      ),
+    );
+  }
+
+  @override
+  Future<void> createThread(String body) async {
+    await _store._wait();
+    final content = _store._add(ContentType.anonymousThread, body);
+    _store._aliases[content.ref.id] = {_store._user!.id: 0};
+    _store._threads.insert(
+      0,
+      AnonymousThread(
+        id: content.ref.id,
+        content: content,
+        createdAt: DateTime.now(),
+        commentCount: 0,
+      ),
+    );
+  }
+
+  @override
+  Future<List<AnonymousComment>> fetchComments(String threadId) async {
+    await _store._wait();
+    return [...?_store._anonymousComments[threadId]];
+  }
+
+  @override
+  Future<int?> myAlias(String threadId) async =>
+      _store._aliases[threadId]?[_store._user!.id];
+
+  @override
+  Future<void> addComment(
+    String threadId,
+    String body, {
+    String? parentId,
+  }) async {
+    await _store._wait();
+    final aliases = _store._aliases[threadId]!;
+    final alias = aliases[_store._user!.id] ??= aliases.length;
+    final content = _store._add(ContentType.anonymousComment, body);
+    (_store._anonymousComments[threadId] ??= []).add(
+      AnonymousComment(
+        id: content.ref.id,
+        parentId: parentId,
+        aliasNumber: alias,
+        content: content,
+        createdAt: DateTime.now(),
+      ),
+    );
+  }
+}

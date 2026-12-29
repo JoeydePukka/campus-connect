@@ -1,0 +1,340 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Chinese (`zh`).
+class AppLocalizationsZh extends AppLocalizations {
+  AppLocalizationsZh([String locale = 'zh']) : super(locale);
+
+  @override
+  String get tagline => '一个平台,连接每个校园。';
+
+  @override
+  String get navHome => '首页';
+
+  @override
+  String get navAnonymous => '匿名';
+
+  @override
+  String get navMessages => '消息';
+
+  @override
+  String get navProfile => '个人资料';
+
+  @override
+  String get navSettings => '设置';
+
+  @override
+  String get devBanner => '开发数据。此处内容均非真实,也不会保存。';
+
+  @override
+  String get notConfiguredTitle => '后端尚未配置';
+
+  @override
+  String get notConfiguredBody => '此版本未连接服务器。请参阅 README 中的配置步骤。';
+
+  @override
+  String get chooseLanguage => '选择语言';
+
+  @override
+  String get chooseLanguageHint => '这会更改应用界面。你可以用任何语言发布内容。';
+
+  @override
+  String get continueLabel => '继续';
+
+  @override
+  String get signIn => '登录';
+
+  @override
+  String get signUp => '创建账号';
+
+  @override
+  String get signOut => '退出登录';
+
+  @override
+  String get haveAccount => '我已有账号';
+
+  @override
+  String get needAccount => '我是新用户';
+
+  @override
+  String get email => '邮箱';
+
+  @override
+  String get password => '密码';
+
+  @override
+  String get displayName => '显示名称';
+
+  @override
+  String get invalidEmail => '请输入有效的邮箱地址。';
+
+  @override
+  String get passwordTooShort => '请至少使用 8 个字符。';
+
+  @override
+  String get fieldRequired => '此项为必填项。';
+
+  @override
+  String get confirmEmail => '请查收邮件确认账号,然后登录。';
+
+  @override
+  String get unofficialNotice => '学生社区项目,并非绍兴大学官方服务。';
+
+  @override
+  String get feedTitle => '校园动态';
+
+  @override
+  String get composerHint => '校园里有什么新鲜事?';
+
+  @override
+  String get publish => '发布';
+
+  @override
+  String get emptyFeed => '还没有动态。来发布第一条吧。';
+
+  @override
+  String get commentsTitle => '评论';
+
+  @override
+  String get commentHint => '写评论';
+
+  @override
+  String replyingTo(String name) {
+    return '回复 $name';
+  }
+
+  @override
+  String get reply => '回复';
+
+  @override
+  String get send => '发送';
+
+  @override
+  String get cancel => '取消';
+
+  @override
+  String get emptyComments => '还没有评论。';
+
+  @override
+  String commentCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString 条评论',
+      zero: '暂无评论',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get like => '点赞';
+
+  @override
+  String get unlike => '取消点赞';
+
+  @override
+  String get anonymousTitle => '匿名讨论';
+
+  @override
+  String get anonymousHint => '发起匿名讨论';
+
+  @override
+  String get anonymousNotice => '其他同学只能看到你的代号,且每个讨论中的代号各不相同。获授权的管理员仍可处理违规行为。';
+
+  @override
+  String get emptyAnonymous => '还没有讨论。';
+
+  @override
+  String get originalPoster => '楼主';
+
+  @override
+  String get you => '你';
+
+  @override
+  String get messagesTitle => '消息';
+
+  @override
+  String get messageHint => '输入消息';
+
+  @override
+  String get emptyConversations => '还没有对话。';
+
+  @override
+  String get emptyMessages => '打个招呼吧。';
+
+  @override
+  String get selectConversation => '选择一个对话';
+
+  @override
+  String conversationRequest(String name) {
+    return '$name 想和你聊天。';
+  }
+
+  @override
+  String requestPending(String name) {
+    return '等待 $name 接受。';
+  }
+
+  @override
+  String get accept => '接受';
+
+  @override
+  String get messageAuthor => '发消息';
+
+  @override
+  String get profileTitle => '个人资料';
+
+  @override
+  String get bio => '关于我';
+
+  @override
+  String get bioEmpty => '这里还没有内容。';
+
+  @override
+  String get editBio => '编辑简介';
+
+  @override
+  String get save => '保存';
+
+  @override
+  String get settingsTitle => '设置';
+
+  @override
+  String get language => '语言';
+
+  @override
+  String get appearance => '外观';
+
+  @override
+  String get themeDark => '深色';
+
+  @override
+  String get themeLight => '浅色';
+
+  @override
+  String get translationPrivacyTitle => '关于翻译';
+
+  @override
+  String get translationPrivacyBody =>
+      '只有当有人点击“翻译”时,内容才会被翻译。文本会从我们的服务器发送到翻译服务。私信只会发送到我们自行运营的翻译服务。';
+
+  @override
+  String translateTo(String language) {
+    return '翻译成$language';
+  }
+
+  @override
+  String get translating => '正在翻译…';
+
+  @override
+  String translatedFrom(String language) {
+    return '译自$language';
+  }
+
+  @override
+  String get translatedLabel => '已翻译';
+
+  @override
+  String get originalLabel => '原文';
+
+  @override
+  String get showOriginal => '查看原文';
+
+  @override
+  String get seeTranslation => '查看译文';
+
+  @override
+  String alreadyInLanguage(String language) {
+    return '已经是$language。';
+  }
+
+  @override
+  String get langEn => '英语';
+
+  @override
+  String get langFr => '法语';
+
+  @override
+  String get langAr => '阿拉伯语';
+
+  @override
+  String get langZh => '中文';
+
+  @override
+  String get langEs => '西班牙语';
+
+  @override
+  String get langPt => '葡萄牙语';
+
+  @override
+  String get retry => '重试';
+
+  @override
+  String get more => '更多选项';
+
+  @override
+  String get report => '举报';
+
+  @override
+  String get reportTitle => '你为什么举报此内容?';
+
+  @override
+  String get reasonHarassment => '骚扰或威胁';
+
+  @override
+  String get reasonPrivacy => '泄露隐私信息';
+
+  @override
+  String get reasonSexual => '色情或私密内容';
+
+  @override
+  String get reasonSpam => '垃圾信息或诈骗';
+
+  @override
+  String get reasonOther => '其他原因';
+
+  @override
+  String get reportSent => '举报已提交,谢谢。';
+
+  @override
+  String block(String name) {
+    return '屏蔽 $name';
+  }
+
+  @override
+  String blocked(String name) {
+    return '已屏蔽 $name。';
+  }
+
+  @override
+  String get errorNetwork => '无法连接服务器,请检查网络。';
+
+  @override
+  String get errorCredentials => '邮箱或密码错误。';
+
+  @override
+  String get errorPermission => '你无权访问此内容。';
+
+  @override
+  String get errorRateLimited => '请求过于频繁,请稍后再试。';
+
+  @override
+  String get errorTranslation => '暂时无法翻译。';
+
+  @override
+  String get errorTooLong => '文本过长。';
+
+  @override
+  String get errorUnknown => '出了点问题。';
+
+  @override
+  String get notFound => '页面不存在';
+}

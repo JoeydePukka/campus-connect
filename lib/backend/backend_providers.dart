@@ -1,0 +1,54 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/config/app_config.dart';
+import '../features/anonymous/domain/anonymous_repository.dart';
+import '../features/authentication/domain/auth_repository.dart';
+import '../features/campus_feed/domain/feed_repository.dart';
+import '../features/messaging/domain/messaging_repository.dart';
+import '../features/profile/domain/profile_repository.dart';
+import '../features/safety/domain/safety_repository.dart';
+import '../features/translation/domain/translation_provider.dart';
+import '../shared/models/person.dart';
+
+/// Everything the app needs from a backend. Moving to a China-hosted backend
+/// means writing another one of these; no screen changes.
+class Backend {
+  const Backend({
+    required this.auth,
+    required this.feed,
+    required this.anonymous,
+    required this.messaging,
+    required this.profiles,
+    required this.safety,
+    required this.translation,
+  });
+
+  final AuthRepository auth;
+  final FeedRepository feed;
+  final AnonymousRepository anonymous;
+  final MessagingRepository messaging;
+  final ProfileRepository profiles;
+  final SafetyRepository safety;
+  final TranslationProvider translation;
+}
+
+final appConfigProvider = Provider((ref) => const AppConfig());
+
+/// Overridden in `main` with the backend for this build.
+final backendProvider = Provider<Backend>(
+  (ref) => throw UnimplementedError('Overridden at startup'),
+);
+
+final authRepositoryProvider = Provider(
+  (ref) => ref.watch(backendProvider).auth,
+);
+
+final sessionProvider = StreamProvider<SessionUser?>(
+  (ref) => ref.watch(authRepositoryProvider).watchSession(),
+);
+
+/// Changes only when a different person signs in. Providers holding user data
+/// watch this so nothing leaks from one account to the next.
+final currentUserIdProvider = Provider<String?>(
+  (ref) => ref.watch(sessionProvider.select((s) => s.value?.id)),
+);

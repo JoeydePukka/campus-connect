@@ -1,0 +1,484 @@
+import 'dart:async';
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../core/errors/app_failure.dart';
+import '../../core/localization/app_language.dart';
+import '../../features/anonymous/domain/anonymous_repository.dart';
+import '../../features/authentication/domain/auth_repository.dart';
+import '../../features/campus_feed/domain/feed_repository.dart';
+import '../../features/messaging/domain/messaging_repository.dart';
+import '../../features/profile/domain/profile_repository.dart';
+import '../../features/safety/domain/safety_repository.dart';
+import '../../features/translation/domain/translation_provider.dart';
+import '../../features/translation/models/translation.dart';
+import '../../shared/models/content.dart';
+import '../../shared/models/person.dart';
+import '../backend_providers.dart';
+
+typedef _Row = Map<String, dynamic>;
+
+Future<Backend> connectSupabase({
+  required String url,
+  required String publishableKey,
+}) async {
+  await Supabase.initialize(url: url, publishableKey: publishableKey);
+  final client = Supabase.instance.client;
+  return Backend(
+    auth: _SupabaseAuth(client),
+    feed: _SupabaseFeed(client),
+    anonymous: _SupabaseAnonymous(client),
+    messaging: _SupabaseMessaging(client),
+    profiles: _SupabaseProfiles(client),
+    safety: _SupabaseSafety(client),
+    translation: SupabaseTranslationProvider(client),
+  );
+}
+
+/// Turns provider exceptions into [AppFailure] in one place.
+Future<T> _guard<T>(Future<T> Function() run) async {
+  try {
+    return await run();
+  } on AppFailure {
+    rethrow;
+  } on AuthRetryableFetchException catch (e) {
+    throw AppFailure(FailureCode.network, e.message);
+  } on AuthException catch (e) {
+    throw AppFailure(switch (e.code) {
+      'invalid_credentials' => FailureCode.credentials,
+      'email_not_confirmed' => FailureCode.confirmEmail,
+      'over_request_rate_limit' ||
+      'over_email_send_rate_limit' => FailureCode.rateLimited,
+      _ => FailureCode.unknown,
+    }, e.message);
+  } on PostgrestException catch (e) {
+    throw AppFailure(switch (e.code) {
+      '42501' || 'PGRST116' => FailureCode.permission,
+      'P0429' => FailureCode.rateLimited,
+      '23514' => FailureCode.tooLong,
+      _ => FailureCode.unknown,
+    }, e.message);
+  } on TimeoutException catch (e) {
+    throw AppFailure(FailureCode.network, '$e');
+  } catch (e) {
+    // Socket and browser fetch errors have different types per platform.
+    final text = '$e';
+    final offline =
+        text.contains('SocketException') || text.contains('ClientException');
+    throw AppFailure(offline ? FailureCode.network : FailureCode.unknown, text);
+  }
+}
+
+UserContent _content(ContentType type, _Row row) => UserContent(
+  ref: ContentRef(type, row['id'] as String, version: row['version'] as int),
+  text: row['body'] as String,
+  language: AppLanguage.tryParse(row['lang'] as String?),
+);
+
+DateTime _date(_Row row) =>
+    DateTime.parse(row['created_at'] as String).toLocal();
+
+class _SupabaseAuth implements AuthRepository {
+  _SupabaseAuth(this._db);
+  final SupabaseClient _db;
+
+  @override
+  Stream<SessionUser?> watchSession() => _db.auth.onAuthStateChange
+      .map((event) => event.session?.user.id)
+      .distinct()
+      .asyncMap(_load);
+
+  Future<SessionUser?> _load(String? id) async {
+    if (id == null) return null;
+    return _guard(() async {
+      final (profile, settings) = await (
+        _db.from('profiles').select('display_name').eq('id', id).single(),
+        _db
+            .from('user_settings')
+            .select('preferred_language')
+            .eq('user_id', id)
+            .maybeSingle(),
+      ).wait;
+      return SessionUser(
+        id: id,
+        name: profile['display_name'] as String,
+        preferredLanguage: AppLanguage.tryParse(
+          settings?['preferred_language'] as String?,
+        ),
+      );
+    });
+  }
+
+  @override
+  Future<void> signIn({required String email, required String password}) =>
+      _guard(
+        () => _db.auth.signInWithPassword(email: email, password: password),
+      );
+
+  @override
+  Future<void> signUp({
+    required String email,
+    required String password,
+    required String displayName,
+    required AppLanguage language,
+  }) => _guard(() async {
+    final result = await _db.auth.signUp(
+      email: email,
+      password: password,
+      data: {'display_name': displayName, 'preferred_language': language.tag},
+    );
+    if (result.session == null) {
+      throw const AppFailure(FailureCode.confirmEmail);
+    }
+  });
+
+  @override
+  Future<void> signOut() => _guard(() => _db.auth.signOut());
+
+  @override
+  Future<void> savePreferredLanguage(AppLanguage language) => _guard(
+    () => _db.from('user_settings').upsert({
+      'user_id': _db.auth.currentUser!.id,
+      'preferred_language': language.tag,
+    }),
+  );
+}
+
+class _SupabaseFeed implements FeedRepository {
+  _SupabaseFeed(this._db);
+  final SupabaseClient _db;
+
+  Post _post(_Row r) => Post(
+    id: r['id'] as String,
+    author: Person(
+      id: r['author_id'] as String,
+      name: r['author_name'] as String,
+    ),
+    content: _content(ContentType.post, r),
+    createdAt: _date(r),
+    likeCount: r['like_count'] as int,
+    commentCount: r['comment_count'] as int,
+    likedByMe: r['liked_by_me'] as bool,
+  );
+
+  @override
+  Future<List<Post>> fetchPosts() => _guard(() async {
+    final rows = await _db
+        .from('post_feed')
+        .select()
+        .order('created_at', ascending: false)
+        .limit(50);
+    return rows.map(_post).toList();
+  });
+
+  @override
+  Future<Post> fetchPost(String postId) => _guard(
+    () async =>
+        _post(await _db.from('post_feed').select().eq('id', postId).single()),
+  );
+
+  @override
+  Future<void> createPost(String body) =>
+      _guard(() => _db.from('posts').insert({'body': body}));
+
+  @override
+  Future<void> setLiked(String postId, {required bool liked}) =>
+      _guard(() async {
+        if (liked) {
+          await _db.from('post_likes').insert({'post_id': postId});
+        } else {
+          await _db.from('post_likes').delete().match({
+            'post_id': postId,
+            'user_id': _db.auth.currentUser!.id,
+          });
+        }
+      });
+
+  @override
+  Future<List<PostComment>> fetchComments(String postId) => _guard(() async {
+    final rows = await _db
+        .from('post_comments')
+        .select(
+          'id, parent_id, body, version, lang, created_at, author_id, '
+          'author:profiles!author_id(display_name)',
+        )
+        .eq('post_id', postId)
+        .order('created_at');
+    return [
+      for (final r in rows)
+        PostComment(
+          id: r['id'] as String,
+          parentId: r['parent_id'] as String?,
+          author: Person(
+            id: r['author_id'] as String,
+            name: (r['author'] as _Row)['display_name'] as String,
+          ),
+          content: _content(ContentType.comment, r),
+          createdAt: _date(r),
+        ),
+    ];
+  });
+
+  @override
+  Future<void> addComment(String postId, String body, {String? parentId}) =>
+      _guard(
+        () => _db.from('post_comments').insert({
+          'post_id': postId,
+          'parent_id': parentId,
+          'body': body,
+        }),
+      );
+}
+
+class _SupabaseAnonymous implements AnonymousRepository {
+  _SupabaseAnonymous(this._db);
+  final SupabaseClient _db;
+
+  AnonymousThread _thread(_Row r) => AnonymousThread(
+    id: r['id'] as String,
+    content: _content(ContentType.anonymousThread, r),
+    createdAt: _date(r),
+    commentCount: r['comment_count'] as int,
+  );
+
+  @override
+  Future<List<AnonymousThread>> fetchThreads() => _guard(() async {
+    final rows = await _db
+        .from('anonymous_feed')
+        .select()
+        .order('created_at', ascending: false)
+        .limit(50);
+    return rows.map(_thread).toList();
+  });
+
+  @override
+  Future<AnonymousThread> fetchThread(String threadId) => _guard(
+    () async => _thread(
+      await _db.from('anonymous_feed').select().eq('id', threadId).single(),
+    ),
+  );
+
+  @override
+  Future<void> createThread(String body) => _guard(
+    () => _db.rpc<void>('create_anonymous_thread', params: {'p_body': body}),
+  );
+
+  @override
+  Future<List<AnonymousComment>> fetchComments(String threadId) =>
+      _guard(() async {
+        final rows = await _db
+            .from('anonymous_comments')
+            .select()
+            .eq('thread_id', threadId)
+            .order('created_at');
+        return [
+          for (final r in rows)
+            AnonymousComment(
+              id: r['id'] as String,
+              parentId: r['parent_id'] as String?,
+              aliasNumber: r['alias_no'] as int,
+              content: _content(ContentType.anonymousComment, r),
+              createdAt: _date(r),
+            ),
+        ];
+      });
+
+  @override
+  Future<int?> myAlias(String threadId) => _guard(
+    () => _db.rpc<int?>('my_anonymous_alias', params: {'p_thread': threadId}),
+  );
+
+  @override
+  Future<void> addComment(String threadId, String body, {String? parentId}) =>
+      _guard(
+        () => _db.rpc<void>(
+          'add_anonymous_comment',
+          params: {'p_thread': threadId, 'p_body': body, 'p_parent': parentId},
+        ),
+      );
+}
+
+class _SupabaseMessaging implements MessagingRepository {
+  _SupabaseMessaging(this._db);
+  final SupabaseClient _db;
+
+  String get _me => _db.auth.currentUser!.id;
+
+  @override
+  Future<List<Conversation>> fetchConversations() => _guard(() async {
+    final rows = await _db
+        .from('conversations')
+        .select(
+          'id, accepted_at, requester:profiles!requester_id(id, display_name), '
+          'recipient:profiles!recipient_id(id, display_name)',
+        )
+        .order('created_at', ascending: false);
+    return [
+      for (final r in rows)
+        () {
+          final requester = r['requester'] as _Row;
+          final mine = requester['id'] == _me;
+          final other = mine ? r['recipient'] as _Row : requester;
+          return Conversation(
+            id: r['id'] as String,
+            other: Person(
+              id: other['id'] as String,
+              name: other['display_name'] as String,
+            ),
+            status: r['accepted_at'] == null
+                ? ConversationStatus.pending
+                : ConversationStatus.accepted,
+            requestedByMe: mine,
+          );
+        }(),
+    ];
+  });
+
+  @override
+  Future<String> requestConversation(String userId) => _guard(
+    () => _db.rpc<String>('request_conversation', params: {'p_other': userId}),
+  );
+
+  @override
+  Future<void> acceptConversation(String conversationId) => _guard(
+    () => _db.rpc<void>(
+      'accept_conversation',
+      params: {'p_conversation': conversationId},
+    ),
+  );
+
+  @override
+  Stream<List<ChatMessage>> watchMessages(String conversationId) => _db
+      .from('messages')
+      .stream(primaryKey: ['id'])
+      .eq('conversation_id', conversationId)
+      .order('created_at', ascending: true)
+      .map(
+        (rows) => [
+          for (final r in rows)
+            ChatMessage(
+              id: r['id'] as String,
+              senderId: r['sender_id'] as String,
+              content: _content(ContentType.message, r),
+              sentAt: _date(r),
+            ),
+        ],
+      );
+
+  @override
+  Future<void> sendMessage(String conversationId, String body) => _guard(
+    () => _db.from('messages').insert({
+      'conversation_id': conversationId,
+      'body': body,
+    }),
+  );
+}
+
+class _SupabaseProfiles implements ProfileRepository {
+  _SupabaseProfiles(this._db);
+  final SupabaseClient _db;
+
+  @override
+  Future<Profile> fetchProfile(String userId) => _guard(() async {
+    final r = await _db
+        .from('profiles')
+        .select('id, display_name, body, version, lang')
+        .eq('id', userId)
+        .single();
+    return Profile(
+      person: Person(id: userId, name: r['display_name'] as String),
+      biography: _content(ContentType.biography, r),
+    );
+  });
+
+  @override
+  Future<void> updateBiography(String text) => _guard(
+    () => _db
+        .from('profiles')
+        .update({'body': text})
+        .eq('id', _db.auth.currentUser!.id),
+  );
+}
+
+class _SupabaseSafety implements SafetyRepository {
+  _SupabaseSafety(this._db);
+  final SupabaseClient _db;
+
+  @override
+  Future<void> report(ContentRef content, ReportReason reason) =>
+      _guard(() async {
+        try {
+          await _db.from('reports').insert({
+            'content_type': content.type.wireName,
+            'content_id': content.id,
+            'reason': reason.name,
+          });
+        } on PostgrestException catch (e) {
+          // Reporting the same thing twice is fine.
+          if (e.code != '23505') rethrow;
+        }
+      });
+
+  @override
+  Future<void> block(String userId) => _guard(() async {
+    try {
+      await _db.from('blocks').insert({
+        'blocker_id': _db.auth.currentUser!.id,
+        'blocked_id': userId,
+      });
+    } on PostgrestException catch (e) {
+      if (e.code != '23505') rethrow;
+    }
+  });
+}
+
+/// Calls the `translate` server function. Sends ids, never text or keys.
+class SupabaseTranslationProvider implements TranslationProvider {
+  SupabaseTranslationProvider(this._db);
+  final SupabaseClient _db;
+
+  @override
+  Future<Translation> translate(TranslationRequest request) => _guard(() async {
+    try {
+      final response = await _db.functions
+          .invoke(
+            'translate',
+            body: {
+              'content_type': request.content.type.wireName,
+              'content_id': request.content.id,
+              'target': request.target.tag,
+            },
+          )
+          .timeout(const Duration(seconds: 30));
+      return parseTranslation(response.data, request.target);
+    } on FunctionException catch (e) {
+      throw AppFailure(translationFailureFor(e.status), '${e.details}');
+    }
+  });
+}
+
+FailureCode translationFailureFor(int status) => switch (status) {
+  401 || 403 || 404 => FailureCode.permission,
+  413 => FailureCode.tooLong,
+  429 => FailureCode.rateLimited,
+  _ => FailureCode.translationUnavailable,
+};
+
+Translation parseTranslation(Object? data, AppLanguage target) {
+  if (data case {
+    'text': final String text,
+    'source': final String source,
+    'engine': final String engine,
+  }) {
+    return Translation(
+      text: text,
+      source: AppLanguage.tryParse(source),
+      target: target,
+      engine: engine,
+    );
+  }
+  throw const AppFailure(
+    FailureCode.translationUnavailable,
+    'unexpected response shape',
+  );
+}

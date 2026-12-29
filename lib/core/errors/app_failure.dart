@@ -1,0 +1,39 @@
+import '../../l10n/generated/app_localizations.dart';
+
+enum FailureCode {
+  network,
+  credentials,
+  permission,
+  rateLimited,
+  translationUnavailable,
+  tooLong,
+  confirmEmail,
+  unknown,
+}
+
+/// The only error type the UI needs to understand.
+class AppFailure implements Exception {
+  const AppFailure(this.code, [this.debugDetail]);
+
+  final FailureCode code;
+
+  /// For logs only. Never show this to users.
+  final String? debugDetail;
+
+  static AppFailure from(Object error) =>
+      error is AppFailure ? error : AppFailure(FailureCode.unknown, '$error');
+
+  String message(AppLocalizations l) => switch (code) {
+    FailureCode.network => l.errorNetwork,
+    FailureCode.credentials => l.errorCredentials,
+    FailureCode.permission => l.errorPermission,
+    FailureCode.rateLimited => l.errorRateLimited,
+    FailureCode.translationUnavailable => l.errorTranslation,
+    FailureCode.tooLong => l.errorTooLong,
+    FailureCode.confirmEmail => l.confirmEmail,
+    FailureCode.unknown => l.errorUnknown,
+  };
+
+  @override
+  String toString() => 'AppFailure(${code.name}, $debugDetail)';
+}

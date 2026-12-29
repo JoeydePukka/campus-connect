@@ -1,0 +1,145 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/localization/preferences_controller.dart';
+import '../../../core/text/text_language.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/models/content.dart';
+import 'translation_controller.dart';
+
+/// User-written text with its translation controls. Use this wherever user
+/// content appears.
+class TranslatableText extends ConsumerWidget {
+  const TranslatableText(this.content, {super.key, this.style});
+
+  final UserContent content;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final target = ref.watch(languageProvider);
+    final service = ref.watch(translationServiceProvider);
+    final view = ref.watch(translationControllerProvider(content.ref));
+    final controller = ref.read(
+      translationControllerProvider(content.ref).notifier,
+    );
+
+    final translated = switch (view) {
+      ShowingTranslation(:final translation)
+          when !translation.alreadyInTarget =>
+        translation,
+      _ => null,
+    };
+
+    final List<Widget> controls = switch (view) {
+      ShowingOriginal(ready: null) => [
+        if (service.canOffer(content, target))
+          _Action(
+            l.translateTo(target.nameIn(l)),
+            icon: Icons.translate,
+            onPressed: () => controller.translate(content),
+          ),
+      ],
+      ShowingOriginal() => [
+        _Label(l.originalLabel),
+        _Action(l.seeTranslation, onPressed: controller.showTranslation),
+      ],
+      Translating() => [
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 14),
+          child: SizedBox.square(
+            dimension: 14,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+        _Label(l.translating),
+      ],
+      ShowingTranslation(:final translation) when translation.alreadyInTarget =>
+        [_Label(l.alreadyInLanguage(target.nameIn(l)))],
+      ShowingTranslation(:final translation) => [
+        _Label(switch (translation.source) {
+          final source? => l.translatedFrom(source.nameIn(l)),
+          null => l.translatedLabel,
+        }),
+        _Action(l.showOriginal, onPressed: controller.showOriginal),
+      ],
+      TranslationFailed(:final failure) => [
+        _Label(failure.message(l), isError: true),
+        _Action(
+          l.retry,
+          icon: Icons.refresh,
+          onPressed: () => controller.translate(content),
+        ),
+      ],
+    };
+
+    final text = translated?.text ?? content.text;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // The text follows its own direction, not the interface's.
+        Directionality(
+          textDirection: contentDirection(text),
+          child: SelectableText(
+            text,
+            style: style ?? Theme.of(context).textTheme.bodyLarge,
+          ),
+        ),
+        if (controls.isNotEmpty)
+          Semantics(
+            liveRegion: true,
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.sm,
+              children: controls,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _Label extends StatelessWidget {
+  const _Label(this.text, {this.isError = false});
+  final String text;
+  final bool isError;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      text,
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: isError
+            ? theme.colorScheme.error
+            : theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+class _Action extends StatelessWidget {
+  const _Action(this.label, {required this.onPressed, this.icon});
+  final String label;
+  final IconData? icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      foregroundColor: Theme.of(context).colorScheme.secondary,
+    );
+    return icon == null
+        ? TextButton(style: style, onPressed: onPressed, child: Text(label))
+        : TextButton.icon(
+            style: style,
+            onPressed: onPressed,
+            icon: Icon(icon, size: 16),
+            label: Text(label),
+          );
+  }
+}

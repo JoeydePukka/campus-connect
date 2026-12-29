@@ -1,0 +1,86 @@
+# Campus Connect · USX
+
+*One platform. Every campus.* A multilingual student community app for Android, iOS and the web, starting with students at Shaoxing University. It is a student project and not an official university service.
+
+**Status: foundation, not ready for real users.** No server has been created yet. See [what works](#what-works-today).
+
+## Technology
+
+| Part | Choice |
+|---|---|
+| App | Flutter 3.50, Dart 3.14, Material 3, one codebase for Android, iOS and web |
+| State and navigation | Riverpod, GoRouter |
+| Backend (first choice, replaceable) | Supabase: PostgreSQL with row-level security, accounts, live messages, server functions |
+| Content translation | Self-hosted LibreTranslate, called only by the server; Azure Translator as an alternative |
+| Languages | English, French, Arabic, Simplified Chinese, Spanish, Portuguese |
+
+Screens depend on interfaces, never on Supabase directly, so the backend can move to a China-hosted one. The database, not the app, enforces who can read what. More in [Architecture](docs/ARCHITECTURE.md).
+
+## Run it with development data
+
+You need Flutter 3.50.4 or later.
+
+```
+flutter pub get
+flutter run -d chrome --dart-define-from-file=config/fixtures.json
+```
+
+Any email and an 8-character password will sign you in. A green banner marks the data as invented; nothing is saved. Without a configuration file the app shows a "not configured" screen.
+
+## Connect a real backend
+
+1. Create a Supabase project (free tier) and install the Supabase CLI.
+2. `supabase link`, then `supabase db push` to apply `supabase/migrations`.
+3. Start LibreTranslate with `deploy/libretranslate/docker-compose.yml` on a server the function can reach over HTTPS.
+4. Copy `supabase/functions/.env.example`, fill it in, load it with `supabase secrets set --env-file`, then `supabase functions deploy translate`.
+5. Copy `config/supabase.example.json` to `config/supabase.local.json`, add the project URL and *publishable* key, and pass that file to `--dart-define-from-file`.
+
+Never put the service-role key or a translation key in `config/`: everything there ships inside the app.
+
+## Check your changes
+
+```
+flutter analyze
+flutter test
+cd supabase/tests && npm install && npm test
+```
+
+The backend tests need Node 24 or later. They run the real migration on an embedded PostgreSQL, so no server is needed.
+
+| Check | Last result (29 December 2026) |
+|---|---|
+| Flutter analyzer | No issues |
+| App tests | 35 passed |
+| Database access rules | 11 passed |
+| Translation server logic | 9 passed |
+| Web release build | Built and tried in a browser |
+| Android release build | **Not yet completed** |
+| iOS build | Not attempted; needs a Mac |
+
+## Build
+
+```
+flutter build web --release --no-web-resources-cdn --dart-define-from-file=config/supabase.local.json
+flutter build apk --release --dart-define-from-file=config/supabase.local.json
+```
+
+`--no-web-resources-cdn` matters: without it the page loads its engine from Google servers, which are unreliable in mainland China.
+
+If the Android build stops with "did not install NDK", install it once from Android Studio (SDK Manager → SDK Tools → NDK 28.2.13676358). The APK is signed with Flutter's debug key until you set up your own. iOS needs a Mac with Xcode and has not been built.
+
+## What works today
+
+| Area | With development data | With Supabase |
+|---|---|---|
+| Six-language interface, Arabic right-to-left | Working | Same code |
+| Sign-up, sign-in, language saved to account | Simulated | Written, not run against a live project |
+| Feed, comments, replies, likes | Working | Written, not run live |
+| Anonymous discussions, per-thread aliases | Working | Database rules tested, app link not run live |
+| Conversation requests and messages | Working | Written, not run live |
+| On-demand translation | Prepared sentences only | Server logic tested with a stand-in engine, not run live |
+| Report and block | Simulated | Database rules tested, app link not run live |
+| Friend requests, notifications, moderation tools, password reset, account deletion screen | Not built | Not built |
+
+## Documents
+
+[Product requirements](docs/PRODUCT_REQUIREMENTS.md) · [Architecture](docs/ARCHITECTURE.md) · [Localization](docs/LOCALIZATION.md) · [Content translation](docs/TRANSLATION.md) · [Database](docs/DATABASE_DESIGN.md) · [Security and privacy](docs/SECURITY_AND_PRIVACY.md) · [Roadmap](docs/DEVELOPMENT_ROADMAP.md) · [Monetization research](docs/MONETIZATION_RESEARCH.md)
