@@ -85,6 +85,8 @@
   "translationPrivacyTitle": "À propos de la traduction",
   "translationPrivacyBody": "Un contenu n’est traduit que lorsque quelqu’un appuie sur Traduire. Le texte est alors envoyé de notre serveur au service de traduction. Les messages privés ne sont envoyés qu’à un service de traduction que nous gérons nous-mêmes.",
   "translateTo": "Traduire en {language}",
+  "translationPrivacyOnDevice": "Un contenu n’est traduit que lorsque vous appuyez sur Traduire. La traduction se fait sur votre appareil : le texte n’est envoyé à aucun service de traduction. La première fois que vous utilisez une langue, 25 à 75 Mo de fichiers sont téléchargés et conservés dans votre navigateur. Utilisez le Wi‑Fi si possible.",
+  "translatingOnDevice": "Traduction en cours… La première fois est plus longue, le temps de télécharger les fichiers de langue.",
   "translating": "Traduction en cours…",
   "translatedFrom": "Traduit : {language}",
   "translatedLabel": "Traduit",

@@ -85,6 +85,8 @@
   "translationPrivacyTitle": "Acerca de la traducción",
   "translationPrivacyBody": "El contenido solo se traduce cuando alguien pulsa Traducir. Entonces el texto se envía desde nuestro servidor al servicio de traducción. Los mensajes privados solo se envían a un servicio de traducción gestionado por nosotros.",
   "translateTo": "Traducir al {language}",
+  "translationPrivacyOnDevice": "El contenido solo se traduce cuando pulsas Traducir. La traducción se hace en tu dispositivo, así que el texto no se envía a ningún servicio de traducción. La primera vez que usas un idioma se descargan entre 25 y 75 MB de archivos, que se guardan en tu navegador. Usa wifi si puedes.",
+  "translatingOnDevice": "Traduciendo… La primera vez tarda más, mientras se descargan los archivos del idioma.",
   "translating": "Traduciendo…",
   "translatedFrom": "Traducido del {language}",
   "translatedLabel": "Traducido",

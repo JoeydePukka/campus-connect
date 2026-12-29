@@ -613,6 +613,18 @@ abstract class AppLocalizations {
   /// **'Translate to {language}'**
   String translateTo(String language);
 
+  /// No description provided for @translationPrivacyOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Content is translated only when you tap Translate. It happens on your own device, so the text is not sent to any translation service. The first time you use a language, 25 to 75 MB of language files are downloaded and kept in your browser. Use Wi‑Fi if you can.'**
+  String get translationPrivacyOnDevice;
+
+  /// No description provided for @translatingOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Translating… The first time takes longer, while language files download.'**
+  String get translatingOnDevice;
+
   /// No description provided for @translating.
   ///
   /// In en, this message translates to:

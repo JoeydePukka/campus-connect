@@ -302,6 +302,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get translationPrivacyOnDevice =>
+      '只有当你点击“翻译”时，内容才会被翻译。翻译在你自己的设备上完成，文本不会发送给任何翻译服务。首次使用某种语言时，需要下载 25 至 75 MB 的语言文件，并保存在浏览器中。建议使用 Wi‑Fi。';
+
+  @override
+  String get translatingOnDevice => '正在翻译… 首次使用需要下载语言文件，时间会稍长。';
+
+  @override
   String get translating => '正在翻译…';
 
   @override

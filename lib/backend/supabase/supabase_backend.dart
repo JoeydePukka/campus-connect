@@ -17,6 +17,7 @@ import '../../features/translation/models/translation.dart';
 import '../../shared/models/content.dart';
 import '../../shared/models/person.dart';
 import '../backend_providers.dart';
+import '../on_device/on_device_translation.dart';
 
 typedef _Row = Map<String, dynamic>;
 
@@ -35,7 +36,9 @@ Future<Backend> connectSupabase({
     notifications: _SupabaseNotifications(client),
     profiles: _SupabaseProfiles(client),
     safety: _SupabaseSafety(client),
-    translation: SupabaseTranslationProvider(client),
+    translation: OnDeviceTranslationProvider.isSupported
+        ? OnDeviceTranslationProvider()
+        : SupabaseTranslationProvider(client),
   );
 }
 

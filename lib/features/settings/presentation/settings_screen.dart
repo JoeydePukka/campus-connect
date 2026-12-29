@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../backend/backend_providers.dart';
+import '../../../backend/on_device/on_device_translation.dart';
 import '../../../core/localization/app_language.dart';
 import '../../../core/localization/preferences_controller.dart';
 import '../../../core/theme/app_theme.dart';
@@ -70,7 +71,11 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: AppSpacing.lg),
             Text(l.translationPrivacyTitle, style: text.titleMedium),
             const SizedBox(height: AppSpacing.xs),
-            Text(l.translationPrivacyBody),
+            Text(
+              OnDeviceTranslationProvider.isSupported
+                  ? l.translationPrivacyOnDevice
+                  : l.translationPrivacyBody,
+            ),
             const SizedBox(height: AppSpacing.lg),
             Text(l.unofficialNotice, style: text.bodySmall),
             const SizedBox(height: AppSpacing.md),

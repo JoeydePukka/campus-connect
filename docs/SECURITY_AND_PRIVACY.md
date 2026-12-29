@@ -12,7 +12,7 @@ Students see only an alias that differs in every discussion. The server can link
 - Messages only after the other person accepts; blocking stops messages and hides posts in both directions.
 - Reports, write limits against spam, suspension.
 - No keys in the app beyond Supabase's publishable one. Translation keys stay on the server.
-- Translation follows the original's permissions; private messages stay on our own engine.
+- On the web, translation happens on the reader's device and the text is not sent anywhere. Through the server, it follows the original's permissions and private messages stay on our own engine.
 - Deleting an account in the database removes its posts, comments, messages and alias links. **Anonymous threads and comments stay**, no longer linked to anyone: say this in the privacy notice, or change it.
 - Only an email and display name are collected. No student ID documents.
 

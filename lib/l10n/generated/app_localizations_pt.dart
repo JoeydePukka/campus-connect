@@ -310,6 +310,14 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get translationPrivacyOnDevice =>
+      'O conteúdo só é traduzido quando você toca em Traduzir. A tradução acontece no seu aparelho, então o texto não é enviado a nenhum serviço de tradução. Na primeira vez que você usa um idioma, são baixados de 25 a 75 MB de arquivos, que ficam guardados no navegador. Use Wi‑Fi se puder.';
+
+  @override
+  String get translatingOnDevice =>
+      'Traduzindo… A primeira vez demora mais, enquanto os arquivos do idioma são baixados.';
+
+  @override
   String get translating => 'Traduzindo…';
 
   @override

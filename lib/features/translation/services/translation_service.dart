@@ -40,6 +40,13 @@ class TranslationService {
       throw const AppFailure(FailureCode.rateLimited);
     }
     _recent.add(now);
-    return _repository.get(TranslationRequest(content.ref, target));
+    return _repository.get(
+      TranslationRequest(
+        content.ref,
+        target,
+        text: content.text,
+        source: knownSource(content),
+      ),
+    );
   }
 }
