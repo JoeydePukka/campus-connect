@@ -36,9 +36,17 @@ before(async () => {
     create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    -- One session per user, with the user's id, unless a test says otherwise.
+    create table auth.sessions (id uuid primary key, user_id uuid, not_after timestamptz);
+    create function auth.first_session() returns trigger language plpgsql as
+      $$ begin insert into auth.sessions values (new.id, new.id); return new; end $$;
+    create trigger first_session after insert on auth.users
+      for each row execute function auth.first_session();
+    create function auth.jwt() returns jsonb language sql stable as
+      $$ select jsonb_build_object('session_id', auth.uid()) $$;
     grant usage on schema auth to anon, authenticated, service_role;
     grant usage on schema public to anon, authenticated, service_role;`);
-  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000007_phone_notifications.sql", "20261229000013_hide_blocked_requests.sql"]) {
+  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000007_phone_notifications.sql", "20261229000013_hide_blocked_requests.sql", "20261229000014_devices_follow_sessions.sql"]) {
     await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
   }
   for (const [u, name] of [[ana, "Ana"], [ben, "Ben"], [eve, "Eve"], [out, "Out"]]) {
@@ -659,6 +667,39 @@ test("phone notifications: one job per event, without names or content", async (
   assert.ok(!/secret words|Pol|Pia/.test(JSON.stringify(data)) && !JSON.stringify(data).includes(pol));
   assert.equal(await claim(job), null, "a job works once");
   assert.equal(await claim(id(9)), null);
+});
+
+test("phone notifications: a device stops when its sign-in ends", async () => {
+  const [quin, rae] = [await student("e1", "Quin"), await student("e2", "Rae")];
+  const p = await post(quin, "post for sessions");
+  const devices = async () => (await db.query<Row>(
+    "select endpoint e from private.push_subscriptions where user_id = $1", [quin])).rows.map((r) => r.e);
+  const reached = async () => {
+    await calls();
+    await as(rae, "insert into post_comments (post_id, body) values ($1, 'x')", [p]);
+    const jobs = await calls();
+    return jobs.length ? (await claim(jobs[0])).subscriptions.map((s: Row) => s.endpoint) : [];
+  };
+  const here = endpoint("quin");
+  await saveDevice(quin, here);
+  assert.deepEqual(await reached(), [here]);
+
+  // Signed out elsewhere, or by the server, without the app saying anything.
+  await db.query("delete from auth.sessions where id = $1", [quin]);
+  assert.deepEqual([await reached(), await devices()], [[], []]);
+  await denied(saveDevice(quin, here));
+
+  await db.query("insert into auth.sessions values ($1, $1)", [quin]);
+  await saveDevice(quin, here);
+  assert.deepEqual(await reached(), [here]);
+  await db.query("update auth.sessions set not_after = now() - interval '1 minute' where id = $1", [quin]);
+  assert.deepEqual([await reached(), await devices()], [[], []]);
+
+  // Registered before devices followed sessions.
+  await db.query("update auth.sessions set not_after = null where id = $1", [quin]);
+  await saveDevice(quin, here);
+  await db.query("update private.push_subscriptions set session_id = null where user_id = $1", [quin]);
+  assert.deepEqual([await reached(), await devices()], [[], []]);
 });
 
 test("phone notifications: a failing sender never stops a message", async () => {

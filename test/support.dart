@@ -4,6 +4,8 @@ import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/config/app_config.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
 import 'package:campus_connect/core/localization/preferences_controller.dart';
+import 'package:campus_connect/features/push/domain/push.dart';
+import 'package:campus_connect/features/push/presentation/push_controller.dart';
 import 'package:campus_connect/l10n/generated/app_localizations.dart';
 import 'package:campus_connect/shared/models/person.dart';
 import 'package:flutter/widgets.dart';
@@ -18,6 +20,7 @@ Future<FixtureBackend> pumpCampusConnect(
   Size size = const Size(390, 844),
   SessionUser? user = FixtureBackend.me,
   bool keepStorage = false,
+  PushDevice? pushDevice,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -35,6 +38,8 @@ Future<FixtureBackend> pumpCampusConnect(
       overrides: [
         appConfigProvider.overrideWithValue(const AppConfig(useFixtures: true)),
         backendProvider.overrideWithValue(backend.asBackend()),
+        if (pushDevice != null)
+          pushDeviceProvider.overrideWithValue(pushDevice),
         systemLocaleProvider.overrideWithValue(const Locale('en')),
         sharedPreferencesProvider.overrideWithValue(
           await SharedPreferences.getInstance(),
