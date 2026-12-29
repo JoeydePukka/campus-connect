@@ -783,7 +783,7 @@ class _SupabaseNotifications implements NotificationsRepository {
     final rows = await _db
         .from('notifications')
         .select(
-          'id, kind, post_id, conversation_id, alias_chat_id, alias_no, '
+          'id, kind, post_id, conversation_id, alias_chat_id, alias_no, thread_id, '
           'created_at, read_at, '
           'actor:profiles!actor_id(id, display_name)',
         )
@@ -804,6 +804,7 @@ class _SupabaseNotifications implements NotificationsRepository {
             },
             aliasNumber: r['alias_no'] as int?,
             aliasChatId: r['alias_chat_id'] as String?,
+            threadId: r['thread_id'] as String?,
             createdAt: _date(r),
             read: r['read_at'] != null,
             postId: r['post_id'] as String?,

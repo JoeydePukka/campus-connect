@@ -174,6 +174,16 @@ class _NotificationTile extends StatelessWidget {
         l.closeFriendRequest(name),
         '/messages/alias/${item.aliasChatId}',
       ),
+      NotificationKind.anonymousComment => (
+        Icons.chat_bubble_outline,
+        l.notifyComment(name),
+        '/anonymous/${item.threadId}',
+      ),
+      NotificationKind.anonymousReply => (
+        Icons.reply,
+        l.notifyReply(name),
+        '/anonymous/${item.threadId}',
+      ),
     };
     return Card(
       clipBehavior: Clip.antiAlias,

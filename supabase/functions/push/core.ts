@@ -90,6 +90,7 @@ const TOPIC: Record<string, Topic> = {
   comment: "comment", reply: "reply", message: "message", alias_message: "message",
   friend_request: "request", chat_request: "request", alias_request: "request", alias_close: "request",
   friend_accepted: "accepted", chat_accepted: "accepted", alias_accepted: "accepted", friend_post: "post",
+  anonymous_comment: "comment", anonymous_reply: "reply",
 };
 const TEXTS: Record<string, Record<Topic, string>> = {
   "en": { comment: "New comment on your post", reply: "New reply to your comment", message: "New message",

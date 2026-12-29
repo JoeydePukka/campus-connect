@@ -73,6 +73,42 @@ void main() {
     expect(items, hasLength(2));
   });
 
+  testWidgets(
+    'an answer in an anonymous discussion rings the bell and opens it',
+    (tester) async {
+      final store = FixtureBackend(
+        latency: Duration.zero,
+        signedInAs: FixtureBackend.me,
+      );
+      await pumpCampusConnect(tester, backend: store);
+      final backend = store.asBackend();
+      await tester.runAsync(
+        () => backend.anonymous.createThread('Who else reads a lot?'),
+      );
+      final id = (await tester.runAsync(backend.anonymous.fetchThreads))!
+          .first
+          .id;
+      store
+        ..receiveAnswerInMyDiscussion(id, 'I do')
+        ..receiveAnswerInMyDiscussion(id, 'Every evening');
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byTooltip(l.notificationsTitle),
+          matching: find.text('3'),
+        ),
+        findsOneWidget,
+      );
+
+      await open(tester);
+      // Only the alias, never the name behind it.
+      await tester.tap(find.text(l.notifyComment('USX1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Every evening'), findsOneWidget);
+      expect(find.text('Lin (fixture)'), findsNothing);
+    },
+  );
+
   test('an unknown kind from a newer server is skipped, not a crash', () {
     expect(NotificationKind.tryParse('something_new'), isNull);
     for (final kind in NotificationKind.values) {
