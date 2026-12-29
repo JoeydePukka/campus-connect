@@ -195,7 +195,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get anonymousNotice =>
-      'لا يرى الطلاب الآخرون سوى اسم مستعار يختلف في كل نقاش. ويظل بإمكان المشرفين المخوّلين التعامل مع الإساءة.';
+      'لا يرى الطلاب الآخرون سوى اسم مستعار يختلف في كل نقاش. ويظل بإمكان المشرفين المخوّلين التعامل مع الإساءة. اضغط على اسم مستعار لطلب محادثة خاصة.';
 
   @override
   String get emptyAnonymous => 'لا توجد نقاشات بعد.';
@@ -238,7 +238,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get messageAuthor => 'مراسلة';
 
   @override
-  String get friendsTitle => 'الأصدقاء';
+  String get friendsTitle => 'الأصدقاء المقربون';
 
   @override
   String get friendsIncoming => 'الطلبات الواردة';
@@ -247,23 +247,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get friendsOutgoing => 'الطلبات المرسلة';
 
   @override
-  String get friendsAccepted => 'أصدقائي';
+  String get friendsAccepted => 'أصدقائي المقربون';
 
   @override
   String get friendsEmpty =>
-      'لا يوجد أصدقاء أو طلبات بعد. استخدم قائمة أي منشور لإرسال طلب.';
+      'لا يوجد أصدقاء مقربون أو طلبات بعد. اضغط على اسم طالب في أي منشور لإرسال طلب.';
 
   @override
-  String get addFriend => 'إضافة صديق';
+  String get addFriend => 'إضافة كصديق مقرب';
 
   @override
   String friendRequestSent(String name) {
-    return 'تم إرسال طلب الصداقة إلى $name.';
+    return 'تم إرسال طلب صداقة مقربة إلى $name.';
   }
 
   @override
   String friendRequestFrom(String name) {
-    return 'يرغب $name في أن يكون صديقك.';
+    return 'يريد $name أن تصبحا صديقين مقربين.';
   }
 
   @override
@@ -295,7 +295,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String notifyFriendAccepted(String name) {
-    return 'تم قبول طلب صداقتك من $name.';
+    return 'أصبح $name صديقك المقرب.';
   }
 
   @override
@@ -530,4 +530,70 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notFound => 'الصفحة غير موجودة';
+
+  @override
+  String get askToChat => 'طلب محادثة';
+
+  @override
+  String aliasSheetInfo(String alias) {
+    return 'ستبقى هوية كل منكما مخفية. لن يرى $alias إلا اسمك المستعار في هذا النقاش، وليس اسمك.';
+  }
+
+  @override
+  String get aliasIsYou => 'هذا أنت.';
+
+  @override
+  String get openChat => 'فتح المحادثة';
+
+  @override
+  String aliasRequestSent(String alias) {
+    return 'تم إرسال الطلب إلى $alias.';
+  }
+
+  @override
+  String youAreAlias(String alias) {
+    return 'أنت $alias';
+  }
+
+  @override
+  String closeFriendExplain(String alias) {
+    return 'إذا وافق $alias، سيرى كل منكما الاسم الحقيقي والملف الشخصي للآخر، وستصلكما إشعارات بالمنشورات الجديدة. لا يمكن إخفاء الأسماء بعد ذلك.';
+  }
+
+  @override
+  String closeFriendAsked(String alias) {
+    return 'طلبت من $alias أن تصبحا صديقين مقربين.';
+  }
+
+  @override
+  String closeFriendRequest(String alias) {
+    return 'يريد $alias أن تصبحا صديقين مقربين.';
+  }
+
+  @override
+  String get notNow => 'ليس الآن';
+
+  @override
+  String aliasRevealed(String alias, String name) {
+    return '$alias هو $name';
+  }
+
+  @override
+  String get endChat => 'إنهاء المحادثة';
+
+  @override
+  String endChatExplain(String alias) {
+    return 'ستختفي هذه المحادثة لديك، ولن يتمكن $alias من مراسلتك من هذا النقاش بعد الآن.';
+  }
+
+  @override
+  String get chatEnded => 'انتهت هذه المحادثة.';
+
+  @override
+  String get alreadyFriends => 'أنتما صديقان مقربان.';
+
+  @override
+  String notifyFriendPost(String name) {
+    return 'نشر $name منشورًا جديدًا.';
+  }
 }

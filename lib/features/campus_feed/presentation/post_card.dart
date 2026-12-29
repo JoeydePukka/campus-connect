@@ -1,13 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../backend/backend_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
-import '../../friends/presentation/friends_providers.dart';
-import '../../messaging/presentation/messaging_providers.dart';
+import '../../friends/presentation/person_sheet.dart';
 import '../../safety/presentation/safety_menu.dart';
 import '../../translation/presentation/translatable_text.dart';
 import '../domain/feed_repository.dart';
@@ -37,10 +35,12 @@ class PostCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      NameLink(
                         post.author.name,
-                        style: theme.textTheme.titleSmall,
-                        overflow: TextOverflow.ellipsis,
+                        onTap:
+                            post.author.id == ref.watch(currentUserIdProvider)
+                            ? null
+                            : () => showPersonSheet(context, ref, post.author),
                       ),
                       Text(
                         formatTimestamp(context, post.createdAt),
@@ -55,8 +55,8 @@ class PostCard extends ConsumerWidget {
                   content: post.content.ref,
                   author: post.author,
                   onBlocked: () => ref.invalidate(postsProvider),
-                  onMessage: () => _message(context, ref),
-                  onAddFriend: () => _addFriend(context, ref),
+                  onMessage: () => messagePerson(context, ref, post.author),
+                  onAddFriend: () => addFriend(context, ref, post.author),
                 ),
               ],
             ),
@@ -99,28 +99,5 @@ class PostCard extends ConsumerWidget {
       ref.invalidate(postsProvider);
       ref.invalidate(postProvider(post.id));
     }
-  }
-
-  Future<void> _addFriend(BuildContext context, WidgetRef ref) async {
-    final l = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final friends = ref.read(friendsRepositoryProvider);
-    if (await runAction(context, () => friends.sendRequest(post.author.id))) {
-      ref.invalidate(friendsProvider);
-      messenger.showSnackBar(
-        SnackBar(content: Text(l.friendRequestSent(post.author.name))),
-      );
-    }
-  }
-
-  Future<void> _message(BuildContext context, WidgetRef ref) async {
-    final messaging = ref.read(backendProvider).messaging;
-    String? id;
-    await runAction(context, () async {
-      id = await messaging.requestConversation(post.author.id);
-    });
-    if (id == null || !context.mounted) return;
-    ref.invalidate(conversationsProvider);
-    context.go('/messages/$id');
   }
 }

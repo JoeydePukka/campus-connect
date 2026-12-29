@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/errors/app_failure.dart';
 import '../../core/localization/app_language.dart';
+import '../../features/alias_chats/domain/alias_chats_repository.dart';
 import '../../features/anonymous/domain/anonymous_repository.dart';
 import '../../features/authentication/domain/auth_repository.dart';
 import '../../features/campus_feed/domain/feed_repository.dart';
@@ -41,6 +42,7 @@ Future<Backend> connectSupabase({
     auth: _SupabaseAuth(client, openedExpiredLink: expiredLink),
     feed: _SupabaseFeed(client),
     anonymous: _SupabaseAnonymous(client),
+    aliasChats: _SupabaseAliasChats(client),
     messaging: _SupabaseMessaging(client),
     friends: _SupabaseFriends(client),
     notifications: _SupabaseNotifications(client),
@@ -343,6 +345,89 @@ class _SupabaseAnonymous implements AnonymousRepository {
       );
 }
 
+class _SupabaseAliasChats implements AliasChatsRepository {
+  _SupabaseAliasChats(this._db);
+  final SupabaseClient _db;
+
+  Future<void> _call(String function, Map<String, Object?> params) =>
+      _guard(() => _db.rpc<void>(function, params: params));
+
+  @override
+  Future<List<AliasChat>> fetchChats() => _guard(() async {
+    final rows = await _db.rpc<List<dynamic>>('my_alias_chats');
+    return [
+      for (final r in rows.cast<_Row>())
+        AliasChat(
+          id: r['id'] as String,
+          status: AliasChatStatus.values.byName(r['status'] as String),
+          aliasNumber: r['alias_no'] as int,
+          myAliasNumber: r['my_alias_no'] as int,
+          threadId: r['thread_id'] as String,
+          threadStart: r['thread_start'] as String,
+          close: CloseFriendState.values.firstWhere(
+            (s) => s.wireName == r['close'],
+          ),
+          friend: r['friend_id'] == null
+              ? null
+              : Person(
+                  id: r['friend_id'] as String,
+                  name: r['friend_name'] as String,
+                ),
+        ),
+    ];
+  });
+
+  @override
+  Future<void> requestChat(String threadId, int aliasNumber) => _call(
+    'request_alias_chat',
+    {'p_thread': threadId, 'p_alias': aliasNumber},
+  );
+
+  @override
+  Future<void> answerRequest(String chatId, {required bool accept}) =>
+      _call('answer_alias_chat', {'p_chat': chatId, 'p_accept': accept});
+
+  @override
+  Future<void> cancelRequest(String chatId) =>
+      _call('cancel_alias_chat', {'p_chat': chatId});
+
+  @override
+  Future<List<AliasMessage>> fetchMessages(String chatId) => _guard(() async {
+    final rows = await _db.rpc<List<dynamic>>(
+      'alias_chat_messages',
+      params: {'p_chat': chatId},
+    );
+    return [
+      for (final r in rows.cast<_Row>())
+        AliasMessage(
+          id: r['id'] as String,
+          mine: r['mine'] as bool,
+          content: UserContent(
+            ref: ContentRef(ContentType.anonymousMessage, r['id'] as String),
+            text: r['body'] as String,
+          ),
+          sentAt: _date(r),
+        ),
+    ];
+  });
+
+  @override
+  Future<void> sendMessage(String chatId, String body) =>
+      _call('send_alias_message', {'p_chat': chatId, 'p_body': body});
+
+  @override
+  Future<void> endChat(String chatId) =>
+      _call('end_alias_chat', {'p_chat': chatId});
+
+  @override
+  Future<void> askCloseFriend(String chatId) =>
+      _call('ask_close_friend', {'p_chat': chatId});
+
+  @override
+  Future<void> dismissCloseFriend(String chatId) =>
+      _call('dismiss_close_friend', {'p_chat': chatId});
+}
+
 class _SupabaseMessaging implements MessagingRepository {
   _SupabaseMessaging(this._db);
   final SupabaseClient _db;
@@ -512,7 +597,8 @@ class _SupabaseNotifications implements NotificationsRepository {
     final rows = await _db
         .from('notifications')
         .select(
-          'id, kind, post_id, conversation_id, created_at, read_at, '
+          'id, kind, post_id, conversation_id, alias_chat_id, alias_no, '
+          'created_at, read_at, '
           'actor:profiles!actor_id(id, display_name)',
         )
         .order('created_at', ascending: false)
@@ -523,10 +609,15 @@ class _SupabaseNotifications implements NotificationsRepository {
           AppNotification(
             id: r['id'] as String,
             kind: kind,
-            actor: Person(
-              id: (r['actor'] as _Row)['id'] as String,
-              name: (r['actor'] as _Row)['display_name'] as String,
-            ),
+            actor: switch (r['actor']) {
+              final _Row a => Person(
+                id: a['id'] as String,
+                name: a['display_name'] as String,
+              ),
+              _ => null,
+            },
+            aliasNumber: r['alias_no'] as int?,
+            aliasChatId: r['alias_chat_id'] as String?,
             createdAt: _date(r),
             read: r['read_at'] != null,
             postId: r['post_id'] as String?,

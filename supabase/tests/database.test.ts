@@ -33,7 +33,7 @@ before(async () => {
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated, service_role;
     grant usage on schema public to anon, authenticated, service_role;`);
-  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql"]) {
+  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000013_hide_blocked_requests.sql"]) {
     await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
   }
   for (const [u, name] of [[ana, "Ana"], [ben, "Ben"], [eve, "Eve"], [out, "Out"]]) {
@@ -394,4 +394,214 @@ test("spam limit, suspension without naming, and account deletion", async () => 
   // The freed alias is not reused, so nobody inherits old comments.
   await as(eve, "select add_anonymous_comment($1, 'new')", [t]);
   assert.equal((await as(eve, "select my_anonymous_alias($1) n", [t]))[0].n, 2);
+});
+
+// Alias chats
+const student = async (n: string, name: string) => {
+  const u = `00000000-0000-4000-8000-0000000000${n}`;
+  await db.query("insert into auth.users values ($1, $2)", [u, { display_name: name }]);
+  return u;
+};
+const anonThread = async (u: string, body: string) =>
+  (await as(u, "select create_anonymous_thread($1) id", [body]))[0].id as string;
+const chats = (u: string) => as(u, "select * from my_alias_chats()");
+const ask = (u: string, thread: string, alias: number) =>
+  as(u, "select request_alias_chat($1, $2)", [thread, alias]);
+const answer = (u: string, chat: string, yes: boolean) =>
+  as(u, "select answer_alias_chat($1, $2)", [chat, yes]);
+const say = (u: string, chat: string, body: string) =>
+  as(u, "select send_alias_message($1, $2)", [chat, body]);
+const close = (u: string, chat: string) => as(u, "select ask_close_friend($1)", [chat]);
+const notices = (u: string) => as(u, "select * from notifications order by created_at");
+const kinds = async (u: string) => (await notices(u)).map((n) => n.kind).sort();
+const friendRows = async (u: string) => (await as(u, "select * from friend_requests")).length;
+
+test("alias chat: names stay hidden until both ask to be close friends", async () => {
+  const [gus, hal, ivy] = [await student("b1", "Gus"), await student("b2", "Hal"), await student("b3", "Ivy")];
+  const nobodyNamed = async () => {
+    const seen = JSON.stringify([await chats(gus), await chats(hal), await notices(gus), await notices(hal)]
+      .flat().map((r) => ({ ...r, user_id: "" })));
+    assert.ok(!seen.match(new RegExp(`${gus}|${hal}|Gus|Hal`)), seen);
+    assert.deepEqual([await friendRows(gus), await friendRows(hal)], [0, 0]);
+  };
+
+  // Hal never commented, so he gets an alias by asking. Repeating is harmless.
+  const t = await anonThread(gus, "I love books. " + "x".repeat(200));
+  await ask(hal, t, 0);
+  await ask(hal, t, 0);
+  const [incoming, ...more] = await chats(gus);
+  assert.equal(more.length, 0);
+  assert.deepEqual([incoming.status, incoming.alias_no, incoming.my_alias_no], ["incoming", 1, 0]);
+  assert.ok(incoming.thread_start.startsWith("I love books.") && incoming.thread_start.length === 120);
+  assert.equal((await chats(hal))[0].status, "outgoing");
+  assert.deepEqual(await kinds(gus), ["alias_request"]);
+  assert.deepEqual(await chats(ivy), []);
+  await nobodyNamed();
+
+  // No chatting before it is accepted, and only the student who was asked answers.
+  const c = incoming.id;
+  await denied(say(hal, c, "early"));
+  await denied(answer(hal, c, true));
+  await denied(answer(ivy, c, true));
+  await denied(as(gus, "select cancel_alias_chat($1)", [c]));
+  await answer(gus, c, true);
+  await denied(answer(gus, c, false));
+  assert.deepEqual([(await chats(gus))[0].status, (await chats(hal))[0].status], ["open", "open"]);
+  assert.deepEqual([await kinds(gus), await kinds(hal)], [[], ["alias_accepted"]]);
+
+  await say(hal, c, "hello");
+  await say(hal, c, "again");
+  await say(gus, c, "hi");
+  const read = (u: string) => as(u, "select * from alias_chat_messages($1)", [c]);
+  assert.deepEqual((await read(gus)).map((m) => [m.body, m.mine]),
+    [["hello", false], ["again", false], ["hi", true]]);
+  assert.deepEqual(Object.keys((await read(gus))[0]).sort(), ["body", "created_at", "id", "mine"]);
+  assert.deepEqual(await kinds(gus), ["alias_message"], "one notification per chat");
+  await denied(read(ivy));
+  await denied(say(ivy, c, "intruder"));
+  await denied(close(ivy, c));
+  await nobodyNamed();
+
+  // One side asking, twice, or being told "not now", reveals nothing.
+  await close(hal, c);
+  await close(hal, c);
+  assert.equal((await chats(gus))[0].close, "asked_by_them");
+  await nobodyNamed();
+  await as(gus, "select dismiss_close_friend($1)", [c]);
+  assert.deepEqual([(await chats(gus))[0].close, (await chats(hal))[0].close], ["none", "asked_by_me"]);
+  await close(hal, c);
+  assert.equal((await chats(gus))[0].close, "none", "asking again does not nag");
+  await nobodyNamed();
+
+  // Gus agrees after all: now both see who the other is.
+  await close(gus, c);
+  assert.deepEqual([(await chats(gus))[0].friend_name, (await chats(hal))[0].friend_name], ["Hal", "Gus"]);
+  assert.deepEqual([await friendRows(gus), await friendRows(hal)], [1, 1]);
+  assert.ok((await kinds(hal)).includes("friend_accepted"));
+  assert.ok(!(await kinds(gus)).includes("friend_request"));
+});
+
+test("alias chat: asking each other opens it, and ending it is final", async () => {
+  const [jo, kai] = [await student("b4", "Jo"), await student("b5", "Kai")];
+  const t = await anonThread(jo, "mutual");
+  await ask(kai, t, 0);
+  // Even after saying no, asking back means yes.
+  await answer(jo, (await chats(jo))[0].id, false);
+  await ask(jo, t, 1);
+  const [chat, ...more] = await chats(jo);
+  assert.deepEqual([chat.status, more.length, (await chats(kai)).length], ["open", 0, 1]);
+  await ask(jo, t, 1);
+  assert.equal((await chats(kai)).length, 1);
+
+  await as(jo, "select end_alias_chat($1)", [chat.id]);
+  assert.deepEqual([(await chats(jo)).length, (await chats(kai))[0].status], [0, "ended"]);
+  await denied(say(kai, chat.id, "wait"));
+  await denied(close(kai, chat.id));
+  await denied(as(jo, "select * from alias_chat_messages($1)", [chat.id]));
+  await ask(kai, t, 0);
+  assert.equal((await chats(jo)).length, 0);
+});
+
+test("alias chat: a block hides requests that were already waiting", async () => {
+  for (const [n, blockerIsAsked] of [["7", true], ["8", false]] as const) {
+    const [ned, ora] = [await student(`${n}1`, "Ned"), await student(`${n}2`, "Ora")];
+    const [by, who] = blockerIsAsked ? [ned, ora] : [ora, ned];
+    const block = () => as(by, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [by, who]);
+    const unblock = () => as(by, "delete from blocks where blocker_id = $1", [by]);
+
+    // A chat request.
+    const waiting = await anonThread(ned, "ned one");
+    await ask(ora, waiting, 0);
+    assert.deepEqual(await kinds(ned), ["alias_request"]);
+    await block();
+    assert.deepEqual([await kinds(ned), (await chats(ned)).length], [[], 0]);
+    assert.equal((await chats(ora))[0].status, "outgoing", "still looks unanswered");
+    await unblock();
+
+    // A close friend request, in a chat that stays open and readable.
+    const chat = (await chats(ned))[0].id;
+    await answer(ned, chat, true);
+    await close(ora, chat);
+    assert.deepEqual(await kinds(ned), ["alias_close"]);
+    await block();
+    assert.deepEqual([await kinds(ned), (await chats(ned))[0].close], [[], "none"]);
+    await say(ora, chat, "hello");
+    await say(ned, chat, "hi");
+    assert.equal((await as(ned, "select * from alias_chat_messages($1)", [chat])).length, 2);
+    assert.deepEqual(await kinds(ned), ["alias_message"]);
+    assert.ok((await kinds(ora)).includes("alias_message"));
+    assert.ok((await notices(ned)).every((r) => r.actor_id === null));
+  }
+});
+
+test("alias chat: refusals and blocks give nothing away", async () => {
+  const [kim, leo] = [await student("a1", "Kim"), await student("a2", "Leo")];
+  const block = (by: string, who: string) =>
+    as(by, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [by, who]);
+  const t = await anonThread(kim, "kim one");
+  const view = async (u: string) => { const { id, thread_id, thread_start, created_at, ...r } = (await chats(u))[0]; return r; };
+  await ask(leo, t, 0);
+  const unanswered = await view(leo);
+  await answer(kim, (await chats(kim))[0].id, false);
+  assert.deepEqual(await view(leo), unanswered, "a refusal looks unanswered");
+  await as(leo, "select cancel_alias_chat($1)", [(await chats(leo))[0].id]);
+  assert.equal((await chats(leo)).length, 0);
+  await ask(leo, t, 0);
+  assert.deepEqual([(await chats(kim)).length, await kinds(kim)], [0, []], "does not reach someone who said no");
+
+  // An open chat survives a block by name, but cannot become a friendship.
+  const open = await anonThread(kim, "kim open");
+  await ask(leo, open, 0);
+  const c = (await chats(kim))[0].id;
+  await answer(kim, c, true);
+  await block(kim, leo);
+  await say(leo, c, "still here");
+  assert.equal((await as(kim, "select * from alias_chat_messages($1)", [c])).length, 1);
+  await close(leo, c);
+  assert.equal((await chats(kim)).find((r) => r.id === c)!.close, "none");
+  await close(kim, c);
+  for (const u of [kim, leo]) {
+    assert.equal((await chats(u)).find((r) => r.id === c)!.close, "asked_by_me");
+    assert.equal((await as(u, "select * from friend_requests")).length, 0);
+  }
+
+  // A new request between them looks normal and never arrives, either way.
+  const blocked = await anonThread(kim, "kim two");
+  await ask(leo, blocked, 0);
+  assert.equal((await chats(leo)).find((r) => r.thread_id === blocked)!.status, "outgoing");
+  assert.ok(!(await chats(kim)).some((r) => r.thread_id === blocked));
+  assert.ok(!(await kinds(kim)).includes("alias_request"));
+  await ask(kim, blocked, 1);
+  assert.equal((await chats(kim)).find((r) => r.thread_id === blocked)!.status, "outgoing");
+
+  // Yourself, a missing alias, another campus, signed out, and the tables.
+  await denied(ask(kim, t, 0));
+  await denied(ask(leo, t, 99));
+  await denied(ask(out, t, 0));
+  for (const call of ["my_alias_chats()", `request_alias_chat('${t}', 0)`, `alias_chat_messages('${c}')`]) {
+    await denied(as(null, `select * from ${call}`, [], "anon"));
+  }
+  for (const table of ["alias_chats", "alias_messages", "close_friend_asks"]) {
+    await denied(as(leo, `select * from private.${table}`));
+  }
+  await denied(as(leo, "select private.open_alias_chat($1)", [c]));
+  await denied(as(leo, "select private.my_alias_chat($1)", [c]));
+  await denied(as(leo, "insert into notifications (user_id, kind) values ($1, 'alias_request')", [kim]));
+
+  await server("update profiles set suspended_at = now() where id = $1", [leo]);
+  await denied(say(leo, c, "suspended"));
+});
+
+test("close friends are told about named posts, never anonymous ones", async () => {
+  const [mia, noa, oz] = [await student("a3", "Mia"), await student("a4", "Noa"), await student("a5", "Oz")];
+  const request = (await as(mia, "select send_friend_request($1) id", [noa]))[0].id;
+  await post(mia, "before friendship");
+  await as(noa, "select accept_friend_request($1)", [request]);
+  await as(mia, "select send_friend_request($1)", [oz]); // not accepted
+  await post(noa, "a named post");
+  await post(mia, "mia's named post");
+  await anonThread(noa, "a secret");
+  assert.equal((await kinds(mia)).filter((k) => k === "friend_post").length, 1);
+  assert.equal((await kinds(noa)).filter((k) => k === "friend_post").length, 1);
+  assert.ok(!(await kinds(oz)).includes("friend_post"));
 });

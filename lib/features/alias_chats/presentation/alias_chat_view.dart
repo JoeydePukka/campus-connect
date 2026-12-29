@@ -1,0 +1,358 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/text/text_language.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/widgets/chat_view.dart';
+import '../../../shared/widgets/common.dart';
+import '../../friends/presentation/friends_providers.dart';
+import '../../friends/presentation/person_sheet.dart';
+import '../../safety/presentation/safety_menu.dart';
+import '../domain/alias_chats_repository.dart';
+import 'alias_chats_providers.dart';
+
+/// "USX0" and the start of the discussion, so the reader knows who this is.
+class AliasChatTile extends StatelessWidget {
+  const AliasChatTile(this.chat, {super.key, this.selected = false});
+  final AliasChat chat;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final status = switch (chat.status) {
+      AliasChatStatus.incoming => l.conversationRequest(chat.alias),
+      AliasChatStatus.outgoing => l.requestPending(chat.alias),
+      AliasChatStatus.ended => l.chatEnded,
+      AliasChatStatus.open => null,
+    };
+    return ListTile(
+      selected: selected,
+      leading: const _AliasAvatar(),
+      title: Text(
+        [chat.alias, ?chat.friend?.name].join(' · '),
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [_ThreadStart(chat), if (status != null) Text(status)],
+      ),
+      onTap: () => context.go('/messages/alias/${chat.id}'),
+    );
+  }
+}
+
+class _AliasAvatar extends StatelessWidget {
+  const _AliasAvatar();
+
+  @override
+  Widget build(BuildContext context) => CircleAvatar(
+    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+    child: const Icon(Icons.theater_comedy_outlined, size: 20),
+  );
+}
+
+class _ThreadStart extends StatelessWidget {
+  const _ThreadStart(this.chat);
+  final AliasChat chat;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    chat.threadStart.replaceAll(RegExp(r'\s+'), ' '),
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    textDirection: contentDirection(chat.threadStart),
+  );
+}
+
+class AliasChatView extends ConsumerWidget {
+  const AliasChatView(this.chat, {super.key});
+  final AliasChat chat;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final repository = ref.read(aliasChatsRepositoryProvider);
+
+    Future<bool> act(Future<void> Function() action) async {
+      final worked = await runAction(context, action);
+      // Also after a failure: the other student may have ended the chat.
+      if (context.mounted) ref.invalidate(aliasChatsProvider);
+      return worked;
+    }
+
+    final header = Card(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(
+            leading: const _AliasAvatar(),
+            title: Text('${chat.alias} · ${l.youAreAlias(chat.myAlias)}'),
+            subtitle: _ThreadStart(chat),
+            onTap: () => context.go('/anonymous/${chat.threadId}'),
+            trailing: chat.status == AliasChatStatus.open
+                ? _Menu(chat, act)
+                : null,
+          ),
+          if (chat.status == AliasChatStatus.open) _CloseFriendBar(chat, act),
+        ],
+      ),
+    );
+
+    final body = switch (chat.status) {
+      AliasChatStatus.outgoing => _Notice(
+        icon: Icons.hourglass_empty,
+        text: l.requestPending(chat.alias),
+        actions: [
+          OutlinedButton(
+            onPressed: () async {
+              if (await act(() => repository.cancelRequest(chat.id)) &&
+                  context.mounted) {
+                context.go('/messages');
+              }
+            },
+            child: Text(l.cancelRequest),
+          ),
+        ],
+      ),
+      AliasChatStatus.incoming => _Notice(
+        icon: Icons.chat_outlined,
+        text:
+            '${l.conversationRequest(chat.alias)}\n'
+            '${l.aliasSheetInfo(chat.alias)}',
+        actions: [
+          FilledButton(
+            onPressed: () =>
+                act(() => repository.answerRequest(chat.id, accept: true)),
+            child: Text(l.accept),
+          ),
+          OutlinedButton(
+            onPressed: () async {
+              if (await act(
+                    () => repository.answerRequest(chat.id, accept: false),
+                  ) &&
+                  context.mounted) {
+                context.go('/messages');
+              }
+            },
+            child: Text(l.decline),
+          ),
+        ],
+      ),
+      AliasChatStatus.open || AliasChatStatus.ended => ChatView(
+        messages: ref
+            .watch(aliasMessagesProvider(chat.id))
+            .whenData(
+              (messages) => [
+                for (final m in messages)
+                  (
+                    id: m.id,
+                    content: m.content,
+                    sentAt: m.sentAt,
+                    mine: m.mine,
+                  ),
+              ],
+            ),
+        onRetry: () => ref.invalidate(aliasMessagesProvider(chat.id)),
+        onSend: chat.status == AliasChatStatus.ended
+            ? null
+            : (text) async {
+                try {
+                  await repository.sendMessage(chat.id, text);
+                } catch (_) {
+                  // The other student may have ended the chat.
+                  if (context.mounted) ref.invalidate(aliasChatsProvider);
+                  rethrow;
+                }
+                if (context.mounted) {
+                  ref.invalidate(aliasMessagesProvider(chat.id));
+                }
+              },
+      ),
+    };
+
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        children: [
+          // Leaves room to read and write on small screens and above a keyboard.
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: constraints.maxHeight * 0.45,
+            ),
+            child: SingleChildScrollView(child: header),
+          ),
+          Expanded(child: body),
+          if (chat.status == AliasChatStatus.ended)
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Text(l.chatEnded),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+typedef _Act = Future<bool> Function(Future<void> Function() action);
+
+Future<bool> _confirm(
+  BuildContext context, {
+  required String title,
+  required String text,
+  required String button,
+}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(text),
+        scrollable: true,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(AppLocalizations.of(context).cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(button),
+          ),
+        ],
+      ),
+    ) ??
+    false;
+
+/// The second step. Always explains that names will be shown before asking.
+class _CloseFriendBar extends ConsumerWidget {
+  const _CloseFriendBar(this.chat, this.act);
+  final AliasChat chat;
+  final _Act act;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final repository = ref.read(aliasChatsRepositoryProvider);
+
+    Future<void> ask() async {
+      if (!await _confirm(
+        context,
+        title: l.addFriend,
+        text: l.closeFriendExplain(chat.alias),
+        button: l.addFriend,
+      )) {
+        return;
+      }
+      await act(() => repository.askCloseFriend(chat.id));
+      if (context.mounted) ref.invalidate(friendsProvider);
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Wrap(
+        spacing: AppSpacing.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: switch (chat.close) {
+          CloseFriendState.none => [
+            TextButton.icon(
+              onPressed: ask,
+              icon: const Icon(Icons.group_add_outlined, size: 18),
+              label: Text(l.addFriend),
+            ),
+          ],
+          CloseFriendState.askedByMe => [Text(l.closeFriendAsked(chat.alias))],
+          CloseFriendState.askedByThem => [
+            Text(l.closeFriendRequest(chat.alias)),
+            TextButton(onPressed: ask, child: Text(l.accept)),
+            TextButton(
+              onPressed: () =>
+                  act(() => repository.dismissCloseFriend(chat.id)),
+              child: Text(l.notNow),
+            ),
+          ],
+          CloseFriendState.friends => [
+            NameLink(
+              l.aliasRevealed(chat.alias, chat.friend!.name),
+              onTap: () => showPersonSheet(context, ref, chat.friend!),
+            ),
+          ],
+        },
+      ),
+    );
+  }
+}
+
+class _Menu extends ConsumerWidget {
+  const _Menu(this.chat, this.act);
+  final AliasChat chat;
+  final _Act act;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final received = ref
+        .watch(aliasMessagesProvider(chat.id))
+        .value
+        ?.where((m) => !m.mine)
+        .lastOrNull;
+    return PopupMenuButton<VoidCallback>(
+      tooltip: l.more,
+      icon: const Icon(Icons.more_horiz),
+      onSelected: (action) => action(),
+      itemBuilder: (_) => [
+        // Reports the latest message the other student sent.
+        if (received != null)
+          PopupMenuItem(
+            value: () => reportContent(context, ref, received.content.ref),
+            child: Text(l.report),
+          ),
+        PopupMenuItem(value: () => _end(context, ref), child: Text(l.endChat)),
+      ],
+    );
+  }
+
+  Future<void> _end(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context);
+    final repository = ref.read(aliasChatsRepositoryProvider);
+    if (!await _confirm(
+      context,
+      title: l.endChat,
+      text: l.endChatExplain(chat.alias),
+      button: l.endChat,
+    )) {
+      return;
+    }
+    if (await act(() => repository.endChat(chat.id)) && context.mounted) {
+      context.go('/messages');
+    }
+  }
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice({
+    required this.icon,
+    required this.text,
+    required this.actions,
+  });
+  final IconData icon;
+  final String text;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: Column(
+      children: [
+        EmptyState(icon: icon, text: text),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          alignment: WrapAlignment.center,
+          children: actions,
+        ),
+        const SizedBox(height: AppSpacing.md),
+      ],
+    ),
+  );
+}

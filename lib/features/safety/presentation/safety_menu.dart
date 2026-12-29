@@ -43,7 +43,7 @@ class SafetyMenu extends ConsumerWidget {
         if (onAddFriend case final addFriend?)
           PopupMenuItem(value: addFriend, child: Text(l.addFriend)),
         PopupMenuItem(
-          value: () => _report(context, ref),
+          value: () => reportContent(context, ref, content),
           child: Text(l.report),
         ),
         if (author case final person?)
@@ -55,35 +55,6 @@ class SafetyMenu extends ConsumerWidget {
     );
   }
 
-  Future<void> _report(BuildContext context, WidgetRef ref) async {
-    final l = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final safety = ref.read(backendProvider).safety;
-    final reason = await showDialog<ReportReason>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(l.reportTitle),
-        children: [
-          for (final reason in ReportReason.values)
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, reason),
-              child: Text(switch (reason) {
-                ReportReason.harassment => l.reasonHarassment,
-                ReportReason.privacy => l.reasonPrivacy,
-                ReportReason.sexual => l.reasonSexual,
-                ReportReason.spam => l.reasonSpam,
-                ReportReason.other => l.reasonOther,
-              }),
-            ),
-        ],
-      ),
-    );
-    if (reason == null || !context.mounted) return;
-    if (await runAction(context, () => safety.report(content, reason))) {
-      messenger.showSnackBar(SnackBar(content: Text(l.reportSent)));
-    }
-  }
-
   Future<void> _block(BuildContext context, WidgetRef ref, Person who) async {
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -92,5 +63,39 @@ class SafetyMenu extends ConsumerWidget {
       messenger.showSnackBar(SnackBar(content: Text(l.blocked(who.name))));
       onBlocked?.call();
     }
+  }
+}
+
+/// Asks for a reason and reports [content].
+Future<void> reportContent(
+  BuildContext context,
+  WidgetRef ref,
+  ContentRef content,
+) async {
+  final l = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final safety = ref.read(backendProvider).safety;
+  final reason = await showDialog<ReportReason>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: Text(l.reportTitle),
+      children: [
+        for (final reason in ReportReason.values)
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, reason),
+            child: Text(switch (reason) {
+              ReportReason.harassment => l.reasonHarassment,
+              ReportReason.privacy => l.reasonPrivacy,
+              ReportReason.sexual => l.reasonSexual,
+              ReportReason.spam => l.reasonSpam,
+              ReportReason.other => l.reasonOther,
+            }),
+          ),
+      ],
+    ),
+  );
+  if (reason == null || !context.mounted) return;
+  if (await runAction(context, () => safety.report(content, reason))) {
+    messenger.showSnackBar(SnackBar(content: Text(l.reportSent)));
   }
 }

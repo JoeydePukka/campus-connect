@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/config/app_config.dart';
+import '../features/alias_chats/domain/alias_chats_repository.dart';
 import '../features/anonymous/domain/anonymous_repository.dart';
 import '../features/authentication/domain/auth_repository.dart';
 import '../features/campus_feed/domain/feed_repository.dart';
@@ -19,6 +20,7 @@ class Backend {
     required this.auth,
     required this.feed,
     required this.anonymous,
+    required this.aliasChats,
     required this.messaging,
     required this.friends,
     required this.notifications,
@@ -30,6 +32,7 @@ class Backend {
   final AuthRepository auth;
   final FeedRepository feed;
   final AnonymousRepository anonymous;
+  final AliasChatsRepository aliasChats;
   final MessagingRepository messaging;
   final FriendsRepository friends;
   final NotificationsRepository notifications;

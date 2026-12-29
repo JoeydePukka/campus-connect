@@ -8,6 +8,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/composer.dart';
 import '../../../shared/widgets/discussion.dart';
+import '../../alias_chats/presentation/alias_sheet.dart';
 import '../../safety/presentation/safety_menu.dart';
 import '../../translation/presentation/translatable_text.dart';
 import '../domain/anonymous_repository.dart';
@@ -95,14 +96,14 @@ class AnonymousScreen extends ConsumerWidget {
   }
 }
 
-class _ThreadCard extends StatelessWidget {
+class _ThreadCard extends ConsumerWidget {
   const _ThreadCard(this.thread, {this.showOpen = false, this.isMine = false});
   final AnonymousThread thread;
   final bool showOpen;
   final bool isMine;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Card(
@@ -114,13 +115,33 @@ class _ThreadCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    [
-                      aliasName(0),
-                      if (isMine) l.you else l.originalPoster,
-                      formatTimestamp(context, thread.createdAt),
-                    ].join(' · '),
-                    style: theme.textTheme.titleSmall,
+                  child: Wrap(
+                    spacing: AppSpacing.sm,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      NameLink(
+                        aliasName(0),
+                        onTap: isMine
+                            ? null
+                            : () => showAliasSheet(
+                                context,
+                                ref,
+                                threadId: thread.id,
+                                aliasNumber: 0,
+                                onAsked: () =>
+                                    ref.invalidate(_threadProvider(thread.id)),
+                              ),
+                      ),
+                      Text(
+                        [
+                          if (isMine) l.you else l.originalPoster,
+                          formatTimestamp(context, thread.createdAt),
+                        ].join(' · '),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 if (!isMine) SafetyMenu(content: thread.content.ref),
@@ -169,6 +190,15 @@ class AnonymousThreadScreen extends ConsumerWidget {
                   id: c.id,
                   parentId: c.parentId,
                   name: c.alias,
+                  onNameTap: c.aliasNumber == detail.myAlias
+                      ? null
+                      : () => showAliasSheet(
+                          context,
+                          ref,
+                          threadId: threadId,
+                          aliasNumber: c.aliasNumber,
+                          onAsked: refresh,
+                        ),
                   badge: c.aliasNumber == detail.myAlias
                       ? l.you
                       : c.aliasNumber == 0

@@ -30,9 +30,7 @@ void main() {
       find.text(l.notifyMessage('João (fixture)')),
     );
     expect(fresh.style?.fontWeight, FontWeight.bold);
-    final old = tester.widget<Text>(
-      find.text(l.notifyReply('Lin (fixture)')),
-    );
+    final old = tester.widget<Text>(find.text(l.notifyReply('Lin (fixture)')));
     expect(old.style, isNull);
 
     await tester.tap(find.byType(BackButtonIcon));
@@ -71,7 +69,7 @@ void main() {
     ).asBackend();
     await backend.safety.block('dev-amina');
     final items = await backend.notifications.watchNotifications().first;
-    expect(items.map((n) => n.actor.id), isNot(contains('dev-amina')));
+    expect(items.map((n) => n.actor?.id), isNot(contains('dev-amina')));
     expect(items, hasLength(2));
   });
 

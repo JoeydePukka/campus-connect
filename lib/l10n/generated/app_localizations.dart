@@ -424,7 +424,7 @@ abstract class AppLocalizations {
   /// No description provided for @anonymousNotice.
   ///
   /// In en, this message translates to:
-  /// **'Other students only see an alias that is different in each discussion. Authorised moderators can still act on abuse.'**
+  /// **'Other students only see an alias that is different in each discussion. Authorised moderators can still act on abuse. Tap an alias to ask for a private chat.'**
   String get anonymousNotice;
 
   /// No description provided for @emptyAnonymous.
@@ -502,7 +502,7 @@ abstract class AppLocalizations {
   /// No description provided for @friendsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Friends'**
+  /// **'Close friends'**
   String get friendsTitle;
 
   /// No description provided for @friendsIncoming.
@@ -520,31 +520,31 @@ abstract class AppLocalizations {
   /// No description provided for @friendsAccepted.
   ///
   /// In en, this message translates to:
-  /// **'My friends'**
+  /// **'My close friends'**
   String get friendsAccepted;
 
   /// No description provided for @friendsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No friends or requests yet. Use the menu on a student\'s post to send a request.'**
+  /// **'No close friends or requests yet. Tap a student\'s name on a post to send a request.'**
   String get friendsEmpty;
 
   /// No description provided for @addFriend.
   ///
   /// In en, this message translates to:
-  /// **'Add friend'**
+  /// **'Add as close friend'**
   String get addFriend;
 
   /// No description provided for @friendRequestSent.
   ///
   /// In en, this message translates to:
-  /// **'Friend request sent to {name}.'**
+  /// **'Close friend request sent to {name}.'**
   String friendRequestSent(String name);
 
   /// No description provided for @friendRequestFrom.
   ///
   /// In en, this message translates to:
-  /// **'{name} wants to be your friend.'**
+  /// **'{name} wants to be close friends.'**
   String friendRequestFrom(String name);
 
   /// No description provided for @decline.
@@ -592,7 +592,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifyFriendAccepted.
   ///
   /// In en, this message translates to:
-  /// **'{name} accepted your friend request.'**
+  /// **'{name} is now your close friend.'**
   String notifyFriendAccepted(String name);
 
   /// No description provided for @notifyChatAccepted.
@@ -984,6 +984,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page not found'**
   String get notFound;
+
+  /// No description provided for @askToChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to chat'**
+  String get askToChat;
+
+  /// No description provided for @aliasSheetInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'You both stay anonymous. {alias} will only see your alias in this discussion, not your name.'**
+  String aliasSheetInfo(String alias);
+
+  /// No description provided for @aliasIsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'This is you.'**
+  String get aliasIsYou;
+
+  /// No description provided for @openChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Open chat'**
+  String get openChat;
+
+  /// No description provided for @aliasRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent to {alias}.'**
+  String aliasRequestSent(String alias);
+
+  /// No description provided for @youAreAlias.
+  ///
+  /// In en, this message translates to:
+  /// **'You are {alias}'**
+  String youAreAlias(String alias);
+
+  /// No description provided for @closeFriendExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'If {alias} agrees, you will both see each other\'s real name and profile, and hear about each other\'s new posts. Names cannot be hidden again.'**
+  String closeFriendExplain(String alias);
+
+  /// No description provided for @closeFriendAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked {alias} to be close friends.'**
+  String closeFriendAsked(String alias);
+
+  /// No description provided for @closeFriendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'{alias} wants to be close friends.'**
+  String closeFriendRequest(String alias);
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @aliasRevealed.
+  ///
+  /// In en, this message translates to:
+  /// **'{alias} is {name}'**
+  String aliasRevealed(String alias, String name);
+
+  /// No description provided for @endChat.
+  ///
+  /// In en, this message translates to:
+  /// **'End chat'**
+  String get endChat;
+
+  /// No description provided for @endChatExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat disappears for you, and {alias} can no longer write to you from this discussion.'**
+  String endChatExplain(String alias);
+
+  /// No description provided for @chatEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat has ended.'**
+  String get chatEnded;
+
+  /// No description provided for @alreadyFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'You are close friends.'**
+  String get alreadyFriends;
+
+  /// No description provided for @notifyFriendPost.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} published a new post.'**
+  String notifyFriendPost(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -105,6 +105,47 @@ class ContentWidth extends StatelessWidget {
   );
 }
 
+/// A student's name or alias. With [onTap] it looks and behaves like a link.
+class NameLink extends StatelessWidget {
+  const NameLink(this.name, {super.key, this.onTap});
+  final String name;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.titleSmall;
+    if (onTap == null) {
+      return Text(name, style: style, overflow: TextOverflow.ellipsis);
+    }
+    final color = theme.colorScheme.primary;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSpacing.sm),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.xs,
+            children: [
+              Flexible(
+                child: Text(
+                  name,
+                  style: style?.copyWith(color: color),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Icon(Icons.person_add_alt, size: 16, color: color),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class PersonAvatar extends StatelessWidget {
   const PersonAvatar(this.name, {super.key, this.radius = 20});
   final String name;

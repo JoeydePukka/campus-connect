@@ -17,12 +17,14 @@ class DiscussionEntry {
     required this.menu,
     this.parentId,
     this.badge,
+    this.onNameTap,
   });
 
   final String id;
   final String? parentId;
   final String name;
   final String? badge;
+  final VoidCallback? onNameTap;
   final UserContent content;
   final DateTime createdAt;
   final Widget menu;
@@ -154,7 +156,7 @@ class _EntryCard extends StatelessWidget {
                     spacing: AppSpacing.sm,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text(entry.name, style: theme.textTheme.titleSmall),
+                      NameLink(entry.name, onTap: entry.onNameTap),
                       if (entry.badge case final badge?)
                         Text(
                           badge,

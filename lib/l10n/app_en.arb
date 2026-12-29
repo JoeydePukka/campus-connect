@@ -68,7 +68,7 @@
   "unlike": "Remove like",
   "anonymousTitle": "Anonymous discussions",
   "anonymousHint": "Start an anonymous discussion",
-  "anonymousNotice": "Other students only see an alias that is different in each discussion. Authorised moderators can still act on abuse.",
+  "anonymousNotice": "Other students only see an alias that is different in each discussion. Authorised moderators can still act on abuse. Tap an alias to ask for a private chat.",
   "emptyAnonymous": "No discussions yet.",
   "originalPoster": "Author",
   "you": "You",
@@ -95,13 +95,13 @@
   },
   "accept": "Accept",
   "messageAuthor": "Message",
-  "friendsTitle": "Friends",
+  "friendsTitle": "Close friends",
   "friendsIncoming": "Requests for you",
   "friendsOutgoing": "Sent requests",
-  "friendsAccepted": "My friends",
-  "friendsEmpty": "No friends or requests yet. Use the menu on a student's post to send a request.",
-  "addFriend": "Add friend",
-  "friendRequestSent": "Friend request sent to {name}.",
+  "friendsAccepted": "My close friends",
+  "friendsEmpty": "No close friends or requests yet. Tap a student's name on a post to send a request.",
+  "addFriend": "Add as close friend",
+  "friendRequestSent": "Close friend request sent to {name}.",
   "@friendRequestSent": {
     "placeholders": {
       "name": {
@@ -109,7 +109,7 @@
       }
     }
   },
-  "friendRequestFrom": "{name} wants to be your friend.",
+  "friendRequestFrom": "{name} wants to be close friends.",
   "@friendRequestFrom": {
     "placeholders": {
       "name": {
@@ -145,7 +145,7 @@
       }
     }
   },
-  "notifyFriendAccepted": "{name} accepted your friend request.",
+  "notifyFriendAccepted": "{name} is now your close friend.",
   "@notifyFriendAccepted": {
     "placeholders": {
       "name": {
@@ -288,5 +288,87 @@
       }
     }
   },
-  "notFound": "Page not found"
+  "notFound": "Page not found",
+  "askToChat": "Ask to chat",
+  "aliasSheetInfo": "You both stay anonymous. {alias} will only see your alias in this discussion, not your name.",
+  "@aliasSheetInfo": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "aliasIsYou": "This is you.",
+  "openChat": "Open chat",
+  "aliasRequestSent": "Request sent to {alias}.",
+  "@aliasRequestSent": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "youAreAlias": "You are {alias}",
+  "@youAreAlias": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "closeFriendExplain": "If {alias} agrees, you will both see each other's real name and profile, and hear about each other's new posts. Names cannot be hidden again.",
+  "@closeFriendExplain": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "closeFriendAsked": "You asked {alias} to be close friends.",
+  "@closeFriendAsked": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "closeFriendRequest": "{alias} wants to be close friends.",
+  "@closeFriendRequest": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "notNow": "Not now",
+  "aliasRevealed": "{alias} is {name}",
+  "@aliasRevealed": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "endChat": "End chat",
+  "endChatExplain": "This chat disappears for you, and {alias} can no longer write to you from this discussion.",
+  "@endChatExplain": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "chatEnded": "This chat has ended.",
+  "alreadyFriends": "You are close friends.",
+  "notifyFriendPost": "{name} published a new post.",
+  "@notifyFriendPost": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -17,9 +17,10 @@
 | Talk privately | Conversation requests, messages | Built |
 | Understand each other | Translate on demand, original always available | Works on the web; not in the mobile apps yet |
 | Stay safe | Report, block | Built; moderation tool missing |
-| Know people | Friend requests | Built; database rules checked live |
+| Meet anonymously | Tap an alias to ask for a chat. Both keep their aliases, with the start of the discussion shown | Built; database rules checked live |
+| Know people | Close friends: both agree, then see each other's name and profile and hear about new posts | Built; database rules checked live |
 | Keep up | Basic notifications | Built; database rules checked live |
-| See my own contributions | Profile dashboard and private "My activity": own posts, comments, and anonymous threads and comments, visible only to the account owner | Built and tested on development data and embedded Postgres; the migration is not applied live and the screens are not yet tried against a real server |
+| See my own contributions | Profile dashboard and private "My activity": own posts, comments, and anonymous threads and comments, visible only to the account owner | Built; database rules checked live |
 
 "Built" means working on development data. See the README for what has run against a real server.
 

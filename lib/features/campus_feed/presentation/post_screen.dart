@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../backend/backend_providers.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/discussion.dart';
+import '../../friends/presentation/person_sheet.dart';
 import '../../safety/presentation/safety_menu.dart';
 import 'feed_providers.dart';
 import 'post_card.dart';
@@ -14,6 +16,7 @@ class PostScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final me = ref.watch(currentUserIdProvider);
     final comments = ref.watch(commentsProvider(postId));
     void refresh() {
       ref.invalidate(commentsProvider(postId));
@@ -38,6 +41,9 @@ class PostScreen extends ConsumerWidget {
                     id: c.id,
                     parentId: c.parentId,
                     name: c.author.name,
+                    onNameTap: c.author.id == me
+                        ? null
+                        : () => showPersonSheet(context, ref, c.author),
                     content: c.content,
                     createdAt: c.createdAt,
                     menu: SafetyMenu(
