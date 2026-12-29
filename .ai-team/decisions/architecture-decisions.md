@@ -1,0 +1,41 @@
+# Architecture decisions
+
+**Accepted** means the owner asked for it or approved it. **In use** means it is in the code but was the developer's choice, open to the reviewer's challenge. **Proposed** means nobody may rely on it yet. Never delete an entry; mark it superseded and link the new one.
+
+## Accepted
+
+| ID | Decision | Basis |
+|---|---|---|
+| AD-01 | Flutter and Dart, one codebase for Android, iOS and web | Master brief |
+| AD-02 | Riverpod for state, GoRouter for navigation | Master brief |
+| AD-03 | Backend-independent repositories over a PostgreSQL-compatible model | Master brief |
+| AD-04 | Supabase evaluated first; China-hosted options reviewed before production | Master brief |
+| AD-05 | Aliases per discussion, assigned atomically on the server | Master brief |
+| AD-06 | Six interface languages, English as default and fallback | Localization brief |
+| AD-07 | Content translation is separate, on demand and cached, and never replaces the original | Localization brief |
+| AD-08 | No paid dependency without comparison and approval | Localization brief |
+| AD-09 | The product is named Campus Connect | Owner's choice |
+| AD-10 | GitHub is the shared workspace. Neither agent merges to `main` or deploys | Workflow brief |
+
+## In use
+
+| ID | Decision | Reason |
+|---|---|---|
+| AD-11 | Access rules live in the database, not the app | One place to enforce them, whatever client is used |
+| AD-12 | The app sends a content reference for translation, not text | Permissions and caching stay on the server |
+| AD-13 | External engines refuse private messages by default | Privacy |
+| AD-14 | Unconfigured builds show a setup screen, and development data shows a banner | Invented data cannot pass for real |
+
+## Proposed
+
+| ID | Proposal | Needs |
+|---|---|---|
+| AD-15 | Self-hosted LibreTranslate as the first engine | Quality test, server cost approval |
+| AD-16 | Task state travels on the task branch, one task at a time | Infrastructure review |
+| AD-17 | Agents get read-only access; a job without AI publishes their output | Infrastructure review |
+| AD-18 | A dedicated GitHub App for publishing | Infrastructure review, owner creates it |
+| AD-19 | At most three attempts, then escalate | Infrastructure review |
+
+## Open
+
+Student verification, final production backend, hosting inside China, data retention periods. See [project context](../PROJECT_CONTEXT.md).
