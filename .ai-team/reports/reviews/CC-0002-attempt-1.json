@@ -1,0 +1,18 @@
+{
+  "task_id": "CC-0002",
+  "attempt": 1,
+  "reviewed_sha": "4cf1fd81aeb19f8a2f6f9e015de028af55c282d7",
+  "decision": "changes_requested",
+  "summary": "The index links to all eight other Markdown documents in docs/, and the relative link targets exist. Most descriptions are consistent with the documents. However, the DEVELOPMENT_ROADMAP.md description is materially inaccurate: the roadmap contains five phases, not three. Because this index is intended to help newcomers understand and choose the right project document, this needs correction before approval.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocking",
+      "file": "docs/README.md",
+      "line": 9,
+      "problem": "The roadmap description says it contains three phases, but docs/DEVELOPMENT_ROADMAP.md defines five phases: foundation, make it real, ready for 100 people, beta, and only if people keep using it.",
+      "evidence": "At the reviewed commit, docs/README.md describes DEVELOPMENT_ROADMAP.md as \"The three phases from foundation to being ready for 100 people.\" The full roadmap document has five explicitly numbered phase headings, including Phase 4: beta and Phase 5: only if people keep using it.",
+      "required_change": "Update the DEVELOPMENT_ROADMAP.md row to accurately describe all five phases, or use a concise description that does not state an incorrect phase count."
+    }
+  ]
+}
