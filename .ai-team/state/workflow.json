@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
-  "automation_enabled": false,
   "current_task": {
     "id": "CC-0001",
     "title": "Prepare the repository for the AI development workflow",
     "status": "in_review",
-    "branch": "ai-team/infrastructure-preparation",
-    "pull_request": 1,
-    "head_sha": null,
-    "attempt": 1,
+    "branch": "ai-team/claude-automation",
+    "pull_request": 3,
+    "based_on_sha": "e5a00abcd565ab6681e495220ca31ec97fa6aa51",
+    "attempt": 2,
     "max_attempts": 3,
     "created_at": "2026-12-29T11:36:42Z",
-    "updated_at": "2026-12-29T11:39:14Z",
+    "updated_at": "2026-12-29T11:55:08Z",
     "reports": {
       "implementation": [
-        ".ai-team/reports/implementation/CC-0001-attempt-1.md"
+        ".ai-team/reports/implementation/CC-0001-attempt-1.md",
+        ".ai-team/reports/implementation/CC-0001-attempt-2.md"
       ],
       "review": []
     },

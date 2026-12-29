@@ -2,13 +2,13 @@
 
 ## Scope
 
-1. Do the approved task and nothing else. Write other ideas in the report.
+1. Do the current task and nothing else, and wait for its review before another. Write other ideas in the report.
 2. Do not rewrite working code without a stated reason. Prefer the smallest change that solves the problem.
 3. Do not add a dependency unless the task allows it. State its purpose, licence and cost.
 
 ## Branches and commits
 
-4. Work on `ai/<task-id>-<short-name>`, for example `ai/CC-0002-password-reset`. One task, one branch, one pull request.
+4. Each task has the branch `ai/<task-id>`, for example `ai/CC-0002`. In GitHub Actions the publishing script creates it and commits. One task, one branch, one pull request.
 5. Commit messages say what changed and why, and include the task ID. Never rewrite published history.
 
 ## Checks

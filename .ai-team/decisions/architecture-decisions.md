@@ -16,6 +16,8 @@
 | AD-08 | No paid dependency without comparison and approval | Localization brief |
 | AD-09 | The product is named Campus Connect | Owner's choice |
 | AD-10 | GitHub is the shared workspace. Neither agent merges to `main` or deploys | Workflow brief |
+| AD-20 | Claude runs on the owner's subscription. No Anthropic or OpenAI API billing | Automation brief |
+| AD-21 | ChatGPT reviews from the owner's existing conversation, not from GitHub Actions | Automation brief |
 
 ## In use
 
@@ -32,9 +34,11 @@
 |---|---|---|
 | AD-15 | Self-hosted LibreTranslate as the first engine | Quality test, server cost approval |
 | AD-16 | Task state travels on the task branch, one task at a time | Infrastructure review |
-| AD-17 | Agents get read-only access; a job without AI publishes their output | Infrastructure review |
-| AD-18 | A dedicated GitHub App for publishing | Infrastructure review, owner creates it |
+| AD-17 | Claude gets read-only access; a job without AI publishes its output | Infrastructure review |
+| AD-18 | ~~A dedicated GitHub App for publishing~~ | Superseded by AD-22 |
 | AD-19 | At most three attempts, then escalate | Infrastructure review |
+| AD-22 | Publish with the workflow's own short-lived token. No GitHub App, including Claude's, whose permissions cannot be reduced | Infrastructure review: this differs from the brief, which asked for the App |
+| AD-23 | Merging a task pull request is the go-ahead, because `main` only accepts pull requests | Infrastructure review |
 
 ## Open
 

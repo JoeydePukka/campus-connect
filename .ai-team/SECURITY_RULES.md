@@ -5,7 +5,7 @@
 ## Secrets
 
 1. Never write a key, token, password, signing file or personal detail into any file, commit, comment, report or log, not even a partial or expired one.
-2. External API keys live only in GitHub Actions **environment** secrets, one environment per agent.
+2. The Claude subscription token lives only in the `ai-developer` environment secret. API keys for Anthropic or OpenAI are not used: the owner has ruled out API billing.
 3. The app may contain only Supabase's *publishable* key. The service-role key and translation keys stay on the server.
 4. A secret that reaches GitHub is compromised, even if it is deleted. Revoke it first, then clean up.
 
@@ -13,7 +13,7 @@
 
 5. Neither agent may merge, push to `main`, approve its own work, deploy, publish a release, or change repository settings.
 6. Neither agent holds a token that can write to the repository. A separate job without AI publishes their output after checking it.
-7. The developer and reviewer never share a key, environment or job.
+7. The developer and reviewer never share a key. The reviewer works outside GitHub Actions and has none here.
 8. Agents may not change `.github/`, `.claude/`, `CLAUDE.md`, `AGENTS.md`, or the rules and state in `.ai-team/`. The owner makes those changes.
 9. Changes under `supabase/migrations/`, to sign-in, or to dependencies are marked for the owner's special attention.
 
@@ -28,7 +28,7 @@
 
 14. Every workflow starts with `permissions: {}`, and each job adds only what it needs.
 15. Pin every third-party action to a full commit SHA, checked against the action's own repository. Review updates as code.
-16. Every agent job has a time limit, an attempt limit and a provider spending limit.
+16. Every agent job has a time limit, a turn limit and an attempt limit.
 
 ## Product
 

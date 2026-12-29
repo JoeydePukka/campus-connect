@@ -1,6 +1,12 @@
+---
+id: CC-0001
+title: Prepare the repository for the AI development workflow
+status: in_review
+---
+
 # CC-0001: Prepare the repository for the AI development workflow
 
-**Status:** see [workflow.json](../state/workflow.json) · **Attempt:** 1
+**Status:** see [workflow.json](../state/workflow.json) · **Attempt:** 2
 **Approved by:** repository owner, 29 December 2026
 
 This first task was carried out by hand, in a session with the owner. No automation was involved.
@@ -16,11 +22,12 @@ Prepare instructions, a communication contract and a GitHub Actions design, so t
 - A documented design for four workflow files
 - A report, on a dedicated branch with a pull request
 
+- Attempt 2, requested by the owner: working automation on the Claude subscription, loop prevention, setup steps
+
 ## Out of scope
 
 - Application features or changes to application code
-- Workflow files that run, paid API calls, secrets, repository settings
-- Activating autonomous execution
+- API billing, storing secrets, activating the automation
 
 ## Acceptance criteria
 
@@ -29,6 +36,10 @@ Prepare instructions, a communication contract and a GitHub Actions design, so t
 - [x] The contract covers creating, receiving, reporting, reviewing, correcting, completing and escalating
 - [x] State is valid JSON with ID, status, timestamps, attempts and report references
 - [x] The design covers responsibilities, triggers, permissions, dependencies and security boundaries
-- [x] No existing file is changed
+- [x] No application file is changed
+- [x] Subscription sign-in is officially supported
+- [x] New tasks, implementation commits, reviews and finished tasks are told apart
+- [x] Claude cannot start itself, and one task runs at a time
+- [ ] One supervised run with the real token
 - [ ] Independent technical audit
 - [ ] Owner's infrastructure review and merge

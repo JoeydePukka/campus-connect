@@ -21,7 +21,7 @@ The reviewer drafts a task, the owner approves it, Claude implements it on its o
 
 ## 3. Still to configure (owner)
 
-GitHub App, three environments, the ruleset on `main`, secrets, spending caps, then the workflow files. Details: [design](../../ACTIONS_DESIGN.md#secrets-and-settings-the-owner-will-create).
+GitHub App, three environments, the ruleset on `main`, secrets, spending caps, then the workflow files. Details: [design](../../AUTOMATION.md) (replaced in attempt 2).
 
 ## 4. Secrets required
 

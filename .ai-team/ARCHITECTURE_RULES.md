@@ -21,6 +21,5 @@ Changing anything under "Existing" needs an accepted entry in the [decision log]
 - Final backend for production. Supabase is the first choice for the beta, still to be tested from campus.
 - Translation engine. LibreTranslate is the default in the design, with Azure Translator's free tier as the alternative; quality has not been measured.
 - A China-hosted backend. The interfaces allow for one; none has been selected.
-- Everything in [ACTIONS_DESIGN.md](ACTIONS_DESIGN.md).
 
 Agents must not treat a proposed item as settled, or build on it without a task that says so.
