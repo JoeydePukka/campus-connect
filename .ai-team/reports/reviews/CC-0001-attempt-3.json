@@ -1,0 +1,27 @@
+{
+  "task_id": "CC-0001",
+  "attempt": 3,
+  "reviewed_sha": "200fcccaa88b26769d2bf8f6ac27fde612418bb2",
+  "decision": "escalated",
+  "summary": "Attempt 3 materially improves the design: the token-bearing implement job is separated from the job that runs project code, the workflow is disabled by default, and the documentation correctly says that ChatGPT review is owner-initiated. I have not approved this work. One claimed isolation step does not actually remove Git metadata from Claude's workspace, and the required supervised run with the real subscription token remains unperformed. These require owner attention; attempt 3 is the final permitted attempt.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocking",
+      "file": ".github/workflows/claude-developer.yml",
+      "line": 55,
+      "problem": "The step says it moves Git data out of Claude's reach, but cp -r .git copies the directory and leaves the original .git inside the workspace that Claude can access. The clean copy is used later for collection, but the original Git metadata is still present during the token-bearing Claude action.",
+      "evidence": "The workflow gives Claude Edit and Write tools over the workspace. At line 55, .git is copied to $RUNNER_TEMP/clean.git; it is not moved or made inaccessible. This contradicts the token-boundary claim in .ai-team/AUTOMATION.md that Git data is moved out of Claude's reach first.",
+      "required_change": "Before the Claude action starts, make the workspace .git directory genuinely inaccessible to Claude while preserving the trusted clean Git metadata needed by the collection step. For example, move .git to the runner-temp location rather than copying it, then verify that the Claude workspace has no .git directory. Update the comment/documentation to match the actual mechanism and add a regression check for this invariant."
+    },
+    {
+      "id": "F2",
+      "severity": "blocking",
+      "file": ".ai-team/SUPERVISED_TEST.md",
+      "line": 3,
+      "problem": "The required supervised test has not been run. Storing the OAuth token in the protected ai-developer environment satisfies a setup prerequisite, but does not demonstrate that subscription authentication, environment approval, the three-job workflow, artifact handoff, publishing, correction cycle, and token non-disclosure work together.",
+      "evidence": "The report says Claude has never run; SUPERVISED_TEST.md still says Not run yet; and the task acceptance criterion for running the test with the real token remains unchecked. The green backend, policy, and flutter checks on this PR validate repository checks, not a real Claude workflow run.",
+      "required_change": "The owner must complete the documentation-only supervised test in .ai-team/SUPERVISED_TEST.md, record the actual run URL/date/outcome in its Result table, and verify the token is absent from logs, reports, and artifacts and that subscription usage—not API billing—was used. Keep AI_TEAM_ENABLED false until the test passes. If the test cannot be completed, leave the automation explicitly unproven and do not treat this PR as production-ready."
+    }
+  ]
+}
