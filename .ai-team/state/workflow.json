@@ -1,30 +1,34 @@
 {
   "schema_version": 1,
   "current_task": {
-    "id": "CC-0001",
-    "title": "Prepare the repository for the AI development workflow",
+    "id": "CC-0002",
+    "title": "Add an index of the project documents",
     "status": "in_review",
-    "branch": "ai-team/claude-automation",
-    "pull_request": 3,
-    "based_on_sha": "b4de7841f8c4ac90d16919e2d370dc2a73599f95",
-    "attempt": 3,
+    "branch": "ai/CC-0002",
+    "pull_request": 6,
+    "based_on_sha": "4cf1fd81aeb19f8a2f6f9e015de028af55c282d7",
+    "attempt": 2,
     "max_attempts": 3,
-    "created_at": "2026-12-29T11:36:42Z",
-    "updated_at": "2026-12-29T13:01:00Z",
+    "checks": "passed",
+    "created_at": "2026-12-29T13:40:34.073Z",
+    "updated_at": "2026-12-29T13:48:41.171Z",
     "reports": {
       "implementation": [
-        ".ai-team/reports/implementation/CC-0001-attempt-1.md",
-        ".ai-team/reports/implementation/CC-0001-attempt-2.md",
-        ".ai-team/reports/implementation/CC-0001-attempt-3.md"
+        ".ai-team/reports/implementation/CC-0002-attempt-1.md",
+        ".ai-team/reports/implementation/CC-0002-attempt-2.md"
       ],
       "review": [
-        ".ai-team/reports/reviews/CC-0001-attempt-2.json",
-        ".ai-team/reports/reviews/CC-0001-attempt-3.json",
-        ".ai-team/reports/reviews/CC-0001-attempt-3-second.json"
+        ".ai-team/reports/reviews/CC-0002-attempt-1.json"
       ]
     },
-    "escalation": null,
-    "checks": "passed"
+    "escalation": null
   },
-  "history": []
+  "history": [
+    {
+      "id": "CC-0001",
+      "status": "completed",
+      "pull_request": 3,
+      "recorded_at": "2026-12-29T13:40:34.073Z"
+    }
+  ]
 }
