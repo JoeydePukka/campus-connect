@@ -16,6 +16,7 @@ import '../../features/push/domain/push.dart';
 import '../../features/safety/domain/safety_repository.dart';
 import '../../features/translation/domain/translation_provider.dart';
 import '../../features/translation/models/translation.dart';
+import '../../features/voting/domain/votes.dart';
 import '../../shared/live/live_updates.dart';
 import '../../shared/models/content.dart';
 import '../../shared/models/person.dart';
@@ -44,6 +45,7 @@ Future<Backend> connectSupabase({
     auth: _SupabaseAuth(client, openedExpiredLink: expiredLink),
     feed: _SupabaseFeed(client),
     anonymous: _SupabaseAnonymous(client),
+    votes: _SupabaseVotes(client),
     aliasChats: _SupabaseAliasChats(client),
     messaging: _SupabaseMessaging(client),
     friends: _SupabaseFriends(client),
@@ -217,9 +219,8 @@ class _SupabaseFeed implements FeedRepository {
     ),
     content: _content(ContentType.post, r),
     createdAt: _date(r),
-    likeCount: r['like_count'] as int,
     commentCount: r['comment_count'] as int,
-    likedByMe: r['liked_by_me'] as bool,
+    votes: _votes(r),
   );
 
   @override
@@ -243,26 +244,10 @@ class _SupabaseFeed implements FeedRepository {
       _guard(() => _db.from('posts').insert({'body': body}));
 
   @override
-  Future<void> setLiked(String postId, {required bool liked}) =>
-      _guard(() async {
-        if (liked) {
-          await _db.from('post_likes').insert({'post_id': postId});
-        } else {
-          await _db.from('post_likes').delete().match({
-            'post_id': postId,
-            'user_id': _db.auth.currentUser!.id,
-          });
-        }
-      });
-
-  @override
   Future<List<PostComment>> fetchComments(String postId) => _guard(() async {
     final rows = await _db
-        .from('post_comments')
-        .select(
-          'id, parent_id, body, version, lang, created_at, author_id, '
-          'author:profiles!author_id(display_name)',
-        )
+        .from('comment_feed')
+        .select()
         .eq('post_id', postId)
         .order('created_at');
     return [
@@ -272,10 +257,11 @@ class _SupabaseFeed implements FeedRepository {
           parentId: r['parent_id'] as String?,
           author: Person(
             id: r['author_id'] as String,
-            name: (r['author'] as _Row)['display_name'] as String,
+            name: r['author_name'] as String,
           ),
           content: _content(ContentType.comment, r),
           createdAt: _date(r),
+          votes: _votes(r),
         ),
     ];
   });
@@ -291,6 +277,26 @@ class _SupabaseFeed implements FeedRepository {
       );
 }
 
+Votes _votes(_Row r) =>
+    Votes(score: r['score'] as int, mine: Vote.of(r['my_vote'] as int));
+
+class _SupabaseVotes implements VotesRepository {
+  _SupabaseVotes(this._db);
+  final SupabaseClient _db;
+
+  @override
+  Future<void> cast(ContentRef item, Vote? vote) => _guard(
+    () => _db.rpc<void>(
+      'cast_vote',
+      params: {
+        'p_type': item.type.wireName,
+        'p_id': item.id,
+        'p_value': vote?.value ?? 0,
+      },
+    ),
+  );
+}
+
 class _SupabaseAnonymous implements AnonymousRepository {
   _SupabaseAnonymous(this._db);
   final SupabaseClient _db;
@@ -300,6 +306,7 @@ class _SupabaseAnonymous implements AnonymousRepository {
     content: _content(ContentType.anonymousThread, r),
     createdAt: _date(r),
     commentCount: r['comment_count'] as int,
+    votes: _votes(r),
   );
 
   @override
@@ -328,7 +335,7 @@ class _SupabaseAnonymous implements AnonymousRepository {
   Future<List<AnonymousComment>> fetchComments(String threadId) =>
       _guard(() async {
         final rows = await _db
-            .from('anonymous_comments')
+            .from('anonymous_comment_feed')
             .select()
             .eq('thread_id', threadId)
             .order('created_at');
@@ -340,6 +347,7 @@ class _SupabaseAnonymous implements AnonymousRepository {
               aliasNumber: r['alias_no'] as int,
               content: _content(ContentType.anonymousComment, r),
               createdAt: _date(r),
+              votes: _votes(r),
             ),
         ];
       });
@@ -762,9 +770,8 @@ class _SupabaseProfiles implements ProfileRepository {
           ),
           content: _content(ContentType.post, r),
           createdAt: _date(r),
-          likeCount: r['like_count'] as int,
           commentCount: r['comment_count'] as int,
-          likedByMe: r['liked_by_me'] as bool,
+          votes: _votes(r),
         ),
     ];
   });

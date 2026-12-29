@@ -40,6 +40,7 @@
 | AD-30 | Emailed links use the implicit flow, so they work in another browser or on another device | Technical review |
 | AD-31 | Alias chats: aliases until both ask to be close friends. The owner chose the two steps on 29 December 2026 | Technical review of the privacy rules |
 | AD-32 | Closed-app notifications with standard Web Push from our own function, no Firebase or other account. The function runs without JWT checking because a single-use random job id is the only input with any effect | Technical review of the function and its keys |
+| AD-33 | Votes replace likes. Voters stay private; existing likes became upvotes | Technical review of the vote rules |
 | AD-16 | Task state travels on the task branch, one task at a time | Infrastructure review |
 | AD-17 | Claude gets read-only access; a job without AI publishes its output | Infrastructure review |
 | AD-18 | ~~A dedicated GitHub App for publishing~~ | Superseded by AD-22 |

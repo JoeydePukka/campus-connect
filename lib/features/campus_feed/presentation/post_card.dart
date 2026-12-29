@@ -10,6 +10,7 @@ import '../../../shared/widgets/hold_menu.dart';
 import '../../friends/presentation/person_sheet.dart';
 import '../../safety/presentation/safety_menu.dart';
 import '../../translation/presentation/translatable_text.dart';
+import '../../voting/presentation/vote_bar.dart';
 import '../domain/feed_repository.dart';
 import 'feed_providers.dart';
 
@@ -76,15 +77,15 @@ class PostCard extends ConsumerWidget {
                 ),
               ),
               Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  TextButton.icon(
-                    onPressed: () => _toggleLike(context, ref),
-                    icon: Icon(
-                      post.likedByMe ? Icons.favorite : Icons.favorite_border,
-                      size: 18,
-                      semanticLabel: post.likedByMe ? l.unlike : l.like,
-                    ),
-                    label: Text(formatNumber(context, post.likeCount)),
+                  VoteBar(
+                    item: post.content.ref,
+                    votes: post.votes,
+                    onVoted: () {
+                      ref.invalidate(postsProvider);
+                      ref.invalidate(postProvider(post.id));
+                    },
                   ),
                   if (onReply case final reply?)
                     ReplyButton(name: post.author.name, onPressed: reply),
@@ -101,16 +102,5 @@ class PostCard extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  Future<void> _toggleLike(BuildContext context, WidgetRef ref) async {
-    final repository = ref.read(feedRepositoryProvider);
-    if (await runAction(
-      context,
-      () => repository.setLiked(post.id, liked: !post.likedByMe),
-    )) {
-      ref.invalidate(postsProvider);
-      ref.invalidate(postProvider(post.id));
-    }
   }
 }

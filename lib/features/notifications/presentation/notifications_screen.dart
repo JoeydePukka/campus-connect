@@ -120,7 +120,7 @@ class _NotificationTile extends StatelessWidget {
         '/home/post/${item.postId}',
       ),
       NotificationKind.like => (
-        Icons.favorite_border,
+        Icons.arrow_upward,
         l.notifyLike(name),
         '/home/post/${item.postId}',
       ),

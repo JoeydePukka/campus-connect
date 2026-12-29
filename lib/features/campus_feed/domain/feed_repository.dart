@@ -1,5 +1,6 @@
 import '../../../shared/models/content.dart';
 import '../../../shared/models/person.dart';
+import '../../voting/domain/votes.dart';
 
 class Post {
   const Post({
@@ -7,18 +8,16 @@ class Post {
     required this.author,
     required this.content,
     required this.createdAt,
-    required this.likeCount,
     required this.commentCount,
-    required this.likedByMe,
+    this.votes = const Votes(),
   });
 
   final String id;
   final Person author;
   final UserContent content;
   final DateTime createdAt;
-  final int likeCount;
   final int commentCount;
-  final bool likedByMe;
+  final Votes votes;
 }
 
 class PostComment {
@@ -28,6 +27,7 @@ class PostComment {
     required this.content,
     required this.createdAt,
     this.parentId,
+    this.votes = const Votes(),
   });
 
   final String id;
@@ -35,13 +35,13 @@ class PostComment {
   final Person author;
   final UserContent content;
   final DateTime createdAt;
+  final Votes votes;
 }
 
 abstract interface class FeedRepository {
   Future<List<Post>> fetchPosts();
   Future<Post> fetchPost(String postId);
   Future<void> createPost(String body);
-  Future<void> setLiked(String postId, {required bool liked});
   Future<List<PostComment>> fetchComments(String postId);
   Future<void> addComment(String postId, String body, {String? parentId});
 }

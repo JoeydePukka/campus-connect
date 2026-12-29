@@ -12,7 +12,7 @@
 |---|---|---|
 | Join | Sign up, choose a language, belong to a campus | Built; student check undecided |
 | Use it in your language | Whole interface in six languages, Arabic right-to-left | Built; needs native review |
-| Take part | Posts, comments, replies, likes | Built |
+| Take part | Posts, comments, replies, upvotes and downvotes | Built |
 | Speak freely | Anonymous discussions, new alias in each | Built |
 | Talk privately | Conversation requests, messages | Built |
 | Understand each other | Translate on demand, original always available | Works on the web; not in the mobile apps yet |

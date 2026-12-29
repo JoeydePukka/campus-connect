@@ -58,7 +58,7 @@ class ActivityScreen extends ConsumerWidget {
                 text: p.content.text,
                 subtitle: [
                   formatTimestamp(context, p.createdAt),
-                  l.likeCount(p.likeCount),
+                  l.voteScore(formatNumber(context, p.votes.score)),
                   l.commentCount(p.commentCount),
                 ].join(' · '),
                 onTap: () => context.go('/home/post/${p.id}'),

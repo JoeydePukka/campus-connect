@@ -180,10 +180,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get like => 'Like';
+  String get upvote => 'Upvote';
 
   @override
-  String get unlike => 'Remove like';
+  String get downvote => 'Downvote';
 
   @override
   String get anonymousTitle => 'Anonymous discussions';
@@ -288,7 +288,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifyLike(String name) {
-    return '$name liked your post.';
+    return '$name upvoted your post.';
   }
 
   @override
@@ -509,19 +509,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String likeCount(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countString likes',
-      one: '$countString like',
-      zero: 'No likes',
-    );
-    return '$_temp0';
+  String voteScore(String score) {
+    return 'Score: $score';
   }
 
   @override
