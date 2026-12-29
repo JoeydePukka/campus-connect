@@ -1,6 +1,6 @@
 # Automation
 
-**Built, switched off, and never yet run with Claude.** The [supervised test](SUPERVISED_TEST.md) must pass before it is used for real work (AD-27).
+**Switched on by the owner on 29 December 2026, and still being tested.** Every run waits for the owner's approval. The [supervised test](SUPERVISED_TEST.md) must pass before it is used for real work (AD-27).
 
 It uses the owner's Claude subscription. There is no Anthropic or OpenAI API billing. An earlier design with a paid OpenAI reviewer job was dropped: ChatGPT reviews in the owner's existing conversation instead.
 
@@ -32,6 +32,7 @@ Anything a project runs, including `flutter pub get`, `npm ci` and tests, can co
 - **Claude has five tools:** read, edit, write, and two kinds of search. No shell, web or plugins. Anything not allowed is denied, including reading outside the project folder, where a process's secrets could be found.
 - **Project settings are not loaded**, so a file in the repository cannot add hooks or permissions.
 - **Later steps in that job do not trust the folder.** The scripts and the `.git` folder are moved out of the project folder before Claude starts, because Git settings can run commands. The job stops if a `.git` folder is there before or after Claude.
+- **Empty leftover files are removed.** After Claude's first run, nine empty files such as `package.json` were in the project root, probably left by the Claude program. A script removes those names only when they are new and empty. All other files stay subject to the publishing rules.
 - **The change is checked twice for secrets**, before it is saved and before it is published. Full output is off, because logs are public.
 - **Forks get nothing.** The secret belongs to an environment limited to `main`, no workflow uses `pull_request_target`, and comments count only from the reviewer.
 

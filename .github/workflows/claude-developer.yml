@@ -104,6 +104,7 @@ jobs:
           GIT_WORK_TREE: ${{ github.workspace }}
         run: |
           test ! -e "$GITHUB_WORKSPACE/.git" # Nothing may have put one back
+          node "$RUNNER_TEMP/trusted/.github/scripts/ai-team.mjs" tidy "$GITHUB_WORKSPACE"
           git add -A
           git diff --cached --binary --no-renames HEAD > "$RUNNER_TEMP/change.patch"
           node "$RUNNER_TEMP/trusted/.github/scripts/ai-team.mjs" scan "$RUNNER_TEMP/change.patch"

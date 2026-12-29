@@ -1,6 +1,6 @@
 # AI team: communication contract
 
-**Status: built, switched off.** Nothing starts until the owner completes the [setup](AUTOMATION.md#one-time-setup-owner) and turns it on.
+**Status: switched on, still being [tested](SUPERVISED_TEST.md).** Merging a task starts Claude, after the owner approves the run.
 
 | Role | Who | Does | Never does |
 |---|---|---|---|

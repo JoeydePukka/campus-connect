@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { checkChange, checksSection, CHECKS, decideReview, decideTask, hasSecret, isGenerated, nextState, parseReview, qualityStatus, readChecks, reportFor } from './rules.mjs';
+import { checkChange, checksSection, CHECKS, decideReview, decideTask, hasSecret, isGenerated, isLeftover, nextState, parseReview, qualityStatus, readChecks, reportFor } from './rules.mjs';
 
 const task = (header = {}) => {
   const all = { id: 'CC-0002', title: 'Example', status: 'ready', ...header };
@@ -133,6 +133,15 @@ test('a documentation-only task can change only documents', () => {
   assert.equal(start({ taskText: task({ scope: 'everything' }) }).action, 'refuse');
 });
 
+test('only new, empty, known leftover files are removed', () => {
+  const file = (over = {}) => isLeftover({ path: 'package.json', tracked: false, regular: true, size: 0, ...over });
+  assert.ok(file());
+  assert.ok(!file({ size: 2 }), 'has content');
+  assert.ok(!file({ tracked: true }), 'emptied by Claude: must be visible in the change');
+  assert.ok(!file({ regular: false }), 'a link or folder');
+  for (const path of ['docs/package.json', 'lib/empty.dart', '.env', '.gitattributes', 'CLAUDE.md']) assert.ok(!file({ path }), path);
+});
+
 test('state records attempts, reviews and finished tasks', () => {
   const previous = { current_task: { id: 'CC-0001', pull_request: 1 }, history: [] };
   const common = { id: 'CC-0002', title: 'T', basedOn: HEAD, blocked: false, now: '2026-01-01T00:00:00Z' };
@@ -170,7 +179,7 @@ test('the job with the token runs no project code, and the job that runs project
   const [before, after] = implement.split('uses: anthropics/claude-code-action');
   assert.match(before, /mv \.git "\$RUNNER_TEMP\/clean\.git"\n\s+test ! -e \.git/);
   assert.doesNotMatch(implement, /cp .*\.git/);
-  assert.match(after, /test ! -e "\$GITHUB_WORKSPACE\/\.git".*\n\s+git add -A/);
+  assert.match(after, /test ! -e "\$GITHUB_WORKSPACE\/\.git".*\n\s+node "\$RUNNER_TEMP\/trusted\/.*" tidy .*\n\s+git add -A/);
   for (const line of implement.split('\n').filter((l) => /\bnode /.test(l))) assert.match(line, /\$RUNNER_TEMP\/trusted/);
   assert.doesNotMatch(implement, /Bash\(/);
 

@@ -1,9 +1,9 @@
 // Connects the rules to GitHub. Runs only from the main branch's copy.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import {
-  branchFor, checkChange, CHECKS, checksSection, decideReview, decideTask, GENERATED, hasSecret, isGenerated, nextState, parseHeader,
+  branchFor, checkChange, CHECKS, checksSection, decideReview, decideTask, GENERATED, hasSecret, isGenerated, isLeftover, nextState, parseHeader,
   parseReview, qualityStatus, readChecks, reportFor, reviewFor,
 } from './rules.mjs';
 
@@ -105,6 +105,17 @@ function scan([file]) {
   if (hasSecret(readFileSync(file, 'utf8'))) throw new Error('The change contains something that looks like a secret. Nothing was saved.');
 }
 
+/** Developer: remove the empty files that the Claude program leaves behind, so they are not mistaken for its work. */
+function tidy([folder]) {
+  const tracked = new Set(run('git', ['ls-tree', '--name-only', '-z', 'HEAD']).split('\0'));
+  for (const path of readdirSync(folder)) {
+    const file = lstatSync(join(folder, path));
+    if (!isLeftover({ path, tracked: tracked.has(path), regular: file.isFile(), size: file.size })) continue;
+    rmSync(join(folder, path));
+    say(`Removed an empty leftover file: ${path}`);
+  }
+}
+
 /** Verifier: apply the change, run every check and keep the results. Runs untrusted code, so it has no secrets. */
 function verify([work, patchFile, out]) {
   const git = (...args) => run('git', ['-C', work, ...args]);
@@ -201,4 +212,4 @@ function scanRepository() {
 }
 
 const [command, ...rest] = process.argv.slice(2);
-({ decide, 'fetch-review': fetchReview, scan, verify, publish, 'scan-repository': scanRepository })[command](rest);
+({ decide, 'fetch-review': fetchReview, scan, tidy, verify, publish, 'scan-repository': scanRepository })[command](rest);
