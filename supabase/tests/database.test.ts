@@ -341,12 +341,20 @@ test("notifications: anonymous discussions tell the author and whoever was answe
   assert.deepEqual(await mine(sue), entry("anonymous_comment", 1));
   assert.deepEqual(await mine(tom), []);
 
-  // Una answers Tom: Tom hears about a reply, Sue about a comment, still in one entry.
+  // Una answers Tom: only Tom hears about it, not Sue, whose discussion it is.
   await as(sue, "select mark_notifications_read()");
   const u = await say(una, c);
   assert.deepEqual(await mine(tom), entry("anonymous_reply", 2));
-  assert.deepEqual(await mine(sue), entry("anonymous_comment", 2), "one entry, unread again");
+  assert.deepEqual(await mine(sue), [{ ...entry("anonymous_comment", 1)[0], unread: false }], "unchanged");
   assert.deepEqual(await mine(una), []);
+  await say(una);
+  assert.deepEqual(await mine(sue), entry("anonymous_comment", 2), "one entry, unread again");
+
+  // Answering oneself tells nobody, not even the discussion's author.
+  const all = async () => JSON.stringify(await server("select * from notifications order by id"));
+  const before = await all();
+  await say(una, u);
+  assert.equal(await all(), before);
   const own = await say(sue, u);
   assert.deepEqual(await mine(una), entry("anonymous_reply", 0), "the author answering");
   await say(tom, own);
