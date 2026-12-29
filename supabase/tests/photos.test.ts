@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clean, MAX_BYTES, PhotoError } from "../functions/photos/core.ts";
+import { clean, MAX_BYTES, PhotoError, readUpTo } from "../functions/photos/core.ts";
 
 const bytes = (...parts: (number[] | string | Uint8Array)[]) =>
   new Uint8Array(parts.flatMap((p) => typeof p === "string" ? [...new TextEncoder().encode(p)] : [...p]));
@@ -43,4 +43,23 @@ test("refuses anything that is not a whole, reasonable JPEG", () => {
   })) assert.throws(() => clean(input), PhotoError, why);
   // Cut off anywhere, it is refused rather than half stored.
   for (let n = 0; n < plain.length; n++) assert.throws(() => clean(plain.subarray(0, n)), PhotoError, `${n} bytes`);
+});
+
+test("an upload that hides its size is cut off at the limit", async () => {
+  const request = (body: BodyInit, headers = {}) =>
+    new Request("http://x.test", { method: "POST", body, headers, duplex: "half" } as RequestInit);
+  let sent = 0, stopped = false;
+  const endless = new ReadableStream<Uint8Array>({
+    pull(c) { sent += 100_000; c.enqueue(new Uint8Array(100_000)); },
+    cancel() { stopped = true; },
+  });
+  const hidden = request(endless);
+  assert.equal(hidden.headers.get("Content-Length"), null);
+  assert.equal(await readUpTo(hidden, MAX_BYTES), null);
+  assert.ok(stopped && sent <= MAX_BYTES + 300_000, `${sent} bytes accepted`);
+
+  assert.equal(await readUpTo(request("x", { "Content-Length": `${MAX_BYTES + 1}` }), MAX_BYTES), null);
+  assert.equal(await readUpTo(request("x".repeat(11)), 10), null);
+  assert.deepEqual(await readUpTo(request("x".repeat(10)), 10), bytes("x".repeat(10)));
+  assert.deepEqual(await readUpTo(new Request("http://x.test", { method: "POST" }), 10), bytes());
 });

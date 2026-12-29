@@ -5,6 +5,7 @@ import '../../../backend/backend_providers.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../push/presentation/push_controller.dart';
 import 'auth_screen.dart';
 
 /// Where an emailed reset link leads. The router keeps the person here until
@@ -97,7 +98,7 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
                 TextButton(
                   onPressed: _busy
                       ? null
-                      : () => _run(ref.read(authRepositoryProvider).signOut),
+                      : () => _run(ref.read(pushProvider.notifier).signOut),
                   child: Text(l.signOut),
                 ),
               ],

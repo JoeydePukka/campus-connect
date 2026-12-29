@@ -23,6 +23,11 @@ class PushController extends AsyncNotifier<PushStatus> {
     final user = ref.watch(currentUserIdProvider);
     // The reader may have changed it in the browser's settings meanwhile.
     ref.watch(resumeProvider);
+    // Not while the session is still loading, or could not be loaded.
+    final signedOut = ref.watch(
+      sessionProvider.select((s) => s is AsyncData && s.value == null),
+    );
+    if (signedOut) await _forgetDevice();
     if (user == null) return PushStatus.unsupported;
     final status = await _device.status();
     if (status == PushStatus.on) {
@@ -61,6 +66,17 @@ class PushController extends AsyncNotifier<PushStatus> {
     state = AsyncData(await _device.status());
   }
 
+  /// However the session ended: here, in another tab, or by expiring. The server
+  /// ignores the device from then on too, because it follows the session.
+  Future<void> _forgetDevice() async {
+    try {
+      if (await _device.existing() != null) await _device.unsubscribe();
+    } catch (error) {
+      debugPrint('push forget: ${error.runtimeType}');
+    }
+  }
+
+  /// The way to sign out, wherever the button is.
   /// A shared computer must not go on notifying the student who left it.
   Future<void> signOut() async {
     try {

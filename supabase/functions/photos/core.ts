@@ -60,3 +60,18 @@ export function clean(input: Uint8Array): Photo {
   for (const p of keep) { bytes.set(p, to); to += p.length; }
   return { bytes, width, height };
 }
+
+/// The request's body, or null as soon as it is longer than [max]. Counts what
+/// arrives, because a request need not say its length, and need not tell the truth.
+export async function readUpTo(req: Request, max: number): Promise<Uint8Array | null> {
+  if (Number(req.headers.get("Content-Length") ?? 0) > max) return null;
+  const all = new Uint8Array(max);
+  let length = 0;
+  // Leaving the loop early cancels the rest of the body.
+  for await (const part of req.body ?? []) {
+    if (length + part.length > max) return null;
+    all.set(part, length);
+    length += part.length;
+  }
+  return all.slice(0, length);
+}

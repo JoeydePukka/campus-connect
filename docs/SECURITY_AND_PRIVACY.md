@@ -22,6 +22,14 @@ Alias messages are private: like other messages, only the two students can read 
 - Deleting an account in the database removes its posts, comments, messages and alias links. **Anonymous threads and comments stay**, no longer linked to anyone: say this in the privacy notice, or change it.
 - Only an email and display name are collected. No student ID documents.
 
+## Emailed links
+
+Sign-up and password links use Supabase's **implicit** flow for the whole app, not PKCE.
+
+- **Why:** students often ask on one device and open the email on another, or in the mail app's own browser. PKCE keeps a secret in the browser that asked, so such a link would fail. The client library has one flow setting, and with PKCE it refuses the other kind of link, so this cannot be limited to password links.
+- **The cost:** opening the link is enough to sign in, whoever opens it. With PKCE it would also take the browser that asked. A link works once and expires, and the session arrives after the `#` in the address, which browsers do not send to the web host. The app then removes it from the address.
+- **Unchanged:** signing in with a password, and keeping a session between visits.
+
 ## Before real users
 
 - [ ] Email verification on, and decide how to confirm someone is a USX student. **Anyone who signs up currently joins USX.**
@@ -47,14 +55,15 @@ Settle these before a public launch, and get the university's view before the be
 
 - **On the lock screen:** only the kind of event, such as "New message". Never a name, any content, or that a chat came from an anonymous discussion.
 - **Who carries them:** the browser maker's service (Google, Apple, Mozilla or Microsoft). The text is encrypted for the device, so the service sees only that something was sent to it, and when.
-- **Stored:** each device's address and encryption keys, in the private schema, at most ten per student. Removed when the student turns notifications off, signs out in Settings, deletes the account, or the browser reports the address gone.
-- **Known gap:** a session that expires, or signing out on the new-password page, leaves the device registered until it is turned off or another student turns it on there.
+- **Stored:** each device's address and encryption keys, in the private schema, at most ten per student. Removed when the student turns notifications off, signs out, deletes the account, or the browser reports the address gone.
+- **Signing out:** a device belongs to the sign-in that registered it (`20261229000014_devices_follow_sessions.sql`). The server checks that this session still exists before every send, and removes the device if not. So signing out anywhere, or a session ending while the app is closed, stops notifications even if the app never says so. The app also switches the browser off whenever it finds itself signed out.
 - **The sender's private key** was created by the function and is stored unencrypted in `private.push_config`, readable only by the database owner and, through a claimed job, the function.
 
 ## Photos
 
 - The browser redraws a photo smaller before sending it, which drops location and camera data. The server does not rely on that: it rebuilds the file from only the parts needed to draw the picture, and refuses anything that is not a whole JPEG.
 - File names are random, and neither the file nor its record says who uploaded it. As with aliases, an internal table does, for limits and moderation. Deleting an account removes that link; its anonymous photos stay with the discussion.
+- An upload is counted while it arrives and cut off at 1 MB, whatever size it claims to be.
 - Nothing is public. Each download is checked against the student's right to read the post, so campus and blocking rules apply. A copy may stay in the browser cache of someone who already saw it.
 - What a picture shows can still identify someone. The app says so before an anonymous photo is published.
 - Photos are not scanned for harmful content. Reporting works on the post or comment they belong to.
