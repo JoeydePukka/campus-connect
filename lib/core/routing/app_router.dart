@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../backend/backend_providers.dart';
 import '../../features/anonymous/presentation/anonymous_screens.dart';
 import '../../features/authentication/presentation/auth_screen.dart';
+import '../../features/authentication/presentation/new_password_screen.dart';
 import '../../features/campus_feed/presentation/feed_screen.dart';
 import '../../features/campus_feed/presentation/post_screen.dart';
 import '../../features/friends/presentation/friends_screen.dart';
@@ -19,6 +20,8 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../shared/widgets/common.dart';
 import '../localization/preferences_controller.dart';
 
+final _emailedLink = RegExp('^/?(access_token|error|error_code)=');
+
 /// Created once. Session changes refresh redirects; language changes do not
 /// touch the router, so the current page is kept.
 final routerProvider = Provider<GoRouter>((ref) {
@@ -28,6 +31,9 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/home',
     refreshListenable: refresh,
     redirect: (context, state) {
+      // Emailed links end in "#access_token=..." or "#error=...", which looks
+      // like a page. Supabase has handled it by now, so never keep it.
+      if (_emailedLink.hasMatch(state.uri.toString())) return '/home';
       final session = ref.read(sessionProvider);
       final path = state.uri.path;
       if (session.isLoading && !session.hasValue) {
@@ -39,7 +45,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               ).toString();
       }
       final from = state.uri.queryParameters['from'];
-      final public = const {'/loading', '/welcome', '/sign-in'}.contains(path);
+      final public = const {
+        '/loading',
+        '/welcome',
+        '/sign-in',
+        '/new-password',
+      }.contains(path);
       if (session.value == null) {
         if (path == '/welcome' || path == '/sign-in') return null;
         final start = ref.read(languageProvider.notifier).hasChosen
@@ -51,6 +62,9 @@ final routerProvider = Provider<GoRouter>((ref) {
               ? (from == null ? null : {'from': from})
               : {'from': state.uri.toString()},
         ).toString();
+      }
+      if (session.value!.mustSetPassword) {
+        return path == '/new-password' ? null : '/new-password';
       }
       if (!public) return null;
       // Only ever return to a page inside the app.
@@ -73,6 +87,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/welcome', builder: (_, _) => const OnboardingScreen()),
       GoRoute(path: '/sign-in', builder: (_, _) => const AuthScreen()),
+      GoRoute(
+        path: '/new-password',
+        builder: (_, _) => const NewPasswordScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell),
         branches: [

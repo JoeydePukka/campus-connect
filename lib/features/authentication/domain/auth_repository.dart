@@ -15,6 +15,15 @@ abstract interface class AuthRepository {
     required AppLanguage language,
   });
 
+  /// True when the app was opened with an emailed link that no longer works.
+  bool get openedExpiredLink;
+
+  /// Emails a link that signs the person in to choose a new password. Succeeds
+  /// for unknown addresses too, so it does not reveal who has an account.
+  Future<void> requestPasswordReset(String email);
+
+  Future<void> setNewPassword(String password);
+
   Future<void> signOut();
   Future<void> savePreferredLanguage(AppLanguage language);
 }

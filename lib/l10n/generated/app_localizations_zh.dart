@@ -79,6 +79,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fieldRequired => '此项为必填项。';
 
   @override
+  String get forgotPassword => '忘记密码？';
+
+  @override
+  String get forgotPasswordHelp => '请输入邮箱，我们会发送链接，供你设置新密码。';
+
+  @override
+  String get sendResetLink => '发送链接';
+
+  @override
+  String get resetLinkSent => '如果该邮箱已注册，链接很快就会送达。请同时查看垃圾邮件。';
+
+  @override
+  String get backToSignIn => '返回登录';
+
+  @override
+  String get newPasswordTitle => '设置新密码';
+
+  @override
+  String get newPassword => '新密码';
+
+  @override
+  String get repeatPassword => '再次输入新密码';
+
+  @override
+  String get passwordsDiffer => '两次输入的密码不一致。';
+
+  @override
+  String get savePassword => '保存密码';
+
+  @override
+  String get samePassword => '请使用与旧密码不同的密码。';
+
+  @override
+  String get linkExpired => '此链接已失效。请登录，或重新获取密码链接。';
+
+  @override
   String get confirmEmail => '请查收邮件确认账号,然后登录。';
 
   @override

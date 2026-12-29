@@ -78,6 +78,12 @@ flutter build web --release --no-web-resources-cdn --base-href /campus-connect/ 
 
 Then replace the contents of `gh-pages` with `build/web` and an empty `.nojekyll` file. It opens in mainland China without a VPN, but the first visit is slow there: 25 to 60 KB/s when measured on 29 December 2026.
 
+## Email
+
+Supabase's own email reaches only members of the Supabase organisation, so the live project sends through a Gmail account (custom SMTP, entered by the owner in the Supabase dashboard, never in this repository). Site URL is the public address above, which is where confirmation and password links lead.
+
+Links use the implicit flow, so they also work in another browser or on another device than the one that asked for them.
+
 ## What works today
 
 | Area | With development data | With Supabase |
@@ -91,8 +97,9 @@ Then replace the contents of `gh-pages` with `build/web` and an empty `.nojekyll
 | Report and block | Simulated | Database rules tested, app link not run live |
 | Friend requests (send from a post, accept, decline, cancel, friends list) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | Notifications (comments, replies, likes, friends, chats; never anonymous discussions) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
-| Profile dashboard and private "My activity" (own posts, comments, anonymous threads and comments; never shown to others) | Built, covered by automated tests | New migration `20261229000004` is **not applied to the live project**. Neither the function nor the screens have been run against a real server or tried live |
-| Moderation tools, password reset, account deletion screen | Not built | Not built |
+| Profile dashboard and private "My activity" (own posts, comments, anonymous threads and comments; never shown to others) | Built, covered by automated tests | Migration applied live on 29 December 2026 and checked there with temporary students; app screens not yet tried live |
+| Password reset by emailed link | Simulated | Built; not yet tried with a real email |
+| Moderation tools, account deletion screen | Not built | Not built |
 
 ## Documents
 

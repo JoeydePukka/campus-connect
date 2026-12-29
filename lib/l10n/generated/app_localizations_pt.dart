@@ -82,6 +82,45 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fieldRequired => 'Este campo é obrigatório.';
 
   @override
+  String get forgotPassword => 'Esqueceu a senha?';
+
+  @override
+  String get forgotPasswordHelp =>
+      'Digite seu e-mail. Enviaremos um link para você escolher uma nova senha.';
+
+  @override
+  String get sendResetLink => 'Enviar link';
+
+  @override
+  String get resetLinkSent =>
+      'Se este endereço tiver uma conta, o link está a caminho. Verifique também o spam.';
+
+  @override
+  String get backToSignIn => 'Voltar para entrar';
+
+  @override
+  String get newPasswordTitle => 'Escolha uma nova senha';
+
+  @override
+  String get newPassword => 'Nova senha';
+
+  @override
+  String get repeatPassword => 'Repita a nova senha';
+
+  @override
+  String get passwordsDiffer => 'As senhas não são iguais.';
+
+  @override
+  String get savePassword => 'Salvar senha';
+
+  @override
+  String get samePassword => 'Escolha uma senha diferente da anterior.';
+
+  @override
+  String get linkExpired =>
+      'Este link não funciona mais. Entre ou peça um novo link de senha.';
+
+  @override
   String get confirmEmail =>
       'Verifique seu e-mail para confirmar a conta e depois entre.';
 
