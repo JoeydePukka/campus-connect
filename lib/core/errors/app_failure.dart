@@ -10,6 +10,7 @@ enum FailureCode {
   confirmEmail,
   samePassword,
   linkExpired,
+  pushUnavailable,
   unknown,
 }
 
@@ -35,6 +36,7 @@ class AppFailure implements Exception {
     FailureCode.confirmEmail => l.confirmEmail,
     FailureCode.samePassword => l.samePassword,
     FailureCode.linkExpired => l.linkExpired,
+    FailureCode.pushUnavailable => l.errorPushUnavailable,
     FailureCode.unknown => l.errorUnknown,
   };
 

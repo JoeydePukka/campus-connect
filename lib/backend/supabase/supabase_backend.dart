@@ -12,6 +12,7 @@ import '../../features/friends/domain/friends_repository.dart';
 import '../../features/messaging/domain/messaging_repository.dart';
 import '../../features/notifications/domain/notifications_repository.dart';
 import '../../features/profile/domain/profile_repository.dart';
+import '../../features/push/domain/push.dart';
 import '../../features/safety/domain/safety_repository.dart';
 import '../../features/translation/domain/translation_provider.dart';
 import '../../features/translation/models/translation.dart';
@@ -48,6 +49,7 @@ Future<Backend> connectSupabase({
     friends: _SupabaseFriends(client),
     notifications: _SupabaseNotifications(client),
     live: SupabaseLive(client),
+    push: _SupabasePush(client),
     profiles: _SupabaseProfiles(client),
     safety: _SupabaseSafety(client),
     translation: OnDeviceTranslationProvider.isSupported
@@ -583,6 +585,35 @@ class _SupabaseFriends implements FriendsRepository {
     () => _db.rpc<void>(
       'cancel_friend_request',
       params: {'p_request': requestId},
+    ),
+  );
+}
+
+class _SupabasePush implements PushRepository {
+  _SupabasePush(this._db);
+  final SupabaseClient _db;
+
+  @override
+  Future<String?> publicKey() =>
+      _guard(() => _db.rpc<String?>('push_public_key'));
+
+  @override
+  Future<void> save(PushSubscription s) => _guard(
+    () => _db.rpc<void>(
+      'save_push_subscription',
+      params: {
+        'p_endpoint': s.endpoint,
+        'p_p256dh': s.p256dh,
+        'p_auth': s.auth,
+      },
+    ),
+  );
+
+  @override
+  Future<void> remove(String endpoint) => _guard(
+    () => _db.rpc<void>(
+      'remove_push_subscription',
+      params: {'p_endpoint': endpoint},
     ),
   );
 }

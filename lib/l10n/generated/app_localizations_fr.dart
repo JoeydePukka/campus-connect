@@ -595,4 +595,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String notifyFriendPost(String name) {
     return '$name a publié un nouveau message.';
   }
+
+  @override
+  String get pushTitle => 'Notifications quand l\'application est fermée';
+
+  @override
+  String get pushOn =>
+      'Cet appareil affiche une alerte quand il y a du nouveau. Elle ne montre jamais de noms ni de messages.';
+
+  @override
+  String get pushOff =>
+      'Recevez une alerte sur cet appareil quand quelqu\'un vous écrit, même si Campus Connect est fermé. Elle ne montre jamais de noms ni de messages.';
+
+  @override
+  String get pushInstall =>
+      'Sur iPhone et iPad : ouvrez ce site dans Safari, touchez Partager, puis Sur l\'écran d\'accueil. Ouvrez Campus Connect depuis cet écran et revenez sur cette page.';
+
+  @override
+  String get pushBlocked =>
+      'Votre navigateur bloque les notifications de ce site. Autorisez-les dans ses réglages.';
+
+  @override
+  String get pushUnsupported =>
+      'Ce navigateur ne peut pas afficher de notifications quand l\'application est fermée.';
+
+  @override
+  String get pushTurnOn => 'Activer';
+
+  @override
+  String get pushTurnOff => 'Désactiver';
+
+  @override
+  String get errorPushUnavailable =>
+      'Impossible d\'activer les notifications. Le service de notification du navigateur est peut-être bloqué sur ce réseau. En Chine continentale, Chrome a généralement besoin d\'un VPN ; Firefox peut fonctionner sans.';
 }
