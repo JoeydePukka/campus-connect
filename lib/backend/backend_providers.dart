@@ -4,6 +4,7 @@ import '../core/config/app_config.dart';
 import '../features/anonymous/domain/anonymous_repository.dart';
 import '../features/authentication/domain/auth_repository.dart';
 import '../features/campus_feed/domain/feed_repository.dart';
+import '../features/friends/domain/friends_repository.dart';
 import '../features/messaging/domain/messaging_repository.dart';
 import '../features/profile/domain/profile_repository.dart';
 import '../features/safety/domain/safety_repository.dart';
@@ -18,6 +19,7 @@ class Backend {
     required this.feed,
     required this.anonymous,
     required this.messaging,
+    required this.friends,
     required this.profiles,
     required this.safety,
     required this.translation,
@@ -27,6 +29,7 @@ class Backend {
   final FeedRepository feed;
   final AnonymousRepository anonymous;
   final MessagingRepository messaging;
+  final FriendsRepository friends;
   final ProfileRepository profiles;
   final SafetyRepository safety;
   final TranslationProvider translation;

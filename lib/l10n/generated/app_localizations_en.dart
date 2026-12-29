@@ -196,6 +196,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messageAuthor => 'Message';
 
   @override
+  String get friendsTitle => 'Friends';
+
+  @override
+  String get friendsIncoming => 'Requests for you';
+
+  @override
+  String get friendsOutgoing => 'Sent requests';
+
+  @override
+  String get friendsAccepted => 'My friends';
+
+  @override
+  String get friendsEmpty =>
+      'No friends or requests yet. Use the menu on a student\'s post to send a request.';
+
+  @override
+  String get addFriend => 'Add friend';
+
+  @override
+  String friendRequestSent(String name) {
+    return 'Friend request sent to $name.';
+  }
+
+  @override
+  String friendRequestFrom(String name) {
+    return '$name wants to be your friend.';
+  }
+
+  @override
+  String get decline => 'Decline';
+
+  @override
+  String get cancelRequest => 'Cancel request';
+
+  @override
   String get profileTitle => 'Profile';
 
   @override

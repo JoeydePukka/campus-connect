@@ -79,7 +79,8 @@ If the Android build stops with "did not install NDK", install it once from Andr
 | Conversation requests and messages | Working | Written, not run live |
 | On-demand translation | Prepared sentences only | Server logic tested with a stand-in engine, not run live |
 | Report and block | Simulated | Database rules tested, app link not run live |
-| Friend requests, notifications, moderation tools, password reset, account deletion screen | Not built | Not built |
+| Friend requests (send from a post, accept, decline, cancel, friends list) | Working | Database rules written with tests on embedded Postgres (run by the checks job, not by the developer agent); app link not run live |
+| Notifications, moderation tools, password reset, account deletion screen | Not built | Not built |
 
 ## Documents
 

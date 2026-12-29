@@ -1,6 +1,6 @@
 # Database design
 
-PostgreSQL. The source of truth is `supabase/migrations/20261229000001_mvp.sql`; `supabase/tests` runs it on real Postgres.
+PostgreSQL. The source of truth is the files in `supabase/migrations/` (`20261229000001_mvp.sql`, then `20261229000002_friend_requests.sql`); `supabase/tests` runs them on embedded Postgres. Neither has been applied to a live Supabase project.
 
 ```mermaid
 erDiagram
@@ -17,6 +17,7 @@ erDiagram
   profiles ||--o{ anonymous_participants : "private mapping"
   profiles ||--o{ conversations : "requests or receives"
   conversations ||--o{ messages : has
+  profiles ||--o{ friend_requests : "sends or receives"
   profiles ||--o{ blocks : makes
   profiles ||--o{ reports : makes
 ```
@@ -29,6 +30,7 @@ erDiagram
 | `anonymous_threads`, `anonymous_comments` | Same campus | Only through functions |
 | `private.anonymous_participants` | **No client** | Only through functions |
 | `conversations`, `messages` | The two members | Members, after acceptance, unless blocked |
+| `friend_requests` | The two students, unless either has blocked the other | Only through functions |
 | `blocks` | The blocker | The blocker |
 | `reports` | No client | Reporter |
 | `content_translations` | **No client** | Server function |
@@ -41,8 +43,9 @@ erDiagram
 - **Blocks do not hide anonymous comments.** If an alias vanished after you blocked someone, you would know who it was.
 - **Versions.** Changing `body` raises `version`, clears `lang` and drops cached translations, by trigger.
 - **Conversations** are one-to-one, with one row per pair. Group chat would need a members table.
+- **Friend requests** are one row per pair (a unique index on the ordered pair), `pending` or `accepted`. Four functions change them: `send_friend_request`, `accept_friend_request`, `decline_friend_request`, `cancel_friend_request`. Clients have no write grant on the table. Sending is refused for yourself, another campus, a suspended account or a blocked student in either direction. Repeating a send returns the existing request; if the other student already asked, the request is accepted instead. Accepting twice is harmless. Declining and cancelling delete the row (pending only), so the pair can ask again; repeating one is refused as "not allowed". Accepting is refused while blocked. Blocks hide the row from both students but do not delete it. Sending is rate limited to 10 per minute. Unfriending is not supported yet.
 - **Column permissions** stop clients from setting authors, versions, dates or languages.
 
 ## Later
 
-Friend requests and friendships, notifications, announcements, events, media, marketplace, orders, moderator roles. Each new kind of text needs a value in `content_type`, the version trigger, and a line in `translation_source` and `store_translation`.
+Unfriending, notifications, announcements, events, media, marketplace, orders, moderator roles. Each new kind of text needs a value in `content_type`, the version trigger, and a line in `translation_source` and `store_translation`.

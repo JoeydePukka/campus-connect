@@ -63,10 +63,22 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.md),
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: OutlinedButton.icon(
-                  onPressed: () => _edit(context, ref, profile.biography.text),
-                  icon: const Icon(Icons.edit_outlined, size: 18),
-                  label: Text(l.editBio),
+                child: Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: () =>
+                          _edit(context, ref, profile.biography.text),
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: Text(l.editBio),
+                    ),
+                    FilledButton.tonalIcon(
+                      onPressed: () => context.go('/profile/friends'),
+                      icon: const Icon(Icons.group_outlined, size: 18),
+                      label: Text(l.friendsTitle),
+                    ),
+                  ],
                 ),
               ),
             ],

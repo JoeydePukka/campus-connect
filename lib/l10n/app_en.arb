@@ -83,6 +83,30 @@
   },
   "accept": "Accept",
   "messageAuthor": "Message",
+  "friendsTitle": "Friends",
+  "friendsIncoming": "Requests for you",
+  "friendsOutgoing": "Sent requests",
+  "friendsAccepted": "My friends",
+  "friendsEmpty": "No friends or requests yet. Use the menu on a student's post to send a request.",
+  "addFriend": "Add friend",
+  "friendRequestSent": "Friend request sent to {name}.",
+  "@friendRequestSent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendRequestFrom": "{name} wants to be your friend.",
+  "@friendRequestFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "decline": "Decline",
+  "cancelRequest": "Cancel request",
   "profileTitle": "Profile",
   "bio": "About me",
   "bioEmpty": "Nothing here yet.",

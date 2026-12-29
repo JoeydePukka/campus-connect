@@ -7,6 +7,7 @@ import '../../core/localization/app_language.dart';
 import '../../features/anonymous/domain/anonymous_repository.dart';
 import '../../features/authentication/domain/auth_repository.dart';
 import '../../features/campus_feed/domain/feed_repository.dart';
+import '../../features/friends/domain/friends_repository.dart';
 import '../../features/messaging/domain/messaging_repository.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/safety/domain/safety_repository.dart';
@@ -29,6 +30,7 @@ Future<Backend> connectSupabase({
     feed: _SupabaseFeed(client),
     anonymous: _SupabaseAnonymous(client),
     messaging: _SupabaseMessaging(client),
+    friends: _SupabaseFriends(client),
     profiles: _SupabaseProfiles(client),
     safety: _SupabaseSafety(client),
     translation: SupabaseTranslationProvider(client),
@@ -371,6 +373,79 @@ class _SupabaseMessaging implements MessagingRepository {
       'conversation_id': conversationId,
       'body': body,
     }),
+  );
+}
+
+class _SupabaseFriends implements FriendsRepository {
+  _SupabaseFriends(this._db);
+  final SupabaseClient _db;
+
+  String get _me => _db.auth.currentUser!.id;
+
+  @override
+  Future<FriendsOverview> fetchFriends() => _guard(() async {
+    final rows = await _db
+        .from('friend_requests')
+        .select(
+          'id, status, created_at, '
+          'requester:profiles!requester_id(id, display_name), '
+          'recipient:profiles!recipient_id(id, display_name)',
+        )
+        .order('created_at', ascending: false);
+    final incoming = <FriendRequest>[];
+    final outgoing = <FriendRequest>[];
+    final friends = <Friend>[];
+    for (final r in rows) {
+      final requester = r['requester'] as _Row;
+      final sentByMe = requester['id'] == _me;
+      final other = sentByMe ? r['recipient'] as _Row : requester;
+      final person = Person(
+        id: other['id'] as String,
+        name: other['display_name'] as String,
+      );
+      final id = r['id'] as String;
+      if (r['status'] == 'accepted') {
+        friends.add(Friend(id: id, person: person));
+      } else {
+        (sentByMe ? outgoing : incoming).add(
+          FriendRequest(id: id, person: person, createdAt: _date(r)),
+        );
+      }
+    }
+    return FriendsOverview(
+      incoming: incoming,
+      outgoing: outgoing,
+      friends: friends,
+    );
+  });
+
+  @override
+  Future<void> sendRequest(String userId) => _guard(
+    () => _db.rpc<void>('send_friend_request', params: {'p_other': userId}),
+  );
+
+  @override
+  Future<void> acceptRequest(String requestId) => _guard(
+    () => _db.rpc<void>(
+      'accept_friend_request',
+      params: {'p_request': requestId},
+    ),
+  );
+
+  @override
+  Future<void> declineRequest(String requestId) => _guard(
+    () => _db.rpc<void>(
+      'decline_friend_request',
+      params: {'p_request': requestId},
+    ),
+  );
+
+  @override
+  Future<void> cancelRequest(String requestId) => _guard(
+    () => _db.rpc<void>(
+      'cancel_friend_request',
+      params: {'p_request': requestId},
+    ),
   );
 }
 

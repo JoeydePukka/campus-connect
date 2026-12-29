@@ -6,6 +6,7 @@ import '../../../backend/backend_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
+import '../../friends/presentation/friends_providers.dart';
 import '../../messaging/presentation/messaging_providers.dart';
 import '../../safety/presentation/safety_menu.dart';
 import '../../translation/presentation/translatable_text.dart';
@@ -55,6 +56,7 @@ class PostCard extends ConsumerWidget {
                   author: post.author,
                   onBlocked: () => ref.invalidate(postsProvider),
                   onMessage: () => _message(context, ref),
+                  onAddFriend: () => _addFriend(context, ref),
                 ),
               ],
             ),
@@ -96,6 +98,18 @@ class PostCard extends ConsumerWidget {
     )) {
       ref.invalidate(postsProvider);
       ref.invalidate(postProvider(post.id));
+    }
+  }
+
+  Future<void> _addFriend(BuildContext context, WidgetRef ref) async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final friends = ref.read(friendsRepositoryProvider);
+    if (await runAction(context, () => friends.sendRequest(post.author.id))) {
+      ref.invalidate(friendsProvider);
+      messenger.showSnackBar(
+        SnackBar(content: Text(l.friendRequestSent(post.author.name))),
+      );
     }
   }
 

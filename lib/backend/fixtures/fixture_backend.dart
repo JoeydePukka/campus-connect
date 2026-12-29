@@ -6,6 +6,7 @@ import '../../core/text/text_language.dart';
 import '../../features/anonymous/domain/anonymous_repository.dart';
 import '../../features/authentication/domain/auth_repository.dart';
 import '../../features/campus_feed/domain/feed_repository.dart';
+import '../../features/friends/domain/friends_repository.dart';
 import '../../features/messaging/domain/messaging_repository.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/safety/domain/safety_repository.dart';
@@ -44,6 +45,7 @@ class FixtureBackend
     feed: this,
     anonymous: _FixtureAnonymous(this),
     messaging: this,
+    friends: _FixtureFriends(this),
     profiles: this,
     safety: this,
     translation: this,
@@ -70,6 +72,7 @@ class FixtureBackend
   final _conversations = <Conversation>[];
   final _messages = <String, List<ChatMessage>>{};
   final _blocked = <String>{};
+  final _friendRecords = <_FriendRecord>[];
   UserContent? _biography;
   int _nextId = 0;
 
@@ -173,6 +176,23 @@ class FixtureBackend
       ),
     ];
     _biography = _fixture(ContentType.biography, FixtureTexts.biography);
+
+    // Amina has asked to be friends; João already is a friend.
+    _friendRecords.addAll([
+      _FriendRecord(
+        id: 'dev-fr-0',
+        other: _amina,
+        sentByMe: false,
+        createdAt: now.subtract(const Duration(hours: 3)),
+      ),
+      _FriendRecord(
+        id: 'dev-fr-1',
+        other: _joao,
+        sentByMe: true,
+        accepted: true,
+        createdAt: now.subtract(const Duration(days: 2)),
+      ),
+    ]);
   }
 
   // Authentication ---------------------------------------------------------
@@ -424,6 +444,117 @@ class FixtureBackend
       }
     }
     throw const AppFailure(FailureCode.translationUnavailable);
+  }
+}
+
+class _FriendRecord {
+  _FriendRecord({
+    required this.id,
+    required this.other,
+    required this.sentByMe,
+    required this.createdAt,
+    this.accepted = false,
+  });
+
+  final String id;
+  final Person other;
+  final bool sentByMe;
+  final DateTime createdAt;
+  bool accepted;
+}
+
+/// Follows the same rules as the database functions, for one signed-in student.
+class _FixtureFriends implements FriendsRepository {
+  _FixtureFriends(this._store);
+  final FixtureBackend _store;
+
+  _FriendRecord _mine(String requestId) => _store._friendRecords.firstWhere(
+    (r) => r.id == requestId,
+    orElse: () => throw const AppFailure(FailureCode.permission),
+  );
+
+  @override
+  Future<FriendsOverview> fetchFriends() async {
+    await _store._wait();
+    final visible = [
+      for (final r in _store._friendRecords)
+        if (!_store._blocked.contains(r.other.id)) r,
+    ];
+    FriendRequest request(_FriendRecord r) =>
+        FriendRequest(id: r.id, person: r.other, createdAt: r.createdAt);
+    return FriendsOverview(
+      incoming: [
+        for (final r in visible)
+          if (!r.accepted && !r.sentByMe) request(r),
+      ],
+      outgoing: [
+        for (final r in visible)
+          if (!r.accepted && r.sentByMe) request(r),
+      ],
+      friends: [
+        for (final r in visible)
+          if (r.accepted) Friend(id: r.id, person: r.other),
+      ],
+    );
+  }
+
+  @override
+  Future<void> sendRequest(String userId) async {
+    await _store._wait();
+    final other = FixtureBackend._people
+        .where((p) => p.id == userId)
+        .firstOrNull;
+    // Unknown people stand for another campus. Yourself is not in the list.
+    if (other == null || _store._blocked.contains(userId)) {
+      throw const AppFailure(FailureCode.permission);
+    }
+    final existing = _store._friendRecords
+        .where((r) => r.other.id == userId)
+        .firstOrNull;
+    if (existing == null) {
+      _store._friendRecords.insert(
+        0,
+        _FriendRecord(
+          id: 'dev-fr-${_store._nextId++}',
+          other: other,
+          sentByMe: true,
+          createdAt: DateTime.now(),
+        ),
+      );
+    } else if (!existing.sentByMe) {
+      // They asked first: the two requests become one friendship.
+      existing.accepted = true;
+    }
+  }
+
+  @override
+  Future<void> acceptRequest(String requestId) async {
+    await _store._wait();
+    final r = _mine(requestId);
+    if (r.sentByMe || _store._blocked.contains(r.other.id)) {
+      throw const AppFailure(FailureCode.permission);
+    }
+    r.accepted = true;
+  }
+
+  @override
+  Future<void> declineRequest(String requestId) async {
+    await _store._wait();
+    final r = _mine(requestId);
+    if (r.sentByMe || r.accepted) {
+      throw const AppFailure(FailureCode.permission);
+    }
+    _store._friendRecords.remove(r);
+  }
+
+  @override
+  Future<void> cancelRequest(String requestId) async {
+    await _store._wait();
+    final r = _mine(requestId);
+    if (!r.sentByMe || r.accepted) {
+      throw const AppFailure(FailureCode.permission);
+    }
+    _store._friendRecords.remove(r);
   }
 }
 

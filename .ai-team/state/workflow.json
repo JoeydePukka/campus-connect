@@ -1,27 +1,28 @@
 {
   "schema_version": 1,
   "current_task": {
-    "id": "CC-0002",
-    "title": "Add an index of the project documents",
-    "status": "in_review",
-    "branch": "ai/CC-0002",
-    "pull_request": 6,
-    "based_on_sha": "4cf1fd81aeb19f8a2f6f9e015de028af55c282d7",
-    "attempt": 2,
+    "id": "CC-0003",
+    "title": "Implement friend requests",
+    "status": "escalated",
+    "branch": "ai/CC-0003",
+    "pull_request": null,
+    "based_on_sha": "ca38785135224294ddc97cd220d0e9417d4f9750",
+    "attempt": 1,
     "max_attempts": 3,
-    "checks": "passed",
-    "created_at": "2026-12-29T13:40:34.073Z",
-    "updated_at": "2026-12-29T13:48:41.171Z",
+    "checks": "failed",
+    "created_at": "2026-12-29T14:06:07.970Z",
+    "updated_at": "2026-12-29T14:06:07.970Z",
     "reports": {
       "implementation": [
-        ".ai-team/reports/implementation/CC-0002-attempt-1.md",
-        ".ai-team/reports/implementation/CC-0002-attempt-2.md"
+        ".ai-team/reports/implementation/CC-0003-attempt-1.md"
       ],
-      "review": [
-        ".ai-team/reports/reviews/CC-0002-attempt-1.json"
-      ]
+      "review": []
     },
-    "escalation": null
+    "escalation": {
+      "reason": "Claude could not finish. See the report.",
+      "raised_by": "developer",
+      "raised_at": "2026-12-29T14:06:07.970Z"
+    }
   },
   "history": [
     {
@@ -29,6 +30,12 @@
       "status": "completed",
       "pull_request": 3,
       "recorded_at": "2026-12-29T13:40:34.073Z"
+    },
+    {
+      "id": "CC-0002",
+      "status": "completed",
+      "pull_request": 6,
+      "recorded_at": "2026-12-29T14:06:07.970Z"
     }
   ]
 }

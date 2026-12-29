@@ -18,12 +18,14 @@ class SafetyMenu extends ConsumerWidget {
     this.author,
     this.onBlocked,
     this.onMessage,
+    this.onAddFriend,
   });
 
   final ContentRef content;
   final Person? author;
   final VoidCallback? onBlocked;
   final VoidCallback? onMessage;
+  final VoidCallback? onAddFriend;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,6 +40,8 @@ class SafetyMenu extends ConsumerWidget {
       itemBuilder: (_) => [
         if (onMessage case final message?)
           PopupMenuItem(value: message, child: Text(l.messageAuthor)),
+        if (onAddFriend case final addFriend?)
+          PopupMenuItem(value: addFriend, child: Text(l.addFriend)),
         PopupMenuItem(
           value: () => _report(context, ref),
           child: Text(l.report),
