@@ -1,5 +1,5 @@
 -- Anonymous discussions notify too (issue #33): the discussion's author about a
--- comment, and the person answered about a reply. They were left out before, and
+-- comment, and only the person answered about a reply. They were left out before, and
 -- students who mostly write there never heard about answers.
 --
 -- The row shows the alias that wrote, never a person. It does link its owner to
@@ -40,10 +40,10 @@ declare
 begin
   insert into public.notifications (user_id, kind, thread_id, alias_no)
   select p.user_id,
-         case when p.alias_no = answered then 'anonymous_reply' else 'anonymous_comment' end,
+         case when answered is null then 'anonymous_comment' else 'anonymous_reply' end,
          new.thread_id, new.alias_no
   from private.anonymous_participants p
-  where p.thread_id = new.thread_id and p.alias_no in (0, answered)
+  where p.thread_id = new.thread_id and p.alias_no = coalesce(answered, 0)
     and p.alias_no <> new.alias_no
   on conflict (thread_id, user_id) where thread_id is not null
     do update set kind = excluded.kind, alias_no = excluded.alias_no,
