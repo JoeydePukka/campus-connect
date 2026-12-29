@@ -1,6 +1,8 @@
 # Supervised test
 
-**Not run yet.** It needs the owner's subscription token. Until every step has passed, the automation is unproven and must stay off.
+**Not run yet.** The token is stored, but nothing has used it. Until every step has passed, the automation is unproven. Switch it on only for this test, as the steps say.
+
+**It can only run after the automation is merged.** GitHub offers these workflows, and the environment holding the token, only from `main`. Allowing another branch would weaken the token's protection. Merging starts nothing: the automation stays off until step 2.
 
 It uses [CC-0002](tasks/drafts/CC-0002.md), which only adds one page to `docs/`. `scope: docs` makes the publishing script refuse any other change, so it cannot touch the app.
 

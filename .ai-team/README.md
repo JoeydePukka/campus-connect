@@ -59,7 +59,7 @@ Each criterion must be checkable. Add relevant files, rules and decisions where 
 
 ## Review format
 
-An ordinary comment on the pull request, not a formal GitHub review and not an inline comment. Other text may surround the block.
+An ordinary comment on the pull request, not a formal GitHub review and not an inline comment. Other text may surround the block. A comment that is only the JSON, without a code block, also works.
 
 ```json
 {

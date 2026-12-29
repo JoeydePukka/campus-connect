@@ -69,6 +69,11 @@ test('approval never starts work, and contradictions are refused', () => {
   assert.equal(review({ decision: 'escalated' }).action, 'escalate');
   assert.equal(review({}, { developerRunning: true }).action, 'refuse');
   assert.equal(parseReview('looks good, reviewed_sha'), null);
+  const plain = JSON.stringify({ reviewed_sha: 'x', decision: 'escalated' }, null, 2);
+  for (const body of [plain, `\n${plain}\n`, `Review:\n\`\`\`json\n${plain}\n\`\`\``, `\`\`\`\n${plain}\n\`\`\``]) {
+    assert.equal(parseReview(body)?.decision, 'escalated');
+  }
+  assert.equal(parseReview(`Not a review: ${plain}`), null);
 });
 
 const report = { path: reportFor('CC-0002', 1), mode: '100644' };
@@ -152,6 +157,11 @@ test('the job with the token runs no project code, and the job that runs project
   assert.match(implement, /--tools "Read,Edit,Write,Glob,Grep"/);
   assert.match(implement, /--permission-mode dontAsk/);
   assert.match(implement, /show_full_output: 'false'/);
+  // Git data is gone from the folder before Claude starts, and must still be gone afterwards.
+  const [before, after] = implement.split('uses: anthropics/claude-code-action');
+  assert.match(before, /mv \.git "\$RUNNER_TEMP\/clean\.git"\n\s+test ! -e \.git/);
+  assert.doesNotMatch(implement, /cp .*\.git/);
+  assert.match(after, /test ! -e "\$GITHUB_WORKSPACE\/\.git".*\n\s+git add -A/);
   for (const line of implement.split('\n').filter((l) => /\bnode /.test(l))) assert.match(line, /\$RUNNER_TEMP\/trusted/);
   assert.doesNotMatch(implement, /Bash\(/);
 

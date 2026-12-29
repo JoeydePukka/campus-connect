@@ -31,7 +31,7 @@ Anything a project runs, including `flutter pub get`, `npm ci` and tests, can co
 - **One step gets the token**, as an input to Anthropic's action. It is in no command line and no other step.
 - **Claude has five tools:** read, edit, write, and two kinds of search. No shell, web or plugins. Anything not allowed is denied, including reading outside the project folder, where a process's secrets could be found.
 - **Project settings are not loaded**, so a file in the repository cannot add hooks or permissions.
-- **Later steps in that job do not trust the folder.** Scripts and Git data are moved out of Claude's reach first, because Git settings can run commands.
+- **Later steps in that job do not trust the folder.** The scripts and the `.git` folder are moved out of the project folder before Claude starts, because Git settings can run commands. The job stops if a `.git` folder is there before or after Claude.
 - **The change is checked twice for secrets**, before it is saved and before it is published. Full output is off, because logs are public.
 - **Forks get nothing.** The secret belongs to an environment limited to `main`, no workflow uses `pull_request_target`, and comments count only from the reviewer.
 
@@ -79,6 +79,8 @@ Anything a project runs, including `flutter pub get`, `npm ci` and tests, can co
 
 ## One-time setup (owner)
 
+**On 29 December 2026:** steps 1, 3 and 4 are done, checked by name on GitHub. Steps 2 and 5 are not.
+
 Only after the pull request that adds this is reviewed and merged. Run commands in PowerShell, in the project folder.
 
 **1. Environment.** GitHub → Settings → Environments → New environment → `ai-developer`.
@@ -118,4 +120,6 @@ If the reviewer posts from its own account and not the owner's, set the variable
 - [Scheduled tasks](https://help.openai.com/en/articles/10291617-scheduled-tasks-in-chatgpt): hourly at most, or started by pull request activity. Not every plan has the second kind.
 - [Codex code review](https://learn.chatgpt.com/docs/third-party/github): posts its own reviews on pull requests. It would be a different reviewer from this conversation and does not use our review format.
 
-Whether ChatGPT can *write* to GitHub is unclear: OpenAI's [GitHub page](https://help.openai.com/en/articles/11145903-connecting-github-to-chatgpt) calls the app read-only, while its scheduled tasks page describes actions that depend on permissions. Adopting either is the owner's decision.
+Adopting either is the owner's decision.
+
+**ChatGPT can post its reviews on GitHub.** Confirmed on 29 December 2026, after the owner installed the ChatGPT Codex Connector app on this repository. Its comments appear under the owner's account. The app also has write access to code and pull requests, so refuse any merge it proposes.

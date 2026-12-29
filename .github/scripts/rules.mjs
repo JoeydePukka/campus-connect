@@ -45,7 +45,9 @@ export function decideTask({ taskText, usedIds, openTaskBranches, developerRunni
 
 /** Finds the review JSON in a comment. Returns null when there is none. */
 export function parseReview(body) {
-  for (const [, json] of body.matchAll(/```json\s*\n([\s\S]*?)```/g)) {
+  const blocks = [...body.matchAll(/```(?:json)?\s*\n([\s\S]*?)```/g)].map(([, json]) => json);
+  // The whole comment may also be the JSON itself, without a code block.
+  for (const json of [...blocks, body]) {
     try {
       const review = JSON.parse(json);
       if (review && typeof review === 'object' && 'reviewed_sha' in review) return review;

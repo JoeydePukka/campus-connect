@@ -6,11 +6,11 @@
     "status": "in_review",
     "branch": "ai-team/claude-automation",
     "pull_request": 3,
-    "based_on_sha": "2c8b4e981a67a5c2f97909ab93e0bea83bb3f7fa",
+    "based_on_sha": "200fcccaa88b26769d2bf8f6ac27fde612418bb2",
     "attempt": 3,
     "max_attempts": 3,
     "created_at": "2026-12-29T11:36:42Z",
-    "updated_at": "2026-12-29T12:23:16Z",
+    "updated_at": "2026-12-29T12:50:29Z",
     "reports": {
       "implementation": [
         ".ai-team/reports/implementation/CC-0001-attempt-1.md",
@@ -18,11 +18,16 @@
         ".ai-team/reports/implementation/CC-0001-attempt-3.md"
       ],
       "review": [
-        ".ai-team/reports/reviews/CC-0001-attempt-2.json"
+        ".ai-team/reports/reviews/CC-0001-attempt-2.json",
+        ".ai-team/reports/reviews/CC-0001-attempt-3.json"
       ]
     },
-    "escalation": null,
-    "checks": "passed"
+    "escalation": {
+      "reason": "Attempt 3 was escalated. F1 is corrected. The owner decides on merging and runs the supervised test.",
+      "raised_by": "reviewer",
+      "raised_at": "2026-12-29T12:48:21Z"
+    },
+    "checks": "incomplete"
   },
   "history": []
 }

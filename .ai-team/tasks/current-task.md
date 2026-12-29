@@ -23,7 +23,7 @@ Prepare instructions, a communication contract and a GitHub Actions design, so t
 - A report, on a dedicated branch with a pull request
 
 - Attempt 2, requested by the owner: working automation on the Claude subscription, loop prevention, setup steps
-- Attempt 3: the five findings in the [review of attempt 2](../reports/reviews/CC-0001-attempt-2.json)
+- Attempt 3: the five findings in the [review of attempt 2](../reports/reviews/CC-0001-attempt-2.json), then the [review of attempt 3](../reports/reviews/CC-0001-attempt-3.json)
 
 ## Out of scope
 

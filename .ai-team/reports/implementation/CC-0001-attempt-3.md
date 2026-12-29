@@ -16,10 +16,23 @@ outcome: done
 | F4, approvals | **Fixed** | Settings read from GitHub and documented. An approval requirement would lock a single owner out. "Only the owner merges" is **not** enforced by GitHub, and the documents now say so |
 | F5, real run | **Prepared, not run** | A documentation-only task and step-by-step test are ready. They need the owner's token |
 
+## Correction after the review of attempt 3
+
+ChatGPT [escalated](../reviews/CC-0001-attempt-3.json) this attempt to the owner with two findings. The owner passed the review on, and this correction stays within attempt 3. The limit on attempts is unchanged, and the owner still decides on merging.
+
+| Finding | Answer |
+|---|---|
+| F1, `.git` was copied, not moved | **Fixed.** Correct finding. `.git` is now moved out before Claude starts, and the job stops if one is present before or after. A test enforces it and fails if the copy returns |
+| F2, supervised test not run | **Agreed, still open. Disputed only as a condition for merging:** the test can only run from `main`, so it has to come after the merge. It remains a condition for using the automation |
+
+Also fixed: that review was plain JSON without a code block, which our script would have refused. Both forms now work, tested with the real comment.
+
+Checked with the workflow's own commands and real Git: the folder has no `.git` while Claude works, the change is still collected and applies cleanly, and a planted `.git` stops the job. At the pinned commit, Claude's action catches a failed Git setup and continues, so it should not need the folder. The supervised test will confirm that.
+
 ## Also found while fixing F1
 
 1. Claude could have edited the helper scripts that ran later in its own job. They are now moved out of its reach first.
-2. Claude could have planted Git settings that run a command in a later step. That step now uses a clean copy.
+2. Claude could have planted Git settings that run a command in a later step. That step now uses the original, kept out of Claude's reach.
 3. Nothing stopped a reviewer from approving an attempt with failing tests. Such an approval is now refused.
 
 ## Files changed
@@ -51,7 +64,6 @@ outcome: done
 - Claude's action has not run, so sign-in, its five-tool limit and the turn limit are untested in practice. They were checked against Anthropic's documentation and the action's source.
 - The three workflows have not run together on GitHub.
 - The owner's plan, and how runs count towards its limits.
-- Whether ChatGPT can be given write access to this repository.
 
 ## Remaining risks
 

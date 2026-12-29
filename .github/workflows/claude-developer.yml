@@ -52,7 +52,8 @@ jobs:
         run: |
           mv .trusted "$RUNNER_TEMP/trusted"
           echo '/.review.json' >> .git/info/exclude
-          cp -r .git "$RUNNER_TEMP/clean.git"
+          mv .git "$RUNNER_TEMP/clean.git"
+          test ! -e .git && test ! -e .trusted
       - name: Get the review
         if: inputs.comment_id != '0'
         run: node "$RUNNER_TEMP/trusted/.github/scripts/ai-team.mjs" fetch-review "$COMMENT_ID" .review.json
@@ -102,6 +103,7 @@ jobs:
           GIT_DIR: ${{ runner.temp }}/clean.git
           GIT_WORK_TREE: ${{ github.workspace }}
         run: |
+          test ! -e "$GITHUB_WORKSPACE/.git" # Nothing may have put one back
           git add -A
           git diff --cached --binary --no-renames HEAD > "$RUNNER_TEMP/change.patch"
           node "$RUNNER_TEMP/trusted/.github/scripts/ai-team.mjs" scan "$RUNNER_TEMP/change.patch"
