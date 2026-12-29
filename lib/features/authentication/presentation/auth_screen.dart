@@ -59,6 +59,8 @@ class BrandedPage extends StatelessWidget {
   }
 }
 
+enum _Mode { signIn, create, forgot }
+
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
 
@@ -71,9 +73,24 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _creating = false;
+  var _mode = _Mode.signIn;
   bool _busy = false;
+  bool _linkSent = false;
   AppFailure? _failure;
+
+  @override
+  void initState() {
+    super.initState();
+    if (ref.read(authRepositoryProvider).openedExpiredLink) {
+      _failure = const AppFailure(FailureCode.linkExpired);
+    }
+  }
+
+  void _show(_Mode mode) => setState(() {
+    _mode = mode;
+    _failure = null;
+    _linkSent = false;
+  });
 
   @override
   void dispose() {
@@ -88,18 +105,26 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     setState(() {
       _busy = true;
       _failure = null;
+      _linkSent = false;
     });
     final auth = ref.read(authRepositoryProvider);
     try {
-      if (_creating) {
-        await auth.signUp(
-          email: _email.text.trim(),
-          password: _password.text,
-          displayName: _name.text.trim(),
-          language: ref.read(languageProvider),
-        );
-      } else {
-        await auth.signIn(email: _email.text.trim(), password: _password.text);
+      switch (_mode) {
+        case _Mode.create:
+          await auth.signUp(
+            email: _email.text.trim(),
+            password: _password.text,
+            displayName: _name.text.trim(),
+            language: ref.read(languageProvider),
+          );
+        case _Mode.signIn:
+          await auth.signIn(
+            email: _email.text.trim(),
+            password: _password.text,
+          );
+        case _Mode.forgot:
+          await auth.requestPasswordReset(_email.text.trim());
+          if (mounted) setState(() => _linkSent = true);
       }
     } catch (error) {
       if (mounted) setState(() => _failure = AppFailure.from(error));
@@ -111,6 +136,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
+    final creating = _mode == _Mode.create;
+    final forgot = _mode == _Mode.forgot;
     return BrandedPage(
       children: [
         const LanguagePicker(),
@@ -122,7 +149,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.md,
               children: [
-                if (_creating)
+                if (forgot) Text(l.forgotPasswordHelp),
+                if (creating)
                   TextFormField(
                     controller: _name,
                     maxLength: 40,
@@ -137,26 +165,36 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   // Addresses and passwords read left to right in any language.
                   textDirection: TextDirection.ltr,
                   decoration: InputDecoration(labelText: l.email),
+                  onFieldSubmitted: forgot ? (_) => _submit() : null,
                   validator: (v) =>
                       RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                           .hasMatch((v ?? '').trim())
                       ? null
                       : l.invalidEmail,
                 ),
-                TextFormField(
-                  controller: _password,
-                  obscureText: true,
-                  autofillHints: [
-                    _creating
-                        ? AutofillHints.newPassword
-                        : AutofillHints.password,
-                  ],
-                  textDirection: TextDirection.ltr,
-                  decoration: InputDecoration(labelText: l.password),
-                  validator: (v) =>
-                      (v ?? '').length < 8 ? l.passwordTooShort : null,
-                  onFieldSubmitted: (_) => _submit(),
-                ),
+                if (!forgot)
+                  TextFormField(
+                    controller: _password,
+                    obscureText: true,
+                    autofillHints: [
+                      creating
+                          ? AutofillHints.newPassword
+                          : AutofillHints.password,
+                    ],
+                    textDirection: TextDirection.ltr,
+                    decoration: InputDecoration(labelText: l.password),
+                    validator: (v) =>
+                        (v ?? '').length < 8 ? l.passwordTooShort : null,
+                    onFieldSubmitted: (_) => _submit(),
+                  ),
+                if (_linkSent)
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      l.resetLinkSent,
+                      style: TextStyle(color: scheme.tertiary),
+                    ),
+                  ),
                 if (_failure case final failure?)
                   Semantics(
                     liveRegion: true,
@@ -171,14 +209,26 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   ),
                 FilledButton(
                   onPressed: _busy ? null : _submit,
-                  child: Text(_creating ? l.signUp : l.signIn),
-                ),
-                TextButton(
-                  onPressed: () => setState(() {
-                    _creating = !_creating;
-                    _failure = null;
+                  child: Text(switch (_mode) {
+                    _Mode.signIn => l.signIn,
+                    _Mode.create => l.signUp,
+                    _Mode.forgot => l.sendResetLink,
                   }),
-                  child: Text(_creating ? l.haveAccount : l.needAccount),
+                ),
+                if (_mode == _Mode.signIn)
+                  TextButton(
+                    onPressed: () => _show(_Mode.forgot),
+                    child: Text(l.forgotPassword),
+                  ),
+                TextButton(
+                  onPressed: () => _show(
+                    _mode == _Mode.signIn ? _Mode.create : _Mode.signIn,
+                  ),
+                  child: Text(switch (_mode) {
+                    _Mode.signIn => l.needAccount,
+                    _Mode.create => l.haveAccount,
+                    _Mode.forgot => l.backToSignIn,
+                  }),
                 ),
               ],
             ),

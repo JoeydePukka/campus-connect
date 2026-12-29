@@ -8,6 +8,8 @@ enum FailureCode {
   translationUnavailable,
   tooLong,
   confirmEmail,
+  samePassword,
+  linkExpired,
   unknown,
 }
 
@@ -31,6 +33,8 @@ class AppFailure implements Exception {
     FailureCode.translationUnavailable => l.errorTranslation,
     FailureCode.tooLong => l.errorTooLong,
     FailureCode.confirmEmail => l.confirmEmail,
+    FailureCode.samePassword => l.samePassword,
+    FailureCode.linkExpired => l.linkExpired,
     FailureCode.unknown => l.errorUnknown,
   };
 

@@ -82,6 +82,46 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fieldRequired => 'Ce champ est obligatoire.';
 
   @override
+  String get forgotPassword => 'Mot de passe oublié ?';
+
+  @override
+  String get forgotPasswordHelp =>
+      'Saisissez votre e-mail. Nous vous enverrons un lien pour choisir un nouveau mot de passe.';
+
+  @override
+  String get sendResetLink => 'Envoyer le lien';
+
+  @override
+  String get resetLinkSent =>
+      'Si cette adresse a un compte, un lien vient d’être envoyé. Vérifiez aussi les spams.';
+
+  @override
+  String get backToSignIn => 'Retour à la connexion';
+
+  @override
+  String get newPasswordTitle => 'Choisissez un nouveau mot de passe';
+
+  @override
+  String get newPassword => 'Nouveau mot de passe';
+
+  @override
+  String get repeatPassword => 'Répétez le nouveau mot de passe';
+
+  @override
+  String get passwordsDiffer => 'Les mots de passe ne correspondent pas.';
+
+  @override
+  String get savePassword => 'Enregistrer';
+
+  @override
+  String get samePassword =>
+      'Choisissez un mot de passe différent de l’ancien.';
+
+  @override
+  String get linkExpired =>
+      'Ce lien ne fonctionne plus. Connectez-vous ou demandez un nouveau lien de mot de passe.';
+
+  @override
   String get confirmEmail =>
       'Consultez vos e-mails pour confirmer votre compte, puis connectez-vous.';
 

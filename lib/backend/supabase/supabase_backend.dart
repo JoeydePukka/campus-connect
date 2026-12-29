@@ -25,10 +25,20 @@ Future<Backend> connectSupabase({
   required String url,
   required String publishableKey,
 }) async {
-  await Supabase.initialize(url: url, publishableKey: publishableKey);
+  // Read first: Supabase removes its parameters from the address.
+  final expiredLink = Uri.base.fragment.contains('error_code=');
+  await Supabase.initialize(
+    url: url,
+    publishableKey: publishableKey,
+    // Emailed links must work in another browser or on another device than the
+    // one that asked for them. The default (PKCE) allows only the same browser.
+    authOptions: const FlutterAuthClientOptions(
+      authFlowType: AuthFlowType.implicit,
+    ),
+  );
   final client = Supabase.instance.client;
   return Backend(
-    auth: _SupabaseAuth(client),
+    auth: _SupabaseAuth(client, openedExpiredLink: expiredLink),
     feed: _SupabaseFeed(client),
     anonymous: _SupabaseAnonymous(client),
     messaging: _SupabaseMessaging(client),
@@ -49,11 +59,16 @@ Future<T> _guard<T>(Future<T> Function() run) async {
   } on AppFailure {
     rethrow;
   } on AuthRetryableFetchException catch (e) {
-    throw AppFailure(FailureCode.network, e.message);
+    // With a status code the server did answer, so the connection is fine.
+    throw AppFailure(
+      e.statusCode == null ? FailureCode.network : FailureCode.unknown,
+      e.message,
+    );
   } on AuthException catch (e) {
     throw AppFailure(switch (e.code) {
       'invalid_credentials' => FailureCode.credentials,
       'email_not_confirmed' => FailureCode.confirmEmail,
+      'same_password' => FailureCode.samePassword,
       'over_request_rate_limit' ||
       'over_email_send_rate_limit' => FailureCode.rateLimited,
       _ => FailureCode.unknown,
@@ -86,16 +101,30 @@ DateTime _date(_Row row) =>
     DateTime.parse(row['created_at'] as String).toLocal();
 
 class _SupabaseAuth implements AuthRepository {
-  _SupabaseAuth(this._db);
+  _SupabaseAuth(this._db, {required this.openedExpiredLink});
   final SupabaseClient _db;
 
   @override
-  Stream<SessionUser?> watchSession() => _db.auth.onAuthStateChange
-      .map((event) => event.session?.user.id)
-      .distinct()
-      .asyncMap(_load);
+  final bool openedExpiredLink;
 
-  Future<SessionUser?> _load(String? id) async {
+  @override
+  Stream<SessionUser?> watchSession() {
+    var resetting = false;
+    return _db.auth.onAuthStateChange
+        .map((state) {
+          resetting = switch (state.event) {
+            AuthChangeEvent.passwordRecovery => true,
+            AuthChangeEvent.userUpdated || AuthChangeEvent.signedOut => false,
+            _ => resetting,
+          };
+          return (state.session?.user.id, resetting);
+        })
+        .distinct()
+        .asyncMap(_load);
+  }
+
+  Future<SessionUser?> _load((String?, bool) state) async {
+    final (id, resetting) = state;
     if (id == null) return null;
     return _guard(() async {
       final (profile, settings) = await (
@@ -112,6 +141,7 @@ class _SupabaseAuth implements AuthRepository {
         preferredLanguage: AppLanguage.tryParse(
           settings?['preferred_language'] as String?,
         ),
+        mustSetPassword: resetting,
       );
     });
   }
@@ -138,6 +168,14 @@ class _SupabaseAuth implements AuthRepository {
       throw const AppFailure(FailureCode.confirmEmail);
     }
   });
+
+  @override
+  Future<void> requestPasswordReset(String email) =>
+      _guard(() => _db.auth.resetPasswordForEmail(email));
+
+  @override
+  Future<void> setNewPassword(String password) =>
+      _guard(() => _db.auth.updateUser(UserAttributes(password: password)));
 
   @override
   Future<void> signOut() => _guard(() => _db.auth.signOut());

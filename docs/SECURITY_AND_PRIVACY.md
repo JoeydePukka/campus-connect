@@ -19,7 +19,8 @@ Students see only an alias that differs in every discussion. The server can link
 ## Before real users
 
 - [ ] Email verification on, and decide how to confirm someone is a USX student. **Anyone who signs up currently joins USX.**
-- [ ] Password reset and in-app account deletion
+- [x] Password reset: the page never says whether an address has an account
+- [ ] In-app account deletion
 - [ ] A privacy notice and community rules in six languages, naming where data is stored
 - [ ] Someone responsible for reading reports, and a simple tool for it
 - [ ] Retention periods for reports and logs

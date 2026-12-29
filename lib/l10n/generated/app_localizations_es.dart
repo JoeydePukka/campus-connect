@@ -82,6 +82,45 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fieldRequired => 'Este campo es obligatorio.';
 
   @override
+  String get forgotPassword => '¿Olvidaste tu contraseña?';
+
+  @override
+  String get forgotPasswordHelp =>
+      'Escribe tu correo. Te enviaremos un enlace para elegir una contraseña nueva.';
+
+  @override
+  String get sendResetLink => 'Enviar enlace';
+
+  @override
+  String get resetLinkSent =>
+      'Si esta dirección tiene una cuenta, el enlace está en camino. Revisa también el spam.';
+
+  @override
+  String get backToSignIn => 'Volver a iniciar sesión';
+
+  @override
+  String get newPasswordTitle => 'Elige una contraseña nueva';
+
+  @override
+  String get newPassword => 'Contraseña nueva';
+
+  @override
+  String get repeatPassword => 'Repite la contraseña nueva';
+
+  @override
+  String get passwordsDiffer => 'Las contraseñas no coinciden.';
+
+  @override
+  String get savePassword => 'Guardar contraseña';
+
+  @override
+  String get samePassword => 'Elige una contraseña distinta de la anterior.';
+
+  @override
+  String get linkExpired =>
+      'Este enlace ya no funciona. Inicia sesión o pide un enlace nuevo de contraseña.';
+
+  @override
   String get confirmEmail =>
       'Revisa tu correo para confirmar tu cuenta y luego inicia sesión.';
 

@@ -81,6 +81,45 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fieldRequired => 'هذا الحقل مطلوب.';
 
   @override
+  String get forgotPassword => 'هل نسيت كلمة المرور؟';
+
+  @override
+  String get forgotPasswordHelp =>
+      'أدخل بريدك الإلكتروني وسنرسل إليك رابطًا لاختيار كلمة مرور جديدة.';
+
+  @override
+  String get sendResetLink => 'إرسال الرابط';
+
+  @override
+  String get resetLinkSent =>
+      'إذا كان لهذا العنوان حساب، فالرابط في طريقه إليك. تحقق أيضًا من البريد غير المرغوب فيه.';
+
+  @override
+  String get backToSignIn => 'العودة إلى تسجيل الدخول';
+
+  @override
+  String get newPasswordTitle => 'اختر كلمة مرور جديدة';
+
+  @override
+  String get newPassword => 'كلمة المرور الجديدة';
+
+  @override
+  String get repeatPassword => 'أعد إدخال كلمة المرور الجديدة';
+
+  @override
+  String get passwordsDiffer => 'كلمتا المرور غير متطابقتين.';
+
+  @override
+  String get savePassword => 'حفظ كلمة المرور';
+
+  @override
+  String get samePassword => 'اختر كلمة مرور مختلفة عن السابقة.';
+
+  @override
+  String get linkExpired =>
+      'لم يعد هذا الرابط يعمل. سجّل الدخول أو اطلب رابطًا جديدًا لكلمة المرور.';
+
+  @override
   String get confirmEmail =>
       'تحقق من بريدك الإلكتروني لتأكيد حسابك، ثم سجّل الدخول.';
 

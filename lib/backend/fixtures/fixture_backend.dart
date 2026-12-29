@@ -258,6 +258,28 @@ class FixtureBackend
   }
 
   @override
+  bool openedExpiredLink = false;
+
+  @override
+  Future<void> requestPasswordReset(String email) => _wait();
+
+  /// What opening an emailed reset link does. There is no email in fixtures.
+  void openResetLink() => _setUser(
+    SessionUser(
+      id: me.id,
+      name: me.name,
+      preferredLanguage: me.preferredLanguage,
+      mustSetPassword: true,
+    ),
+  );
+
+  @override
+  Future<void> setNewPassword(String password) async {
+    await _wait();
+    _setUser(me);
+  }
+
+  @override
   Future<void> signOut() async => _setUser(null);
 
   @override
