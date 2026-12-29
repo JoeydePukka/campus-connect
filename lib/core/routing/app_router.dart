@@ -106,7 +106,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'post/:id',
-                    builder: (_, s) => PostScreen(s.pathParameters['id']!),
+                    builder: (_, s) => PostScreen(
+                      s.pathParameters['id']!,
+                      startWithReply: s.uri.queryParameters['reply'] == '1',
+                    ),
                   ),
                 ],
               ),
@@ -120,8 +123,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: ':id',
-                    builder: (_, s) =>
-                        AnonymousThreadScreen(s.pathParameters['id']!),
+                    builder: (_, s) => AnonymousThreadScreen(
+                      s.pathParameters['id']!,
+                      startWithReply: s.uri.queryParameters['reply'] == '1',
+                    ),
                   ),
                 ],
               ),

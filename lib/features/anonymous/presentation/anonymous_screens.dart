@@ -9,6 +9,7 @@ import '../../../shared/live/live_updates.dart';
 import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/composer.dart';
 import '../../../shared/widgets/discussion.dart';
+import '../../../shared/widgets/hold_menu.dart';
 import '../../alias_chats/presentation/alias_sheet.dart';
 import '../../safety/presentation/safety_menu.dart';
 import '../../translation/presentation/translatable_text.dart';
@@ -88,7 +89,12 @@ class AnonymousScreen extends ConsumerWidget {
                   Padding(
                     key: ValueKey(thread.id),
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: _ThreadCard(thread, showOpen: true),
+                    child: _ThreadCard(
+                      thread,
+                      showOpen: true,
+                      onReply: () =>
+                          context.go('/anonymous/${thread.id}?reply=1'),
+                    ),
                   ),
               ],
             ),
@@ -100,7 +106,13 @@ class AnonymousScreen extends ConsumerWidget {
 }
 
 class _ThreadCard extends ConsumerWidget {
-  const _ThreadCard(this.thread, {this.showOpen = false, this.isMine = false});
+  const _ThreadCard(
+    this.thread, {
+    this.onReply,
+    this.showOpen = false,
+    this.isMine = false,
+  });
+  final VoidCallback? onReply;
   final AnonymousThread thread;
   final bool showOpen;
   final bool isMine;
@@ -109,58 +121,69 @@ class _ThreadCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Wrap(
-                    spacing: AppSpacing.sm,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      NameLink(
-                        aliasName(0),
-                        onTap: isMine
-                            ? null
-                            : () => showAliasSheet(
-                                context,
-                                ref,
-                                threadId: thread.id,
-                                aliasNumber: 0,
-                                onAsked: () =>
-                                    ref.invalidate(_threadProvider(thread.id)),
-                              ),
-                      ),
-                      Text(
-                        [
-                          if (isMine) l.you else l.originalPoster,
-                          formatTimestamp(context, thread.createdAt),
-                        ].join(' · '),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+    return HoldMenu(
+      text: thread.content.text,
+      onReply: onReply,
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      spacing: AppSpacing.sm,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        NameLink(
+                          aliasName(0),
+                          onTap: isMine
+                              ? null
+                              : () => showAliasSheet(
+                                  context,
+                                  ref,
+                                  threadId: thread.id,
+                                  aliasNumber: 0,
+                                  onAsked: () => ref.invalidate(
+                                    _threadProvider(thread.id),
+                                  ),
+                                ),
                         ),
-                      ),
-                    ],
+                        Text(
+                          [
+                            if (isMine) l.you else l.originalPoster,
+                            formatTimestamp(context, thread.createdAt),
+                          ].join(' · '),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                if (!isMine) SafetyMenu(content: thread.content.ref),
-              ],
-            ),
-            TranslatableText(thread.content),
-            if (showOpen)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
-                  onPressed: () => context.go('/anonymous/${thread.id}'),
-                  icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                  label: Text(l.commentCount(thread.commentCount)),
-                ),
+                  if (!isMine) SafetyMenu(content: thread.content.ref),
+                ],
               ),
-          ],
+              TranslatableText(
+                thread.content,
+                selectable: !HoldMenu.replacesSelection,
+              ),
+              Wrap(
+                children: [
+                  if (onReply case final reply?)
+                    ReplyButton(name: aliasName(0), onPressed: reply),
+                  if (showOpen)
+                    TextButton.icon(
+                      onPressed: () => context.go('/anonymous/${thread.id}'),
+                      icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                      label: Text(l.commentCount(thread.commentCount)),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -168,8 +191,13 @@ class _ThreadCard extends ConsumerWidget {
 }
 
 class AnonymousThreadScreen extends ConsumerWidget {
-  const AnonymousThreadScreen(this.threadId, {super.key});
+  const AnonymousThreadScreen(
+    this.threadId, {
+    super.key,
+    this.startWithReply = false,
+  });
   final String threadId;
+  final bool startWithReply;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -186,7 +214,13 @@ class AnonymousThreadScreen extends ConsumerWidget {
           value: ref.watch(_threadProvider(threadId)),
           onRetry: refresh,
           builder: (detail) => DiscussionView(
-            header: _ThreadCard(detail.thread, isMine: detail.myAlias == 0),
+            header: (reply) => _ThreadCard(
+              detail.thread,
+              isMine: detail.myAlias == 0,
+              onReply: reply,
+            ),
+            author: aliasName(0),
+            startWithReply: startWithReply,
             entries: [
               for (final c in detail.comments)
                 DiscussionEntry(

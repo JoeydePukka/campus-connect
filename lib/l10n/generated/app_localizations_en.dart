@@ -625,4 +625,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorPushUnavailable =>
       'Couldn\'t turn on notifications. The browser\'s notification service may be blocked on this network. In mainland China, Chrome usually needs a VPN; Firefox may work without one.';
+
+  @override
+  String get copyText => 'Copy text';
+
+  @override
+  String get textCopied => 'Text copied.';
+
+  @override
+  String get errorGone => 'This is no longer available.';
 }

@@ -171,5 +171,8 @@
   "pushUnsupported": "Este navegador não consegue mostrar notificações com o aplicativo fechado.",
   "pushTurnOn": "Ativar",
   "pushTurnOff": "Desativar",
-  "errorPushUnavailable": "Não foi possível ativar as notificações. O serviço de notificações do navegador pode estar bloqueado nesta rede. Na China continental, o Chrome geralmente precisa de VPN; o Firefox pode funcionar sem ela."
+  "errorPushUnavailable": "Não foi possível ativar as notificações. O serviço de notificações do navegador pode estar bloqueado nesta rede. Na China continental, o Chrome geralmente precisa de VPN; o Firefox pode funcionar sem ela.",
+  "copyText": "Copiar texto",
+  "textCopied": "Texto copiado.",
+  "errorGone": "Isto não está mais disponível."
 }

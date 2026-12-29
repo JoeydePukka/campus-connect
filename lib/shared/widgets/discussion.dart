@@ -6,6 +6,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../models/content.dart';
 import 'common.dart';
 import 'composer.dart';
+import 'hold_menu.dart';
 
 /// One comment as shown on screen, whether named or anonymous.
 class DiscussionEntry {
@@ -66,11 +67,20 @@ class DiscussionView extends StatefulWidget {
   const DiscussionView({
     super.key,
     required this.header,
+    required this.author,
     required this.entries,
     required this.onSend,
+    this.startWithReply = false,
   });
 
-  final Widget header;
+  /// The opening item. Its reply button calls the function it is given.
+  final Widget Function(VoidCallback onReply) header;
+
+  /// Who wrote the opening item, as shown to the reader.
+  final String author;
+
+  /// Opens ready to answer the opening item.
+  final bool startWithReply;
   final List<DiscussionEntry> entries;
   final Future<void> Function(String text, String? parentId) onSend;
 
@@ -79,19 +89,45 @@ class DiscussionView extends StatefulWidget {
 }
 
 class _DiscussionViewState extends State<DiscussionView> {
-  DiscussionEntry? _replyTo;
+  final _composer = FocusNode();
+
+  /// A null id means the opening item.
+  ({String? id, String name})? _replyTo;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.startWithReply) {
+      _replyTo = (id: null, name: widget.author);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _composer.requestFocus();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _composer.dispose();
+    super.dispose();
+  }
+
+  void _reply(String? id, String name) {
+    setState(() => _replyTo = (id: id, name: name));
+    _composer.requestFocus();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final rows = arrangeReplies(widget.entries);
+    final byId = {for (final e in widget.entries) e.id: e};
     return Column(
       children: [
         Expanded(
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.md),
             children: [
-              widget.header,
+              widget.header(() => _reply(null, widget.author)),
               const SizedBox(height: AppSpacing.md),
               if (rows.isEmpty)
                 EmptyState(
@@ -107,7 +143,8 @@ class _DiscussionViewState extends State<DiscussionView> {
                   ),
                   child: _EntryCard(
                     entry,
-                    onReply: () => setState(() => _replyTo = entry),
+                    parent: byId[entry.parentId],
+                    onReply: () => _reply(entry.id, entry.name),
                   ),
                 ),
             ],
@@ -118,6 +155,7 @@ class _DiscussionViewState extends State<DiscussionView> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             child: Composer(
+              focusNode: _composer,
               hint: l.commentHint,
               sendLabel: l.send,
               replyingTo: _replyTo?.name,
@@ -135,61 +173,100 @@ class _DiscussionViewState extends State<DiscussionView> {
 }
 
 class _EntryCard extends StatelessWidget {
-  const _EntryCard(this.entry, {required this.onReply});
+  const _EntryCard(this.entry, {required this.onReply, this.parent});
   final DiscussionEntry entry;
+
+  /// What it answers, unless that is hidden from the reader.
+  final DiscussionEntry? parent;
   final VoidCallback onReply;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 4, 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Wrap(
-                    spacing: AppSpacing.sm,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      NameLink(entry.name, onTap: entry.onNameTap),
-                      if (entry.badge case final badge?)
-                        Text(
-                          badge,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: theme.colorScheme.tertiary,
+    final quiet = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return HoldMenu(
+      text: entry.content.text,
+      onReply: onReply,
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 4, 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Wrap(
+                      spacing: AppSpacing.sm,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        NameLink(entry.name, onTap: entry.onNameTap),
+                        if (entry.badge case final badge?)
+                          Text(
+                            badge,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: theme.colorScheme.tertiary,
+                            ),
                           ),
+                        Text(
+                          formatTimestamp(context, entry.createdAt),
+                          style: quiet,
                         ),
-                      Text(
-                        formatTimestamp(context, entry.createdAt),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
+                  ),
+                  entry.menu,
+                ],
+              ),
+              // All replies share one indent, so say which comment this answers.
+              if (parent case final parent?)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8, bottom: 4),
+                  child: Text(
+                    '${l.replyingTo(parent.name)}: '
+                    '\u2068${parent.content.text.replaceAll('\n', ' ')}\u2069',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: quiet,
                   ),
                 ),
-                entry.menu,
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 8),
-              child: TranslatableText(
-                entry.content,
-                style: theme.textTheme.bodyMedium,
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 8),
+                child: TranslatableText(
+                  entry.content,
+                  style: theme.textTheme.bodyMedium,
+                  selectable: !HoldMenu.replacesSelection,
+                ),
               ),
-            ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(onPressed: onReply, child: Text(l.reply)),
-            ),
-          ],
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ReplyButton(name: entry.name, onPressed: onReply),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class ReplyButton extends StatelessWidget {
+  const ReplyButton({super.key, required this.name, required this.onPressed});
+
+  /// Whose words are answered. Only read aloud, to tell the buttons apart.
+  final String name;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: const Icon(Icons.reply, size: 18),
+      label: Text(l.reply, semanticsLabel: '${l.reply}, $name'),
     );
   }
 }

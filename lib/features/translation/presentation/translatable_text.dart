@@ -7,15 +7,24 @@ import '../../../core/text/text_language.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/models/content.dart';
+import '../../../shared/widgets/hold_menu.dart';
 import 'translation_controller.dart';
 
 /// User-written text with its translation controls. Use this wherever user
 /// content appears.
 class TranslatableText extends ConsumerWidget {
-  const TranslatableText(this.content, {super.key, this.style});
+  const TranslatableText(
+    this.content, {
+    super.key,
+    this.style,
+    this.selectable = true,
+  });
 
   final UserContent content;
   final TextStyle? style;
+
+  /// Off inside a [HoldMenu] that takes over holding.
+  final bool selectable;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,10 +97,10 @@ class TranslatableText extends ConsumerWidget {
         // The text follows its own direction, not the interface's.
         Directionality(
           textDirection: contentDirection(text),
-          child: SelectableText(
-            text,
-            style: style ?? Theme.of(context).textTheme.bodyLarge,
-          ),
+          child: switch (style ?? Theme.of(context).textTheme.bodyLarge) {
+            final style when selectable => SelectableText(text, style: style),
+            final style => Text(text, style: style),
+          },
         ),
         if (controls.isNotEmpty)
           Semantics(

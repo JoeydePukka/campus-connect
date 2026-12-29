@@ -608,4 +608,13 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get errorPushUnavailable =>
       '无法开启通知。浏览器的通知服务可能在此网络中被屏蔽。在中国大陆,Chrome 通常需要 VPN;Firefox 可能无需 VPN。';
+
+  @override
+  String get copyText => '复制文字';
+
+  @override
+  String get textCopied => '文字已复制。';
+
+  @override
+  String get errorGone => '此内容已不可用。';
 }

@@ -83,6 +83,8 @@ Future<T> _guard<T>(Future<T> Function() run) async {
     throw AppFailure(switch (e.code) {
       '42501' || 'PGRST116' => FailureCode.permission,
       'P0429' => FailureCode.rateLimited,
+      // What was being answered has been deleted meanwhile.
+      '23503' => FailureCode.gone,
       '23514' => FailureCode.tooLong,
       _ => FailureCode.unknown,
     }, e.message);
