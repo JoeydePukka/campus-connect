@@ -43,8 +43,8 @@ outcome: done
 | Rehearsal of the cycle, with a stand-in for GitHub | Start, publish, review, correction all worked |
 | Attacks in the rehearsal | Refused: changed workflow, repeated attempt, reused review, approval with a failing test, checks job altering app code |
 | Planted Git command | Did not run with the clean copy. It did run without it, so the test is meaningful |
-| `verify` commands, run for real on Windows with a changed language string | In progress |
-| Quality checks on GitHub | In progress |
+| `verify` commands, run for real on Windows with a changed language string | All seven passed: packages, language files, analyzer, app tests, web build, backend packages, backend tests. Only generated language files were passed on |
+| Quality checks on GitHub, commit `eb4b061` | `policy`, `backend` and `flutter` passed. Later commits: see the pull request |
 
 ## Not verified
 
