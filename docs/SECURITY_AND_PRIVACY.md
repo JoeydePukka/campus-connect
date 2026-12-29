@@ -16,6 +16,14 @@ Students see only an alias that differs in every discussion. The server can link
 - Deleting an account in the database removes its posts, comments, messages and alias links. **Anonymous threads and comments stay**, no longer linked to anyone: say this in the privacy notice, or change it.
 - Only an email and display name are collected. No student ID documents.
 
+## Emailed links
+
+Sign-up and password links use Supabase's **implicit** flow for the whole app, not PKCE.
+
+- **Why:** students often ask on one device and open the email on another, or in the mail app's own browser. PKCE keeps a secret in the browser that asked, so such a link would fail. The client library has one flow setting, and with PKCE it refuses the other kind of link, so this cannot be limited to password links.
+- **The cost:** opening the link is enough to sign in, whoever opens it. With PKCE it would also take the browser that asked. A link works once and expires, and the session arrives after the `#` in the address, which browsers do not send to the web host. The app then removes it from the address.
+- **Unchanged:** signing in with a password, and keeping a session between visits.
+
 ## Before real users
 
 - [ ] Email verification on, and decide how to confirm someone is a USX student. **Anyone who signs up currently joins USX.**
