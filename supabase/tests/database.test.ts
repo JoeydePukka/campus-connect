@@ -34,7 +34,7 @@ before(async () => {
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated, service_role;
     grant usage on schema public to anon, authenticated, service_role;`);
-  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql"]) {
+  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000013_hide_blocked_requests.sql"]) {
     await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
   }
   for (const [u, name] of [[ana, "Ana"], [ben, "Ben"], [eve, "Eve"], [out, "Out"]]) {
@@ -501,6 +501,38 @@ test("alias chat: asking each other opens it, and ending it is final", async () 
   await denied(as(jo, "select * from alias_chat_messages($1)", [chat.id]));
   await ask(kai, t, 0);
   assert.equal((await chats(jo)).length, 0);
+});
+
+test("alias chat: a block hides requests that were already waiting", async () => {
+  for (const [n, blockerIsAsked] of [["c", true], ["d", false]] as const) {
+    const [ned, ora] = [await student(`${n}1`, "Ned"), await student(`${n}2`, "Ora")];
+    const [by, who] = blockerIsAsked ? [ned, ora] : [ora, ned];
+    const block = () => as(by, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [by, who]);
+    const unblock = () => as(by, "delete from blocks where blocker_id = $1", [by]);
+
+    // A chat request.
+    const waiting = await anonThread(ned, "ned one");
+    await ask(ora, waiting, 0);
+    assert.deepEqual(await kinds(ned), ["alias_request"]);
+    await block();
+    assert.deepEqual([await kinds(ned), (await chats(ned)).length], [[], 0]);
+    assert.equal((await chats(ora))[0].status, "outgoing", "still looks unanswered");
+    await unblock();
+
+    // A close friend request, in a chat that stays open and readable.
+    const chat = (await chats(ned))[0].id;
+    await answer(ned, chat, true);
+    await close(ora, chat);
+    assert.deepEqual(await kinds(ned), ["alias_close"]);
+    await block();
+    assert.deepEqual([await kinds(ned), (await chats(ned))[0].close], [[], "none"]);
+    await say(ora, chat, "hello");
+    await say(ned, chat, "hi");
+    assert.equal((await as(ned, "select * from alias_chat_messages($1)", [chat])).length, 2);
+    assert.deepEqual(await kinds(ned), ["alias_message"]);
+    assert.ok((await kinds(ora)).includes("alias_message"));
+    assert.ok((await notices(ned)).every((r) => r.actor_id === null));
+  }
 });
 
 test("alias chat: refusals and blocks give nothing away", async () => {
