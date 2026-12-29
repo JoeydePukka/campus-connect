@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../backend/backend_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/live/live_updates.dart';
 import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/composer.dart';
 import '../../../shared/widgets/discussion.dart';
@@ -19,6 +20,7 @@ final _repositoryProvider = Provider(
 
 final threadsProvider = FutureProvider<List<AnonymousThread>>((ref) {
   ref.watch(currentUserIdProvider);
+  ref.watch(liveProvider(LiveArea.anonymous));
   return ref.watch(_repositoryProvider).fetchThreads();
 });
 
@@ -31,6 +33,7 @@ typedef _ThreadDetail = ({
 final _threadProvider = FutureProvider.autoDispose
     .family<_ThreadDetail, String>((ref, id) async {
       ref.watch(currentUserIdProvider);
+      ref.watch(liveProvider(LiveArea.anonymous));
       final repository = ref.watch(_repositoryProvider);
       final (thread, comments, alias) = await (
         repository.fetchThread(id),

@@ -14,6 +14,7 @@ import '../../features/profile/domain/profile_repository.dart';
 import '../../features/safety/domain/safety_repository.dart';
 import '../../features/translation/domain/translation_provider.dart';
 import '../../features/translation/models/translation.dart';
+import '../../shared/live/live_updates.dart';
 import '../../shared/models/content.dart';
 import '../../shared/models/person.dart';
 import '../backend_providers.dart';
@@ -26,6 +27,7 @@ class FixtureBackend
     implements
         AuthRepository,
         FeedRepository,
+        LiveUpdates,
         MessagingRepository,
         ProfileRepository,
         SafetyRepository,
@@ -41,6 +43,41 @@ class FixtureBackend
     Duration latency = const Duration(milliseconds: 350),
     SessionUser? signedInAs,
   }) => FixtureBackend(latency: latency, signedInAs: signedInAs).asBackend();
+
+  @override
+  Stream<LiveArea> watchChanges() => _live.stream;
+
+  /// Lin publishes something while the app is open.
+  void receivePost(String text, {bool announced = true}) {
+    final content = _add(ContentType.post, text);
+    _posts.insert(
+      0,
+      Post(
+        id: content.ref.id,
+        author: _lin,
+        content: content,
+        createdAt: DateTime.now(),
+        likeCount: 0,
+        commentCount: 0,
+        likedByMe: false,
+      ),
+    );
+    if (announced) _live.add(LiveArea.feed);
+  }
+
+  /// USX1 comments in the first discussion while the app is open.
+  void receiveAnonymousComment(String text) {
+    final content = _add(ContentType.anonymousComment, text);
+    _anonymousComments[_threads.last.id]!.add(
+      AnonymousComment(
+        id: content.ref.id,
+        aliasNumber: 1,
+        content: content,
+        createdAt: DateTime.now(),
+      ),
+    );
+    _live.add(LiveArea.anonymous);
+  }
 
   // The other side of an alias chat, so that tests and previews can play it.
 
@@ -128,6 +165,7 @@ class FixtureBackend
     messaging: this,
     friends: _FixtureFriends(this),
     notifications: _FixtureNotifications(this),
+    live: this,
     profiles: this,
     safety: this,
     translation: this,
@@ -157,6 +195,7 @@ class FixtureBackend
   final _friendRecords = <_FriendRecord>[];
   final _notifications = <AppNotification>[];
   final _aliasChats = <_AliasRecord>[];
+  final _live = StreamController<LiveArea>.broadcast();
   final _notificationChanges = StreamController<void>.broadcast();
   UserContent? _biography;
   int _nextId = 0;
@@ -333,10 +372,16 @@ class FixtureBackend
     required AppLanguage language,
   }) async {
     await _wait();
+    if (requiresEmailConfirmation) {
+      throw const AppFailure(FailureCode.confirmEmail);
+    }
     _setUser(
       SessionUser(id: me.id, name: displayName, preferredLanguage: language),
     );
   }
+
+  /// As on the live server. Off, so that trying the app needs no email.
+  bool requiresEmailConfirmation = false;
 
   @override
   bool openedExpiredLink = false;

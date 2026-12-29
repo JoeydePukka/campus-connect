@@ -11,6 +11,7 @@ import '../features/notifications/domain/notifications_repository.dart';
 import '../features/profile/domain/profile_repository.dart';
 import '../features/safety/domain/safety_repository.dart';
 import '../features/translation/domain/translation_provider.dart';
+import '../shared/live/live_updates.dart';
 import '../shared/models/person.dart';
 
 /// Everything the app needs from a backend. Moving to a China-hosted backend
@@ -24,6 +25,7 @@ class Backend {
     required this.messaging,
     required this.friends,
     required this.notifications,
+    required this.live,
     required this.profiles,
     required this.safety,
     required this.translation,
@@ -36,6 +38,7 @@ class Backend {
   final MessagingRepository messaging;
   final FriendsRepository friends;
   final NotificationsRepository notifications;
+  final LiveUpdates live;
   final ProfileRepository profiles;
   final SafetyRepository safety;
   final TranslationProvider translation;

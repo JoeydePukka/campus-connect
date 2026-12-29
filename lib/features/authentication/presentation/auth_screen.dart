@@ -127,7 +127,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           if (mounted) setState(() => _linkSent = true);
       }
     } catch (error) {
-      if (mounted) setState(() => _failure = AppFailure.from(error));
+      if (!mounted) return;
+      setState(() {
+        _failure = AppFailure.from(error);
+        // The account exists now. Leaving "Create account" on screen invited
+        // more taps, and their error hid the message about the email.
+        if (_failure!.code == FailureCode.confirmEmail) _mode = _Mode.signIn;
+      });
     }
     if (mounted) setState(() => _busy = false);
   }
