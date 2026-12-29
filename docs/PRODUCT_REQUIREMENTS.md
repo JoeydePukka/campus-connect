@@ -17,8 +17,8 @@
 | Talk privately | Conversation requests, messages | Built |
 | Understand each other | Translate on demand, original always available | Built; engine not yet chosen by test |
 | Stay safe | Report, block | Built; moderation tool missing |
-| Know people | Friend requests | Built; not run against a live project |
-| Keep up | Basic notifications | Next |
+| Know people | Friend requests | Built; database rules checked live |
+| Keep up | Basic notifications | Built; database rules checked live |
 
 "Built" means working on development data. See the README for what has run against a real server.
 

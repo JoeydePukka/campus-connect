@@ -232,6 +232,42 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cancelRequest => 'Cancelar solicitação';
 
   @override
+  String get notificationsTitle => 'Notificações';
+
+  @override
+  String get notificationsEmpty => 'Nada de novo por enquanto.';
+
+  @override
+  String notifyComment(String name) {
+    return '$name comentou na sua publicação.';
+  }
+
+  @override
+  String notifyReply(String name) {
+    return '$name respondeu ao seu comentário.';
+  }
+
+  @override
+  String notifyLike(String name) {
+    return '$name curtiu sua publicação.';
+  }
+
+  @override
+  String notifyFriendAccepted(String name) {
+    return '$name aceitou sua solicitação de amizade.';
+  }
+
+  @override
+  String notifyChatAccepted(String name) {
+    return '$name aceitou sua solicitação de conversa.';
+  }
+
+  @override
+  String notifyMessage(String name) {
+    return '$name enviou uma mensagem para você.';
+  }
+
+  @override
   String get profileTitle => 'Perfil';
 
   @override

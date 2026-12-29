@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/composer.dart';
+import '../../notifications/presentation/notifications_screen.dart';
 import 'feed_providers.dart';
 import 'post_card.dart';
 
@@ -16,7 +17,10 @@ class FeedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.feedTitle)),
+      appBar: AppBar(
+        title: Text(l.feedTitle),
+        actions: const [NotificationsButton()],
+      ),
       body: ContentWidth(
         child: RefreshIndicator(
           onRefresh: () => ref.refresh(postsProvider.future),

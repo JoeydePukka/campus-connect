@@ -9,6 +9,7 @@ import '../../features/authentication/domain/auth_repository.dart';
 import '../../features/campus_feed/domain/feed_repository.dart';
 import '../../features/friends/domain/friends_repository.dart';
 import '../../features/messaging/domain/messaging_repository.dart';
+import '../../features/notifications/domain/notifications_repository.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/safety/domain/safety_repository.dart';
 import '../../features/translation/domain/translation_provider.dart';
@@ -31,6 +32,7 @@ Future<Backend> connectSupabase({
     anonymous: _SupabaseAnonymous(client),
     messaging: _SupabaseMessaging(client),
     friends: _SupabaseFriends(client),
+    notifications: _SupabaseNotifications(client),
     profiles: _SupabaseProfiles(client),
     safety: _SupabaseSafety(client),
     translation: SupabaseTranslationProvider(client),
@@ -447,6 +449,54 @@ class _SupabaseFriends implements FriendsRepository {
       params: {'p_request': requestId},
     ),
   );
+}
+
+class _SupabaseNotifications implements NotificationsRepository {
+  _SupabaseNotifications(this._db);
+  final SupabaseClient _db;
+
+  static const _limit = 50;
+
+  /// Live rows carry no names, so a change only says when to read again.
+  @override
+  Stream<List<AppNotification>> watchNotifications() => _db
+      .from('notifications')
+      .stream(primaryKey: ['id'])
+      .eq('user_id', _db.auth.currentUser!.id)
+      .order('created_at')
+      .limit(_limit)
+      .asyncMap((_) => _fetch());
+
+  Future<List<AppNotification>> _fetch() => _guard(() async {
+    final rows = await _db
+        .from('notifications')
+        .select(
+          'id, kind, post_id, conversation_id, created_at, read_at, '
+          'actor:profiles!actor_id(id, display_name)',
+        )
+        .order('created_at', ascending: false)
+        .limit(_limit);
+    return [
+      for (final r in rows)
+        if (NotificationKind.tryParse(r['kind'] as String) case final kind?)
+          AppNotification(
+            id: r['id'] as String,
+            kind: kind,
+            actor: Person(
+              id: (r['actor'] as _Row)['id'] as String,
+              name: (r['actor'] as _Row)['display_name'] as String,
+            ),
+            createdAt: _date(r),
+            read: r['read_at'] != null,
+            postId: r['post_id'] as String?,
+            conversationId: r['conversation_id'] as String?,
+          ),
+    ];
+  });
+
+  @override
+  Future<void> markAllRead() =>
+      _guard(() => _db.rpc<void>('mark_notifications_read'));
 }
 
 class _SupabaseProfiles implements ProfileRepository {

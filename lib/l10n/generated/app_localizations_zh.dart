@@ -224,6 +224,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cancelRequest => '取消请求';
 
   @override
+  String get notificationsTitle => '通知';
+
+  @override
+  String get notificationsEmpty => '暂时没有新通知。';
+
+  @override
+  String notifyComment(String name) {
+    return '$name 评论了你的帖子。';
+  }
+
+  @override
+  String notifyReply(String name) {
+    return '$name 回复了你的评论。';
+  }
+
+  @override
+  String notifyLike(String name) {
+    return '$name 赞了你的帖子。';
+  }
+
+  @override
+  String notifyFriendAccepted(String name) {
+    return '$name 接受了你的好友请求。';
+  }
+
+  @override
+  String notifyChatAccepted(String name) {
+    return '$name 接受了你的聊天请求。';
+  }
+
+  @override
+  String notifyMessage(String name) {
+    return '$name 给你发了一条消息。';
+  }
+
+  @override
   String get profileTitle => '个人资料';
 
   @override

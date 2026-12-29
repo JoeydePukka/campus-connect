@@ -234,6 +234,42 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cancelRequest => 'إلغاء الطلب';
 
   @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String get notificationsEmpty => 'لا جديد حتى الآن.';
+
+  @override
+  String notifyComment(String name) {
+    return 'تعليق جديد من $name على منشورك.';
+  }
+
+  @override
+  String notifyReply(String name) {
+    return 'رد جديد من $name على تعليقك.';
+  }
+
+  @override
+  String notifyLike(String name) {
+    return 'إعجاب جديد من $name بمنشورك.';
+  }
+
+  @override
+  String notifyFriendAccepted(String name) {
+    return 'تم قبول طلب صداقتك من $name.';
+  }
+
+  @override
+  String notifyChatAccepted(String name) {
+    return 'تم قبول طلب محادثتك من $name.';
+  }
+
+  @override
+  String notifyMessage(String name) {
+    return 'رسالة جديدة من $name.';
+  }
+
+  @override
   String get profileTitle => 'الملف الشخصي';
 
   @override

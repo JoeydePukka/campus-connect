@@ -1,0 +1,168 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../backend/backend_providers.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/widgets/common.dart';
+import '../domain/notifications_repository.dart';
+import 'notifications_providers.dart';
+
+/// Bell with the number of unread notifications.
+class NotificationsButton extends ConsumerWidget {
+  const NotificationsButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unread = ref.watch(unreadCountProvider);
+    return IconButton(
+      tooltip: AppLocalizations.of(context).notificationsTitle,
+      onPressed: () => context.go('/home/notifications'),
+      icon: Badge(
+        isLabelVisible: unread > 0,
+        label: Text(formatNumber(context, unread)),
+        child: const Icon(Icons.notifications_outlined),
+      ),
+    );
+  }
+}
+
+class NotificationsScreen extends ConsumerStatefulWidget {
+  const NotificationsScreen({super.key});
+
+  @override
+  ConsumerState<NotificationsScreen> createState() =>
+      _NotificationsScreenState();
+}
+
+class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
+  /// Opening the page marks everything read, but what was new stays
+  /// highlighted until the reader leaves.
+  final _new = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(notificationsProvider, (_, next) {
+      final unread = [
+        for (final n in next.value ?? const <AppNotification>[])
+          if (!n.read) n.id,
+      ];
+      if (unread.isEmpty) return;
+      _new.addAll(unread);
+      _markRead();
+    }, fireImmediately: true);
+  }
+
+  Future<void> _markRead() async {
+    try {
+      await ref.read(backendProvider).notifications.markAllRead();
+    } catch (error) {
+      // Not worth interrupting the reader: they stay unread until next time.
+      debugPrint('markAllRead: $error');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l.notificationsTitle),
+        leading: BackButton(onPressed: () => context.go('/home')),
+      ),
+      body: ContentWidth(
+        child: AsyncBody(
+          value: ref.watch(notificationsProvider),
+          onRetry: () => ref.invalidate(notificationsProvider),
+          builder: (items) => items.isEmpty
+              ? EmptyState(
+                  icon: Icons.notifications_none,
+                  text: l.notificationsEmpty,
+                )
+              : ListView.separated(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  itemCount: items.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppSpacing.sm),
+                  itemBuilder: (context, i) => _NotificationTile(
+                    items[i],
+                    isNew: _new.contains(items[i].id),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NotificationTile extends StatelessWidget {
+  const _NotificationTile(this.item, {required this.isNew});
+  final AppNotification item;
+  final bool isNew;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final name = item.actor.name;
+    final (icon, text, target) = switch (item.kind) {
+      NotificationKind.comment => (
+        Icons.chat_bubble_outline,
+        l.notifyComment(name),
+        '/home/post/${item.postId}',
+      ),
+      NotificationKind.reply => (
+        Icons.reply,
+        l.notifyReply(name),
+        '/home/post/${item.postId}',
+      ),
+      NotificationKind.like => (
+        Icons.favorite_border,
+        l.notifyLike(name),
+        '/home/post/${item.postId}',
+      ),
+      NotificationKind.friendRequest => (
+        Icons.person_add_alt,
+        l.friendRequestFrom(name),
+        '/profile/friends',
+      ),
+      NotificationKind.friendAccepted => (
+        Icons.group_outlined,
+        l.notifyFriendAccepted(name),
+        '/profile/friends',
+      ),
+      NotificationKind.chatRequest => (
+        Icons.chat_outlined,
+        l.conversationRequest(name),
+        '/messages/${item.conversationId}',
+      ),
+      NotificationKind.chatAccepted => (
+        Icons.chat_outlined,
+        l.notifyChatAccepted(name),
+        '/messages/${item.conversationId}',
+      ),
+      NotificationKind.message => (
+        Icons.mail_outline,
+        l.notifyMessage(name),
+        '/messages/${item.conversationId}',
+      ),
+    };
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        leading: PersonAvatar(name),
+        title: Text(
+          text,
+          style: isNew ? const TextStyle(fontWeight: FontWeight.bold) : null,
+        ),
+        subtitle: Text(formatTimestamp(context, item.createdAt)),
+        trailing: Icon(
+          icon,
+          color: isNew ? Theme.of(context).colorScheme.primary : null,
+        ),
+        onTap: () => context.go(target),
+      ),
+    );
+  }
+}

@@ -107,6 +107,56 @@
   },
   "decline": "Decline",
   "cancelRequest": "Cancel request",
+  "notificationsTitle": "Notifications",
+  "notificationsEmpty": "Nothing new yet.",
+  "notifyComment": "{name} commented on your post.",
+  "@notifyComment": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyReply": "{name} replied to your comment.",
+  "@notifyReply": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyLike": "{name} liked your post.",
+  "@notifyLike": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyFriendAccepted": "{name} accepted your friend request.",
+  "@notifyFriendAccepted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyChatAccepted": "{name} accepted your chat request.",
+  "@notifyChatAccepted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyMessage": "{name} sent you a message.",
+  "@notifyMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "profileTitle": "Profile",
   "bio": "About me",
   "bioEmpty": "Nothing here yet.",
