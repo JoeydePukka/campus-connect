@@ -1,6 +1,6 @@
 # Roadmap
 
-**Phase 1: foundation (nearly done).** App structure, design, six languages, core screens, database rules, translation system, tests and web build are done. Left: a completed Android build, opened on a device.
+**Phase 1: foundation (done).** App structure, design, six languages, core screens, database rules, translation system, tests, web build, and an Android build opened on an emulator. Still to try: a real Android phone.
 
 **Phase 2: make it real.** In this order, because the first item could change the rest:
 1. Test Supabase from campus without a VPN. If it is unusable, choose a China-hosted backend now.

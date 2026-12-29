@@ -54,7 +54,7 @@ The backend tests need Node 24 or later. They run the real migration on an embed
 | Database access rules | 11 passed |
 | Translation server logic | 9 passed |
 | Web release build | Built and tried in a browser |
-| Android release build | **Not yet completed** |
+| Android release build | Built (52 MB); sign-in, Arabic layout and translation tried on an Android 16 emulator with development data. Not tried on a real phone |
 | iOS build | Not attempted; needs a Mac |
 
 ## Build
