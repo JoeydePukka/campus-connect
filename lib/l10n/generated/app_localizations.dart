@@ -1134,6 +1134,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t turn on notifications. The browser\'s notification service may be blocked on this network. In mainland China, Chrome usually needs a VPN; Firefox may work without one.'**
   String get errorPushUnavailable;
+
+  /// No description provided for @copyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get copyText;
+
+  /// No description provided for @textCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Text copied.'**
+  String get textCopied;
+
+  /// No description provided for @errorGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This is no longer available.'**
+  String get errorGone;
 }
 
 class _AppLocalizationsDelegate

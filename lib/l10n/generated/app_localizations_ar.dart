@@ -629,4 +629,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errorPushUnavailable =>
       'تعذّر تفعيل الإشعارات. قد تكون خدمة إشعارات المتصفح محظورة على هذه الشبكة. في بر الصين الرئيسي يحتاج Chrome عادةً إلى VPN، وقد يعمل Firefox بدونه.';
+
+  @override
+  String get copyText => 'نسخ النص';
+
+  @override
+  String get textCopied => 'تم نسخ النص.';
+
+  @override
+  String get errorGone => 'لم يعد هذا متاحًا.';
 }

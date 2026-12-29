@@ -11,8 +11,9 @@ import 'feed_providers.dart';
 import 'post_card.dart';
 
 class PostScreen extends ConsumerWidget {
-  const PostScreen(this.postId, {super.key});
+  const PostScreen(this.postId, {super.key, this.startWithReply = false});
   final String postId;
+  final bool startWithReply;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,7 +35,9 @@ class PostScreen extends ConsumerWidget {
             value: comments,
             onRetry: refresh,
             builder: (comments) => DiscussionView(
-              header: PostCard(post),
+              header: (reply) => PostCard(post, onReply: reply),
+              author: post.author.name,
+              startWithReply: startWithReply,
               entries: [
                 for (final c in comments)
                   DiscussionEntry(

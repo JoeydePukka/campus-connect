@@ -54,6 +54,7 @@ class FeedScreen extends ConsumerWidget {
                   key: ValueKey(post.id),
                   post,
                   onOpen: () => context.go('/home/post/${post.id}'),
+                  onReply: () => context.go('/home/post/${post.id}?reply=1'),
                 );
               },
             ),

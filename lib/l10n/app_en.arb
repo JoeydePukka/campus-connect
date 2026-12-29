@@ -379,5 +379,8 @@
   "pushUnsupported": "This browser can't show notifications while the app is closed.",
   "pushTurnOn": "Turn on",
   "pushTurnOff": "Turn off",
-  "errorPushUnavailable": "Couldn't turn on notifications. The browser's notification service may be blocked on this network. In mainland China, Chrome usually needs a VPN; Firefox may work without one."
+  "errorPushUnavailable": "Couldn't turn on notifications. The browser's notification service may be blocked on this network. In mainland China, Chrome usually needs a VPN; Firefox may work without one.",
+  "copyText": "Copy text",
+  "textCopied": "Text copied.",
+  "errorGone": "This is no longer available."
 }

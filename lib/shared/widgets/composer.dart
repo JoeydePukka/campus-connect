@@ -14,6 +14,7 @@ class Composer extends StatefulWidget {
     required this.onSend,
     required this.sendLabel,
     this.maxLength = 1000,
+    this.focusNode,
     this.replyingTo,
     this.onCancelReply,
   });
@@ -22,6 +23,7 @@ class Composer extends StatefulWidget {
   final String sendLabel;
   final int maxLength;
   final Future<void> Function(String text) onSend;
+  final FocusNode? focusNode;
   final String? replyingTo;
   final VoidCallback? onCancelReply;
 
@@ -77,6 +79,7 @@ class _ComposerState extends State<Composer> {
               Expanded(
                 child: TextField(
                   controller: _text,
+                  focusNode: widget.focusNode,
                   minLines: 1,
                   maxLines: 5,
                   maxLength: widget.maxLength,

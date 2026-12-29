@@ -627,4 +627,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get errorPushUnavailable =>
       'Não foi possível ativar as notificações. O serviço de notificações do navegador pode estar bloqueado nesta rede. Na China continental, o Chrome geralmente precisa de VPN; o Firefox pode funcionar sem ela.';
+
+  @override
+  String get copyText => 'Copiar texto';
+
+  @override
+  String get textCopied => 'Texto copiado.';
+
+  @override
+  String get errorGone => 'Isto não está mais disponível.';
 }
