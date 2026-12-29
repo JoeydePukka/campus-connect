@@ -4,37 +4,43 @@
 // could keep running an old version. This gives every build its own addresses and
 // writes build.json, which open apps read to offer the new version.
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
-const SMALL = 100_000;
+// Differ between builds of the same app, or are not published.
+const NOT_CONTENT = /^(build\.json|version\.json|flutter_service_worker\.js|\.last_build_id|\.nojekyll)$|\.(map|symbols)$/;
+// Megabytes that an open app need not fetch again to update. A change in them
+// still gives a new version.
+const TOO_LARGE_TO_REFRESH = /^(canvaskit\/|translator\/|assets\/NOTICES$)/;
 
 export function stamp(folder) {
   const path = (name) => join(folder, name);
   const files = readdirSync(folder, { recursive: true, withFileTypes: true })
     .filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name));
-  // Everything that decides how the app behaves, so a change in any gives a new number.
-  const hash = createHash("sha256");
-  const parts = files.filter((f) => /\.(js|html|json|bin|otf)$/.test(f)
-    && !/build\.json$|version\.json$|service_worker\.js$/.test(f)
-    && !/[\\/](canvaskit|translator[\\/].*models)[\\/]/.test(f)).sort();
+  const served = files.map((f) => relative(folder, f).replaceAll("\\", "/"))
+    .filter((name) => !NOT_CONTENT.test(name)).sort();
   const index = readFileSync(path("index.html"), "utf8");
   if (!index.includes('name="campus-build" content=""')) throw new Error("already stamped, or not a build");
-  for (const f of parts) hash.update(relative(folder, f).replaceAll("\\", "/")).update(readFileSync(f));
+  // Every file counts, whatever its type, so a change in any gives a new version.
+  const hash = createHash("sha256");
+  for (const name of served) {
+    const content = readFileSync(path(name));
+    hash.update(`${name}\n${content.length}\n`).update(content);
+  }
   const build = hash.digest("hex").slice(0, 12);
 
-  let scripts = 0;
+  const versionedFiles = new Set(["index.html", "main.dart.js"]);
   writeFileSync(path("index.html"), index
     .replace('name="campus-build" content=""', `name="campus-build" content="${build}"`)
-    .replace(/<script src="([\w./-]+\.js)"/g, (_, src) => { scripts++; return `<script src="${src}?v=${build}"`; }));
+    .replace(/<script src="([\w./-]+\.js)"/g, (_, src) => { versionedFiles.add(src); return `<script src="${src}?v=${build}"`; }));
   const boot = readFileSync(path("flutter_bootstrap.js"), "utf8");
   const versioned = boot.replaceAll('"mainJsPath":"main.dart.js"', `"mainJsPath":"main.dart.js?v=${build}"`);
-  if (scripts < 2 || versioned === boot) throw new Error("the build looks different than expected");
+  if (versionedFiles.size < 4 || versioned === boot) throw new Error("the build looks different than expected");
   writeFileSync(path("flutter_bootstrap.js"), versioned);
   writeFileSync(path("build.json"), JSON.stringify({
     build,
-    files: files.filter((f) => relative(folder, f).startsWith("assets") && statSync(f).size < SMALL)
-      .map((f) => relative(folder, f).replaceAll("\\", "/")).sort(),
+    // These keep their address, so an open app replaces its copies when updating.
+    files: served.filter((name) => !versionedFiles.has(name) && !TOO_LARGE_TO_REFRESH.test(name)),
   }));
   // Never published: they contain the readable source.
   for (const f of files) if (/\.(map|symbols)$/.test(f)) rmSync(f);

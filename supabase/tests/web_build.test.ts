@@ -2,7 +2,7 @@
 // tests run on every pull request.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -11,8 +11,11 @@ import { stamp, verify } from "../../tool/stamp_web_build.mjs";
 
 const page = readFileSync(new URL("../../web/index.html", import.meta.url), "utf8");
 
+const pictures: Record<string, string> = Object.fromEntries(
+  ["favicon.png", "assets/photo.jpg", "assets/logo.svg", "assets/art.webp", "assets/text.ttf"].map((name) => [name, "old"]));
+
 test("every build gets its own addresses, and source maps are not published", () => {
-  const make = (main: string, icon = "icons") => {
+  const make = (main: string, icon = "icons", other: Record<string, string> = {}) => {
     const dir = mkdtempSync(join(tmpdir(), "build-"));
     mkdirSync(join(dir, "assets/fonts"), { recursive: true });
     const write = (name: string, text: string) => writeFileSync(join(dir, name), text);
@@ -22,11 +25,23 @@ test("every build gets its own addresses, and source maps are not published", ()
     write("main.dart.js.map", "source");
     write("assets/fonts/Icons.otf", icon);
     write("assets/NOTICES", "x".repeat(200_000));
+    mkdirSync(join(dir, "canvaskit"));
+    write("canvaskit/canvaskit.wasm", "engine");
+    write(".last_build_id", `${Math.random()}`);
+    for (const [name, text] of Object.entries({ ...pictures, ...other })) write(name, text);
     assert.throws(() => verify(dir), /not publishable/, "never without the stamp");
     const build = stamp(dir);
     const read = (name: string) => readFileSync(join(dir, name), "utf8");
     return { dir, build, index: read("index.html"), boot: read("flutter_bootstrap.js"), info: JSON.parse(read("build.json")) };
   };
+  // A change in any one file, whatever its type, is a new version.
+  for (const name of [...Object.keys(pictures), "assets/NOTICES", "canvaskit/canvaskit.wasm"]) {
+    const [before, after] = [make("one"), make("one", "icons", { [name]: "new" })];
+    for (const x of [before, after]) rmSync(x.dir, { recursive: true });
+    assert.notEqual(before.build, after.build, name);
+    // Open apps fetch the changed picture again.
+    if (name in pictures) assert.ok(after.info.files.includes(name), name);
+  }
   const one = make("one"), same = make("one"), two = make("two"), icons = make("one", "new icons");
   try {
     assert.match(one.build, /^[0-9a-f]{12}$/);
@@ -37,7 +52,7 @@ test("every build gets its own addresses, and source maps are not published", ()
       assert.ok(one.index.includes(`src="${script}?v=${one.build}"`), script);
     }
     assert.ok(one.boot.includes(`"mainJsPath":"main.dart.js?v=${one.build}"`));
-    assert.deepEqual(one.info, { build: one.build, files: ["assets/fonts/Icons.otf"] });
+    assert.deepEqual(one.info, { build: one.build, files: ["assets/fonts/Icons.otf", ...Object.keys(pictures)].sort() });
     assert.ok(!existsSync(join(one.dir, "main.dart.js.map")) && existsSync(join(one.dir, ".nojekyll")));
     assert.throws(() => stamp(one.dir), /already stamped/);
 
@@ -104,5 +119,58 @@ test("publishing refuses a checkout of another repository, and leaves it alone",
     assert.ok(existsSync(join(site, "unsaved.txt")));
   } finally {
     rmSync(site, { recursive: true, force: true });
+  }
+});
+
+test("publishing refuses the project folder, and any folder around or inside it", () => {
+  // Throwaway repositories that pass every other check on the target.
+  const top = mkdtempSync(join(tmpdir(), "overlap-"));
+  const env = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.invalid",
+    GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.invalid" };
+  const git = (cwd: string, ...args: string[]) => {
+    const r = spawnSync("git", args, { cwd, env, encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim();
+  };
+  const [around, project, inside] = [join(top, "around"), join(top, "around", "project"), join(top, "around", "project", "inside")];
+  const beside = join(top, "around", "project-site");
+  try {
+    mkdirSync(join(project, "tool"), { recursive: true });
+    for (const folder of [inside, beside]) mkdirSync(folder);
+    for (const name of ["publish_web.mjs", "stamp_web_build.mjs"]) {
+      copyFileSync(new URL(`../../tool/${name}`, import.meta.url), join(project, "tool", name));
+    }
+    const repos = [inside, project, beside, around];
+    for (const folder of repos) {
+      writeFileSync(join(folder, "precious.txt"), folder);
+      writeFileSync(join(folder, ".gitignore"), "inside/\nproject/\nproject-site/\nlink\n");
+      git(folder, "init", "-q", "-b", "gh-pages");
+      git(folder, "add", "-A");
+      git(folder, "commit", "-qm", "before");
+      git(folder, "remote", "add", "origin", "https://github.com/JoeydePukka/campus-connect.git");
+    }
+    symlinkSync(project, join(top, "link"), "junction");
+    const heads = repos.map((folder) => git(folder, "rev-parse", "HEAD"));
+    const publish = (target: string) => {
+      const r = spawnSync(process.execPath, [join(project, "tool", "publish_web.mjs"), target], { env, encoding: "utf8", timeout: 20_000 });
+      assert.notEqual(r.status, 0);
+      return r.stderr;
+    };
+    for (const target of [project, join(project, "tool", ".."), around, inside, join(top, "link")]) {
+      assert.match(publish(target), /must be outside the project folder/, target);
+    }
+    // A neighbour with a similar name passes, and is stopped by a later check.
+    writeFileSync(join(beside, "unsaved.txt"), "work in progress");
+    assert.match(publish(beside), /uncommitted changes/);
+    rmSync(join(beside, "unsaved.txt"));
+
+    assert.deepEqual(repos.map((folder) => git(folder, "rev-parse", "HEAD")), heads);
+    for (const folder of repos) {
+      assert.equal(git(folder, "status", "--porcelain"), "");
+      assert.equal(readFileSync(join(folder, "precious.txt"), "utf8"), folder);
+    }
+  } finally {
+    rmSync(join(top, "link"), { force: true, recursive: true });
+    rmSync(top, { recursive: true, force: true });
   }
 });

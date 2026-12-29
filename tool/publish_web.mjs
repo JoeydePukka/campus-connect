@@ -5,8 +5,8 @@
 // Builds, stamps and checks, then commits to that checkout. It stops before
 // changing anything there if a step fails. Pushing the commit is what publishes.
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, readdirSync, rmSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { cpSync, existsSync, readdirSync, realpathSync, rmSync } from "node:fs";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { stamp, verify } from "./stamp_web_build.mjs";
 
@@ -29,6 +29,17 @@ const isCampusConnect = (folder) => [[], ["--push"]].every((kind) =>
     /^(https:\/\/([^/@]+@)?github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)JoeydePukka\/campus-connect(\.git)?\/?$/i.test(url)));
 
 // Everything in the folder is replaced, so be sure it is the right one.
+if (site && existsSync(site)) {
+  // The real places, whatever links or spelling led there.
+  const [target, source] = [site, project].map((folder) => realpathSync.native(folder));
+  const holds = (outer, inner) => {
+    const way = relative(outer, inner);
+    return way !== ".." && !way.startsWith(`..${sep}`) && !isAbsolute(way);
+  };
+  if (holds(target, source) || holds(source, target)) {
+    throw new Error("the gh-pages checkout must be outside the project folder, and not contain it");
+  }
+}
 if (!site || !existsSync(join(site, ".git")) || git(site, "branch", "--show-current") !== "gh-pages") {
   throw new Error("give the folder of a gh-pages checkout");
 }
