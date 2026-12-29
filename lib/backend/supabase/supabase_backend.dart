@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -11,6 +12,7 @@ import '../../features/campus_feed/domain/feed_repository.dart';
 import '../../features/friends/domain/friends_repository.dart';
 import '../../features/messaging/domain/messaging_repository.dart';
 import '../../features/notifications/domain/notifications_repository.dart';
+import '../../features/photos/domain/photos.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/push/domain/push.dart';
 import '../../features/safety/domain/safety_repository.dart';
@@ -46,6 +48,7 @@ Future<Backend> connectSupabase({
     feed: _SupabaseFeed(client),
     anonymous: _SupabaseAnonymous(client),
     votes: _SupabaseVotes(client),
+    photos: _SupabasePhotos(client),
     aliasChats: _SupabaseAliasChats(client),
     messaging: _SupabaseMessaging(client),
     friends: _SupabaseFriends(client),
@@ -85,6 +88,7 @@ Future<T> _guard<T>(Future<T> Function() run) async {
     throw AppFailure(switch (e.code) {
       '42501' || 'PGRST116' => FailureCode.permission,
       'P0429' => FailureCode.rateLimited,
+      'P0410' => FailureCode.photoGone,
       // What was being answered has been deleted meanwhile.
       '23503' => FailureCode.gone,
       '23514' => FailureCode.tooLong,
@@ -221,6 +225,7 @@ class _SupabaseFeed implements FeedRepository {
     createdAt: _date(r),
     commentCount: r['comment_count'] as int,
     votes: _votes(r),
+    photos: _photos(r),
   );
 
   @override
@@ -240,8 +245,13 @@ class _SupabaseFeed implements FeedRepository {
   );
 
   @override
-  Future<void> createPost(String body) =>
-      _guard(() => _db.from('posts').insert({'body': body}));
+  Future<void> createPost(String body, {List<String> photos = const []}) =>
+      _guard(
+        () => _db.rpc<void>(
+          'create_post',
+          params: {'p_body': body, 'p_photos': photos},
+        ),
+      );
 
   @override
   Future<List<PostComment>> fetchComments(String postId) => _guard(() async {
@@ -262,19 +272,64 @@ class _SupabaseFeed implements FeedRepository {
           content: _content(ContentType.comment, r),
           createdAt: _date(r),
           votes: _votes(r),
+          photos: _photos(r),
         ),
     ];
   });
 
   @override
-  Future<void> addComment(String postId, String body, {String? parentId}) =>
-      _guard(
-        () => _db.from('post_comments').insert({
-          'post_id': postId,
-          'parent_id': parentId,
-          'body': body,
-        }),
-      );
+  Future<void> addComment(
+    String postId,
+    String body, {
+    String? parentId,
+    List<String> photos = const [],
+  }) => _guard(
+    () => _db.rpc<void>(
+      'add_comment',
+      params: {
+        'p_post': postId,
+        'p_body': body,
+        'p_parent': parentId,
+        'p_photos': photos,
+      },
+    ),
+  );
+}
+
+List<Photo> _photos(_Row r) => [
+  for (final p in (r['photos'] as List).cast<_Row>())
+    Photo(
+      id: p['id'] as String,
+      width: p['width'] as int,
+      height: p['height'] as int,
+    ),
+];
+
+class _SupabasePhotos implements PhotosRepository {
+  _SupabasePhotos(this._db);
+  final SupabaseClient _db;
+
+  @override
+  Future<String> upload(Uint8List jpeg) => _guard(() async {
+    try {
+      final response = await _db.functions
+          .invoke('photos', body: jpeg, headers: {'Content-Type': 'image/jpeg'})
+          .timeout(const Duration(minutes: 2));
+      return (response.data as _Row)['id'] as String;
+    } on FunctionException catch (e) {
+      throw AppFailure(switch (e.status) {
+        401 || 403 => FailureCode.permission,
+        413 || 415 => FailureCode.photoUnreadable,
+        429 => FailureCode.rateLimited,
+        507 => FailureCode.photoFull,
+        _ => FailureCode.unknown,
+      }, 'photos: ${e.status}');
+    }
+  });
+
+  @override
+  Future<Uint8List> download(String id) =>
+      _guard(() => _db.storage.from('photos').download('$id.jpg'));
 }
 
 Votes _votes(_Row r) =>
@@ -307,6 +362,7 @@ class _SupabaseAnonymous implements AnonymousRepository {
     createdAt: _date(r),
     commentCount: r['comment_count'] as int,
     votes: _votes(r),
+    photos: _photos(r),
   );
 
   @override
@@ -327,9 +383,13 @@ class _SupabaseAnonymous implements AnonymousRepository {
   );
 
   @override
-  Future<void> createThread(String body) => _guard(
-    () => _db.rpc<void>('create_anonymous_thread', params: {'p_body': body}),
-  );
+  Future<void> createThread(String body, {List<String> photos = const []}) =>
+      _guard(
+        () => _db.rpc<void>(
+          'create_anonymous_thread',
+          params: {'p_body': body, 'p_photos': photos},
+        ),
+      );
 
   @override
   Future<List<AnonymousComment>> fetchComments(String threadId) =>
@@ -348,6 +408,7 @@ class _SupabaseAnonymous implements AnonymousRepository {
               content: _content(ContentType.anonymousComment, r),
               createdAt: _date(r),
               votes: _votes(r),
+              photos: _photos(r),
             ),
         ];
       });
@@ -358,13 +419,22 @@ class _SupabaseAnonymous implements AnonymousRepository {
   );
 
   @override
-  Future<void> addComment(String threadId, String body, {String? parentId}) =>
-      _guard(
-        () => _db.rpc<void>(
-          'add_anonymous_comment',
-          params: {'p_thread': threadId, 'p_body': body, 'p_parent': parentId},
-        ),
-      );
+  Future<void> addComment(
+    String threadId,
+    String body, {
+    String? parentId,
+    List<String> photos = const [],
+  }) => _guard(
+    () => _db.rpc<void>(
+      'add_anonymous_comment',
+      params: {
+        'p_thread': threadId,
+        'p_body': body,
+        'p_parent': parentId,
+        'p_photos': photos,
+      },
+    ),
+  );
 }
 
 class _SupabaseAliasChats implements AliasChatsRepository {
@@ -762,6 +832,7 @@ class _SupabaseProfiles implements ProfileRepository {
           createdAt: _date(r),
           commentCount: r['comment_count'] as int,
           votes: _votes(r),
+          photos: _photos(r),
         ),
     ];
   });

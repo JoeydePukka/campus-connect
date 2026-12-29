@@ -50,6 +50,7 @@ class PostScreen extends ConsumerWidget {
                     content: c.content,
                     createdAt: c.createdAt,
                     votes: c.votes,
+                    photos: c.photos,
                     onVoted: refresh,
                     menu: SafetyMenu(
                       content: c.content.ref,
@@ -58,10 +59,15 @@ class PostScreen extends ConsumerWidget {
                     ),
                   ),
               ],
-              onSend: (text, parentId) async {
+              onSend: (text, parentId, photos) async {
                 await ref
                     .read(feedRepositoryProvider)
-                    .addComment(postId, text, parentId: parentId);
+                    .addComment(
+                      postId,
+                      text,
+                      parentId: parentId,
+                      photos: photos,
+                    );
                 refresh();
               },
             ),

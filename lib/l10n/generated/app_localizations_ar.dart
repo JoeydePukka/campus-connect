@@ -624,4 +624,45 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorGone => 'لم يعد هذا متاحًا.';
+
+  @override
+  String addPhotos(int count) {
+    return 'إضافة صور ($count كحد أقصى)';
+  }
+
+  @override
+  String get choosePhotos => 'اختيار صور';
+
+  @override
+  String get takePhoto => 'التقاط صورة';
+
+  @override
+  String get removePhoto => 'إزالة الصورة';
+
+  @override
+  String get photoUploading => 'جارٍ رفع الصورة';
+
+  @override
+  String photoNumber(int number, int total) {
+    return 'الصورة $number من $total';
+  }
+
+  @override
+  String get photoNotice => 'تُزال بيانات الموقع والكاميرا من الصور.';
+
+  @override
+  String get photoNoticeAnonymous =>
+      'تُزال بيانات الموقع والكاميرا، لكن محتوى الصورة قد يكشف هويتك.';
+
+  @override
+  String get errorPhotoUnreadable =>
+      'تعذّر فتح إحدى الصور. جرّب ملف JPEG أو PNG.';
+
+  @override
+  String get errorPhotoFull =>
+      'لا توجد مساحة لمزيد من الصور حاليًا. ما زال بإمكانك نشر نص.';
+
+  @override
+  String get errorPhotoGone =>
+      'لم تعد إحدى الصور متاحة. أزلها ثم أضفها من جديد.';
 }

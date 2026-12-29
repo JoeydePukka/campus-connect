@@ -65,7 +65,7 @@ class ChatView extends StatelessWidget {
                 hint: l.messageHint,
                 sendLabel: l.send,
                 maxLength: 2000,
-                onSend: send,
+                onSend: (text, _) => send(text),
               ),
             ),
           ),

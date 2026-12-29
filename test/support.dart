@@ -4,6 +4,8 @@ import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/config/app_config.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
 import 'package:campus_connect/core/localization/preferences_controller.dart';
+import 'package:campus_connect/features/photos/domain/photos.dart';
+import 'package:campus_connect/features/photos/presentation/photo_providers.dart';
 import 'package:campus_connect/l10n/generated/app_localizations.dart';
 import 'package:campus_connect/shared/models/person.dart';
 import 'package:flutter/widgets.dart';
@@ -18,6 +20,8 @@ Future<FixtureBackend> pumpCampusConnect(
   Size size = const Size(390, 844),
   SessionUser? user = FixtureBackend.me,
   bool keepStorage = false,
+  FixtureBackend? backend,
+  PhotoDevice? camera,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -27,7 +31,7 @@ Future<FixtureBackend> pumpCampusConnect(
       'interface_language': ?language?.tag,
     });
   }
-  final backend = FixtureBackend(latency: Duration.zero, signedInAs: user);
+  backend ??= FixtureBackend(latency: Duration.zero, signedInAs: user);
   await tester.pumpWidget(
     ProviderScope(
       key: UniqueKey(),
@@ -35,6 +39,7 @@ Future<FixtureBackend> pumpCampusConnect(
       overrides: [
         appConfigProvider.overrideWithValue(const AppConfig(useFixtures: true)),
         backendProvider.overrideWithValue(backend.asBackend()),
+        if (camera != null) photoDeviceProvider.overrideWithValue(camera),
         systemLocaleProvider.overrideWithValue(const Locale('en')),
         sharedPreferencesProvider.overrideWithValue(
           await SharedPreferences.getInstance(),

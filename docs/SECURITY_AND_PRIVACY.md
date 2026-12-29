@@ -50,3 +50,11 @@ Settle these before a public launch, and get the university's view before the be
 - **Stored:** each device's address and encryption keys, in the private schema, at most ten per student. Removed when the student turns notifications off, signs out in Settings, deletes the account, or the browser reports the address gone.
 - **Known gap:** a session that expires, or signing out on the new-password page, leaves the device registered until it is turned off or another student turns it on there.
 - **The sender's private key** was created by the function and is stored unencrypted in `private.push_config`, readable only by the database owner and, through a claimed job, the function.
+
+## Photos
+
+- The browser redraws a photo smaller before sending it, which drops location and camera data. The server does not rely on that: it rebuilds the file from only the parts needed to draw the picture, and refuses anything that is not a whole JPEG.
+- File names are random, and neither the file nor its record says who uploaded it. As with aliases, an internal table does, for limits and moderation. Deleting an account removes that link; its anonymous photos stay with the discussion.
+- Nothing is public. Each download is checked against the student's right to read the post, so campus and blocking rules apply. A copy may stay in the browser cache of someone who already saw it.
+- What a picture shows can still identify someone. The app says so before an anonymous photo is published.
+- Photos are not scanned for harmful content. Reporting works on the post or comment they belong to.
