@@ -15,6 +15,7 @@ import '../../features/profile/domain/profile_repository.dart';
 import '../../features/safety/domain/safety_repository.dart';
 import '../../features/translation/domain/translation_provider.dart';
 import '../../features/translation/models/translation.dart';
+import '../../shared/live/live_updates.dart';
 import '../../shared/models/content.dart';
 import '../../shared/models/person.dart';
 import '../backend_providers.dart';
@@ -46,6 +47,7 @@ Future<Backend> connectSupabase({
     messaging: _SupabaseMessaging(client),
     friends: _SupabaseFriends(client),
     notifications: _SupabaseNotifications(client),
+    live: SupabaseLive(client),
     profiles: _SupabaseProfiles(client),
     safety: _SupabaseSafety(client),
     translation: OnDeviceTranslationProvider.isSupported
@@ -161,14 +163,22 @@ class _SupabaseAuth implements AuthRepository {
     required String displayName,
     required AppLanguage language,
   }) => _guard(() async {
-    final result = await _db.auth.signUp(
-      email: email,
-      password: password,
-      data: {'display_name': displayName, 'preferred_language': language.tag},
-    );
-    if (result.session == null) {
-      throw const AppFailure(FailureCode.confirmEmail);
+    try {
+      final result = await _db.auth.signUp(
+        email: email,
+        password: password,
+        data: {'display_name': displayName, 'preferred_language': language.tag},
+      );
+      if (result.session != null) return;
+    } on AuthException catch (e) {
+      // This wording means this address was sent an email less than a minute
+      // ago. The limit for the whole project is worded differently.
+      if (e.code != 'over_email_send_rate_limit' ||
+          !e.message.startsWith('For security purposes')) {
+        rethrow;
+      }
     }
+    throw const AppFailure(FailureCode.confirmEmail);
   });
 
   @override
@@ -575,6 +585,59 @@ class _SupabaseFriends implements FriendsRepository {
       params: {'p_request': requestId},
     ),
   );
+}
+
+/// Public only so that a test can see what it asks the server for.
+class SupabaseLive implements LiveUpdates {
+  SupabaseLive(this._db);
+  final SupabaseClient _db;
+
+  static const _tables = {
+    'posts': LiveArea.feed,
+    'post_comments': LiveArea.feed,
+    'anonymous_threads': LiveArea.anonymous,
+    'anonymous_comments': LiveArea.anonymous,
+  };
+
+  /// Not deletions: Supabase announces those without checking access rules.
+  /// A deleted item goes away on the next refresh.
+  static const _events = [
+    PostgresChangeEvent.insert,
+    PostgresChangeEvent.update,
+  ];
+
+  @override
+  Stream<LiveArea> watchChanges() {
+    RealtimeChannel? channel;
+    late final StreamController<LiveArea> changes;
+    changes = StreamController.broadcast(
+      onListen: () {
+        var connected = false;
+        var c = _db.channel('live-updates');
+        for (final MapEntry(key: table, value: area) in _tables.entries) {
+          for (final event in _events) {
+            c = c.onPostgresChanges(
+              event: event,
+              schema: 'public',
+              table: table,
+              callback: (_) => changes.add(area),
+            );
+          }
+        }
+        channel = c.subscribe((status, _) {
+          if (status != RealtimeSubscribeStatus.subscribed) return;
+          // Connected again: something may have been missed meanwhile.
+          if (connected) LiveArea.values.forEach(changes.add);
+          connected = true;
+        });
+      },
+      onCancel: () {
+        if (channel case final c?) unawaited(_db.removeChannel(c));
+        channel = null;
+      },
+    );
+    return changes.stream;
+  }
 }
 
 class _SupabaseNotifications implements NotificationsRepository {

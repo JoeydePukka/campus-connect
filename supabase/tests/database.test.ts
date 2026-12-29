@@ -27,13 +27,14 @@ const post = async (user: string, body: string) => {
 before(async () => {
   await db.exec(`
     create role anon; create role authenticated; create role service_role bypassrls;
+    create publication supabase_realtime;
     create schema auth;
     create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     grant usage on schema auth to anon, authenticated, service_role;
     grant usage on schema public to anon, authenticated, service_role;`);
-  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000013_hide_blocked_requests.sql"]) {
+  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000013_hide_blocked_requests.sql"]) {
     await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
   }
   for (const [u, name] of [[ana, "Ana"], [ben, "Ben"], [eve, "Eve"], [out, "Out"]]) {
@@ -604,4 +605,15 @@ test("close friends are told about named posts, never anonymous ones", async () 
   assert.equal((await kinds(mia)).filter((k) => k === "friend_post").length, 1);
   assert.equal((await kinds(noa)).filter((k) => k === "friend_post").length, 1);
   assert.ok(!(await kinds(oz)).includes("friend_post"));
+});
+
+test("only what is meant to be live is announced", async () => {
+  const rows = await db.query<Row>(
+    "select schemaname || '.' || tablename t from pg_publication_tables where pubname = 'supabase_realtime' order by 1");
+  assert.deepEqual(rows.rows.map((r) => r.t), ["public.anonymous_comments", "public.anonymous_threads",
+    "public.messages", "public.notifications", "public.post_comments", "public.posts"]);
+  // The announced anonymous rows must never carry an account.
+  const columns = await db.query<Row>(
+    "select column_name c from information_schema.columns where table_name in ('anonymous_threads', 'anonymous_comments')");
+  assert.ok(!columns.rows.some((r) => /user|author|owner/.test(r.c)));
 });
