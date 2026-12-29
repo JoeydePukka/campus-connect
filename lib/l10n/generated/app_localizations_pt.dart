@@ -673,4 +673,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get earlierMessage => 'Mensagem anterior';
+
+  @override
+  String get updateReady => 'Uma nova versão está pronta.';
+
+  @override
+  String get updateNow => 'Atualizar';
 }

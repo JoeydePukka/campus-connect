@@ -671,4 +671,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get earlierMessage => 'رسالة سابقة';
+
+  @override
+  String get updateReady => 'يتوفر إصدار جديد.';
+
+  @override
+  String get updateNow => 'تحديث';
 }

@@ -1230,6 +1230,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Earlier message'**
   String get earlierMessage;
+
+  /// No description provided for @updateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is ready.'**
+  String get updateReady;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateNow;
 }
 
 class _AppLocalizationsDelegate

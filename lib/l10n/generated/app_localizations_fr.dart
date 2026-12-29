@@ -674,4 +674,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get earlierMessage => 'Message précédent';
+
+  @override
+  String get updateReady => 'Une nouvelle version est prête.';
+
+  @override
+  String get updateNow => 'Mettre à jour';
 }

@@ -187,5 +187,7 @@
   "errorPhotoFull": "لا توجد مساحة لمزيد من الصور حاليًا. ما زال بإمكانك نشر نص.",
   "errorPhotoGone": "لم تعد إحدى الصور متاحة. أزلها ثم أضفها من جديد.",
   "newestMessages": "أحدث الرسائل",
-  "earlierMessage": "رسالة سابقة"
+  "earlierMessage": "رسالة سابقة",
+  "updateReady": "يتوفر إصدار جديد.",
+  "updateNow": "تحديث"
 }

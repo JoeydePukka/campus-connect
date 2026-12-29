@@ -187,5 +187,7 @@
   "errorPhotoFull": "No hay espacio para más fotos por ahora. Aún puedes publicar texto.",
   "errorPhotoGone": "Una foto ya no está disponible. Quítala y añádela de nuevo.",
   "newestMessages": "Mensajes más recientes",
-  "earlierMessage": "Mensaje anterior"
+  "earlierMessage": "Mensaje anterior",
+  "updateReady": "Hay una nueva versión.",
+  "updateNow": "Actualizar"
 }

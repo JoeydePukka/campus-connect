@@ -76,7 +76,11 @@ If the Android build stops with "did not install NDK", install it once from Andr
 flutter build web --release --no-web-resources-cdn --base-href /campus-connect/ --dart-define-from-file=config/supabase.local.json
 ```
 
-Then replace the contents of `gh-pages` with `build/web` and an empty `.nojekyll` file. It opens in mainland China without a VPN, but the first visit is slow there: 25 to 60 KB/s when measured on 29 December 2026.
+```
+node tool/stamp_web_build.mjs build/web
+```
+
+Then replace the contents of `gh-pages` with `build/web`. The second command gives the build its own addresses, removes files that must not be published and lets open apps offer the new version. Without it, students can keep an old version. It opens in mainland China without a VPN, but the first visit is slow there: 25 to 60 KB/s when measured on 29 December 2026.
 
 ## Email
 
