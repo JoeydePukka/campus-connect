@@ -27,7 +27,7 @@ void main() {
   ) async {
     final updates = _Updates();
     await pumpCampusConnect(tester, updates: updates);
-    await tester.tap(find.text(l.navAnonymous));
+    await tester.tap(tab(l.navAnonymous));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'half a thought');
     expect(find.text(l.updateReady), findsNothing);

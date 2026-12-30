@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,8 +10,12 @@ import 'photo_providers.dart';
 
 /// The photos of one item. Tapping one opens it full screen.
 class PhotoGrid extends StatelessWidget {
-  const PhotoGrid(this.photos, {super.key});
+  const PhotoGrid(this.photos, {super.key, this.inPost = false});
   final List<Photo> photos;
+
+  /// Posts give a photo the whole width beside the votes. Comments keep theirs
+  /// small.
+  final bool inPost;
 
   void _open(BuildContext context, int at) =>
       showDialog<void>(context: context, builder: (_) => _Viewer(photos, at));
@@ -18,6 +24,10 @@ class PhotoGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     if (photos.isEmpty) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
+    // Only a tall photo on a low, wide screen ends up narrower than the post.
+    final maxHeight = inPost
+        ? math.max(360.0, MediaQuery.sizeOf(context).height * 0.75)
+        : 360.0;
 
     Widget tile(int i) => Semantics(
       // Its own item for screen readers, not part of the text around it.
@@ -35,13 +45,16 @@ class PhotoGrid extends StatelessWidget {
     );
 
     return Padding(
-      padding: const EdgeInsetsDirectional.only(top: AppSpacing.sm, end: 8),
+      padding: EdgeInsetsDirectional.only(
+        top: AppSpacing.sm,
+        end: inPost ? 0 : 8,
+      ),
       child: photos.length == 1
           // Very tall or wide photos are cropped here and whole when opened.
           ? Align(
               alignment: AlignmentDirectional.centerStart,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 360),
+                constraints: BoxConstraints(maxHeight: maxHeight),
                 child: AspectRatio(
                   aspectRatio: (photos[0].width / photos[0].height).clamp(
                     0.75,

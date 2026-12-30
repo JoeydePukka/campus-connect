@@ -36,38 +36,38 @@ class PostCard extends ConsumerWidget {
       onReply: onReply,
       child: PostSurface(
         colors: colors,
-        content: [
-          Row(
-            spacing: 10,
-            children: [
-              PersonAvatar(post.author.name, radius: 18, on: colors),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    NameLink(
-                      post.author.name,
-                      color: colors.foreground,
-                      bold: true,
-                      onTap: isMine
-                          ? null
-                          : () => showPersonSheet(
-                              context,
-                              ref,
-                              post.author,
-                              onBlocked: blocked,
-                            ),
-                    ),
-                    Text(
-                      writtenAt(context, post.createdAt, post.content),
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: colors.foreground),
-                    ),
-                  ],
-                ),
+        header: Row(
+          spacing: 10,
+          children: [
+            PersonAvatar(post.author.name, radius: 18, on: colors),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  NameLink(
+                    post.author.name,
+                    color: colors.foreground,
+                    bold: true,
+                    onTap: isMine
+                        ? null
+                        : () => showPersonSheet(
+                            context,
+                            ref,
+                            post.author,
+                            onBlocked: blocked,
+                          ),
+                  ),
+                  Text(
+                    writtenAt(context, post.createdAt, post.content),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colors.foreground),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
+        ),
+        content: [
           const SizedBox(height: AppSpacing.xs),
           TranslatableText(
             post.content,
@@ -77,7 +77,7 @@ class PostCard extends ConsumerWidget {
                 ?.copyWith(fontWeight: FontWeight.w500),
             selectable: !HoldMenu.replacesSelection,
           ),
-          PhotoGrid(post.photos),
+          PhotoGrid(post.photos, inPost: true),
         ],
         actions: [
           if (onOpen != null)
@@ -101,33 +101,30 @@ class PostCard extends ConsumerWidget {
           if (TranslateButton.isOffered(ref, post.content))
             TranslateButton(post.content, on: colors),
         ],
-        side: [
-          if (isMine)
-            OwnContentMenu(
-              content: post.content,
-              style: postIconStyle(colors),
-              onEdited: () {
-                ref.invalidate(postsProvider);
-                ref.invalidate(postProvider(post.id));
-              },
-              onDeleted: () {
-                ref.invalidate(postsProvider);
-                // On the post's own page there is nothing left to show.
-                if (onOpen == null) context.go('/home');
-              },
-            )
-          else
-            ReportFlag(post.content.ref, on: colors),
-          VoteBar(
-            item: post.content.ref,
-            votes: post.votes,
-            on: colors,
-            onVoted: () {
-              ref.invalidate(postsProvider);
-              ref.invalidate(postProvider(post.id));
-            },
-          ),
-        ],
+        menu: isMine
+            ? OwnContentMenu(
+                content: post.content,
+                style: postIconStyle(colors),
+                onEdited: () {
+                  ref.invalidate(postsProvider);
+                  ref.invalidate(postProvider(post.id));
+                },
+                onDeleted: () {
+                  ref.invalidate(postsProvider);
+                  // On the post's own page there is nothing left to show.
+                  if (onOpen == null) context.go('/home');
+                },
+              )
+            : ReportFlag(post.content.ref, on: colors),
+        votes: VoteBar(
+          item: post.content.ref,
+          votes: post.votes,
+          on: colors,
+          onVoted: () {
+            ref.invalidate(postsProvider);
+            ref.invalidate(postProvider(post.id));
+          },
+        ),
       ),
     );
   }

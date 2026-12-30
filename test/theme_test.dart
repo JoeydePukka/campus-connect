@@ -71,6 +71,14 @@ void main() {
         check('errors on $label', s.error, ground);
         check('author label on $label', s.tertiary, ground);
       }
+      for (final section in AppSection.values) {
+        final c = campus.section(section);
+        check('${section.name} title', c.foreground, c.background);
+        check('${section.name} title on a circle', c.foreground, c.shade);
+        check('${section.name} tab at rest', c.accent.color, c.accent.tint);
+      }
+      check('bell', campus.bell.color, campus.bell.tint);
+      check('number on the bell', Colors.white, campus.badge);
       check('delete button', s.onError, s.error);
       check('main button', s.onPrimary, s.primary);
       check('quiet button', s.onSecondaryContainer, s.secondaryContainer);
@@ -185,7 +193,7 @@ void main() {
     final l = strings(AppLanguage.en);
     final store = await pumpCampusConnect(tester);
     final thread = (await store.asBackend().anonymous.fetchThreads()).single;
-    await tester.tap(find.text(l.navAnonymous).last);
+    await tester.tap(tab(l.navAnonymous));
     await tester.pumpAndSettle();
     await tester.tap(postButton(l.commentCount(1)));
     await tester.pumpAndSettle();

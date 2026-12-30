@@ -200,8 +200,9 @@ class AliasChatView extends ConsumerWidget {
           ),
           Expanded(child: body),
           if (chat.status == AliasChatStatus.ended)
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
+            SafeArea(
+              top: false,
+              minimum: const EdgeInsets.all(AppSpacing.md),
               child: Text(l.chatEnded),
             ),
         ],
@@ -354,18 +355,21 @@ class _Notice extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    child: Column(
-      children: [
-        EmptyState(icon: icon, text: text),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          alignment: WrapAlignment.center,
-          children: actions,
-        ),
-        const SizedBox(height: AppSpacing.md),
-      ],
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: SingleChildScrollView(
+      child: Column(
+        children: [
+          EmptyState(icon: icon, text: text),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            alignment: WrapAlignment.center,
+            children: actions,
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+      ),
     ),
   );
 }

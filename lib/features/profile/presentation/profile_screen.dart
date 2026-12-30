@@ -8,6 +8,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
 import '../../translation/presentation/translatable_text.dart';
 import '../domain/profile_repository.dart';
+import '../../../shared/widgets/app_header.dart';
 
 final myProfileProvider = FutureProvider<Profile>((ref) async {
   final id = ref.watch(currentUserIdProvider);
@@ -24,8 +25,9 @@ class ProfileScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.profileTitle),
+      appBar: AppHeader(
+        section: AppSection.profile,
+        title: l.profileTitle,
         actions: [
           IconButton(
             tooltip: l.settingsTitle,
@@ -39,7 +41,7 @@ class ProfileScreen extends ConsumerWidget {
           value: ref.watch(myProfileProvider),
           onRetry: () => ref.invalidate(myProfileProvider),
           builder: (profile) => ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: pagePadding(context),
             children: [
               Row(
                 spacing: AppSpacing.md,

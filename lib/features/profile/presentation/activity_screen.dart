@@ -8,6 +8,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
 import '../../campus_feed/domain/feed_repository.dart';
 import '../domain/profile_repository.dart';
+import '../../../shared/widgets/app_header.dart';
 
 // Each provider watches the signed-in id, so nothing from one account is kept
 // for the next. The anonymous list is dropped as soon as the page is left.
@@ -40,13 +41,14 @@ class ActivityScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.activityTitle),
+      appBar: AppHeader(
+        section: AppSection.profile,
+        title: l.activityTitle,
         leading: BackButton(onPressed: () => context.go('/profile')),
       ),
       body: ContentWidth(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: pagePadding(context),
           children: [
             _Section<Post>(
               title: l.activityPosts,

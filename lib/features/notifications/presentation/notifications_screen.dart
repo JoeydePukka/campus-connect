@@ -9,6 +9,7 @@ import '../../../shared/widgets/common.dart';
 import '../../push/presentation/push_card.dart';
 import '../domain/notifications_repository.dart';
 import 'notifications_providers.dart';
+import '../../../shared/widgets/app_header.dart';
 
 /// Bell with the number of unread notifications.
 class NotificationsButton extends ConsumerWidget {
@@ -17,10 +18,21 @@ class NotificationsButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final unread = ref.watch(unreadCountProvider);
+    final colors = CampusColors.of(context);
     return IconButton(
       tooltip: AppLocalizations.of(context).notificationsTitle,
       onPressed: () => context.go('/home/notifications'),
+      style: IconButton.styleFrom(
+        foregroundColor: colors.bell.color,
+        backgroundColor: colors.bell.tint,
+        minimumSize: const Size.square(38),
+        padding: EdgeInsets.zero,
+        visualDensity: VisualDensity.standard,
+        tapTargetSize: MaterialTapTargetSize.padded,
+      ),
       icon: Badge(
+        backgroundColor: colors.badge,
+        textColor: Colors.white,
         isLabelVisible: unread > 0,
         label: Text(formatNumber(context, unread)),
         child: const Icon(Icons.notifications_outlined),
@@ -99,8 +111,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.notificationsTitle),
+      appBar: AppHeader(
+        section: AppSection.home,
+        title: l.notificationsTitle,
         leading: BackButton(onPressed: () => context.go('/home')),
       ),
       body: ContentWidth(
@@ -108,7 +121,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           value: ref.watch(notificationsProvider),
           onRetry: () => ref.invalidate(notificationsProvider),
           builder: (items) => ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: pagePadding(context),
             itemCount: items.isEmpty ? 2 : items.length + 1,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
             itemBuilder: (context, i) {

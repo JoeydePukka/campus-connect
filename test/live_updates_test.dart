@@ -31,7 +31,7 @@ void main() {
     tester,
   ) async {
     final store = await pumpCampusConnect(tester);
-    await tester.tap(find.text(_l.navAnonymous));
+    await tester.tap(tab(_l.navAnonymous));
     await tester.pumpAndSettle();
     await tester.tap(postButton(_l.commentCount(1)));
     await tester.pumpAndSettle();

@@ -32,7 +32,7 @@ Future<void> openThread(
     size: size,
   );
   final words = strings(language);
-  await tester.tap(find.text(words.navAnonymous).last);
+  await tester.tap(tab(words.navAnonymous));
   await tester.pumpAndSettle();
   final open = find.byIcon(Icons.chat_bubble_outline);
   await tester.ensureVisible(open.last);

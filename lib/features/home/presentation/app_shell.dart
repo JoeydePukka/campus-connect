@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,9 +7,10 @@ import '../../../core/config/app_config.dart';
 import '../../../core/responsive/breakpoints.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import 'section_tab.dart';
 
-/// Bottom bar on phones, rail on tablets, labelled sidebar on desktop. Rows are
-/// directional, so in Arabic the sidebar moves to the right by itself.
+/// Floating bar on phones, rail on tablets, labelled sidebar on desktop. Rows
+/// are directional, so in Arabic the sidebar moves to the right by itself.
 class AppShell extends StatelessWidget {
   const AppShell(this.shell, {super.key});
   final StatefulNavigationShell shell;
@@ -18,65 +21,138 @@ class AppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final size = Breakpoints.of(context);
-    final items = [
-      (Icons.home_outlined, Icons.home, l.navHome),
-      (Icons.theater_comedy_outlined, Icons.theater_comedy, l.navAnonymous),
-      (Icons.chat_outlined, Icons.chat, l.navMessages),
-      (Icons.person_outline, Icons.person, l.navProfile),
+    final style = switch (size) {
+      ScreenSize.compact => TabStyle.bar,
+      ScreenSize.medium => TabStyle.rail,
+      ScreenSize.expanded => TabStyle.side,
+    };
+    // In the order of the router's branches.
+    final tabs = [
+      for (final (section, icon, selectedIcon, label) in [
+        (AppSection.home, Icons.home_outlined, Icons.home, l.navHome),
+        (
+          AppSection.anonymous,
+          Icons.theater_comedy_outlined,
+          Icons.theater_comedy,
+          l.navAnonymous,
+        ),
+        (AppSection.messages, Icons.chat_outlined, Icons.chat, l.navMessages),
+        (AppSection.profile, Icons.person_outline, Icons.person, l.navProfile),
+      ])
+        SectionTab(
+          section: section,
+          icon: icon,
+          selectedIcon: selectedIcon,
+          label: label,
+          selected: section.index == shell.currentIndex,
+          style: style,
+          onTap: () => _go(section.index),
+        ),
     ];
 
     if (size == ScreenSize.compact) {
       return Scaffold(
+        // Pages scroll behind the bar. They learn its height as bottom padding.
+        extendBody: true,
         body: shell,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: shell.currentIndex,
-          onDestinationSelected: _go,
-          destinations: [
-            for (final (icon, selected, label) in items)
-              NavigationDestination(
-                icon: Icon(icon),
-                selectedIcon: Icon(selected),
-                label: label,
-              ),
-          ],
-        ),
+        bottomNavigationBar: _FloatingBar(tabs, selected: shell.currentIndex),
       );
     }
 
-    final extended = size == ScreenSize.expanded;
+    final side = size == ScreenSize.expanded;
     return Scaffold(
       body: Row(
         children: [
-          NavigationRail(
-            extended: extended,
-            minExtendedWidth: 240,
-            labelType: extended ? null : NavigationRailLabelType.all,
-            selectedIndex: shell.currentIndex,
-            onDestinationSelected: _go,
-            leading: extended
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.md,
-                    ),
-                    child: Text(
-                      '${AppConfig.appName} · ${AppConfig.campusCode}',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  )
-                : null,
-            destinations: [
-              for (final (icon, selected, label) in items)
-                NavigationRailDestination(
-                  icon: Icon(icon),
-                  selectedIcon: Icon(selected),
-                  label: Text(label),
+          Material(
+            color: theme.colorScheme.surfaceContainerLow,
+            child: SafeArea(
+              child: SizedBox(
+                width: side ? 240 : 92,
+                height: double.infinity,
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                    vertical: 20,
+                    horizontal: side ? 14 : 4,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 6,
+                    children: [
+                      if (side)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(10, 4, 10, 14),
+                          child: Text.rich(
+                            TextSpan(
+                              text: '${AppConfig.appName}\n',
+                              children: [
+                                TextSpan(
+                                  text: AppConfig.campusCode,
+                                  style: TextStyle(
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            style: theme.textTheme.titleLarge,
+                          ),
+                        ),
+                      ...tabs,
+                    ],
+                  ),
                 ),
-            ],
+              ),
+            ),
           ),
-          const VerticalDivider(width: 1),
           Expanded(child: shell),
         ],
+      ),
+    );
+  }
+}
+
+class _FloatingBar extends StatelessWidget {
+  const _FloatingBar(this.tabs, {required this.selected});
+  final List<Widget> tabs;
+  final int selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        14,
+        0,
+        14,
+        math.max(12, MediaQuery.paddingOf(context).bottom),
+      ),
+      child: Center(
+        heightFactor: 1,
+        child: Container(
+          height: 64,
+          constraints: const BoxConstraints(maxWidth: 480),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(color: colors.outlineVariant),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x47130F24),
+                blurRadius: 22,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              for (final (i, tab) in tabs.indexed)
+                i == selected ? Flexible(child: tab) : tab,
+            ],
+          ),
+        ),
       ),
     );
   }
