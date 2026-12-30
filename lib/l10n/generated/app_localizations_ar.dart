@@ -688,6 +688,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر فتح إحدى الصور. جرّب ملف JPEG أو PNG.';
 
   @override
+  String get typing => 'يكتب الآن…';
+
+  @override
   String get chatTheme => 'مظهر المحادثة';
 
   @override

@@ -15,6 +15,7 @@ import '../../friends/presentation/person_sheet.dart';
 import '../../messaging/domain/chat_receipts.dart';
 import '../../messaging/presentation/chat_receipts_providers.dart';
 import '../../messaging/presentation/chat_themes.dart';
+import '../../messaging/presentation/typing.dart';
 import '../../safety/presentation/safety_menu.dart';
 import '../domain/alias_chats_repository.dart';
 import 'alias_chats_providers.dart';
@@ -26,10 +27,12 @@ class AliasChatTile extends StatelessWidget {
     super.key,
     this.summary,
     this.selected = false,
+    this.typing = false,
   });
   final AliasChat chat;
   final ChatSummary? summary;
   final bool selected;
+  final bool typing;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +50,7 @@ class AliasChatTile extends StatelessWidget {
       title: [chat.alias, ?chat.friend?.name].join(' · '),
       details: [_ThreadStart(chat)],
       summary: summary,
+      typing: typing,
       status: status,
       waitingForMe: chat.status == AliasChatStatus.incoming,
       onTap: () => context.go('/messages/alias/${chat.id}'),
@@ -89,6 +93,8 @@ class AliasChatView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final repository = ref.read(aliasChatsRepositoryProvider);
+    // Kept: the last call comes when the chat is already closed.
+    final receipts = ref.read(backendProvider).receipts;
 
     Future<bool> act(Future<void> Function() action) async {
       final worked = await runAction(context, action);
@@ -103,6 +109,7 @@ class AliasChatView extends ConsumerWidget {
       avatar: const _AliasAvatar(),
       title: [chat.alias, ?chat.friend?.name].join(' · '),
       subtitle: l.youAreAlias(chat.myAlias),
+      typing: ref.watch(typingProvider).contains(chat.id),
       onBack: onBack,
       trailing: open
           ? Row(
@@ -191,6 +198,10 @@ class AliasChatView extends ConsumerWidget {
         onRetry: () => ref.invalidate(aliasMessagesProvider(chat.id)),
         statusOf: ref.watch(chatSummariesProvider).value?[chat.id]?.statusOf,
         onRead: ref.read(backendProvider).receipts.markRead,
+        onTyping: chat.status == AliasChatStatus.ended
+            ? null
+            : ({required typing}) =>
+                  receipts.setTyping(chat.id, typing: typing),
         onSend: chat.status == AliasChatStatus.ended
             ? null
             : (text, photos, voice, replyTo) async {

@@ -63,6 +63,7 @@ class ChatHeader extends StatelessWidget {
     this.subtitle,
     this.onBack,
     this.trailing,
+    this.typing = false,
     this.children = const [],
   });
 
@@ -71,6 +72,9 @@ class ChatHeader extends StatelessWidget {
   final String? subtitle;
   final VoidCallback? onBack;
   final Widget? trailing;
+
+  /// Shown in place of [subtitle].
+  final bool typing;
 
   /// Further rows below the name.
   final List<Widget> children;
@@ -113,7 +117,10 @@ class ChatHeader extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        if (subtitle case final subtitle?)
+                        if (typing
+                                ? AppLocalizations.of(context).typing
+                                : subtitle
+                            case final subtitle?)
                           Text(
                             subtitle,
                             maxLines: 1,
@@ -147,6 +154,7 @@ class ChatView extends ConsumerStatefulWidget {
     required this.onSend,
     this.statusOf,
     this.onRead,
+    this.onTyping,
     this.anonymous = false,
   });
 
@@ -173,12 +181,20 @@ class ChatView extends ConsumerStatefulWidget {
   /// the reader: the app in the foreground, this page showing, at the newest.
   final Future<void> Function(String messageId)? onRead;
 
+  /// Called when the reader starts to write, now and then while they go on, and
+  /// when they stop, send or leave.
+  final Future<void> Function({required bool typing})? onTyping;
+
   @override
   ConsumerState<ChatView> createState() => _ChatViewState();
 }
 
 class _ChatViewState extends ConsumerState<ChatView> {
   final _composer = FocusNode();
+  final _draft = ComposerDraft();
+  String _written = '';
+  bool _saidTyping = false;
+  Timer? _nextTyping;
   final _scroll = ScrollController();
   final _keys = <String, GlobalKey>{};
   late List<ChatLine> _lines = _arranged();
@@ -214,11 +230,44 @@ class _ChatViewState extends ConsumerState<ChatView> {
     );
   });
 
+  void _onText() {
+    final text = _draft.text.text.trim();
+    if (text == _written) return; // Only the cursor moved.
+    _written = text;
+    if (text.isEmpty) return _stopTyping();
+    if (_nextTyping?.isActive ?? false) return;
+    _nextTyping = Timer(const Duration(seconds: 4), () {});
+    _tellTyping(true);
+  }
+
+  void _stopTyping() {
+    _nextTyping?.cancel();
+    if (_saidTyping) _tellTyping(false);
+  }
+
+  void _tellTyping(bool typing) {
+    final tell = widget.onTyping;
+    if (tell == null) return;
+    _saidTyping = typing;
+    // Not worth an error: it ends by itself, and the message is what counts.
+    unawaited(
+      tell(typing: typing)
+          .catchError((Object e) => debugPrint('typing: ${e.runtimeType}')),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
+    _draft.text.addListener(_onText);
+    _composer.addListener(() {
+      if (!_composer.hasFocus) _stopTyping();
+    });
     _player = ref.read(voicePlayerProvider.notifier);
-    _lifecycle = AppLifecycleListener(onResume: _checkRead);
+    _lifecycle = AppLifecycleListener(
+      onResume: _checkRead,
+      onHide: _stopTyping,
+    );
     _scroll.addListener(() {
       final away = _scroll.offset > _KeepPlace.nearNewest;
       if (away != _awayFromNewest) setState(() => _awayFromNewest = away);
@@ -229,7 +278,8 @@ class _ChatViewState extends ConsumerState<ChatView> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    TickerMode.valuesOf(context); // Called again when this page is shown.
+    // Called again when this page is shown or hidden.
+    if (!TickerMode.valuesOf(context).enabled) _stopTyping();
     _checkRead();
   }
 
@@ -248,12 +298,14 @@ class _ChatViewState extends ConsumerState<ChatView> {
 
   @override
   void dispose() {
+    _stopTyping();
     _lifecycle.dispose();
     // Not a voice from a chat that is closed. After this frame: widgets being
     // removed must not change what others show.
     scheduleMicrotask(_player.stop);
     _highlight?.cancel();
     _composer.dispose();
+    _draft.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -267,6 +319,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
   }
 
   Future<void> _send(String text, List<String> photos, [String? voice]) async {
+    _stopTyping();
     await widget.onSend!(text, photos, voice, _replyTo?.id);
     if (!mounted) return;
     setState(() => _replyTo = null);
@@ -337,6 +390,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
         child: Composer(
           pill: true,
           focusNode: _composer,
+          draft: _draft,
           hint: l.messageHint,
           sendLabel: l.send,
           maxLength: 2000,

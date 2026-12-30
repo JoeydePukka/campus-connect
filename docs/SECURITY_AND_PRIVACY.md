@@ -104,3 +104,8 @@ Settle these before a public launch, and get the university's view before the be
 - Only the two students of a chat can open its recordings, under the same rules as chat photos. File names are random, and no readable row says who recorded one.
 - **A voice can identify someone.** An alias chat says so while recording and before sending. The voice is not changed.
 - Recordings are not listened to, transcribed, translated or scanned. Reporting works on the student or alias who sent them.
+
+## Typing
+
+- Only the other student of that one chat sees it. It carries no text, keeps no history and does not say whether someone is online.
+- After a block in a named chat, or the end of an alias chat, it stops without a word. A block by name changes nothing in an alias chat, because the silence would tell who the alias is.

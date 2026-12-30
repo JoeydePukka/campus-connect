@@ -405,6 +405,7 @@
   "photoNotice": "Location and camera details are removed from photos.",
   "photoNoticeAnonymous": "Location and camera details are removed, but what the photo shows can still reveal who you are.",
   "errorPhotoUnreadable": "A photo couldn’t be opened. Try a JPEG or PNG.",
+  "typing": "Typing…",
   "chatTheme": "Chat theme",
   "chatThemeInfo": "Only you see it.",
   "chatThemeCampus": "Campus",

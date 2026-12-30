@@ -667,6 +667,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorPhotoUnreadable => '有照片无法打开。请尝试 JPEG 或 PNG 格式。';
 
   @override
+  String get typing => '正在输入…';
+
+  @override
   String get chatTheme => '聊天主题';
 
   @override

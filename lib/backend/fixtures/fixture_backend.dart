@@ -270,6 +270,19 @@ class FixtureBackend
   }
 
   /// The other student's app loads a named chat, or they open and read a chat.
+  /// What this device has said about typing.
+  final typed = <(String, bool)>[];
+  final _otherTyping = <String, DateTime?>{};
+
+  /// The other student starts, goes on or stops.
+  void otherTypes(String chatId, {bool typing = true}) {
+    final before = _otherTyping[chatId] ?? DateTime(2026);
+    _otherTyping[chatId] = typing
+        ? before.add(const Duration(seconds: 1))
+        : null;
+    _messageChanges.add(null);
+  }
+
   void otherReceives(String chatId) => _reach(_otherDelivered, chatId);
   void otherReads(String chatId) => _reach(_otherRead, chatId);
 
@@ -1508,9 +1521,14 @@ class _FixtureReceipts implements ChatReceiptsRepository {
       toConfirm: named ? received.lastOrNull?.id : null,
       otherDeliveredUntil: named ? _store._otherDelivered[chatId] : null,
       otherReadUntil: _store._otherRead[chatId],
+      otherTyping: _store._otherTyping[chatId],
       theme: _store.themes[chatId] ?? ChatTheme.campus,
     );
   }
+
+  @override
+  Future<void> setTyping(String chatId, {required bool typing}) async =>
+      _store.typed.add((chatId, typing));
 
   @override
   Future<void> setTheme(String chatId, ChatTheme theme) async {

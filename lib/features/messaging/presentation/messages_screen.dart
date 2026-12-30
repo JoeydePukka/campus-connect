@@ -18,6 +18,7 @@ import '../../profile/presentation/person_picture.dart';
 import '../domain/messaging_repository.dart';
 import 'chat_receipts_providers.dart';
 import 'chat_themes.dart';
+import 'typing.dart';
 import 'messaging_providers.dart';
 import '../../../shared/widgets/app_header.dart';
 
@@ -36,6 +37,7 @@ class MessagesScreen extends ConsumerWidget {
     final conversations = ref.watch(conversationsProvider);
     final aliasChats = ref.watch(aliasChatsProvider);
     final summaries = ref.watch(chatSummariesProvider).value ?? const {};
+    final typing = ref.watch(typingProvider);
     void retry() {
       ref.invalidate(conversationsProvider);
       ref.invalidate(aliasChatsProvider);
@@ -83,6 +85,7 @@ class MessagesScreen extends ConsumerWidget {
               AliasChatTile(
                 c,
                 summary: summaries[c.id],
+                typing: typing.contains(c.id),
                 selected: wide && c.id == aliasChatId,
               ),
             ),
@@ -95,6 +98,7 @@ class MessagesScreen extends ConsumerWidget {
               ),
               ChatTile(
                 summary: summaries[c.id],
+                typing: typing.contains(c.id),
                 selected: wide && c.id == conversationId,
                 accent: CampusColors.of(context)
                     .section(AppSection.messages)
@@ -215,6 +219,7 @@ class _Chat extends ConsumerWidget {
             null => null,
           },
           onBack: onBack,
+          typing: ref.watch(typingProvider).contains(conversation.id),
           trailing: conversation.status == ConversationStatus.accepted
               ? ChatThemeButton(conversation.id)
               : null,
@@ -269,6 +274,8 @@ class _Chat extends ConsumerWidget {
             );
     }
     final me = ref.watch(currentUserIdProvider);
+    // Kept: the last call comes when the chat is already closed.
+    final receipts = ref.read(backendProvider).receipts;
     final summary = ref.watch(chatSummariesProvider).value?[conversation.id];
     return ChatView(
       otherName: name,
@@ -287,6 +294,8 @@ class _Chat extends ConsumerWidget {
       onRetry: () => ref.invalidate(messagesProvider(conversation.id)),
       statusOf: summary?.statusOf,
       onRead: ref.read(backendProvider).receipts.markRead,
+      onTyping: ({required typing}) =>
+          receipts.setTyping(conversation.id, typing: typing),
       onSend: (text, photos, voice, replyTo) => ref
           .read(messagingRepositoryProvider)
           .sendMessage(
