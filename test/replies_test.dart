@@ -117,7 +117,7 @@ void main() {
 
   testWidgets('anonymous replies show aliases, never names', (tester) async {
     await pumpCampusConnect(tester);
-    await tester.tap(find.text(l.navAnonymous).last);
+    await tester.tap(tab(l.navAnonymous));
     await tester.pumpAndSettle();
     final button = replyButtons.first;
     await tester.ensureVisible(button);

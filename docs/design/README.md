@@ -1,11 +1,14 @@
 # Visual design
 
-Colours, shapes and the title font live in [app_theme.dart](../../lib/core/theme/app_theme.dart) and nowhere else. The owner approved the direction on 30 December 2026 (issue #30). This is step 1 of the build.
+Colours, shapes and the title font live in [app_theme.dart](../../lib/core/theme/app_theme.dart) and nowhere else. The owner approved the direction on 30 December 2026 (issue #30). Step 1 was the posts; step 2 is the header and the tabs.
 
 - **Every post has one of eight colours**, worked out from its own id. It never depends on the author or alias, so it says nothing about who wrote it. Two neighbours can share a colour.
 - **Bold on Home, soft in Anonymous, deep and dull in the dark theme.**
 - **One tight corner** makes a card a speech bubble. It changes sides in Arabic.
 - **Titles** use Bricolage Grotesque Bold, cut down to Latin letters ([licence](../../assets/fonts/BricolageGrotesque-OFL.txt)). Everything else, and Arabic and Chinese titles, keep their fonts.
+- **Each section has its own colour** in the header and its tab: Home orange, Anonymous violet, Messages blue, Profile green.
+- **Tabs** float at the bottom on phones, and the chosen one opens to show its name. Tablets get a rail and desktops a sidebar.
+- **Tap areas** in the post buttons are 48 high, and 44 for the flag and arrows, although they are drawn smaller.
 - **Contrast** is at least 4.5 to 1 for every pair in `test/theme_test.dart`.
 
 ## See it
@@ -19,6 +22,6 @@ Sample data only. Add `?board` to the address for the colour board, which is dra
 ## Real screenshots
 
 ![Home and Anonymous on a phone, light and dark](phones.png)
-![Arabic, an open discussion, and a tablet](arabic-discussion-tablet.png)
-![Desktop, dark](desktop-dark.png)
+![Messages, Profile, Arabic and an open discussion](more-phones.png)
+![Tablet, and desktop in the dark theme](tablet-desktop.png)
 ![Colour board](palette.png)

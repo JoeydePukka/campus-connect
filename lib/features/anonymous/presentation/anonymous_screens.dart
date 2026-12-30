@@ -18,6 +18,7 @@ import '../../translation/presentation/translatable_text.dart';
 import '../../voting/presentation/vote_bar.dart';
 import '../domain/anonymous_repository.dart';
 import 'thread_view.dart';
+import '../../../shared/widgets/app_header.dart';
 
 final _repositoryProvider = Provider(
   (ref) => ref.watch(backendProvider).anonymous,
@@ -56,7 +57,7 @@ class AnonymousScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.anonymousTitle)),
+      appBar: AppHeader(section: AppSection.anonymous, title: l.anonymousTitle),
       body: ContentWidth(
         child: RefreshIndicator(
           onRefresh: () => ref.refresh(threadsProvider.future),
@@ -64,7 +65,7 @@ class AnonymousScreen extends ConsumerWidget {
             value: ref.watch(threadsProvider),
             onRetry: () => ref.invalidate(threadsProvider),
             builder: (threads) => ListView(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: pagePadding(context),
               children: [
                 Composer(
                   hint: l.anonymousHint,
@@ -244,7 +245,7 @@ class AnonymousThreadScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.anonymousTitle)),
+      appBar: AppHeader(section: AppSection.anonymous, title: l.anonymousTitle),
       body: ContentWidth(
         child: AsyncBody(
           value: ref.watch(_threadProvider(threadId)),

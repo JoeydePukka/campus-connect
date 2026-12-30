@@ -9,9 +9,10 @@ import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/post_surface.dart';
 import '../domain/votes.dart';
 
-/// Still 40 pixels square: comfortable to tap.
+/// Small to look at, but 44 pixels square to tap.
 final compactButton = IconButton.styleFrom(
-  minimumSize: const Size.square(40),
+  minimumSize: const Size.square(44),
+  visualDensity: VisualDensity.standard,
   padding: EdgeInsets.zero,
   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
 );

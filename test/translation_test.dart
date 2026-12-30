@@ -240,7 +240,7 @@ void main() {
 
     testWidgets('a Portuguese private message to English', (tester) async {
       await pumpCampusConnect(tester);
-      await tester.tap(find.text(strings(AppLanguage.en).navMessages));
+      await tester.tap(tab(strings(AppLanguage.en).navMessages));
       await tester.pumpAndSettle();
       await tester.tap(find.text('João (fixture)'));
       await tester.pumpAndSettle();
@@ -255,7 +255,7 @@ void main() {
     testWidgets('an anonymous discussion and its comments', (tester) async {
       final store = await pumpCampusConnect(tester);
       final l = strings(AppLanguage.en);
-      await tester.tap(find.text(l.navAnonymous));
+      await tester.tap(tab(l.navAnonymous));
       await tester.pumpAndSettle();
       await tester.tap(postButton(l.commentCount(1)));
       await tester.pumpAndSettle();

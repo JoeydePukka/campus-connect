@@ -10,6 +10,8 @@ import '../../friends/presentation/person_sheet.dart';
 import '../../safety/presentation/safety_menu.dart';
 import 'feed_providers.dart';
 import 'post_card.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/app_header.dart';
 
 class PostScreen extends ConsumerWidget {
   const PostScreen(this.postId, {super.key, this.startWithReply = false});
@@ -27,7 +29,10 @@ class PostScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(AppLocalizations.of(context).commentsTitle)),
+      appBar: AppHeader(
+        section: AppSection.home,
+        title: AppLocalizations.of(context).commentsTitle,
+      ),
       body: ContentWidth(
         child: AsyncBody(
           value: ref.watch(postProvider(postId)),

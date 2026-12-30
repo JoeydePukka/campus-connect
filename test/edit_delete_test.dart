@@ -190,7 +190,8 @@ void main() {
     final anonymous = store.asBackend().anonymous;
     await anonymous.createThread('My secret');
     await pumpCampusConnect(tester, backend: store);
-    await tapText(tester, l.navAnonymous);
+    await tester.tap(tab(l.navAnonymous));
+    await tester.pumpAndSettle();
 
     await openMenu(tester, 'My secret');
     expect(find.text(l.report), findsNothing);

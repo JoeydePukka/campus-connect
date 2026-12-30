@@ -23,7 +23,7 @@ Future<FixtureBackend> _open(
   Size size = const Size(390, 844),
 }) async {
   final store = await pumpCampusConnect(tester, language: language, size: size);
-  await tester.tap(find.text(strings(language).navMessages));
+  await tester.tap(tab(strings(language).navMessages));
   await tester.pumpAndSettle();
   await tester.tap(find.text('João (fixture)').first);
   await tester.pumpAndSettle();
@@ -257,7 +257,7 @@ void main() {
       store.receiveAliasMessage('m$i');
     }
     await tester.pumpAndSettle();
-    await tester.tap(find.text(l.navMessages));
+    await tester.tap(tab(l.navMessages));
     await tester.pumpAndSettle();
     await tester.tap(find.text('USX1'));
     await tester.pumpAndSettle();

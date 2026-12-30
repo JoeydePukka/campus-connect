@@ -23,7 +23,7 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 Future<void> _openDiscussion(WidgetTester tester) async {
-  await _tap(tester, find.text(_l.navAnonymous));
+  await _tap(tester, tab(_l.navAnonymous));
   await _tap(tester, postButton(_l.commentCount(1)));
 }
 
@@ -130,7 +130,7 @@ void main() {
     store.acceptMyAliasRequest();
     store.receiveAliasMessage('goodbye');
     store.endAliasChatFromOtherSide();
-    await _tap(tester, find.text(_l.navMessages));
+    await _tap(tester, tab(_l.navMessages));
     await _tap(tester, find.text('USX1'));
     expect(find.text('goodbye'), findsOneWidget);
     expect(find.text(_l.chatEnded), findsOneWidget);
@@ -171,7 +171,7 @@ void main() {
         );
         store.receiveAliasRequest();
         await tester.pumpAndSettle();
-        await _tap(tester, find.text(l.navMessages).last);
+        await _tap(tester, tab(l.navMessages));
         await _tap(tester, find.text('USX1'));
         await _tap(tester, find.text(l.accept));
         store.receiveAliasMessage('hello');
