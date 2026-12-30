@@ -102,7 +102,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'notifications',
-                    builder: (_, _) => const NotificationsScreen(),
+                    builder: (_, s) => NotificationsScreen(
+                      openMention: s.uri.queryParameters['open'] == 'mention',
+                    ),
                   ),
                   GoRoute(
                     path: 'post/:id',
@@ -125,6 +127,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: ':id',
                     builder: (_, s) => AnonymousThreadScreen(
                       s.pathParameters['id']!,
+                      showComment: s.uri.queryParameters['comment'],
                       startWithReply: s.uri.queryParameters['reply'] == '1',
                     ),
                   ),

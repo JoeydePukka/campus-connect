@@ -205,5 +205,9 @@
   "updateReady": "يتوفر إصدار جديد.",
   "updateNow": "تحديث",
   "dayToday": "اليوم",
-  "dayYesterday": "أمس"
+  "dayYesterday": "أمس",
+  "notifyMention": "أشار إليك {name} في نقاش مجهول.",
+  "errorTooManyMentions": "يمكنك الإشارة إلى 5 أشخاص كحد أقصى في التعليق الواحد.",
+  "mentionUnknown": "{names}: لا أحد هنا بهذا الاسم، لذلك لن يصل إشعار لأحد.",
+  "mentionSuggestions": "أشخاص يمكنك الإشارة إليهم"
 }

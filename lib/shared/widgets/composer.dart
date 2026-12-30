@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +14,9 @@ import 'common.dart';
 
 /// Whether photos can be added, and what to say about them.
 enum ComposerPhotos { none, named, anonymous }
+
+/// Someone who can be mentioned with "@", and their colour.
+typedef MentionOption = ({String name, Color color});
 
 /// Text entry for posts, comments and messages. What is typed is sent as is:
 /// the interface language never affects it.
@@ -29,6 +33,8 @@ class Composer extends ConsumerStatefulWidget {
     this.replyingTo,
     this.replyingToText,
     this.onCancelReply,
+    this.mentions = const [],
+    this.notice,
   });
 
   final String hint;
@@ -48,6 +54,12 @@ class Composer extends ConsumerStatefulWidget {
   final String? replyingToText;
   final VoidCallback? onCancelReply;
 
+  /// Suggested after typing "@".
+  final List<MentionOption> mentions;
+
+  /// Something the writer should know about the draft before sending.
+  final String? Function(String text)? notice;
+
   @override
   ConsumerState<Composer> createState() => _ComposerState();
 }
@@ -65,9 +77,92 @@ class _ComposerState extends ConsumerState<Composer> {
   final _text = TextEditingController();
   final _attachments = <_Attachment>[];
   bool _sending = false;
+  final _fallbackFocus = FocusNode();
+  FocusNode get _focus => widget.focusNode ?? _fallbackFocus;
+
+  /// The suggestion Enter would take.
+  int _choice = 0;
+
+  /// The text for which Escape closed the suggestions.
+  String? _dismissed;
+
+  // An "@" that starts a word, and what is typed of the name so far.
+  static final _typing = RegExp(r'(^|[^A-Za-z0-9_])@([A-Za-z0-9]*)$');
+
+  List<MentionOption> _suggestions(TextEditingValue value) {
+    final selection = value.selection;
+    if (widget.mentions.isEmpty ||
+        !selection.isValid ||
+        !selection.isCollapsed ||
+        value.text == _dismissed) {
+      return const [];
+    }
+    final typed = _typing
+        .firstMatch(value.text.substring(0, selection.start))?[2]
+        ?.toLowerCase();
+    if (typed == null) return const [];
+    final found = [
+      for (final m in widget.mentions)
+        // "@2" finds USX2 as well as "@usx2" does.
+        if (m.name.toLowerCase().startsWith(typed) ||
+            m.name.replaceAll(RegExp('[^0-9]'), '').startsWith(typed))
+          m,
+    ];
+    // Nothing left to complete.
+    final complete = found.length == 1 && found[0].name.toLowerCase() == typed;
+    return complete ? const [] : found;
+  }
+
+  void _mention(MentionOption option) {
+    final value = _text.value;
+    final cursor = value.selection.start;
+    final start = value.text.lastIndexOf('@', cursor - 1);
+    final before = value.text.substring(0, start);
+    // Replaces the rest of a name in which the cursor stood.
+    final after = value.text
+        .substring(cursor)
+        .replaceFirst(RegExp('^[A-Za-z0-9]+'), '');
+    final direction = '$before$after'.trim().isEmpty
+        ? Directionality.of(context)
+        : contentDirection('$before$after');
+    // The invisible mark keeps "@" in front of the name in Arabic text.
+    final mark = direction == TextDirection.rtl ? '\u200E' : '';
+    final head = '$before$mark@${option.name} ';
+    _text.value = TextEditingValue(
+      text: '$head${after.startsWith(' ') ? after.substring(1) : after}',
+      selection: TextSelection.collapsed(offset: head.length),
+    );
+    _choice = 0;
+    _focus.requestFocus();
+  }
+
+  KeyEventResult _onKey(KeyEvent event) {
+    final options = _suggestions(_text.value);
+    // While a Chinese word is being composed, keys belong to the keyboard.
+    if (options.isEmpty ||
+        event is KeyUpEvent ||
+        _text.value.composing.isValid) {
+      return KeyEventResult.ignored;
+    }
+    final at = _choice.clamp(0, options.length - 1);
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.arrowDown:
+        setState(() => _choice = (at + 1) % options.length);
+      case LogicalKeyboardKey.arrowUp:
+        setState(() => _choice = (at - 1) % options.length);
+      case LogicalKeyboardKey.enter || LogicalKeyboardKey.tab:
+        _mention(options[at]);
+      case LogicalKeyboardKey.escape:
+        setState(() => _dismissed = _text.text);
+      default:
+        return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
 
   @override
   void dispose() {
+    _fallbackFocus.dispose();
     _text.dispose();
     super.dispose();
   }
@@ -183,68 +278,159 @@ class _ComposerState extends ConsumerState<Composer> {
         ],
         ValueListenableBuilder(
           valueListenable: _text,
-          builder: (context, value, _) => Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          builder: (context, value, _) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (photos)
-                _AddPhotos(
-                  onAdd: _sending || _attachments.length >= maxPhotos
-                      ? null
-                      : _add,
+              if (_suggestions(value) case final options
+                  when options.isNotEmpty)
+                _Suggestions(
+                  options,
+                  chosen: _choice.clamp(0, options.length - 1),
+                  onChosen: _mention,
                 ),
-              Expanded(
-                child: TextField(
-                  controller: _text,
-                  focusNode: widget.focusNode,
-                  minLines: 1,
-                  maxLines: 5,
-                  maxLength: widget.maxLength,
-                  // Follows the text being typed; empty follows the interface.
-                  textDirection: value.text.trim().isEmpty
-                      ? null
-                      : contentDirection(value.text),
-                  decoration: InputDecoration(
-                    hintText: widget.hint,
-                    counterText: '',
-                    isDense: widget.pill,
-                    contentPadding: widget.pill
-                        ? const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 14,
-                          )
-                        : null,
-                    border: widget.pill
-                        ? OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(24),
-                            borderSide: BorderSide.none,
-                          )
-                        : null,
+              if (widget.notice?.call(value.text) case final notice?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      notice,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              IconButton.filled(
-                tooltip: widget.sendLabel,
-                style: widget.pill
-                    ? IconButton.styleFrom(
-                        minimumSize: const Size.square(48),
-                        backgroundColor: AppColors.myBubble,
-                        foregroundColor: AppColors.onMyBubble,
-                      )
-                    : null,
-                onPressed: value.text.trim().isEmpty || !ready ? null : _send,
-                icon: _sending
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    // Mirrors automatically in right-to-left layouts.
-                    : const Icon(Icons.send),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (photos)
+                    _AddPhotos(
+                      onAdd: _sending || _attachments.length >= maxPhotos
+                          ? null
+                          : _add,
+                    ),
+                  Expanded(
+                    child: Focus(
+                      canRequestFocus: false,
+                      skipTraversal: true,
+                      onKeyEvent: (_, event) => _onKey(event),
+                      child: TextField(
+                        controller: _text,
+                        focusNode: _focus,
+                        minLines: 1,
+                        maxLines: 5,
+                        maxLength: widget.maxLength,
+                        // Follows the text being typed; empty follows the interface.
+                        textDirection: value.text.trim().isEmpty
+                            ? null
+                            : contentDirection(value.text),
+                        decoration: InputDecoration(
+                          hintText: widget.hint,
+                          counterText: '',
+                          isDense: widget.pill,
+                          contentPadding: widget.pill
+                              ? const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                  vertical: 14,
+                                )
+                              : null,
+                          border: widget.pill
+                              ? OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(24),
+                                  borderSide: BorderSide.none,
+                                )
+                              : null,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  IconButton.filled(
+                    tooltip: widget.sendLabel,
+                    style: widget.pill
+                        ? IconButton.styleFrom(
+                            minimumSize: const Size.square(48),
+                            backgroundColor: AppColors.myBubble,
+                            foregroundColor: AppColors.onMyBubble,
+                          )
+                        : null,
+                    onPressed: value.text.trim().isEmpty || !ready
+                        ? null
+                        : _send,
+                    icon: _sending
+                        ? const SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        // Mirrors automatically in right-to-left layouts.
+                        : const Icon(Icons.send),
+                  ),
+                ],
               ),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+class _Suggestions extends StatelessWidget {
+  const _Suggestions(
+    this.options, {
+    required this.chosen,
+    required this.onChosen,
+  });
+  final List<MentionOption> options;
+  final int chosen;
+  final void Function(MentionOption option) onChosen;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: AppLocalizations.of(context).mentionSuggestions,
+        // Part of the text field, so tapping a name keeps the keyboard open.
+        child: TextFieldTapRegion(
+          child: Material(
+            color: scheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(12),
+            clipBehavior: Clip.antiAlias,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 168),
+              child: ListView(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                children: [
+                  for (final (i, option) in options.indexed)
+                    ListTile(
+                      dense: true,
+                      selected: i == chosen,
+                      selectedTileColor: scheme.onSurface.withAlpha(20),
+                      leading: Icon(
+                        Icons.alternate_email,
+                        size: 18,
+                        color: option.color,
+                      ),
+                      title: Text(
+                        option.name,
+                        style: TextStyle(
+                          color: option.color,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      onTap: () => onChosen(option),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

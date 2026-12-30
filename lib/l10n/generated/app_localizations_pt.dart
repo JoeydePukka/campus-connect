@@ -731,4 +731,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dayYesterday => 'Ontem';
+
+  @override
+  String notifyMention(String name) {
+    return '$name mencionou você em uma discussão anônima.';
+  }
+
+  @override
+  String get errorTooManyMentions =>
+      'Você pode mencionar no máximo 5 pessoas em um comentário.';
+
+  @override
+  String mentionUnknown(String names) {
+    return '$names: não há ninguém aqui com esse nome, então ninguém será avisado.';
+  }
+
+  @override
+  String get mentionSuggestions => 'Pessoas que você pode mencionar';
 }

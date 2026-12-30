@@ -414,5 +414,23 @@
   "updateReady": "A new version is ready.",
   "updateNow": "Update",
   "dayToday": "Today",
-  "dayYesterday": "Yesterday"
+  "dayYesterday": "Yesterday",
+  "notifyMention": "{name} mentioned you in an anonymous discussion.",
+  "@notifyMention": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorTooManyMentions": "You can mention at most 5 people in one comment.",
+  "mentionUnknown": "{names}: nobody here by that name, so no one will be notified.",
+  "@mentionUnknown": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "mentionSuggestions": "People you can mention"
 }

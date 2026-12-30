@@ -12,6 +12,12 @@
   const decode = (key) => Uint8Array.from(
     atob(key.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
+  // Sent by sw.js when a notification is tapped while the app is open.
+  navigator.serviceWorker?.addEventListener('message', (event) => {
+    if (event.data === 'open-mention') location.hash = '/home/notifications?open=mention';
+  });
+  navigator.serviceWorker?.startMessages();
+
   window.campusConnectPush = {
     // unsupported, install (iPhone: add to the home screen first), blocked, off or on
     async status() {

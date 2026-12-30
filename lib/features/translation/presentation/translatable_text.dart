@@ -19,6 +19,7 @@ class TranslatableText extends ConsumerWidget {
     this.style,
     this.selectable = true,
     this.offer = true,
+    this.format,
   });
 
   final UserContent content;
@@ -29,6 +30,9 @@ class TranslatableText extends ConsumerWidget {
 
   /// Whether Translate itself is shown. Chats keep it in the message's menu.
   final bool offer;
+
+  /// Marks up parts of whichever text is shown, without changing its words.
+  final TextSpan Function(String text)? format;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -101,9 +105,20 @@ class TranslatableText extends ConsumerWidget {
         // The text follows its own direction, not the interface's.
         Directionality(
           textDirection: contentDirection(text),
-          child: switch (style ?? Theme.of(context).textTheme.bodyLarge) {
-            final style when selectable => SelectableText(text, style: style),
-            final style => Text(text, style: style),
+          child: switch ((
+            format?.call(text),
+            style ?? Theme.of(context).textTheme.bodyLarge,
+          )) {
+            (final span?, final style) when selectable => SelectableText.rich(
+              span,
+              style: style,
+            ),
+            (final span?, final style) => Text.rich(span, style: style),
+            (_, final style) when selectable => SelectableText(
+              text,
+              style: style,
+            ),
+            (_, final style) => Text(text, style: style),
           },
         ),
         if (controls.isNotEmpty)

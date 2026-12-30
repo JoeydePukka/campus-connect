@@ -7,6 +7,13 @@ import '../../../shared/models/content.dart';
 import '../../../shared/widgets/common.dart';
 import '../domain/votes.dart';
 
+/// Still 40 pixels square: comfortable to tap.
+final compactButton = IconButton.styleFrom(
+  minimumSize: const Size.square(40),
+  padding: EdgeInsets.zero,
+  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+);
+
 /// Upvote, score, downvote. Tapping the chosen arrow again takes the vote back.
 class VoteBar extends ConsumerStatefulWidget {
   const VoteBar({
@@ -14,6 +21,7 @@ class VoteBar extends ConsumerStatefulWidget {
     required this.item,
     required this.votes,
     required this.onVoted,
+    this.compact = false,
   });
 
   final ContentRef item;
@@ -21,6 +29,9 @@ class VoteBar extends ConsumerStatefulWidget {
 
   /// Reloads the item, so the score includes other students' votes.
   final VoidCallback onVoted;
+
+  /// Smaller buttons, for comments.
+  final bool compact;
 
   @override
   ConsumerState<VoteBar> createState() => _VoteBarState();
@@ -69,6 +80,7 @@ class _VoteBarState extends ConsumerState<VoteBar> {
         IconButton(
           tooltip: label,
           isSelected: votes.mine == vote,
+          style: widget.compact ? compactButton : null,
           onPressed: () => _tap(vote),
           icon: Icon(
             icon,

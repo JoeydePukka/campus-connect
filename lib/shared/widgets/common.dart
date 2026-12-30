@@ -110,8 +110,11 @@ class ContentWidth extends StatelessWidget {
 
 /// A student's name or alias. With [onTap] it looks and behaves like a link.
 class NameLink extends StatelessWidget {
-  const NameLink(this.name, {super.key, this.onTap});
+  const NameLink(this.name, {super.key, this.onTap, this.color});
   final String name;
+
+  /// Instead of the usual one.
+  final Color? color;
   final VoidCallback? onTap;
 
   @override
@@ -119,9 +122,13 @@ class NameLink extends StatelessWidget {
     final theme = Theme.of(context);
     final style = theme.textTheme.titleSmall;
     if (onTap == null) {
-      return Text(name, style: style, overflow: TextOverflow.ellipsis);
+      return Text(
+        name,
+        style: style?.copyWith(color: this.color),
+        overflow: TextOverflow.ellipsis,
+      );
     }
-    final color = theme.colorScheme.primary;
+    final color = this.color ?? theme.colorScheme.primary;
     return Semantics(
       button: true,
       child: InkWell(

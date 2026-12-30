@@ -17,6 +17,7 @@ enum FailureCode {
   photoGone,
   editExpired,
   editConflict,
+  tooManyMentions,
   unknown,
 }
 
@@ -49,6 +50,7 @@ class AppFailure implements Exception {
     FailureCode.photoGone => l.errorPhotoGone,
     FailureCode.editExpired => l.errorEditExpired,
     FailureCode.editConflict => l.errorEditConflict,
+    FailureCode.tooManyMentions => l.errorTooManyMentions,
     FailureCode.unknown => l.errorUnknown,
   };
 

@@ -205,5 +205,9 @@
   "updateReady": "Uma nova versão está pronta.",
   "updateNow": "Atualizar",
   "dayToday": "Hoje",
-  "dayYesterday": "Ontem"
+  "dayYesterday": "Ontem",
+  "notifyMention": "{name} mencionou você em uma discussão anônima.",
+  "errorTooManyMentions": "Você pode mencionar no máximo 5 pessoas em um comentário.",
+  "mentionUnknown": "{names}: não há ninguém aqui com esse nome, então ninguém será avisado.",
+  "mentionSuggestions": "Pessoas que você pode mencionar"
 }
