@@ -44,6 +44,7 @@
 | AD-34 | Photos sit in a private bucket only the server writes to; metadata is removed on the device and again on the server. Text stays required | Technical review of storage and anonymity |
 | AD-35 | Students edit and delete only through two functions, not by writing to tables. Accepted alias chats survive the deletion of their discussion | Technical review; whether reports should keep a copy of the reported text |
 | AD-36 | Anonymous discussions create notifications, by alias only and regardless of blocks. This reverses the earlier choice to leave them out | Privacy review (issue #33) |
+| AD-38 | An author cannot delete a reported item, or a post or discussion with a reported answer, until the report is resolved. No copies are kept; moderation tools come later | Owner, 30 December 2026 (issue #28) |
 | AD-16 | Task state travels on the task branch, one task at a time | Infrastructure review |
 | AD-17 | Claude gets read-only access; a job without AI publishes its output | Infrastructure review |
 | AD-18 | ~~A dedicated GitHub App for publishing~~ | Superseded by AD-22 |

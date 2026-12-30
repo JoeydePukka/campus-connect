@@ -93,6 +93,7 @@ Future<T> _guard<T>(Future<T> Function() run) async {
       'P0410' => FailureCode.photoGone,
       'P0408' => FailureCode.editExpired,
       'P0409' => FailureCode.editConflict,
+      'P0423' => FailureCode.underReview,
       // What was being answered has been deleted meanwhile.
       '23503' => FailureCode.gone,
       '23514' => FailureCode.tooLong,

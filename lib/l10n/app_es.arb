@@ -202,6 +202,7 @@
   "discussionDeleted": "La conversación se eliminó.",
   "errorEditExpired": "Los 5 minutos para editar han terminado.",
   "errorEditConflict": "Este texto se cambió en otro dispositivo. Cierra esta ventana para ver la última versión.",
+  "errorUnderReview": "Aún no se puede eliminar porque este contenido o una respuesta ha sido denunciado. Podrás eliminarlo cuando se revise la denuncia.",
   "updateReady": "Hay una nueva versión.",
   "updateNow": "Actualizar",
   "dayToday": "Hoy",

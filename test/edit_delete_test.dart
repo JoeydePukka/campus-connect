@@ -133,6 +133,30 @@ void main() {
     await expectLater(store.fetchPost(id), failsWith(FailureCode.gone));
   });
 
+  testWidgets('a reported answer keeps its post, and the app says why', (
+    tester,
+  ) async {
+    final store = _store();
+    await store.createPost('Delete me');
+    final id = (await store.fetchPosts()).first.id;
+    await store.addComment(id, 'A comment');
+    store.receiveReport((await store.fetchComments(id)).single.content.ref);
+    await pumpCampusConnect(tester, backend: store);
+    Future<void> delete() async {
+      await openMenu(tester, 'Delete me');
+      await tapText(tester, l.delete);
+      await tapText(tester, l.delete);
+    }
+
+    await delete();
+    expect(find.text(l.errorUnderReview), findsOneWidget);
+    expect(find.text('Delete me'), findsOneWidget);
+    store.resolveReports();
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    await delete();
+    expect(find.text('Delete me'), findsNothing);
+  });
+
   testWidgets('a deleted comment keeps its replies in place', (tester) async {
     final store = _store();
     await store.createPost('A post');

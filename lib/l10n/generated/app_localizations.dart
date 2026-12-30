@@ -1315,6 +1315,12 @@ abstract class AppLocalizations {
   /// **'This was changed on another device. Close this window to see the latest version.'**
   String get errorEditConflict;
 
+  /// No description provided for @errorUnderReview.
+  ///
+  /// In en, this message translates to:
+  /// **'This can’t be deleted yet, because it or an answer to it was reported. You can delete it once the report has been reviewed.'**
+  String get errorUnderReview;
+
   /// No description provided for @updateReady.
   ///
   /// In en, this message translates to:

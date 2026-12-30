@@ -719,6 +719,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This was changed on another device. Close this window to see the latest version.';
 
   @override
+  String get errorUnderReview =>
+      'This can’t be deleted yet, because it or an answer to it was reported. You can delete it once the report has been reviewed.';
+
+  @override
   String get updateReady => 'A new version is ready.';
 
   @override

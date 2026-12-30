@@ -563,11 +563,28 @@ class FixtureBackend
     _contents[next.ref] = next;
   }
 
+  final _reported = <String>{};
+
+  /// Someone else reports [item]; [resolveReports] is what a moderator does.
+  void receiveReport(ContentRef item) => _reported.add(item.id);
+  void resolveReports() => _reported.clear();
+
   @override
   Future<void> delete(ContentRef item) async {
     await _wait();
     if (!_mine().containsKey(item.id)) {
       throw const AppFailure(FailureCode.permission);
+    }
+    if ({
+      item.id,
+      if (item.type == ContentType.post)
+        for (final c in _comments[item.id] ?? const <PostComment>[]) c.id,
+      if (item.type == ContentType.anonymousThread)
+        for (final c
+            in _anonymousComments[item.id] ?? const <AnonymousComment>[])
+          c.id,
+    }.any(_reported.contains)) {
+      throw const AppFailure(FailureCode.underReview);
     }
     switch (item.type) {
       case ContentType.post:

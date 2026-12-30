@@ -723,6 +723,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce texte a été modifié sur un autre appareil. Fermez cette fenêtre pour voir la dernière version.';
 
   @override
+  String get errorUnderReview =>
+      'Suppression impossible pour l’instant : ce contenu ou une réponse a été signalé. Vous pourrez le supprimer une fois le signalement examiné.';
+
+  @override
   String get updateReady => 'Une nouvelle version est prête.';
 
   @override

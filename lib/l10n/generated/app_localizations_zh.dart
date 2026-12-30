@@ -694,6 +694,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorEditConflict => '此内容已在其他设备上更改。请关闭此窗口查看最新版本。';
 
   @override
+  String get errorUnderReview => '此内容或其下的回复被举报，暂时无法删除。举报处理完成后即可删除。';
+
+  @override
   String get updateReady => '新版本已准备好。';
 
   @override

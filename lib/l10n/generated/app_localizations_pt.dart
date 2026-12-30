@@ -721,6 +721,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este texto foi alterado em outro dispositivo. Feche esta janela para ver a versão mais recente.';
 
   @override
+  String get errorUnderReview =>
+      'Ainda não é possível excluir, porque este conteúdo ou uma resposta foi denunciado. Você poderá excluí-lo depois que a denúncia for analisada.';
+
+  @override
   String get updateReady => 'Uma nova versão está pronta.';
 
   @override

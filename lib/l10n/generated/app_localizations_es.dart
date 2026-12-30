@@ -723,6 +723,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este texto se cambió en otro dispositivo. Cierra esta ventana para ver la última versión.';
 
   @override
+  String get errorUnderReview =>
+      'Aún no se puede eliminar porque este contenido o una respuesta ha sido denunciado. Podrás eliminarlo cuando se revise la denuncia.';
+
+  @override
   String get updateReady => 'Hay una nueva versión.';
 
   @override

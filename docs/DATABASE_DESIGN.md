@@ -2,7 +2,7 @@
 
 PostgreSQL. The source of truth is the files in `supabase/migrations/` (from `20261229000001_mvp.sql` to `20261229000010_message_replies.sql`); `supabase/tests` runs them on embedded Postgres. The files describe the schema; they do not show what a given server has.
 
-**Live project.** All of them were applied to the free Supabase project in Singapore on 29 December 2026, through Supabase's management tools rather than the command line. Its history therefore records them under other version numbers: `20261229140451` (mvp), `20261229141228` (friend_requests), `20261229142255` (notifications), and later ones for the rest. Before using `supabase db push` on that project, align the history with `supabase migration repair`; otherwise it would try to apply the same files again.
+**Live project.** All of them, except `20261230000016_report_lock.sql`, which waits for review, were applied to the free Supabase project in Singapore on 29 December 2026, through Supabase's management tools rather than the command line. Its history therefore records them under other version numbers: `20261229140451` (mvp), `20261229141228` (friend_requests), `20261229142255` (notifications), and later ones for the rest. Before using `supabase db push` on that project, align the history with `supabase migration repair`; otherwise it would try to apply the same files again.
 
 ```mermaid
 erDiagram

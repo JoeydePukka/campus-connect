@@ -202,6 +202,7 @@
   "discussionDeleted": "该讨论已删除。",
   "errorEditExpired": "5 分钟的编辑时间已过。",
   "errorEditConflict": "此内容已在其他设备上更改。请关闭此窗口查看最新版本。",
+  "errorUnderReview": "此内容或其下的回复被举报，暂时无法删除。举报处理完成后即可删除。",
   "updateReady": "新版本已准备好。",
   "updateNow": "更新",
   "dayToday": "今天",
