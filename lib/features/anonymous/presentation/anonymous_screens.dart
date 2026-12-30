@@ -8,8 +8,8 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/live/live_updates.dart';
 import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/composer.dart';
-import '../../../shared/widgets/discussion.dart';
 import '../../../shared/widgets/hold_menu.dart';
+import '../../../shared/widgets/post_surface.dart';
 import '../../alias_chats/presentation/alias_sheet.dart';
 import '../../authoring/presentation/own_content_menu.dart';
 import '../../photos/presentation/photo_grid.dart';
@@ -17,7 +17,6 @@ import '../../safety/presentation/safety_menu.dart';
 import '../../translation/presentation/translatable_text.dart';
 import '../../voting/presentation/vote_bar.dart';
 import '../domain/anonymous_repository.dart';
-import 'alias_colors.dart';
 import 'thread_view.dart';
 
 final _repositoryProvider = Provider(
@@ -122,100 +121,102 @@ class _ThreadCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final campus = CampusColors.of(context);
+    final colors = campus.forDiscussion(thread.id);
     final isMine = thread.isMine;
     return HoldMenu(
       text: thread.content.text,
       onReply: onReply,
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: PostSurface(
+        colors: colors,
+        content: [
+          Wrap(
+            spacing: AppSpacing.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      spacing: AppSpacing.sm,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        NameLink(
-                          aliasName(0),
-                          color: AliasColors.of(context, thread.id, 0).name,
-                          onTap: isMine
-                              ? null
-                              : () => showAliasSheet(
-                                  context,
-                                  ref,
-                                  threadId: thread.id,
-                                  aliasNumber: 0,
-                                  onAsked: () => ref.invalidate(
-                                    _threadProvider(thread.id),
-                                  ),
-                                ),
-                        ),
-                        Text(
-                          [
-                            if (isMine) l.you else l.originalPoster,
-                            writtenAt(
-                              context,
-                              thread.createdAt,
-                              thread.content,
-                            ),
-                          ].join(' · '),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (isMine)
-                    OwnContentMenu(
-                      content: thread.content,
-                      onEdited: () {
-                        ref.invalidate(threadsProvider);
-                        ref.invalidate(_threadProvider(thread.id));
-                      },
-                      onDeleted: () {
-                        ref.invalidate(threadsProvider);
-                        if (!showOpen) context.go('/anonymous');
-                      },
-                    )
-                  else
-                    SafetyMenu(content: thread.content.ref),
-                ],
+              NameLink(
+                aliasName(0),
+                color: colors.foreground,
+                bold: true,
+                onTap: isMine
+                    ? null
+                    : () => showAliasSheet(
+                        context,
+                        ref,
+                        threadId: thread.id,
+                        aliasNumber: 0,
+                        onAsked: () =>
+                            ref.invalidate(_threadProvider(thread.id)),
+                      ),
               ),
-              TranslatableText(
-                thread.content,
-                selectable: !HoldMenu.replacesSelection,
-              ),
-              PhotoGrid(thread.photos),
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  VoteBar(
-                    item: thread.content.ref,
-                    votes: thread.votes,
-                    onVoted: () {
-                      ref.invalidate(threadsProvider);
-                      ref.invalidate(_threadProvider(thread.id));
-                    },
-                  ),
-                  if (onReply case final reply?)
-                    ReplyButton(name: aliasName(0), onPressed: reply),
-                  if (showOpen)
-                    TextButton.icon(
-                      onPressed: () => context.go('/anonymous/${thread.id}'),
-                      icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                      label: Text(l.commentCount(thread.commentCount)),
-                    ),
-                ],
+              Text(
+                [
+                  if (isMine) l.you else l.originalPoster,
+                  writtenAt(context, thread.createdAt, thread.content),
+                ].join(' · '),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: colors.foreground),
               ),
             ],
           ),
-        ),
+          TranslatableText(
+            thread.content,
+            offer: false,
+            ink: colors.foreground,
+            style: Theme.of(context).textTheme.bodyLarge
+                ?.copyWith(fontWeight: FontWeight.w500),
+            selectable: !HoldMenu.replacesSelection,
+          ),
+          PhotoGrid(thread.photos),
+        ],
+        actions: [
+          if (showOpen)
+            PostButton(
+              colors: colors,
+              accent: campus.persimmon,
+              icon: Icons.chat_bubble_outline,
+              label: formatNumber(context, thread.commentCount),
+              description: l.commentCount(thread.commentCount),
+              onPressed: () => context.go('/anonymous/${thread.id}'),
+            ),
+          if (onReply != null)
+            PostButton(
+              colors: colors,
+              accent: campus.violet,
+              icon: Icons.reply,
+              label: l.reply,
+              description: '${l.reply}, ${aliasName(0)}',
+              onPressed: onReply,
+            ),
+          if (TranslateButton.isOffered(ref, thread.content))
+            TranslateButton(thread.content, on: colors),
+        ],
+        side: [
+          if (isMine)
+            OwnContentMenu(
+              content: thread.content,
+              style: postIconStyle(colors),
+              onEdited: () {
+                ref.invalidate(threadsProvider);
+                ref.invalidate(_threadProvider(thread.id));
+              },
+              onDeleted: () {
+                ref.invalidate(threadsProvider);
+                if (!showOpen) context.go('/anonymous');
+              },
+            )
+          else
+            ReportFlag(thread.content.ref, on: colors),
+          VoteBar(
+            item: thread.content.ref,
+            votes: thread.votes,
+            on: colors,
+            onVoted: () {
+              ref.invalidate(threadsProvider);
+              ref.invalidate(_threadProvider(thread.id));
+            },
+          ),
+        ],
       ),
     );
   }

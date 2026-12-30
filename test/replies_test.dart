@@ -1,6 +1,5 @@
 import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
-import 'package:campus_connect/shared/widgets/discussion.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,7 +23,7 @@ void main() {
     tester,
   ) async {
     await pumpCampusConnect(tester);
-    await tester.tap(find.byType(ReplyButton).first);
+    await tester.tap(replyButtons.first);
     await tester.pumpAndSettle();
     expect(composerField(), findsOneWidget);
     expect(find.textContaining(l.replyingTo('').trim()), findsWidgets);
@@ -40,10 +39,7 @@ void main() {
       of: find.text('Amina (fixture)'),
       matching: find.byType(Card),
     );
-    final button = find.descendant(
-      of: card.first,
-      matching: find.byType(ReplyButton),
-    );
+    final button = find.descendant(of: card.first, matching: replyButtons);
     await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pumpAndSettle();
@@ -74,7 +70,7 @@ void main() {
 
   testWidgets('cancelling goes back to an ordinary comment', (tester) async {
     await pumpCampusConnect(tester);
-    await tester.tap(find.byType(ReplyButton).first);
+    await tester.tap(replyButtons.first);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(l.cancel));
     await tester.pumpAndSettle();
@@ -116,14 +112,14 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text(l.copyText), findsNothing);
-    expect(find.byType(ReplyButton), findsWidgets);
+    expect(replyButtons, findsWidgets);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
   testWidgets('anonymous replies show aliases, never names', (tester) async {
     await pumpCampusConnect(tester);
     await tester.tap(find.text(l.navAnonymous).last);
     await tester.pumpAndSettle();
-    final button = find.byType(ReplyButton).first;
+    final button = replyButtons.first;
     await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pumpAndSettle();

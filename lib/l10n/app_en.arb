@@ -37,7 +37,6 @@
   "linkExpired": "This link no longer works. Sign in, or ask for a new password link.",
   "confirmEmail": "Check your email to confirm your account, then sign in.",
   "unofficialNotice": "A student community project. Not an official Shaoxing University service.",
-  "feedTitle": "Campus feed",
   "composerHint": "What’s happening on campus?",
   "publish": "Post",
   "emptyFeed": "No posts yet. Start the conversation.",
@@ -181,6 +180,10 @@
   "themeLight": "Light",
   "translationPrivacyTitle": "About translation",
   "translationPrivacyBody": "Content is translated only when someone taps Translate. The text is then sent from our server to the translation service. Private messages are sent only to a translation service we run ourselves.",
+  "translate": "Translate",
+  "@translate": {
+    "description": "Short button on a post. Screen readers get translateTo instead."
+  },
   "translateTo": "Translate to {language}",
   "@translateTo": {
     "placeholders": {

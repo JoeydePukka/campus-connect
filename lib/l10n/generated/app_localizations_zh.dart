@@ -121,9 +121,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unofficialNotice => '学生社区项目,并非绍兴大学官方服务。';
 
   @override
-  String get feedTitle => '校园动态';
-
-  @override
   String get composerHint => '校园里有什么新鲜事?';
 
   @override
@@ -332,6 +329,9 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get translationPrivacyBody =>
       '只有当有人点击“翻译”时,内容才会被翻译。文本会从我们的服务器发送到翻译服务。私信只会发送到我们自行运营的翻译服务。';
+
+  @override
+  String get translate => '翻译';
 
   @override
   String translateTo(String language) {

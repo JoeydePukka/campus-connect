@@ -12,6 +12,8 @@ import 'package:campus_connect/features/translation/models/translation.dart';
 import 'package:campus_connect/features/translation/services/translation_service.dart';
 import 'package:campus_connect/shared/models/content.dart';
 import 'package:flutter/widgets.dart';
+import 'package:campus_connect/features/translation/presentation/translatable_text.dart';
+import 'package:campus_connect/shared/widgets/post_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -163,12 +165,16 @@ void main() {
       final block = find.ancestor(
         of: original,
         matching: find.byWidgetPredicate(
-          (w) => w.runtimeType.toString() == 'TranslatableText',
+          (w) => w is TranslatableText || w is PostSurface,
         ),
       );
       final button = find.descendant(
         of: block,
-        matching: find.text(l.translateTo(reader.nameIn(l))),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is Text &&
+              (w.semanticsLabel ?? w.data) == l.translateTo(reader.nameIn(l)),
+        ),
       );
       await tester.ensureVisible(button);
       await tester.pumpAndSettle();
@@ -217,7 +223,7 @@ void main() {
     testWidgets('comments and replies', (tester) async {
       await pumpCampusConnect(tester);
       final l = strings(AppLanguage.en);
-      await tester.tap(find.text(l.commentCount(2)));
+      await tester.tap(postButton(l.commentCount(2)));
       await tester.pumpAndSettle();
       await tapTranslate(tester, AppLanguage.en, FixtureTexts.noodles);
       expect(find.text(FixtureTexts.noodles.en), findsOneWidget);
@@ -226,7 +232,7 @@ void main() {
     testWidgets('a reply in another language', (tester) async {
       await pumpCampusConnect(tester, language: AppLanguage.es);
       final l = strings(AppLanguage.es);
-      await tester.tap(find.text(l.commentCount(2)));
+      await tester.tap(postButton(l.commentCount(2)));
       await tester.pumpAndSettle();
       await tapTranslate(tester, AppLanguage.es, FixtureTexts.thanks);
       expect(find.text(FixtureTexts.thanks.es), findsOneWidget);
@@ -251,7 +257,7 @@ void main() {
       final l = strings(AppLanguage.en);
       await tester.tap(find.text(l.navAnonymous));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(l.commentCount(1)));
+      await tester.tap(postButton(l.commentCount(1)));
       await tester.pumpAndSettle();
       await tapTranslate(tester, AppLanguage.en, FixtureTexts.homesick);
       // Comments keep it in their menu.
@@ -291,7 +297,7 @@ void main() {
       await tester.tap(find.byTooltip(l.publish));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.text(l.translateTo(AppLanguage.en.nameIn(l))).first,
+        postButton(l.translateTo(AppLanguage.en.nameIn(l))).first,
       );
       await tester.pumpAndSettle();
       expect(find.text(l.errorTranslation), findsOneWidget);

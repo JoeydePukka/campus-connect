@@ -128,9 +128,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'مشروع مجتمعي طلابي. ليس خدمة رسمية لجامعة شاوشينغ.';
 
   @override
-  String get feedTitle => 'منشورات الحرم الجامعي';
-
-  @override
   String get composerHint => 'ماذا يحدث في الحرم الجامعي؟';
 
   @override
@@ -344,6 +341,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get translationPrivacyBody =>
       'لا يُترجم المحتوى إلا عندما يضغط أحدهم على «ترجمة». عندها يُرسل النص من خادمنا إلى خدمة الترجمة. ولا تُرسل الرسائل الخاصة إلا إلى خدمة ترجمة نديرها بأنفسنا.';
+
+  @override
+  String get translate => 'ترجمة';
 
   @override
   String translateTo(String language) {

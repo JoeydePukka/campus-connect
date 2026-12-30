@@ -6,7 +6,6 @@ import 'package:campus_connect/core/errors/app_failure.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
 import 'package:campus_connect/features/photos/domain/photos.dart';
 import 'package:campus_connect/features/photos/presentation/photo_grid.dart';
-import 'package:campus_connect/shared/widgets/discussion.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -161,8 +160,8 @@ void main() {
     await write(tester, 'Secret view', l.publish);
     expect(gridOf(tester).photos, hasLength(1));
 
-    await tester.ensureVisible(find.byType(ReplyButton).first);
-    await tester.tap(find.byType(ReplyButton).first);
+    await tester.ensureVisible(replyButtons.first);
+    await tester.tap(replyButtons.first);
     await tester.pumpAndSettle();
     await choose(tester);
     await write(tester, 'Mine too', l.send);

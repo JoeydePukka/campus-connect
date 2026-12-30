@@ -8,6 +8,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/models/person.dart';
 import '../../../shared/widgets/common.dart';
 import '../../messaging/presentation/messaging_providers.dart';
+import '../../safety/presentation/safety_menu.dart';
 import '../../profile/domain/profile_repository.dart';
 import '../../translation/presentation/translatable_text.dart';
 import '../domain/friends_repository.dart';
@@ -44,14 +45,15 @@ Future<void> messagePerson(
   context.go('/messages/$id');
 }
 
-enum _Action { message, add, requests }
+enum _Action { message, add, requests, block }
 
 /// Opened by tapping a student's name. Close friends also see the biography.
 Future<void> showPersonSheet(
   BuildContext context,
   WidgetRef ref,
-  Person person,
-) async {
+  Person person, {
+  VoidCallback? onBlocked,
+}) async {
   ref.invalidate(friendsProvider);
   final action = await showModalBottomSheet<_Action>(
     context: context,
@@ -69,6 +71,8 @@ Future<void> showPersonSheet(
       await addFriend(context, ref, person);
     case _Action.requests:
       context.go('/profile/friends');
+    case _Action.block:
+      await blockPerson(context, ref, person, onBlocked);
   }
 }
 
@@ -150,6 +154,11 @@ class _PersonSheet extends ConsumerWidget {
               onPressed: () => Navigator.pop(context, _Action.message),
               icon: const Icon(Icons.chat_outlined),
               label: Text(l.messageAuthor),
+            ),
+            TextButton.icon(
+              onPressed: () => Navigator.pop(context, _Action.block),
+              icon: const Icon(Icons.block),
+              label: Text(l.block(person.name)),
             ),
           ],
         ),

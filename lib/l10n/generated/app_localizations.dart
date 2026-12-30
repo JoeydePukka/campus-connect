@@ -325,12 +325,6 @@ abstract class AppLocalizations {
   /// **'A student community project. Not an official Shaoxing University service.'**
   String get unofficialNotice;
 
-  /// No description provided for @feedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Campus feed'**
-  String get feedTitle;
-
   /// No description provided for @composerHint.
   ///
   /// In en, this message translates to:
@@ -678,6 +672,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Content is translated only when someone taps Translate. The text is then sent from our server to the translation service. Private messages are sent only to a translation service we run ourselves.'**
   String get translationPrivacyBody;
+
+  /// Short button on a post. Screen readers get translateTo instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get translate;
 
   /// No description provided for @translateTo.
   ///

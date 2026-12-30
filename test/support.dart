@@ -11,6 +11,9 @@ import 'package:campus_connect/features/push/presentation/push_controller.dart';
 import 'package:campus_connect/l10n/generated/app_localizations.dart';
 import 'package:campus_connect/shared/live/app_update.dart';
 import 'package:campus_connect/shared/models/person.dart';
+import 'package:campus_connect/shared/widgets/discussion.dart';
+import 'package:campus_connect/shared/widgets/post_surface.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,3 +65,13 @@ Future<FixtureBackend> pumpCampusConnect(
 
 AppLocalizations strings(AppLanguage language) =>
     lookupAppLocalizations(language.locale);
+
+/// A small button on a coloured post, by what it says in full.
+Finder postButton(String description) => find.byWidgetPredicate(
+  (w) => w is PostButton && w.description == description,
+);
+
+/// Reply, on posts and on comments.
+final replyButtons = find.byWidgetPredicate(
+  (w) => w is ReplyButton || (w is PostButton && w.icon == Icons.reply),
+);

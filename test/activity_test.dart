@@ -129,7 +129,9 @@ void main() {
     String read(String path) => File(path).readAsStringSync();
 
     test('no repository method takes a user id for activity', () {
-      final source = read('lib/features/profile/domain/profile_repository.dart');
+      final source = read(
+        'lib/features/profile/domain/profile_repository.dart',
+      );
       for (final name in [
         'fetchMyPosts',
         'fetchMyComments',

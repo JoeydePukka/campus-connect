@@ -48,7 +48,12 @@ class PostScreen extends ConsumerWidget {
                     name: c.author.name,
                     onNameTap: c.author.id == me
                         ? null
-                        : () => showPersonSheet(context, ref, c.author),
+                        : () => showPersonSheet(
+                            context,
+                            ref,
+                            c.author,
+                            onBlocked: refresh,
+                          ),
                     content: c.content,
                     createdAt: c.createdAt,
                     votes: c.votes,

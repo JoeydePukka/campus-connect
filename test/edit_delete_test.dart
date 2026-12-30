@@ -33,7 +33,7 @@ Future<void> tapText(WidgetTester tester, String text) async {
 
 /// Opens the newest post, by its comment button.
 Future<void> openPost(WidgetTester tester, int comments) async {
-  await tester.tap(find.text(l.commentCount(comments)).first);
+  await tester.tap(postButton(l.commentCount(comments)).first);
   await tester.pumpAndSettle();
 }
 
@@ -201,8 +201,8 @@ void main() {
 
     final other = (await anonymous.fetchThreads()).single;
     expect(other.isMine, isFalse);
-    await openMenu(tester, other.content.text);
-    expect(find.text(l.report), findsOneWidget);
+    expect(find.byTooltip(l.report), findsOneWidget);
+    expect(find.byTooltip(l.more), findsNothing);
     expect(find.text(l.edit), findsNothing);
     expect(find.text(l.delete), findsNothing);
   });

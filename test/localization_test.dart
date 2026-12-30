@@ -60,7 +60,7 @@ void main() {
       await pumpCampusConnect(tester, language: language);
       final l = strings(language);
 
-      expect(find.text(l.feedTitle), findsOneWidget);
+      expect(find.text(l.composerHint), findsOneWidget);
       expect(find.text(l.devBanner), findsOneWidget);
       await tester.tap(find.text(l.navAnonymous));
       await tester.pumpAndSettle();

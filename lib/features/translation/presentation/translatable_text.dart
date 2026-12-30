@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/models/content.dart';
 import '../../../shared/widgets/hold_menu.dart';
+import '../../../shared/widgets/post_surface.dart';
 import 'translation_controller.dart';
 
 /// User-written text with its translation controls. Use this wherever user
@@ -20,6 +21,7 @@ class TranslatableText extends ConsumerWidget {
     this.selectable = true,
     this.offer = true,
     this.format,
+    this.ink,
   });
 
   final UserContent content;
@@ -33,6 +35,9 @@ class TranslatableText extends ConsumerWidget {
 
   /// Marks up parts of whichever text is shown, without changing its words.
   final TextSpan Function(String text)? format;
+
+  /// For the words and the controls, on a coloured post.
+  final Color? ink;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -61,36 +66,42 @@ class TranslatableText extends ConsumerWidget {
           ),
       ],
       ShowingOriginal() => [
-        _Label(l.originalLabel),
-        _Action(l.seeTranslation, onPressed: controller.showTranslation),
+        _Label(l.originalLabel, ink: ink),
+        _Action(
+          l.seeTranslation,
+          ink: ink,
+          onPressed: controller.showTranslation,
+        ),
       ],
       Translating() => [
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 14),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
           child: SizedBox.square(
             dimension: 14,
-            child: CircularProgressIndicator(strokeWidth: 2),
+            child: CircularProgressIndicator(strokeWidth: 2, color: ink),
           ),
         ),
         _Label(
           OnDeviceTranslationProvider.isSupported
               ? l.translatingOnDevice
               : l.translating,
+          ink: ink,
         ),
       ],
       ShowingTranslation(:final translation) when translation.alreadyInTarget =>
-        [_Label(l.alreadyInLanguage(target.nameIn(l)))],
+        [_Label(l.alreadyInLanguage(target.nameIn(l)), ink: ink)],
       ShowingTranslation(:final translation) => [
         _Label(switch (translation.source) {
           final source? => l.translatedFrom(source.nameIn(l)),
           null => l.translatedLabel,
-        }),
-        _Action(l.showOriginal, onPressed: controller.showOriginal),
+        }, ink: ink),
+        _Action(l.showOriginal, ink: ink, onPressed: controller.showOriginal),
       ],
       TranslationFailed(:final failure) => [
-        _Label(failure.message(l), isError: true),
+        _Label(failure.message(l), isError: true, ink: ink),
         _Action(
           l.retry,
+          ink: ink,
           icon: Icons.refresh,
           onPressed: () => controller.translate(content),
         ),
@@ -107,7 +118,9 @@ class TranslatableText extends ConsumerWidget {
           textDirection: contentDirection(text),
           child: switch ((
             format?.call(text),
-            style ?? Theme.of(context).textTheme.bodyLarge,
+            (style ?? Theme.of(context).textTheme.bodyLarge)?.copyWith(
+              color: ink,
+            ),
           )) {
             (final span?, final style) when selectable => SelectableText.rich(
               span,
@@ -135,8 +148,41 @@ class TranslatableText extends ConsumerWidget {
   }
 }
 
+/// Translate as a button of its own. Goes with a [TranslatableText] that does
+/// not offer it, and disappears once that shows something else.
+class TranslateButton extends ConsumerWidget {
+  const TranslateButton(this.content, {super.key, required this.on});
+  final UserContent content;
+  final PostColors on;
+
+  static bool isOffered(WidgetRef ref, UserContent content) =>
+      switch (ref.watch(translationControllerProvider(content.ref))) {
+        ShowingOriginal(ready: null) =>
+          ref
+              .watch(translationServiceProvider)
+              .canOffer(content, ref.watch(languageProvider)),
+        _ => false,
+      };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    return PostButton(
+      colors: on,
+      accent: CampusColors.of(context).blue,
+      icon: Icons.translate,
+      label: l.translate,
+      description: l.translateTo(ref.watch(languageProvider).nameIn(l)),
+      onPressed: () => ref
+          .read(translationControllerProvider(content.ref).notifier)
+          .translate(content),
+    );
+  }
+}
+
 class _Label extends StatelessWidget {
-  const _Label(this.text, {this.isError = false});
+  const _Label(this.text, {this.isError = false, this.ink});
+  final Color? ink;
   final String text;
   final bool isError;
 
@@ -146,16 +192,19 @@ class _Label extends StatelessWidget {
     return Text(
       text,
       style: theme.textTheme.bodySmall?.copyWith(
-        color: isError
-            ? theme.colorScheme.error
-            : theme.colorScheme.onSurfaceVariant,
+        color:
+            ink ??
+            (isError
+                ? theme.colorScheme.error
+                : theme.colorScheme.onSurfaceVariant),
       ),
     );
   }
 }
 
 class _Action extends StatelessWidget {
-  const _Action(this.label, {required this.onPressed, this.icon});
+  const _Action(this.label, {required this.onPressed, this.icon, this.ink});
+  final Color? ink;
   final String label;
   final IconData? icon;
   final VoidCallback onPressed;
@@ -164,7 +213,7 @@ class _Action extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = TextButton.styleFrom(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-      foregroundColor: Theme.of(context).colorScheme.secondary,
+      foregroundColor: ink ?? Theme.of(context).colorScheme.secondary,
     );
     return icon == null
         ? TextButton(style: style, onPressed: onPressed, child: Text(label))
