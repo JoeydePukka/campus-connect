@@ -373,6 +373,12 @@ abstract class AppLocalizations {
   /// **'What’s happening on campus?'**
   String get composerHint;
 
+  /// No description provided for @newPost.
+  ///
+  /// In en, this message translates to:
+  /// **'New post'**
+  String get newPost;
+
   /// No description provided for @publish.
   ///
   /// In en, this message translates to:

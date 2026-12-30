@@ -12,7 +12,7 @@
 |---|---|---|
 | Join | Sign up, choose a language, belong to a campus | Built; student check undecided |
 | Use it in your language | Whole interface in six languages, Arabic right-to-left | Built; needs native review |
-| Take part | Posts, comments, replies, upvotes and downvotes | Built |
+| Take part | Posts, comments, replies, upvotes and downvotes. Comments on a post work as in an anonymous discussion, with the writer's name and username; no `@` mentions there yet | Built |
 | Share photos | Up to four per post, comment or anonymous discussion, with or without text | Built for the web |
 | Answer with a sticker | One per comment or reply, with or without text; a private collection of the student's own | Built for the web |
 | Edit and delete | Own posts, comments and anonymous entries. Editing for five minutes, then marked "Edited"; deleting at any time, after a confirmation | Built |

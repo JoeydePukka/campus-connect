@@ -60,7 +60,7 @@ void main() {
       await pumpCampusConnect(tester, language: language);
       final l = strings(language);
 
-      expect(find.text(l.composerHint), findsOneWidget);
+      expect(find.text(l.newPost), findsOneWidget);
       expect(find.text(l.devBanner), findsOneWidget);
       await tester.tap(tab(l.navAnonymous));
       await tester.pumpAndSettle();
@@ -110,7 +110,10 @@ void main() {
   ) async {
     await pumpCampusConnect(tester);
     final en = strings(AppLanguage.en);
-    await tester.enterText(find.byType(EditableText).first, 'My draft');
+    await openWriteSheet(tester);
+    await tester.enterText(find.byType(EditableText), 'My draft');
+    Navigator.of(tester.element(find.byType(EditableText))).pop();
+    await tester.pumpAndSettle();
     await tester.tap(tab(en.navProfile));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(en.settingsTitle));
@@ -122,6 +125,7 @@ void main() {
     expect(find.text(ar.settingsTitle), findsOneWidget);
     await tester.tap(tab(ar.navHome));
     await tester.pumpAndSettle();
+    await openWriteSheet(tester);
     expect(find.text('My draft'), findsOneWidget);
   });
 

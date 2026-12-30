@@ -18,9 +18,9 @@ import 'package:campus_connect/features/voice/presentation/voice_player.dart';
 import 'package:campus_connect/l10n/generated/app_localizations.dart';
 import 'package:campus_connect/shared/live/app_update.dart';
 import 'package:campus_connect/shared/models/person.dart';
-import 'package:campus_connect/shared/widgets/discussion.dart';
 import 'package:campus_connect/shared/widgets/post_surface.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:campus_connect/shared/widgets/write_sheet.dart';
+import 'package:material_ui/material_ui.dart' show Icons, Material;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -97,7 +97,16 @@ Finder postButton(String description) => find.byWidgetPredicate(
 Finder tab(String label) =>
     find.byWidgetPredicate((w) => w is SectionTab && w.label == label);
 
+/// Opens the writing sheet on Home or Anonymous.
+Future<void> openWriteSheet(WidgetTester tester) async {
+  await tester.tap(find.byType(WriteButton));
+  await tester.pumpAndSettle();
+}
+
+/// The bubble of the first comment that shows [text].
+Finder bubbleOf(String text) => find
+    .ancestor(of: find.text(text).first, matching: find.byType(Material))
+    .first;
+
 /// Reply, on posts and on comments.
-final replyButtons = find.byWidgetPredicate(
-  (w) => w is ReplyButton || (w is PostButton && w.icon == Icons.reply),
-);
+final replyButtons = find.byIcon(Icons.reply);

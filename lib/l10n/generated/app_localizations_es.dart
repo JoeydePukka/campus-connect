@@ -156,6 +156,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get composerHint => '¿Qué pasa en el campus?';
 
   @override
+  String get newPost => 'Nueva publicación';
+
+  @override
   String get publish => 'Publicar';
 
   @override

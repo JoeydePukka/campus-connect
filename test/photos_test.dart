@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/errors/app_failure.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
-import 'package:campus_connect/features/anonymous/presentation/write_sheet.dart';
+import 'package:campus_connect/shared/widgets/write_sheet.dart';
 import 'package:campus_connect/features/campus_feed/presentation/post_card.dart';
 import 'package:campus_connect/features/photos/domain/photos.dart';
 import 'package:campus_connect/features/photos/presentation/photo_grid.dart';
@@ -86,6 +86,7 @@ void main() {
   ) async {
     final gallery = _Gallery()..next = [_picture, _picture];
     await pumpCampusConnect(tester, camera: gallery);
+    await openWriteSheet(tester);
     await choose(tester);
     expect(find.byTooltip(l.removePhoto), findsNWidgets(2));
     expect(find.text(l.photoNotice), findsOneWidget);
@@ -103,6 +104,7 @@ void main() {
   testWidgets('phones offer the camera, and four is the most', (tester) async {
     final gallery = _Gallery()..next = [_picture, _picture, _picture];
     await pumpCampusConnect(tester, camera: gallery);
+    await openWriteSheet(tester);
     await choose(tester);
     await tester.tap(add);
     await tester.pumpAndSettle();
@@ -118,6 +120,7 @@ void main() {
   testWidgets('waits for the upload; a failure can be retried', (tester) async {
     final server = _Server()..waits = Completer();
     await pumpCampusConnect(tester, camera: _Gallery(), backend: server);
+    await openWriteSheet(tester);
     await tester.enterText(find.byType(TextField), 'Patience');
     await tester.tap(add);
     await tester.pump();
@@ -156,6 +159,7 @@ void main() {
       tester,
       camera: _Gallery()..next = [null, _picture],
     );
+    await openWriteSheet(tester);
     await choose(tester);
     expect(find.text(l.errorPhotoUnreadable), findsOneWidget);
     expect(find.byTooltip(l.removePhoto), findsOneWidget);
@@ -197,6 +201,7 @@ void main() {
   testWidgets('a photo is enough, in posts and in comments', (tester) async {
     final server = _Server();
     await pumpCampusConnect(tester, camera: _Gallery(), backend: server);
+    await openWriteSheet(tester);
     expect(sendButton(tester).onPressed, isNull, reason: 'nothing to send');
     await tester.enterText(find.byType(TextField), '  \n ');
     await tester.pump();
@@ -207,8 +212,7 @@ void main() {
 
     final post = (await server.fetchPosts()).first;
     expect((post.content.text, post.photos.length), ('', 1));
-    expect(find.byTooltip(l.removePhoto), findsNothing, reason: 'sent once');
-    expect(sendButton(tester).onPressed, isNull);
+    expect(find.byType(TextField), findsNothing, reason: 'sent once');
     expect(
       find.descendant(
         of: find.byType(PostCard).first,
@@ -278,6 +282,7 @@ void main() {
     final server = _Server()..waits = Completer();
     await pumpCampusConnect(tester, camera: _Gallery(), backend: server);
     final before = (await server.fetchPosts()).length;
+    await openWriteSheet(tester);
     await tester.tap(add);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
@@ -308,6 +313,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(await server.fetchPosts(), hasLength(before + 1));
 
+    await openWriteSheet(tester);
+    expect(find.byTooltip(l.removePhoto), findsNothing, reason: 'sent');
     await choose(tester);
     await tester.tap(find.byTooltip(l.removePhoto));
     await tester.pumpAndSettle();
@@ -333,6 +340,7 @@ void main() {
     tester,
   ) async {
     await pumpCampusConnect(tester);
+    await openWriteSheet(tester);
     expect(add, findsNothing);
     await write(tester, 'Only words', l.publish);
     expect(find.text('Only words'), findsOneWidget);
@@ -347,6 +355,7 @@ void main() {
         size: const Size(320, 640),
         camera: _Gallery()..next = List.filled(4, _picture),
       );
+      await openWriteSheet(tester);
       await tester.tap(find.byTooltip(words.addPhotos(maxPhotos)));
       await tester.pumpAndSettle();
       if (find.text(words.choosePhotos).evaluate().isNotEmpty) {
