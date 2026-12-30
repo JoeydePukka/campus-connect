@@ -1,6 +1,7 @@
 {
   "@@locale": "es",
   "tagline": "Una plataforma. Todos los campus.",
+  "welcomeHeadline": "Tu campus. Tu gente. Tu espacio.",
   "navHome": "Inicio",
   "navAnonymous": "Anónimo",
   "navMessages": "Mensajes",

@@ -68,6 +68,8 @@ void main() {
     final l = strings(AppLanguage.en);
     final backend = _Refusing()..requiresEmailConfirmation = true;
     await pumpCampusConnect(tester, user: null, backend: backend);
+    await tester.ensureVisible(find.text(l.needAccount));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(l.needAccount));
     await tester.pumpAndSettle();
     final fields = find.byType(TextFormField);

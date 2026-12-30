@@ -13,6 +13,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tagline => 'منصة واحدة. لكل حرم جامعي.';
 
   @override
+  String get welcomeHeadline => 'حرمك الجامعي. أصدقاؤك. مساحتك.';
+
+  @override
   String get navHome => 'الرئيسية';
 
   @override
