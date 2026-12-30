@@ -9,6 +9,7 @@ external _Push get _push;
 
 extension type _Push(JSObject _) implements JSObject {
   external JSPromise<JSString> status();
+  external JSPromise<JSBoolean> allowed();
   external JSPromise<JSBoolean> ask();
   external JSPromise<JSString> subscribe(String key);
   external JSPromise<JSString> existing();
@@ -32,6 +33,9 @@ class _BrowserPush implements PushDevice {
   @override
   Future<PushStatus> status() async =>
       PushStatus.values.byName((await _push.status().toDart).toDart);
+
+  @override
+  Future<bool> allowed() async => (await _push.allowed().toDart).toDart;
 
   @override
   Future<bool> ask() async => (await _push.ask().toDart).toDart;

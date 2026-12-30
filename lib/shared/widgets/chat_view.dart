@@ -43,6 +43,90 @@ AsyncValue<List<ChatLine>> chatLines<T>(
     ? AsyncData([...messages.requireValue.map(convert)])
     : messages.whenData((_) => const []);
 
+/// Who the chat is with, in place of a title bar. [onBack] is null where the
+/// list of chats is in view.
+class ChatHeader extends StatelessWidget {
+  const ChatHeader({
+    super.key,
+    required this.avatar,
+    required this.title,
+    this.subtitle,
+    this.onBack,
+    this.trailing,
+    this.children = const [],
+  });
+
+  final Widget avatar;
+  final String title;
+  final String? subtitle;
+  final VoidCallback? onBack;
+  final Widget? trailing;
+
+  /// Further rows below the name.
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.surfaceContainerLow,
+      shape: Border(
+        bottom: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                onBack == null ? AppSpacing.md : AppSpacing.xs,
+                AppSpacing.sm,
+                AppSpacing.xs,
+                AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  if (onBack case final back?) BackButton(onPressed: back),
+                  avatar,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (subtitle case final subtitle?)
+                          Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  ?trailing,
+                ],
+              ),
+            ),
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Messages, newest at the bottom, and a composer unless [onSend] is null.
 class ChatView extends StatefulWidget {
   const ChatView({
@@ -189,8 +273,9 @@ class _ChatViewState extends State<ChatView> {
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
               child: Composer(
+                pill: true,
                 focusNode: _composer,
                 hint: l.messageHint,
                 sendLabel: l.send,
@@ -229,42 +314,79 @@ class _ChatViewState extends State<ChatView> {
             mainAxisAlignment: MainAxisAlignment.end,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (i, line) in _lines.indexed)
+              for (final (i, line) in _lines.indexed) ...[
+                if (i == 0 || !_sameDay(_lines[i - 1], line)) _Day(line.sentAt),
                 Padding(
                   key: _keys.putIfAbsent(line.id, GlobalKey.new),
                   // Messages of one student in a row sit closer together.
                   padding: EdgeInsets.only(
-                    top: i == 0
+                    top: i == 0 || !_sameDay(_lines[i - 1], line)
                         ? 0
                         : _lines[i - 1].mine == line.mine
-                        ? 3
-                        : 10,
+                        ? 2
+                        : 12,
                   ),
                   child: _Bubble(
                     line,
                     // Never the full width, so the side is always clear.
                     maxWidth: (constraints.maxWidth * 0.75).clamp(0, 440),
                     highlighted: line.id == _highlighted,
+                    lastInRow:
+                        i == _lines.length - 1 ||
+                        _lines[i + 1].mine != line.mine ||
+                        !_sameDay(line, _lines[i + 1]),
                     quote: switch (byId[line.replyTo]) {
                       final original? => _Quote(
                         name: _nameOf(original),
                         text: original.content.text,
+                        onMine: line.mine,
                         onTap: () => _show(original.id),
                       ),
                       null when line.replyTo != null => _Quote(
                         name: AppLocalizations.of(context).earlierMessage,
+                        onMine: line.mine,
                       ),
                       null => null,
                     },
                     onReply: widget.onSend == null ? null : () => _reply(line),
                   ),
                 ),
+              ],
             ],
           ),
         ),
       );
     },
   );
+}
+
+bool _sameDay(ChatLine a, ChatLine b) =>
+    DateUtils.isSameDay(a.sentAt, b.sentAt);
+
+class _Day extends StatelessWidget {
+  const _Day(this.time);
+  final DateTime time;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        decoration: ShapeDecoration(
+          color: theme.colorScheme.surfaceContainerHigh,
+          shape: const StadiumBorder(),
+        ),
+        child: Text(
+          formatDay(context, time),
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Holds what is being read still when newer messages arrive below it. Near the
@@ -307,6 +429,7 @@ class _Bubble extends ConsumerWidget {
     this.line, {
     required this.maxWidth,
     required this.highlighted,
+    required this.lastInRow,
     required this.quote,
     required this.onReply,
   });
@@ -314,6 +437,9 @@ class _Bubble extends ConsumerWidget {
   final ChatLine line;
   final double maxWidth;
   final bool highlighted;
+
+  /// The last of several in a row by one student has the pointed corner.
+  final bool lastInRow;
   final Widget? quote;
   final VoidCallback? onReply;
 
@@ -397,16 +523,40 @@ class _Bubble extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final mine = line.mine;
-    final color = mine ? scheme.primaryContainer : scheme.surfaceContainerHigh;
-    final ink = mine ? scheme.onPrimaryContainer : scheme.onSurface;
-    const round = Radius.circular(14);
+    final color = mine ? AppColors.myBubble : scheme.surfaceContainerHighest;
+    final ink = mine ? AppColors.onMyBubble : scheme.onSurface;
+    const round = Radius.circular(20);
+    final corner = lastInRow ? const Radius.circular(5) : round;
     final style = theme.textTheme.bodyMedium?.copyWith(color: ink);
     final shape = BorderRadiusDirectional.only(
       topStart: round,
       topEnd: round,
-      bottomStart: mine ? round : const Radius.circular(4),
-      bottomEnd: mine ? const Radius.circular(4) : round,
+      bottomStart: mine ? round : corner,
+      bottomEnd: mine ? corner : round,
     ).resolve(Directionality.of(context));
+
+    final text = mine
+        ? Text(
+            line.content.text,
+            style: style,
+            textDirection: contentDirection(line.content.text),
+          )
+        : IntrinsicWidth(
+            // It fills the width it gets, which would push the time down.
+            child: TranslatableText(
+              line.content,
+              style: style,
+              selectable: false,
+              offer: false,
+            ),
+          );
+    final time = Text(
+      formatClock(context, line.sentAt),
+      textAlign: TextAlign.end,
+      style: theme.textTheme.labelSmall?.copyWith(
+        color: mine ? ink.withAlpha(215) : scheme.onSurfaceVariant,
+      ),
+    );
 
     return Align(
       alignment: mine
@@ -417,7 +567,7 @@ class _Bubble extends ConsumerWidget {
         child: Builder(
           builder: (context) => Material(
             color: highlighted
-                ? Color.alphaBlend(scheme.primary.withAlpha(90), color)
+                ? Color.alphaBlend(scheme.secondary.withAlpha(90), color)
                 : color,
             borderRadius: shape,
             clipBehavior: Clip.antiAlias,
@@ -428,36 +578,28 @@ class _Bubble extends ConsumerWidget {
                   ? null
                   : () => _open(context, ref),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 6, 10, 5),
+                padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
                 child: IntrinsicWidth(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ?quote,
-                      if (mine)
-                        Text(
-                          line.content.text,
-                          style: style,
-                          textDirection: contentDirection(line.content.text),
+                  child: quote == null
+                      // The time sits beside a short message.
+                      ? Wrap(
+                          alignment: WrapAlignment.end,
+                          crossAxisAlignment: WrapCrossAlignment.end,
+                          children: [
+                            text,
+                            // Not `spacing`, which IntrinsicWidth leaves out.
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                start: AppSpacing.sm,
+                              ),
+                              child: time,
+                            ),
+                          ],
                         )
-                      else
-                        TranslatableText(
-                          line.content,
-                          style: style,
-                          selectable: false,
-                          offer: false,
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [quote!, text, time],
                         ),
-                      Text(
-                        formatTimestamp(context, line.sentAt),
-                        textAlign: TextAlign.end,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: mine
-                              ? scheme.onPrimaryContainer
-                              : scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
               ),
             ),
@@ -470,25 +612,36 @@ class _Bubble extends ConsumerWidget {
 
 /// The message being answered. Tapping it shows the original.
 class _Quote extends StatelessWidget {
-  const _Quote({required this.name, this.text, this.onTap});
+  const _Quote({
+    required this.name,
+    required this.onMine,
+    this.text,
+    this.onTap,
+  });
   final String name;
+
+  /// Whether it is inside one of the reader's own messages.
+  final bool onMine;
   final String? text;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final ink = onMine ? AppColors.onMyBubble : scheme.onSurface;
+    final accent = onMine ? AppColors.onMyBubble : scheme.secondary;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      padding: const EdgeInsets.only(bottom: 6),
       child: InkWell(
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsetsDirectional.only(start: 8),
+        borderRadius: BorderRadius.circular(8),
+        child: Ink(
           decoration: BoxDecoration(
-            border: BorderDirectional(
-              start: BorderSide(color: theme.colorScheme.secondary, width: 3),
-            ),
+            color: ink.withAlpha(onMine ? 36 : 18),
+            borderRadius: BorderRadius.circular(8),
           ),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -497,7 +650,8 @@ class _Quote extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.secondary,
+                  color: accent,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               if (text case final text?)
@@ -506,7 +660,7 @@ class _Quote extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textDirection: contentDirection(text),
-                  style: theme.textTheme.bodySmall,
+                  style: theme.textTheme.bodySmall?.copyWith(color: ink),
                 ),
             ],
           ),

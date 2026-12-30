@@ -74,7 +74,8 @@ void main() {
     await tester.pumpAndSettle();
     await _tap(tester, _name('USX1'));
     await _tap(tester, find.text(_l.openChat));
-    expect(find.text('USX1 · ${_l.youAreAlias('USX2')}'), findsOneWidget);
+    expect(find.text('USX1'), findsOneWidget);
+    expect(find.text(_l.youAreAlias('USX2')), findsOneWidget);
     expect(find.textContaining('I read that book too'), findsOneWidget);
     expect(_anyName, findsNothing);
 

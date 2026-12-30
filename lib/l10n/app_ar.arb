@@ -189,5 +189,7 @@
   "newestMessages": "أحدث الرسائل",
   "earlierMessage": "رسالة سابقة",
   "updateReady": "يتوفر إصدار جديد.",
-  "updateNow": "تحديث"
+  "updateNow": "تحديث",
+  "dayToday": "اليوم",
+  "dayYesterday": "أمس"
 }

@@ -679,4 +679,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get updateNow => 'Atualizar';
+
+  @override
+  String get dayToday => 'Hoje';
+
+  @override
+  String get dayYesterday => 'Ontem';
 }

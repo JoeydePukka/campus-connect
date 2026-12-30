@@ -117,6 +117,41 @@ void main() {
     });
   }
 
+  testWidgets('days are named once, times stand alone', (tester) async {
+    final store = await _open(tester);
+    final now = DateTime.now();
+    final yesterday = DateTime(now.year, now.month, now.day - 1, 9, 5);
+    store.receiveMessage('early', sentAt: yesterday);
+    store.receiveMessage(
+      'later',
+      sentAt: yesterday.add(const Duration(minutes: 1)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(l.dayYesterday), findsOneWidget);
+    expect(find.textContaining('9:05'), findsOneWidget);
+    expect(
+      tester.getRect(find.text(l.dayYesterday)).bottom,
+      lessThan(_bubble(tester, 'early').top),
+    );
+    // Beside a short message, not below it.
+    expect(
+      tester.getRect(find.textContaining('9:05')).left,
+      greaterThan(tester.getRect(find.text('early')).right),
+    );
+  });
+
+  testWidgets('an open chat on a phone has one header and a way back', (
+    tester,
+  ) async {
+    await _open(tester);
+    expect(find.byType(ChatHeader), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChatView), findsNothing);
+    expect(find.text(l.messagesTitle), findsWidgets);
+  });
+
   testWidgets('hold to reply; the quote leads to the original', (tester) async {
     final store = await _open(tester);
     await tester.longPress(find.text(study));
