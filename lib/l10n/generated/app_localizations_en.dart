@@ -125,6 +125,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Check your email to confirm your account, then sign in.';
 
   @override
+  String get checkEmailTitle => 'Check your email';
+
+  @override
+  String get checkEmailBody =>
+      'We sent a link to the address below. Tap the link to confirm your account, then come back here and sign in.';
+
+  @override
+  String get checkEmailSpam =>
+      'Can’t find it? Look in your spam or junk folder. It can take a few minutes.';
+
+  @override
+  String get checkEmailAgain => 'Send it again';
+
+  @override
+  String get checkEmailSent => 'Sent again. Only the newest link works.';
+
+  @override
+  String get checkEmailDone => 'OK, I’ll check';
+
+  @override
   String get unofficialNotice =>
       'A student community project. Not an official Shaoxing University service.';
 
