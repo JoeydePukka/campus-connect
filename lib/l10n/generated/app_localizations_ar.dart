@@ -688,6 +688,36 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر فتح إحدى الصور. جرّب ملف JPEG أو PNG.';
 
   @override
+  String get chatTheme => 'مظهر المحادثة';
+
+  @override
+  String get chatThemeInfo => 'أنت وحدك من يراه.';
+
+  @override
+  String get chatThemeCampus => 'الحرم الجامعي';
+
+  @override
+  String get chatThemeOcean => 'المحيط';
+
+  @override
+  String get chatThemeForest => 'الغابة';
+
+  @override
+  String get chatThemeSunset => 'الغروب';
+
+  @override
+  String get chatThemeCandy => 'الحلوى';
+
+  @override
+  String get chatThemeLemon => 'الليمون';
+
+  @override
+  String get chatThemeLagoon => 'البحيرة';
+
+  @override
+  String get chatThemeNight => 'الليل';
+
+  @override
   String get voiceMessage => 'رسالة صوتية';
 
   @override

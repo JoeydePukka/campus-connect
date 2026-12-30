@@ -1261,6 +1261,66 @@ abstract class AppLocalizations {
   /// **'A photo couldn’t be opened. Try a JPEG or PNG.'**
   String get errorPhotoUnreadable;
 
+  /// No description provided for @chatTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat theme'**
+  String get chatTheme;
+
+  /// No description provided for @chatThemeInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you see it.'**
+  String get chatThemeInfo;
+
+  /// No description provided for @chatThemeCampus.
+  ///
+  /// In en, this message translates to:
+  /// **'Campus'**
+  String get chatThemeCampus;
+
+  /// No description provided for @chatThemeOcean.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean'**
+  String get chatThemeOcean;
+
+  /// No description provided for @chatThemeForest.
+  ///
+  /// In en, this message translates to:
+  /// **'Forest'**
+  String get chatThemeForest;
+
+  /// No description provided for @chatThemeSunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get chatThemeSunset;
+
+  /// No description provided for @chatThemeCandy.
+  ///
+  /// In en, this message translates to:
+  /// **'Candy'**
+  String get chatThemeCandy;
+
+  /// No description provided for @chatThemeLemon.
+  ///
+  /// In en, this message translates to:
+  /// **'Lemon'**
+  String get chatThemeLemon;
+
+  /// No description provided for @chatThemeLagoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Lagoon'**
+  String get chatThemeLagoon;
+
+  /// No description provided for @chatThemeNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get chatThemeNight;
+
   /// No description provided for @voiceMessage.
   ///
   /// In en, this message translates to:

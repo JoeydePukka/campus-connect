@@ -691,6 +691,36 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível abrir uma foto. Tente JPEG ou PNG.';
 
   @override
+  String get chatTheme => 'Tema da conversa';
+
+  @override
+  String get chatThemeInfo => 'Só você vê.';
+
+  @override
+  String get chatThemeCampus => 'Campus';
+
+  @override
+  String get chatThemeOcean => 'Oceano';
+
+  @override
+  String get chatThemeForest => 'Floresta';
+
+  @override
+  String get chatThemeSunset => 'Pôr do sol';
+
+  @override
+  String get chatThemeCandy => 'Doce';
+
+  @override
+  String get chatThemeLemon => 'Limão';
+
+  @override
+  String get chatThemeLagoon => 'Lagoa';
+
+  @override
+  String get chatThemeNight => 'Noite';
+
+  @override
   String get voiceMessage => 'Mensagem de voz';
 
   @override

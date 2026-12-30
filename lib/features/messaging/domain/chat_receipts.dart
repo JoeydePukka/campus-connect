@@ -1,3 +1,5 @@
+import 'chat_theme.dart';
+
 /// How far one of the reader's own messages has come.
 enum MessageStatus { sent, delivered, read }
 
@@ -14,6 +16,7 @@ class ChatSummary {
     this.toConfirm,
     this.otherDeliveredUntil,
     this.otherReadUntil,
+    this.theme = ChatTheme.campus,
   });
 
   final String chatId;
@@ -35,6 +38,9 @@ class ChatSummary {
   /// aliases changing together would show that they are one student.
   final DateTime? otherDeliveredUntil;
   final DateTime? otherReadUntil;
+
+  /// How the reader wants this chat to look. The other student is not told.
+  final ChatTheme theme;
 
   /// For a message of the reader's own.
   MessageStatus statusOf(DateTime sentAt) {
@@ -58,4 +64,7 @@ abstract interface class ChatReceiptsRepository {
 
   /// The chat was open in front of the reader, down to this message.
   Future<void> markRead(String messageId);
+
+  /// Kept with the reader's account, for all their devices.
+  Future<void> setTheme(String chatId, ChatTheme theme);
 }

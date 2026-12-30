@@ -179,7 +179,7 @@ test("rows: own only, not writable, and without a word about the other student",
   assert.deepEqual(rows.map((r) => r.conversation_id ?? r.alias_chat_id).sort(), [c, a].sort());
   assert.ok(!JSON.stringify([rows, await as(pam, "select * from my_chat_summaries()")]).includes(quin));
   assert.deepEqual(Object.keys(rows[0]).sort(), ["alias_chat_id", "changed_at", "conversation_id", "id",
-    "other_delivered_until", "other_read_until", "read_until", "user_id"]);
+    "other_delivered_until", "other_read_until", "read_until", "theme", "user_id"]);
   await denied(as(pam, "update chat_states set other_read_until = now()"));
   await denied(as(pam, "delete from chat_states"));
   await denied(as(pam, "insert into chat_states (user_id, conversation_id) values ($1, $2)", [pam, c]));
@@ -190,6 +190,30 @@ test("rows: own only, not writable, and without a word about the other student",
   assert.ok((await changed()).every((t) => !old.includes(t)));
   await db.query("delete from auth.users where id = $1", [quin]);
   assert.equal((await as(pam, "select * from chat_states")).length, 0);
+});
+
+test("a look belongs to one student and one chat, and nobody else sees it", async () => {
+  const [sam, tia, uma] = await people("Sam", "Tia", "Uma");
+  const c = await namedChat(sam, tia), a = await aliasChat(sam, tia);
+  const dress = (u: string | null, chat: string, theme: string | null, role = "authenticated") =>
+    as(u, "select set_chat_theme($1, $2)", [chat, theme], role);
+  const looks = async (u: string) => Object.fromEntries(
+    (await as(u, "select * from chat_states")).map((r) => [r.conversation_id ?? r.alias_chat_id, r.theme]));
+  const theirs = async () => JSON.stringify((await db.query("select * from chat_states where user_id = $1 order by id", [tia])).rows);
+  const before = await theirs();
+  await dress(sam, c, "ocean");
+  await dress(sam, a, "candy");
+  assert.deepEqual(await looks(sam), { [c]: "ocean", [a]: "candy" });
+  // Not even a time changes on the other side.
+  assert.equal(await theirs(), before);
+  await dress(sam, c, null);
+  assert.deepEqual(await looks(sam), { [c]: null, [a]: "candy" });
+  await denied(dress(uma, c, "ocean"));
+  await denied(dress(uma, a, "ocean"));
+  await denied(dress(null, c, "ocean"));
+  await denied(dress(null, c, "ocean", "anon"));
+  await denied(as(sam, "update chat_states set theme = 'ocean'"));
+  for (const bad of ["", "Ocean", "<b>", "x".repeat(21)]) await assert.rejects(dress(sam, c, bad), { code: "23514" });
 });
 
 test("chats from before: nothing unread, and nothing claimed about the other", async () => {

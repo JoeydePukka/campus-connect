@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/text/text_language.dart';
 import '../../core/theme/app_theme.dart';
 import '../../features/messaging/domain/chat_receipts.dart';
+import '../../features/messaging/presentation/chat_themes.dart';
 import '../../features/photos/domain/photos.dart';
 import '../../features/photos/presentation/photo_grid.dart';
 import '../../features/translation/presentation/translatable_text.dart';
@@ -366,12 +367,13 @@ class _ChatViewState extends ConsumerState<ChatView> {
     VoidCallback? onTap,
   }) {
     final scheme = Theme.of(context).colorScheme;
+    final look = ChatThemeScope.colorsOf(context);
     return QuotedMessage(
       name: name,
       text: text,
       onTap: onTap,
-      ink: line.mine ? AppColors.onMyBubble : scheme.onSurface,
-      accent: line.mine ? AppColors.onMyBubble : scheme.secondary,
+      ink: line.mine ? look.onBubble : scheme.onSurface,
+      accent: line.mine ? look.onBubble : scheme.secondary,
       shade: line.mine ? 36 : 18,
     );
   }
@@ -595,8 +597,9 @@ class _Bubble extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final mine = line.mine;
-    final color = mine ? AppColors.myBubble : scheme.surfaceContainerHighest;
-    final ink = mine ? AppColors.onMyBubble : scheme.onSurface;
+    final look = ChatThemeScope.colorsOf(context);
+    final color = mine ? look.bubble : scheme.surfaceContainerHighest;
+    final ink = mine ? look.onBubble : scheme.onSurface;
     const round = Radius.circular(20);
     final corner = lastInRow ? const Radius.circular(5) : round;
     final style = theme.textTheme.bodyMedium?.copyWith(color: ink);
