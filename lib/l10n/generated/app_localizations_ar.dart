@@ -191,6 +191,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get anonymousHint => 'ابدأ نقاشًا مجهولًا';
 
   @override
+  String get newDiscussion => 'نقاش جديد';
+
+  @override
   String get anonymousNotice =>
       'لا يرى الطلاب الآخرون سوى اسم مستعار يختلف في كل نقاش. ويظل بإمكان المشرفين المخوّلين التعامل مع الإساءة. اضغط على اسم مستعار لطلب محادثة خاصة.';
 

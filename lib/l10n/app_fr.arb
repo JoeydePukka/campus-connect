@@ -52,6 +52,7 @@
   "downvote": "Voter contre",
   "anonymousTitle": "Discussions anonymes",
   "anonymousHint": "Lancer une discussion anonyme",
+  "newDiscussion": "Nouvelle discussion",
   "anonymousNotice": "Les autres étudiants ne voient qu’un alias, différent dans chaque discussion. Les modérateurs autorisés peuvent toujours agir en cas d’abus. Touchez un pseudo pour demander une discussion privée.",
   "emptyAnonymous": "Aucune discussion.",
   "originalPoster": "Auteur",

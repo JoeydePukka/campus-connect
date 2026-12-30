@@ -415,6 +415,12 @@ abstract class AppLocalizations {
   /// **'Start an anonymous discussion'**
   String get anonymousHint;
 
+  /// No description provided for @newDiscussion.
+  ///
+  /// In en, this message translates to:
+  /// **'New discussion'**
+  String get newDiscussion;
+
   /// No description provided for @anonymousNotice.
   ///
   /// In en, this message translates to:

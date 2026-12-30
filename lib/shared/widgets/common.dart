@@ -256,7 +256,10 @@ Future<bool> runAction(
   } catch (error) {
     final failure = AppFailure.from(error);
     debugPrint('$failure');
-    messenger.showSnackBar(SnackBar(content: Text(failure.message(l))));
+    // What asked for it may have been closed meanwhile.
+    if (messenger.mounted) {
+      messenger.showSnackBar(SnackBar(content: Text(failure.message(l))));
+    }
     return false;
   }
 }

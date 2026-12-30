@@ -52,6 +52,7 @@
   "downvote": "反对",
   "anonymousTitle": "匿名讨论",
   "anonymousHint": "发起匿名讨论",
+  "newDiscussion": "新讨论",
   "anonymousNotice": "其他同学只能看到你的代号,且每个讨论中的代号各不相同。获授权的管理员仍可处理违规行为。点击代号可请求私聊。",
   "emptyAnonymous": "还没有讨论。",
   "originalPoster": "楼主",

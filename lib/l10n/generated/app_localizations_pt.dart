@@ -189,6 +189,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get anonymousHint => 'Inicie uma discussão anônima';
 
   @override
+  String get newDiscussion => 'Nova discussão';
+
+  @override
   String get anonymousNotice =>
       'Os outros estudantes veem apenas um apelido, diferente em cada discussão. Moderadores autorizados ainda podem agir em caso de abuso. Toque em um apelido para pedir uma conversa privada.';
 

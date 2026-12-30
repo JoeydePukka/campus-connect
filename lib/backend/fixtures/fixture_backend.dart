@@ -251,10 +251,10 @@ class FixtureBackend
   void endAliasChatFromOtherSide() =>
       _aliasChats.first.opened = AliasChatStatus.ended;
 
-  Backend asBackend() => Backend(
+  Backend asBackend({AnonymousRepository? anonymous}) => Backend(
     auth: this,
     feed: this,
-    anonymous: _FixtureAnonymous(this),
+    anonymous: anonymous ?? _FixtureAnonymous(this),
     votes: this,
     authoring: this,
     photos: this,

@@ -18,6 +18,27 @@ enum ComposerPhotos { none, named, anonymous }
 /// Someone who can be mentioned with "@", and their colour.
 typedef MentionOption = ({String name, Color color});
 
+/// What has been typed and attached so far. Whoever holds it can close the
+/// composer and open it again without losing anything.
+class ComposerDraft extends ChangeNotifier {
+  final text = TextEditingController();
+  final _attachments = <_Attachment>[];
+
+  void _changed() => notifyListeners();
+
+  void clear() {
+    text.clear();
+    _attachments.clear();
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    text.dispose();
+    super.dispose();
+  }
+}
+
 /// Text entry for posts, comments and messages. What is typed is sent as is:
 /// the interface language never affects it.
 class Composer extends ConsumerStatefulWidget {
@@ -29,6 +50,7 @@ class Composer extends ConsumerStatefulWidget {
     this.photos = ComposerPhotos.none,
     this.maxLength = 1000,
     this.pill = false,
+    this.draft,
     this.focusNode,
     this.replyingTo,
     this.replyingToText,
@@ -47,6 +69,10 @@ class Composer extends ConsumerStatefulWidget {
 
   /// Gets the text and the ids of uploaded photos.
   final Future<void> Function(String text, List<String> photos) onSend;
+
+  /// Kept by the caller, who must dispose it. Without one, the draft goes when
+  /// the composer does.
+  final ComposerDraft? draft;
   final FocusNode? focusNode;
   final String? replyingTo;
 
@@ -74,8 +100,10 @@ class _Attachment {
 }
 
 class _ComposerState extends ConsumerState<Composer> {
-  final _text = TextEditingController();
-  final _attachments = <_Attachment>[];
+  late final _ownsDraft = widget.draft == null;
+  late final _draft = widget.draft ?? ComposerDraft();
+  TextEditingController get _text => _draft.text;
+  List<_Attachment> get _attachments => _draft._attachments;
   bool _sending = false;
   final _fallbackFocus = FocusNode();
   FocusNode get _focus => widget.focusNode ?? _fallbackFocus;
@@ -161,9 +189,18 @@ class _ComposerState extends ConsumerState<Composer> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    _draft.addListener(_redraw);
+  }
+
+  void _redraw() => setState(() {});
+
+  @override
   void dispose() {
     _fallbackFocus.dispose();
-    _text.dispose();
+    _draft.removeListener(_redraw);
+    if (_ownsDraft) _draft.dispose();
     super.dispose();
   }
 
@@ -206,11 +243,10 @@ class _ComposerState extends ConsumerState<Composer> {
       context,
       () async => id = await repository.upload(item.bytes),
     );
-    if (!mounted) return;
-    setState(() {
-      item.id = id;
-      item.failed = id == null;
-    });
+    item.id = id;
+    item.failed = id == null;
+    // The composer may have been closed meanwhile, and even opened again.
+    if (mounted || !_ownsDraft) _draft._changed();
   }
 
   @override
@@ -326,6 +362,8 @@ class _ComposerState extends ConsumerState<Composer> {
                             : contentDirection(value.text),
                         decoration: InputDecoration(
                           hintText: widget.hint,
+                          // Large letters must not make an empty field huge.
+                          hintMaxLines: 2,
                           counterText: '',
                           isDense: widget.pill,
                           contentPadding: widget.pill
