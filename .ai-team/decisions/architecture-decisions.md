@@ -47,6 +47,7 @@
 | AD-37 | Mentions in anonymous discussions are read out of the text by the server; the app never names a recipient. They have their own notification, which ignores blocks and must ignore any future mute, because its absence would reveal who an alias is. Mentioning the alias of a deleted account looks like any other mention | Issue #41 |
 | AD-38 | An author cannot delete a reported item, or a post or discussion with a reported answer, until the report is resolved. No copies are kept; moderation tools come later | Owner, 30 December 2026 (issue #28) |
 | AD-40 | Post colours come from the post's id alone. The flag on a post opens Report directly, so Message, Add friend and Block for its author sit behind the name | Owner and reviewer approved the design on 30 December 2026 (issue #30); this build awaits review |
+| AD-41 | Each section has one colour, defined in the theme and used by its header and tab. Phone pages scroll under a floating tab bar and leave room for it | Direction approved by owner and reviewer (issue #30); this build awaits review |
 | AD-16 | Task state travels on the task branch, one task at a time | Infrastructure review |
 | AD-17 | Claude gets read-only access; a job without AI publishes its output | Infrastructure review |
 | AD-18 | ~~A dedicated GitHub App for publishing~~ | Superseded by AD-22 |

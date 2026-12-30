@@ -57,6 +57,21 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('the header does not draw over the page', (tester) async {
+    await pumpCampusConnect(tester);
+    final decoration = find.descendant(
+      of: find.byType(AppHeader),
+      matching: find.byWidgetPredicate(
+        (w) => w is ClipPath && w.child is CustomPaint,
+      ),
+    );
+    expect(decoration, findsOneWidget);
+    expect(
+      tester.getRect(decoration).bottom,
+      lessThanOrEqualTo(tester.getRect(find.byType(AppHeader)).bottom),
+    );
+  });
+
   testWidgets('pages scroll clear of the floating bar', (tester) async {
     await pumpCampusConnect(tester, size: const Size(360, 640));
     await tester.fling(

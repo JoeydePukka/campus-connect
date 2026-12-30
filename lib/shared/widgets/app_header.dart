@@ -53,10 +53,14 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
       scrolledUnderElevation: 0,
       systemOverlayStyle: SystemUiOverlayStyle.light,
       shape: shape,
-      clipBehavior: Clip.antiAlias,
-      flexibleSpace: CustomPaint(
-        painter: _Circles(colors.shade),
-        size: Size.infinite,
+      // The bar's own clipping leaves this out, so the circles would cover the
+      // page below.
+      flexibleSpace: ClipPath(
+        clipper: ShapeBorderClipper(shape: shape),
+        child: CustomPaint(
+          painter: _Circles(colors.shade),
+          size: Size.infinite,
+        ),
       ),
       leading: leading,
       title: Text(title),
