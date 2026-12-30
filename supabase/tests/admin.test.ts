@@ -128,6 +128,21 @@ test("numbers, and pages of fifty", async () => {
   assert.equal((await page(-5)).length, 50);
 });
 
+test("an admin reaches nothing about aliases", async () => {
+  const t = (await as(ana, "select create_anonymous_thread('hello') id"))[0].id;
+  await as(ben, "select add_anonymous_comment($1, 'hi')", [t]);
+  await as(ben, "select request_alias_chat($1, 0)", [t]);
+  for (const table of ["anonymous_participants", "alias_chats", "alias_messages", "close_friend_asks", "votes", "comment_keys", "photo_uploads"]) {
+    await denied(as(boss, `select * from private.${table}`));
+  }
+  assert.equal((await as(boss, "select my_anonymous_alias($1) a", [t]))[0].a, null);
+  for (const from of ["my_alias_chats()", "my_anonymous_activity()", "notifications"]) {
+    assert.deepEqual(await as(boss, `select * from ${from}`), []);
+  }
+  const seen = JSON.stringify([...await as(boss, "select * from admin_users()"), ...await as(boss, "select * from admin_sign_ins()")]);
+  assert.ok(!seen.includes(t) && !/alias|thread|anonym/.test(seen));
+});
+
 test("a suspended or removed admin is out at once", async () => {
   await db.query("update profiles set suspended_at = now() where id = $1", [boss]);
   for (const sql of calls) await denied(as(boss, sql));
