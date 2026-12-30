@@ -8,6 +8,7 @@ self.addEventListener('push', (event) => {
     lang: data.lang || 'en',
     dir: 'auto',
     tag: data.tag || 'campus-connect',
+    data: data.tag,
     renotify: true,
     icon: '../icons/Icon-192.png',
   }));
@@ -19,7 +20,12 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil((async () => {
     const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const open = pages.find((page) => page.url.startsWith(app));
-    if (open) return open.focus();
-    return self.clients.openWindow(`${app}#/home/notifications`);
+    // A mention leads to its comment. The app finds out which one by itself.
+    const mention = event.notification.data === 'mention';
+    if (open) {
+      if (mention) open.postMessage('open-mention');
+      return open.focus();
+    }
+    return self.clients.openWindow(`${app}#/home/notifications${mention ? '?open=mention' : ''}`);
   })());
 });
