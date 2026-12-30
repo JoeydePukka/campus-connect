@@ -6,7 +6,31 @@ Students see only an alias that differs in every discussion. The server can link
 
 `suspend_anonymous_participant` lets a moderator stop an abuser by thread and alias without being shown who it is, and logs it. There is no feature for revealing identities, on purpose.
 
+## Who can connect an account with an alias
+
+| Who | Can | Cannot |
+|---|---|---|
+| Student | See their own aliases, and aliases as such | Read the link for anyone else. Names appear only after both sides of an alias chat ask for it |
+| Moderator (today: whoever may run `suspend_anonymous_participant`) | Suspend the account behind an alias of one discussion. The suspension covers the whole app | Learn whose account it was: the function returns nothing, and the server key cannot read who is suspended |
+| Admin of the admin page (issue 74) | See accounts and sign-in times to the hour, once released | Read aliases, anonymous activity or chats: an admin is an ordinary student to every other part of the database |
+| Holder of the server key (the server functions) | Call the few functions made for it; read cached translations, which include the text of anonymous posts but no author | Read any table that names an account |
+| **Owner of the Supabase project or database** | **Read everything, including the link** | Nothing prevents it |
+
+**Where the link exists:** `private.anonymous_participants`, and indirectly `private.alias_chats`, `alias_messages`, `close_friend_asks`, `votes`, `comment_keys`, the upload and sticker tables, and `public.notifications` (whom an anonymous answer was sent to). No role of the app can read the private ones; a student reads only their own notifications.
+
+**Supabase's own logs** also connect the two. For each request they keep the account, network address, time and the name of the function called. Next to the time of an anonymous comment, that can show who wrote it. Only the project owner sees them. They cannot be switched off from here, and Supabase decides how long they are kept. Database backups contain the link as well.
+
+**What is recorded:** every suspension by alias, in a log that can only grow. The moderator's name in it is what the caller typed, not proven. **Reading the link directly as the database owner is not recorded**, and the owner could remove the log's protection.
+
+**What can still give someone away:** what they write, their voice or photo, posting under both names at the same moment, an alias going silent when an account is suspended or deleted, and the date on which someone they know acted. The app cannot prevent these.
+
+If a block stands and both sides of an alias chat ask to be close friends, no names appear. Someone who agrees and sees nothing happen can conclude that a block stands between the two. That is kept on purpose: showing the name of a student to someone they have blocked would be worse, and the other side had asked to be known.
+
+A stricter separation, where no single person could read the link, is described in `docs/IDENTITY_CUSTODY_PROPOSAL.md`. It is not built.
+
 ## Alias chats and close friends
+
+A block by name decides once, when a request is sent, whether it arrives. Blocking or unblocking later changes nothing that is already visible from an alias, because a change would tell who the alias is.
 
 Two aliases can chat privately without learning each other's name. Names appear only if both later ask to be close friends, after a warning that this cannot be undone. The server returns no name or account id before that, and refusals and blocks are never revealed. Students can still give themselves away by what they write.
 

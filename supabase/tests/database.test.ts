@@ -17,6 +17,8 @@ async function as(user: string | null, sql: string, params: unknown[] = [], role
     return (await tx.query(sql, params)).rows as Row[];
   });
 }
+// Sets the scene. Nothing in the app has this access.
+const owner = async (sql: string, params: unknown[] = []) => (await db.query<Row>(sql, params)).rows;
 const server = (sql: string, params: unknown[] = []) => as(null, sql, params, "service_role");
 const denied = (p: Promise<unknown>, code = "42501") => assert.rejects(p, { code });
 const post = async (user: string, body: string) => {
@@ -169,12 +171,12 @@ test("friend requests: lifecycle, direction, campus and no direct writes", async
   const act = (u: string, fn: string, request: string) => as(u, `select ${fn}($1)`, [request]);
   const rows = (u: string) => as(u, "select id, status, requester_id from friend_requests");
   const statusOf = async (request: string) =>
-    (await server("select status from friend_requests where id = $1", [request]))[0]?.status;
+    (await owner("select status from friend_requests where id = $1", [request]))[0]?.status;
 
   // Ana asks Ben. Repeating returns the same request.
   const first = (await send(ana, ben))[0].id;
   assert.equal((await send(ana, ben))[0].id, first);
-  assert.equal((await server("select * from friend_requests")).length, 1);
+  assert.equal((await owner("select * from friend_requests")).length, 1);
   assert.equal((await rows(ana)).length, 1);
   assert.equal((await rows(ben)).length, 1);
   assert.equal((await rows(eve)).length, 0, "strangers see nothing");
@@ -232,7 +234,7 @@ test("friend requests: lifecycle, direction, campus and no direct writes", async
   // Repeated and simultaneous requests end as a single friendship.
   const both = await Promise.all([send(ben, eve), send(eve, ben), send(ben, eve)]);
   assert.deepEqual([...new Set(both.map((r) => r[0].id))], [fourth]);
-  assert.equal((await server("select * from friend_requests where status = 'accepted' and id = $1", [fourth])).length, 1);
+  assert.equal((await owner("select * from friend_requests where status = 'accepted' and id = $1", [fourth])).length, 1);
 
   // Ana asks Eve while Eve asks Ana: one friendship.
   const mutual = await Promise.all([send(ana, eve), send(eve, ana)]);
@@ -246,13 +248,13 @@ test("friend requests: lifecycle, direction, campus and no direct writes", async
   await as(ana, "delete from blocks where blocker_id = $1", [ana]);
   assert.equal((await rows(ana)).filter((r) => r.id === first).length, 1);
 
-  assert.equal((await server("select * from friend_requests")).length, 3);
+  assert.equal((await owner("select * from friend_requests")).length, 3);
 });
 
 test("notifications: right person, own only, no forging", async () => {
-  await server("delete from notifications");
-  await server("delete from friend_requests");
-  await server("delete from conversations");
+  await owner("delete from notifications");
+  await owner("delete from friend_requests");
+  await owner("delete from conversations");
   const kinds = async (u: string) => (await as(u, "select kind from notifications order by created_at, kind")).map((r) => r.kind);
   const unread = async (u: string) => (await as(u, "select 1 from notifications where read_at is null")).length;
 
@@ -336,7 +338,7 @@ test("notifications: anonymous discussions tell the author and whoever was answe
   assert.deepEqual(await mine(sue), entry("anonymous_comment", 2), "one entry, unread again");
 
   // Answering oneself tells nobody, not even the discussion's author.
-  const all = async () => JSON.stringify(await server("select * from notifications order by id"));
+  const all = async () => JSON.stringify(await owner("select * from notifications order by id"));
   const before = await all();
   await say(una, u);
   assert.equal(await all(), before);
@@ -351,7 +353,7 @@ test("notifications: anonymous discussions tell the author and whoever was answe
   assert.deepEqual(await leads(sue), { a: last, m: null });
   await as(tom, "select delete_content('anonymous_comment', $1)", [last]);
   assert.deepEqual(await mine(sue), entry("anonymous_reply", 1), "the entry stays");
-  await server("delete from anonymous_comments where id = $1", [last]);
+  await owner("delete from anonymous_comments where id = $1", [last]);
   assert.deepEqual(await leads(sue), { a: null, m: null });
 
   // Nothing in a row points to the person who wrote.
@@ -555,7 +557,7 @@ test("alias chat: asking each other opens it, and ending it is final", async () 
   assert.equal((await chats(jo)).length, 0);
 });
 
-test("alias chat: a block hides requests that were already waiting", async () => {
+test("alias chat: a block by name changes nothing that already arrived", async () => {
   for (const [n, blockerIsAsked] of [["7", true], ["8", false]] as const) {
     const [ned, ora] = [await student(`${n}1`, "Ned"), await student(`${n}2`, "Ora")];
     const [by, who] = blockerIsAsked ? [ned, ora] : [ora, ned];
@@ -566,22 +568,22 @@ test("alias chat: a block hides requests that were already waiting", async () =>
     const waiting = await anonThread(ned, "ned one");
     await ask(ora, waiting, 0);
     assert.deepEqual(await kinds(ned), ["alias_request"]);
+    const before = [await chats(ned), await notices(ned), await chats(ora)];
     await block();
-    assert.deepEqual([await kinds(ned), (await chats(ned)).length], [[], 0]);
-    assert.equal((await chats(ora))[0].status, "outgoing", "still looks unanswered");
-    await unblock();
+    assert.deepEqual([await chats(ned), await notices(ned), await chats(ora)], before);
 
-    // A close friend request, in a chat that stays open and readable.
+    // It can still be answered. A close friend request, in the open chat.
     const chat = (await chats(ned))[0].id;
     await answer(ned, chat, true);
+    await unblock();
     await close(ora, chat);
     assert.deepEqual(await kinds(ned), ["alias_close"]);
     await block();
-    assert.deepEqual([await kinds(ned), (await chats(ned))[0].close], [[], "none"]);
+    assert.deepEqual([await kinds(ned), (await chats(ned))[0].close], [["alias_close"], "asked_by_them"]);
     await say(ora, chat, "hello");
     await say(ned, chat, "hi");
     assert.equal((await as(ned, "select * from alias_chat_messages($1)", [chat])).length, 2);
-    assert.deepEqual(await kinds(ned), ["alias_message"]);
+    assert.deepEqual((await kinds(ned)).sort(), ["alias_close", "alias_message"]);
     assert.ok((await kinds(ora)).includes("alias_message"));
     assert.ok((await notices(ned)).every((r) => r.actor_id === null));
   }
@@ -627,6 +629,15 @@ test("alias chat: refusals and blocks give nothing away", async () => {
   await ask(kim, blocked, 1);
   assert.equal((await chats(kim)).find((r) => r.thread_id === blocked)!.status, "outgoing");
 
+  // Lifting the block does not bring them back. Asking again does.
+  await as(kim, "delete from blocks where blocker_id = $1", [kim]);
+  for (const u of [kim, leo]) {
+    assert.deepEqual((await chats(u)).filter((r) => r.thread_id === blocked).map((r) => r.status), ["outgoing"]);
+  }
+  await as(leo, "select cancel_alias_chat($1)", [(await chats(leo)).find((r) => r.thread_id === blocked)!.id]);
+  await ask(leo, blocked, 0);
+  assert.ok((await chats(kim)).some((r) => r.thread_id === blocked && r.status !== "outgoing"));
+
   // Yourself, a missing alias, another campus, signed out, and the tables.
   await denied(ask(kim, t, 0));
   await denied(ask(leo, t, 99));
@@ -641,7 +652,7 @@ test("alias chat: refusals and blocks give nothing away", async () => {
   await denied(as(leo, "select private.my_alias_chat($1)", [c]));
   await denied(as(leo, "insert into notifications (user_id, kind) values ($1, 'alias_request')", [kim]));
 
-  await server("update profiles set suspended_at = now() where id = $1", [leo]);
+  await owner("update profiles set suspended_at = now() where id = $1", [leo]);
   await denied(say(leo, c, "suspended"));
 });
 
@@ -726,7 +737,7 @@ test("phone notifications: anonymous answers, and at most one a minute in a stea
   const t = (await as(pia, "select create_anonymous_thread('busy') id"))[0].id;
   const say = () => as(pol, "select add_anonymous_comment($1, 'secret words')", [t]);
   // Moves this conversation's history back in time.
-  const wait = (seconds: number) => server(`update notifications set created_at = created_at - interval '${seconds} seconds',
+  const wait = (seconds: number) => owner(`update notifications set created_at = created_at - interval '${seconds} seconds',
     pushed_at = pushed_at - interval '${seconds} seconds' where thread_id = $1`, [t]);
   await calls();
   await say();
@@ -835,7 +846,7 @@ test("votes: one per student, private, and only on what they can see", async () 
   const a = (await as(vic, "select add_anonymous_comment($1, 'a') id", [t]))[0].id;
   const items = [["post", p, "post_feed"], ["comment", c, "comment_feed"], ["comment", nested, "comment_feed"],
     ["anonymous_thread", t, "anonymous_feed"], ["anonymous_comment", a, "anonymous_comment_feed"]];
-  await server("delete from notifications");
+  await owner("delete from notifications");
 
   for (const [type, item, view] of items) {
     const seen = async (u: string) => {
@@ -859,10 +870,10 @@ test("votes: one per student, private, and only on what they can see", async () 
     await denied(vote(wen, type, item, 5), "22023");
     await denied(vote(wen, type, item, null), "22023");
   }
-  assert.equal((await server("select 1 from notifications")).length, 0, "nothing left after the votes were taken back");
+  assert.equal((await owner("select 1 from notifications")).length, 0, "nothing left after the votes were taken back");
   await vote(vic, "anonymous_thread", t, 1);
   await vote(vic, "anonymous_comment", a, 1);
-  assert.equal((await server("select 1 from notifications")).length, 0, "anonymous votes never notify");
+  assert.equal((await owner("select 1 from notifications")).length, 0, "anonymous votes never notify");
   await denied(vote(wen, "message", p, 1));
   await denied(vote(wen, "post", c, 1));
 
@@ -877,7 +888,7 @@ test("votes: one per student, private, and only on what they can see", async () 
   await denied(vote(wen, "post", p, 1));
   await denied(vote(wen, "comment", c, 1));
   await as(uma, "delete from blocks");
-  await server("update profiles set suspended_at = now() where id = $1", [wen]);
+  await owner("update profiles set suspended_at = now() where id = $1", [wen]);
   await denied(vote(wen, "post", p, 1));
 
   // A deleted account takes its votes along; a deleted item leaves none behind.
@@ -1331,7 +1342,7 @@ test("mentions: found by the server, only for aliases visible in the same discus
   // Case, punctuation, repeats, and scripts written without spaces.
   assert.deepEqual(await found(await say(cat, "你好@USX1，@usx0! @USX1")), [0, 1]);
   assert.deepEqual(await found(await say(cat, "@USX10 @USX1 @USX0")), [0, 1]);
-  await server("delete from notifications where thread_id = $1", [t]);
+  await owner("delete from notifications where thread_id = $1", [t]);
 
   // Ada wrote the discussion and Bob is answered: each hears once, about the mention.
   const m = await say(cat, "@USX0 @USX1 @USX1 look", b);
@@ -1443,7 +1454,7 @@ test("mentions: always reach the phone, even right after another notification", 
 
 const report = (user: string, type: string, item: string) =>
   as(user, "insert into reports (content_type, content_id, reason) values ($1, $2, 'harassment')", [type, item]);
-const resolve = (item: string) => server("update reports set resolved_at = now() where content_id = $1", [item]);
+const resolve = (item: string) => owner("update reports set resolved_at = now() where content_id = $1", [item]);
 
 test("reported items cannot be deleted until every report is resolved", async () => {
   const [abe, bea, cid] = await people(90, ["Abe", "Bea", "Cid"]);
@@ -1458,7 +1469,7 @@ test("reported items cannot be deleted until every report is resolved", async ()
     // Others only learn that it is not theirs, reported or not.
     await denied(remove(bea, type, item));
     await denied(remove(null, type, item));
-    await server("update reports set resolved_at = now() where content_id = $1 and reporter_id = $2", [item, bea]);
+    await owner("update reports set resolved_at = now() where content_id = $1 and reporter_id = $2", [item, bea]);
     await denied(remove(abe, type, item), "P0423");
     await resolve(item);
     await remove(abe, type, item);
