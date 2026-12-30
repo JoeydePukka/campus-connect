@@ -109,3 +109,20 @@ Settle these before a public launch, and get the university's view before the be
 
 - Only the other student of that one chat sees it. It carries no text, keeps no history and does not say whether someone is online.
 - After a block in a named chat, or the end of an alias chat, it stops without a word. A block by name changes nothing in an alias chat, because the silence would tell who the alias is.
+
+## Admin page
+
+**What an admin sees:** email, username, when the account was made, the latest sign-in, and a list of sign-ins. No account ids, messages, posts, addresses or devices, and nothing that links an account to an alias. Times are rounded down to the hour in the database: exact ones, next to the times of anonymous posts, could show who wrote them. Settings tells every student what the page shows.
+
+**Which sign-ins:** every new session from the moment migration 28 runs, for 90 days. Before that there is no history: only the sessions that were still open could be copied, and the page marks them as incomplete. Opening the app while still signed in is not a sign-in. Failed attempts are not available.
+
+**Adding the first admin.** The project owner runs this once in the SQL editor of the Supabase project, with their own username in small letters and without the @:
+
+```sql
+insert into private.admins (user_id)
+select id from public.profiles where username = 'the_username' returning user_id;
+```
+
+One row must come back. Then open Settings in the app again. To take the right away: `delete from private.admins where user_id = (select id from public.profiles where username = 'the_username');`. It works at once. Nothing in the app can do either.
+
+**Protection:** an admin's password now also opens this list, so it should be long and used nowhere else. Each look is recorded in `private.admin_log`, without the search words.

@@ -17,11 +17,11 @@ export const supabase = `
     grant select on storage.objects to authenticated;
     grant all on storage.objects to service_role;
     create schema auth;
-    create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+    create table auth.users (id uuid primary key, raw_user_meta_data jsonb, email text, created_at timestamptz default now(), last_sign_in_at timestamptz);
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     -- One session per user, with the user's id, unless a test says otherwise.
-    create table auth.sessions (id uuid primary key, user_id uuid, not_after timestamptz);
+    create table auth.sessions (id uuid primary key, user_id uuid, not_after timestamptz, created_at timestamptz default now());
     create function auth.first_session() returns trigger language plpgsql as
       $$ begin insert into auth.sessions values (new.id, new.id); return new; end $$;
     create trigger first_session after insert on auth.users
@@ -58,4 +58,5 @@ export const migrations = [
   "20261230000024_voice_messages.sql",
   "20261230000025_chat_themes.sql",
   "20261230000026_typing.sql",
+  "20261230000028_admin.sql",
 ].map((file) => readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));

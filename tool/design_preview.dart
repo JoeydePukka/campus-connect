@@ -52,6 +52,7 @@ Future<void> main() async {
   if (Uri.base.queryParameters.containsKey('avatar')) {
     await backend.profiles.uploadAvatar(await _samplePhoto((1, 1)));
   }
+  store.admin.isAdmin = Uri.base.queryParameters.containsKey('admin');
   if (Uri.base.queryParameters.containsKey('chats')) {
     store
       ..receiveAliasRequest()

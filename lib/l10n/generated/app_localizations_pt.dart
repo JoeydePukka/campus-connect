@@ -1015,6 +1015,88 @@ class AppLocalizationsPt extends AppLocalizations {
       'Seu nome foi salvo, mas a foto não. Tente de novo.';
 
   @override
+  String get adminTitle => 'Administração';
+
+  @override
+  String get adminOverview => 'Visão geral';
+
+  @override
+  String get adminUsers => 'Contas';
+
+  @override
+  String get adminSignIns => 'Entradas';
+
+  @override
+  String get adminTotal => 'Contas registradas';
+
+  @override
+  String get adminNew => 'Contas novas';
+
+  @override
+  String get adminSignedIn => 'Contas que entraram';
+
+  @override
+  String adminPeriod(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Últimos $days dias',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminSearch => 'Buscar por e-mail ou nome de usuário';
+
+  @override
+  String get adminCreated => 'Criação';
+
+  @override
+  String get adminLastSignIn => 'Última entrada';
+
+  @override
+  String get adminReverse => 'Inverter a ordem';
+
+  @override
+  String get adminUnknown => 'Não disponível';
+
+  @override
+  String get adminNone => 'Nenhum resultado';
+
+  @override
+  String adminRange(String from, String to, String total) {
+    return '$from–$to de $total';
+  }
+
+  @override
+  String get adminPrevious => 'Página anterior';
+
+  @override
+  String get adminNext => 'Próxima página';
+
+  @override
+  String get adminHourNote =>
+      'Os horários são arredondados para baixo, para a hora cheia.';
+
+  @override
+  String adminSince(String time) {
+    return 'Lista completa desde $time. Mantida por 90 dias.';
+  }
+
+  @override
+  String get adminEarlier => 'Anterior, lista incompleta';
+
+  @override
+  String get adminSucceeded => 'Entrada realizada';
+
+  @override
+  String get adminDisclosureTitle => 'O que a página de administração mostra';
+
+  @override
+  String get adminDisclosure =>
+      'As pessoas que administram o Campus Connect podem ver seu e-mail, seu nome de usuário, quando você se registrou e quando entrou nos últimos 90 dias, com precisão de uma hora. A página não mostra suas mensagens nem quem escreveu uma publicação anônima.';
+
+  @override
   String get messageSent => 'Enviada';
 
   @override

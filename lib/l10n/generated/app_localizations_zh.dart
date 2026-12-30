@@ -965,6 +965,87 @@ class AppLocalizationsZh extends AppLocalizations {
   String get avatarNotSaved => '名字已保存，但图片没有保存。请重试。';
 
   @override
+  String get adminTitle => '管理';
+
+  @override
+  String get adminOverview => '概览';
+
+  @override
+  String get adminUsers => '账号';
+
+  @override
+  String get adminSignIns => '登录记录';
+
+  @override
+  String get adminTotal => '注册账号';
+
+  @override
+  String get adminNew => '新账号';
+
+  @override
+  String get adminSignedIn => '登录过的账号';
+
+  @override
+  String adminPeriod(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '最近 $days 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminSearch => '按邮箱或用户名搜索';
+
+  @override
+  String get adminCreated => '创建时间';
+
+  @override
+  String get adminLastSignIn => '最近登录';
+
+  @override
+  String get adminReverse => '反转顺序';
+
+  @override
+  String get adminUnknown => '暂无数据';
+
+  @override
+  String get adminNone => '没有结果';
+
+  @override
+  String adminRange(String from, String to, String total) {
+    return '第 $from–$to 条，共 $total 条';
+  }
+
+  @override
+  String get adminPrevious => '上一页';
+
+  @override
+  String get adminNext => '下一页';
+
+  @override
+  String get adminHourNote => '时间向下取整到小时。';
+
+  @override
+  String adminSince(String time) {
+    return '自 $time 起记录完整，保留 90 天。';
+  }
+
+  @override
+  String get adminEarlier => '较早记录，不完整';
+
+  @override
+  String get adminSucceeded => '登录成功';
+
+  @override
+  String get adminDisclosureTitle => '管理页面显示的内容';
+
+  @override
+  String get adminDisclosure =>
+      'Campus Connect 的运营人员可以看到你的邮箱、用户名、注册时间，以及最近 90 天的登录时间（精确到小时）。该页面不会显示你的消息，也不会显示匿名帖子的作者。';
+
+  @override
   String get messageSent => '已发送';
 
   @override

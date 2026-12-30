@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../backend/on_device/on_device_translation.dart';
@@ -7,6 +8,7 @@ import '../../../core/localization/preferences_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
+import '../../admin/presentation/admin_screen.dart';
 import '../../push/presentation/push_card.dart';
 import '../../push/presentation/push_controller.dart';
 import '../../../shared/widgets/app_header.dart';
@@ -81,6 +83,21 @@ class SettingsScreen extends ConsumerWidget {
                   : l.translationPrivacyBody,
             ),
             const SizedBox(height: AppSpacing.lg),
+            Text(l.adminDisclosureTitle, style: text.titleMedium),
+            const SizedBox(height: AppSpacing.xs),
+            Text(l.adminDisclosure),
+            const SizedBox(height: AppSpacing.lg),
+            if (ref.watch(amAdminProvider).value ?? false) ...[
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilledButton.tonalIcon(
+                  onPressed: () => context.go('/admin'),
+                  icon: const Icon(Icons.shield_outlined, size: 18),
+                  label: Text(l.adminTitle),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+            ],
             Text(l.unofficialNotice, style: text.bodySmall),
             const SizedBox(height: AppSpacing.md),
             Align(

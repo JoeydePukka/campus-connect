@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../backend/backend_providers.dart';
+import '../../features/admin/presentation/admin_screen.dart';
 import '../../features/anonymous/presentation/anonymous_screens.dart';
 import '../../features/authentication/presentation/auth_screen.dart';
 import '../../features/authentication/presentation/choose_username_screen.dart';
@@ -106,6 +107,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/choose-username',
         builder: (_, _) => const ChooseUsernameScreen(),
       ),
+      GoRoute(path: '/admin', builder: (_, _) => const AdminScreen()),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell),
         branches: [

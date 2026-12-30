@@ -28,6 +28,7 @@ import '../../shared/live/live_updates.dart';
 import '../../shared/models/content.dart';
 import '../../shared/models/person.dart';
 import '../backend_providers.dart';
+import 'fixture_admin.dart';
 import 'fixture_texts.dart';
 
 /// DEVELOPMENT ONLY. An in-memory stand-in used when a build is started with
@@ -347,6 +348,7 @@ class FixtureBackend
     profiles: this,
     safety: this,
     translation: this,
+    admin: admin,
   );
 
   static const me = SessionUser(
@@ -392,6 +394,7 @@ class FixtureBackend
   final _photoFiles = <String, Uint8List>{};
 
   late final stickers = FixtureStickers(this);
+  final admin = FixtureAdmin();
 
   /// Photos by the id of the item they belong to.
   final _photosOf = <String, List<Photo>>{};
