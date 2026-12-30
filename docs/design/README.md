@@ -25,3 +25,7 @@ Sample data only. Add `?board` to the address for the colour board, which is dra
 ![Messages, Profile, Arabic and an open discussion](more-phones.png)
 ![Tablet, and desktop in the dark theme](tablet-desktop.png)
 ![Colour board](palette.png)
+
+## Photos and votes in a post
+
+`home-layout/` shows sample posts before and after homepage feedback 1 (issue #46): phone, desktop, a 320-pixel phone and Arabic. To see the same posts, open the design preview with `?photos#/home`.

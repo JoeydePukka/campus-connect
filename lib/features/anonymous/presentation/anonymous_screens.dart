@@ -130,36 +130,35 @@ class _ThreadCard extends ConsumerWidget {
       onReply: onReply,
       child: PostSurface(
         colors: colors,
+        header: Wrap(
+          spacing: AppSpacing.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            NameLink(
+              aliasName(0),
+              color: colors.foreground,
+              bold: true,
+              onTap: isMine
+                  ? null
+                  : () => showAliasSheet(
+                      context,
+                      ref,
+                      threadId: thread.id,
+                      aliasNumber: 0,
+                      onAsked: () => ref.invalidate(_threadProvider(thread.id)),
+                    ),
+            ),
+            Text(
+              [
+                if (isMine) l.you else l.originalPoster,
+                writtenAt(context, thread.createdAt, thread.content),
+              ].join(' · '),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colors.foreground),
+            ),
+          ],
+        ),
         content: [
-          Wrap(
-            spacing: AppSpacing.sm,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              NameLink(
-                aliasName(0),
-                color: colors.foreground,
-                bold: true,
-                onTap: isMine
-                    ? null
-                    : () => showAliasSheet(
-                        context,
-                        ref,
-                        threadId: thread.id,
-                        aliasNumber: 0,
-                        onAsked: () =>
-                            ref.invalidate(_threadProvider(thread.id)),
-                      ),
-              ),
-              Text(
-                [
-                  if (isMine) l.you else l.originalPoster,
-                  writtenAt(context, thread.createdAt, thread.content),
-                ].join(' · '),
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: colors.foreground),
-              ),
-            ],
-          ),
           TranslatableText(
             thread.content,
             offer: false,
@@ -168,7 +167,7 @@ class _ThreadCard extends ConsumerWidget {
                 ?.copyWith(fontWeight: FontWeight.w500),
             selectable: !HoldMenu.replacesSelection,
           ),
-          PhotoGrid(thread.photos),
+          PhotoGrid(thread.photos, inPost: true),
         ],
         actions: [
           if (showOpen)
@@ -192,32 +191,29 @@ class _ThreadCard extends ConsumerWidget {
           if (TranslateButton.isOffered(ref, thread.content))
             TranslateButton(thread.content, on: colors),
         ],
-        side: [
-          if (isMine)
-            OwnContentMenu(
-              content: thread.content,
-              style: postIconStyle(colors),
-              onEdited: () {
-                ref.invalidate(threadsProvider);
-                ref.invalidate(_threadProvider(thread.id));
-              },
-              onDeleted: () {
-                ref.invalidate(threadsProvider);
-                if (!showOpen) context.go('/anonymous');
-              },
-            )
-          else
-            ReportFlag(thread.content.ref, on: colors),
-          VoteBar(
-            item: thread.content.ref,
-            votes: thread.votes,
-            on: colors,
-            onVoted: () {
-              ref.invalidate(threadsProvider);
-              ref.invalidate(_threadProvider(thread.id));
-            },
-          ),
-        ],
+        menu: isMine
+            ? OwnContentMenu(
+                content: thread.content,
+                style: postIconStyle(colors),
+                onEdited: () {
+                  ref.invalidate(threadsProvider);
+                  ref.invalidate(_threadProvider(thread.id));
+                },
+                onDeleted: () {
+                  ref.invalidate(threadsProvider);
+                  if (!showOpen) context.go('/anonymous');
+                },
+              )
+            : ReportFlag(thread.content.ref, on: colors),
+        votes: VoteBar(
+          item: thread.content.ref,
+          votes: thread.votes,
+          on: colors,
+          onVoted: () {
+            ref.invalidate(threadsProvider);
+            ref.invalidate(_threadProvider(thread.id));
+          },
+        ),
       ),
     );
   }

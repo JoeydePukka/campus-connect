@@ -2,8 +2,11 @@
 //
 //   flutter run -d chrome -t tool/design_preview.dart
 //
-// Add ?board to the address for the colour board. Appearance and language are
+// Add ?board to the address for the colour board, or ?photos for posts with
+// drawn sample photos. Appearance and language are
 // changed in Settings, as in the app.
+import 'dart:ui' as ui;
+
 import 'package:campus_connect/app.dart';
 import 'package:campus_connect/backend/backend_providers.dart';
 import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
@@ -11,6 +14,7 @@ import 'package:campus_connect/core/config/app_config.dart';
 import 'package:campus_connect/core/localization/preferences_controller.dart';
 import 'package:campus_connect/core/theme/app_theme.dart';
 import 'package:campus_connect/shared/models/person.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,6 +37,25 @@ Future<void> main() async {
     await backend.anonymous.createThread(text);
   }
   await backend.auth.signIn(email: '', password: '');
+  if (Uri.base.queryParameters.containsKey('photos')) {
+    Future<void> post(String text, [List<(int, int)> shapes = const []]) async {
+      final ids = <String>[];
+      for (final shape in shapes) {
+        store.photoShape = shape;
+        ids.add(await backend.photos.upload(await _samplePhoto(shape)));
+      }
+      await backend.feed.createPost(text, photos: ids);
+    }
+
+    await post('Two pictures', [(1, 1), (1, 1)]);
+    await post(
+      'A long post without a photo. ${'The words go on for a while, so the '
+              'votes should sit in the middle of them. ' * 4}',
+    );
+    await post('Short post');
+    await post('A wide photo', [(16, 9)]);
+    await post('A poster', [(4, 5)]);
+  }
   runApp(
     ProviderScope(
       retry: (_, _) => null,
@@ -46,6 +69,26 @@ Future<void> main() async {
       child: const CampusConnectApp(),
     ),
   );
+}
+
+/// A drawing with a border and a cross, so that cropping can be seen.
+Future<Uint8List> _samplePhoto((int, int) shape) async {
+  final size = Size(shape.$1 * 90, shape.$2 * 90);
+  final recorder = ui.PictureRecorder();
+  final line = Paint()
+    ..color = const Color(0xFFFFC93C)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 12;
+  Canvas(recorder)
+    ..drawRect(Offset.zero & size, Paint()..color = const Color(0xFF5B34E6))
+    ..drawRect((Offset.zero & size).deflate(6), line)
+    ..drawCircle(size.center(Offset.zero), size.shortestSide / 4, line);
+  final image = await recorder.endRecording().toImage(
+    size.width.round(),
+    size.height.round(),
+  );
+  final data = await image.toByteData(format: ui.ImageByteFormat.png);
+  return data!.buffer.asUint8List();
 }
 
 double _contrast(Color a, Color b) {
