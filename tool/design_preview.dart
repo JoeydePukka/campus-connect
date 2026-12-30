@@ -9,6 +9,7 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:campus_connect/features/profile/domain/interest.dart';
 import 'package:campus_connect/features/messaging/domain/chat_theme.dart';
 import 'package:campus_connect/app.dart';
 import 'package:campus_connect/backend/backend_providers.dart';
@@ -51,6 +52,15 @@ Future<void> main() async {
   }
   if (Uri.base.queryParameters.containsKey('avatar')) {
     await backend.profiles.uploadAvatar(await _samplePhoto((1, 1)));
+  }
+  if (Uri.base.queryParameters.containsKey('interests')) {
+    store.interests = const [
+      Interest.football,
+      Interest.cooking,
+      Interest.photography,
+      Interest.music,
+      Interest.boardGames,
+    ];
   }
   if (Uri.base.queryParameters.containsKey('chats')) {
     store

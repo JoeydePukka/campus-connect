@@ -1017,6 +1017,98 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre nom a été enregistré, mais pas la photo. Réessayez.';
 
   @override
+  String get interests => 'Centres d’intérêt';
+
+  @override
+  String get editInterests => 'Choisir mes centres d’intérêt';
+
+  @override
+  String get interestsEmpty =>
+      'Choisissez ce que vous aimez, pour trouver des points communs avec vos amis.';
+
+  @override
+  String interestsHint(int max) {
+    return 'Choisissez-en jusqu’à $max.';
+  }
+
+  @override
+  String interestsChosen(int count, int max) {
+    return '$count sur $max choisis';
+  }
+
+  @override
+  String get interestFootball => 'Football';
+
+  @override
+  String get interestBasketball => 'Basket-ball';
+
+  @override
+  String get interestBadminton => 'Badminton';
+
+  @override
+  String get interestRunning => 'Course à pied';
+
+  @override
+  String get interestFitness => 'Fitness';
+
+  @override
+  String get interestSwimming => 'Natation';
+
+  @override
+  String get interestHiking => 'Randonnée';
+
+  @override
+  String get interestTravel => 'Voyages';
+
+  @override
+  String get interestMusic => 'Musique';
+
+  @override
+  String get interestSinging => 'Chant';
+
+  @override
+  String get interestDancing => 'Danse';
+
+  @override
+  String get interestMovies => 'Cinéma';
+
+  @override
+  String get interestAnime => 'Anime';
+
+  @override
+  String get interestGaming => 'Jeux vidéo';
+
+  @override
+  String get interestBoardGames => 'Jeux de société';
+
+  @override
+  String get interestReading => 'Lecture';
+
+  @override
+  String get interestWriting => 'Écriture';
+
+  @override
+  String get interestPhotography => 'Photographie';
+
+  @override
+  String get interestArt => 'Art';
+
+  @override
+  String get interestCooking => 'Cuisine';
+
+  @override
+  String get interestCoffee => 'Café';
+
+  @override
+  String get interestLanguages => 'Langues';
+
+  @override
+  String get interestTechnology => 'Technologie';
+
+  @override
+  String get interestVolunteering => 'Bénévolat';
+
+  @override
   String get messageSent => 'Envoyé';
 
   @override

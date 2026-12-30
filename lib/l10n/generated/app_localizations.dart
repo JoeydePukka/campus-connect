@@ -1849,6 +1849,180 @@ abstract class AppLocalizations {
   /// **'Your name was saved, but the picture wasn’t. Try again.'**
   String get avatarNotSaved;
 
+  /// No description provided for @interests.
+  ///
+  /// In en, this message translates to:
+  /// **'Interests'**
+  String get interests;
+
+  /// No description provided for @editInterests.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose interests'**
+  String get editInterests;
+
+  /// No description provided for @interestsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what you enjoy, so friends can find something in common.'**
+  String get interestsEmpty;
+
+  /// No description provided for @interestsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose up to {max}.'**
+  String interestsHint(int max);
+
+  /// No description provided for @interestsChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} chosen'**
+  String interestsChosen(int count, int max);
+
+  /// No description provided for @interestFootball.
+  ///
+  /// In en, this message translates to:
+  /// **'Football'**
+  String get interestFootball;
+
+  /// No description provided for @interestBasketball.
+  ///
+  /// In en, this message translates to:
+  /// **'Basketball'**
+  String get interestBasketball;
+
+  /// No description provided for @interestBadminton.
+  ///
+  /// In en, this message translates to:
+  /// **'Badminton'**
+  String get interestBadminton;
+
+  /// No description provided for @interestRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get interestRunning;
+
+  /// No description provided for @interestFitness.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness'**
+  String get interestFitness;
+
+  /// No description provided for @interestSwimming.
+  ///
+  /// In en, this message translates to:
+  /// **'Swimming'**
+  String get interestSwimming;
+
+  /// No description provided for @interestHiking.
+  ///
+  /// In en, this message translates to:
+  /// **'Hiking'**
+  String get interestHiking;
+
+  /// No description provided for @interestTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get interestTravel;
+
+  /// No description provided for @interestMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get interestMusic;
+
+  /// No description provided for @interestSinging.
+  ///
+  /// In en, this message translates to:
+  /// **'Singing'**
+  String get interestSinging;
+
+  /// No description provided for @interestDancing.
+  ///
+  /// In en, this message translates to:
+  /// **'Dancing'**
+  String get interestDancing;
+
+  /// No description provided for @interestMovies.
+  ///
+  /// In en, this message translates to:
+  /// **'Movies'**
+  String get interestMovies;
+
+  /// No description provided for @interestAnime.
+  ///
+  /// In en, this message translates to:
+  /// **'Anime'**
+  String get interestAnime;
+
+  /// No description provided for @interestGaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Gaming'**
+  String get interestGaming;
+
+  /// No description provided for @interestBoardGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Board games'**
+  String get interestBoardGames;
+
+  /// No description provided for @interestReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get interestReading;
+
+  /// No description provided for @interestWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing'**
+  String get interestWriting;
+
+  /// No description provided for @interestPhotography.
+  ///
+  /// In en, this message translates to:
+  /// **'Photography'**
+  String get interestPhotography;
+
+  /// No description provided for @interestArt.
+  ///
+  /// In en, this message translates to:
+  /// **'Art'**
+  String get interestArt;
+
+  /// No description provided for @interestCooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooking'**
+  String get interestCooking;
+
+  /// No description provided for @interestCoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee'**
+  String get interestCoffee;
+
+  /// No description provided for @interestLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get interestLanguages;
+
+  /// No description provided for @interestTechnology.
+  ///
+  /// In en, this message translates to:
+  /// **'Technology'**
+  String get interestTechnology;
+
+  /// No description provided for @interestVolunteering.
+  ///
+  /// In en, this message translates to:
+  /// **'Volunteering'**
+  String get interestVolunteering;
+
   /// No description provided for @messageSent.
   ///
   /// In en, this message translates to:

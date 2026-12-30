@@ -1010,6 +1010,98 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your name was saved, but the picture wasn’t. Try again.';
 
   @override
+  String get interests => 'Interests';
+
+  @override
+  String get editInterests => 'Choose interests';
+
+  @override
+  String get interestsEmpty =>
+      'Choose what you enjoy, so friends can find something in common.';
+
+  @override
+  String interestsHint(int max) {
+    return 'Choose up to $max.';
+  }
+
+  @override
+  String interestsChosen(int count, int max) {
+    return '$count of $max chosen';
+  }
+
+  @override
+  String get interestFootball => 'Football';
+
+  @override
+  String get interestBasketball => 'Basketball';
+
+  @override
+  String get interestBadminton => 'Badminton';
+
+  @override
+  String get interestRunning => 'Running';
+
+  @override
+  String get interestFitness => 'Fitness';
+
+  @override
+  String get interestSwimming => 'Swimming';
+
+  @override
+  String get interestHiking => 'Hiking';
+
+  @override
+  String get interestTravel => 'Travel';
+
+  @override
+  String get interestMusic => 'Music';
+
+  @override
+  String get interestSinging => 'Singing';
+
+  @override
+  String get interestDancing => 'Dancing';
+
+  @override
+  String get interestMovies => 'Movies';
+
+  @override
+  String get interestAnime => 'Anime';
+
+  @override
+  String get interestGaming => 'Gaming';
+
+  @override
+  String get interestBoardGames => 'Board games';
+
+  @override
+  String get interestReading => 'Reading';
+
+  @override
+  String get interestWriting => 'Writing';
+
+  @override
+  String get interestPhotography => 'Photography';
+
+  @override
+  String get interestArt => 'Art';
+
+  @override
+  String get interestCooking => 'Cooking';
+
+  @override
+  String get interestCoffee => 'Coffee';
+
+  @override
+  String get interestLanguages => 'Languages';
+
+  @override
+  String get interestTechnology => 'Technology';
+
+  @override
+  String get interestVolunteering => 'Volunteering';
+
+  @override
   String get messageSent => 'Sent';
 
   @override

@@ -3,11 +3,19 @@ import 'dart:typed_data';
 import '../../../shared/models/content.dart';
 import '../../../shared/models/person.dart';
 import '../../campus_feed/domain/feed_repository.dart';
+import 'interest.dart';
 
 class Profile {
-  const Profile({required this.person, required this.biography});
+  const Profile({
+    required this.person,
+    required this.biography,
+    this.interests = const [],
+  });
   final Person person;
   final UserContent biography;
+
+  /// In the order in which they were chosen.
+  final List<Interest> interests;
 }
 
 /// A comment or reply written by the signed-in student.
@@ -64,6 +72,7 @@ class MyAnonymousActivity {
 abstract interface class ProfileRepository {
   Future<Profile> fetchProfile(String userId);
   Future<void> updateBiography(String text);
+  Future<void> updateInterests(List<Interest> interests);
   Future<void> updateDisplayName(String name);
 
   /// A small square JPEG that replaces the caller's profile picture.

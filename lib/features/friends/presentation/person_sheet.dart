@@ -11,6 +11,7 @@ import '../../messaging/presentation/messaging_providers.dart';
 import '../../safety/presentation/safety_menu.dart';
 import '../../profile/domain/profile_repository.dart';
 import '../../translation/presentation/translatable_text.dart';
+import '../../profile/presentation/interests.dart';
 import '../../profile/presentation/person_picture.dart';
 import '../domain/friends_repository.dart';
 import 'friends_providers.dart';
@@ -48,7 +49,8 @@ Future<void> messagePerson(
 
 enum _Action { message, add, requests, block }
 
-/// Opened by tapping a student's name. Close friends also see the biography.
+/// Opened by tapping a student's name. Close friends also see the biography
+/// and the interests.
 Future<void> showPersonSheet(
   BuildContext context,
   WidgetRef ref,
@@ -100,9 +102,16 @@ class _PersonSheet extends ConsumerWidget {
           AsyncBody(
             value: ref.watch(_profileProvider(person.id)),
             onRetry: () => ref.invalidate(_profileProvider(person.id)),
-            builder: (profile) => profile.biography.text.trim().isEmpty
-                ? const SizedBox.shrink()
-                : TranslatableText(profile.biography),
+            builder: (profile) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: AppSpacing.md,
+              children: [
+                if (profile.biography.text.trim().isNotEmpty)
+                  TranslatableText(profile.biography),
+                if (profile.interests.isNotEmpty)
+                  InterestChips(profile.interests),
+              ],
+            ),
           ),
         ];
       }

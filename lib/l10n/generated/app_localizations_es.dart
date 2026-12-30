@@ -1017,6 +1017,98 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se guardó tu nombre, pero no la foto. Inténtalo de nuevo.';
 
   @override
+  String get interests => 'Intereses';
+
+  @override
+  String get editInterests => 'Elegir intereses';
+
+  @override
+  String get interestsEmpty =>
+      'Elige lo que te gusta para que tus amigos encuentren algo en común.';
+
+  @override
+  String interestsHint(int max) {
+    return 'Elige hasta $max.';
+  }
+
+  @override
+  String interestsChosen(int count, int max) {
+    return '$count de $max elegidos';
+  }
+
+  @override
+  String get interestFootball => 'Fútbol';
+
+  @override
+  String get interestBasketball => 'Baloncesto';
+
+  @override
+  String get interestBadminton => 'Bádminton';
+
+  @override
+  String get interestRunning => 'Correr';
+
+  @override
+  String get interestFitness => 'Fitness';
+
+  @override
+  String get interestSwimming => 'Natación';
+
+  @override
+  String get interestHiking => 'Senderismo';
+
+  @override
+  String get interestTravel => 'Viajes';
+
+  @override
+  String get interestMusic => 'Música';
+
+  @override
+  String get interestSinging => 'Canto';
+
+  @override
+  String get interestDancing => 'Baile';
+
+  @override
+  String get interestMovies => 'Cine';
+
+  @override
+  String get interestAnime => 'Anime';
+
+  @override
+  String get interestGaming => 'Videojuegos';
+
+  @override
+  String get interestBoardGames => 'Juegos de mesa';
+
+  @override
+  String get interestReading => 'Lectura';
+
+  @override
+  String get interestWriting => 'Escritura';
+
+  @override
+  String get interestPhotography => 'Fotografía';
+
+  @override
+  String get interestArt => 'Arte';
+
+  @override
+  String get interestCooking => 'Cocina';
+
+  @override
+  String get interestCoffee => 'Café';
+
+  @override
+  String get interestLanguages => 'Idiomas';
+
+  @override
+  String get interestTechnology => 'Tecnología';
+
+  @override
+  String get interestVolunteering => 'Voluntariado';
+
+  @override
   String get messageSent => 'Enviado';
 
   @override

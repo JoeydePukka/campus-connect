@@ -965,6 +965,97 @@ class AppLocalizationsZh extends AppLocalizations {
   String get avatarNotSaved => '名字已保存，但图片没有保存。请重试。';
 
   @override
+  String get interests => '兴趣爱好';
+
+  @override
+  String get editInterests => '选择兴趣爱好';
+
+  @override
+  String get interestsEmpty => '选择你喜欢的事物，方便朋友找到共同点。';
+
+  @override
+  String interestsHint(int max) {
+    return '最多选择 $max 项。';
+  }
+
+  @override
+  String interestsChosen(int count, int max) {
+    return '已选 $count/$max';
+  }
+
+  @override
+  String get interestFootball => '足球';
+
+  @override
+  String get interestBasketball => '篮球';
+
+  @override
+  String get interestBadminton => '羽毛球';
+
+  @override
+  String get interestRunning => '跑步';
+
+  @override
+  String get interestFitness => '健身';
+
+  @override
+  String get interestSwimming => '游泳';
+
+  @override
+  String get interestHiking => '徒步';
+
+  @override
+  String get interestTravel => '旅行';
+
+  @override
+  String get interestMusic => '音乐';
+
+  @override
+  String get interestSinging => '唱歌';
+
+  @override
+  String get interestDancing => '跳舞';
+
+  @override
+  String get interestMovies => '电影';
+
+  @override
+  String get interestAnime => '动漫';
+
+  @override
+  String get interestGaming => '电子游戏';
+
+  @override
+  String get interestBoardGames => '桌游';
+
+  @override
+  String get interestReading => '阅读';
+
+  @override
+  String get interestWriting => '写作';
+
+  @override
+  String get interestPhotography => '摄影';
+
+  @override
+  String get interestArt => '艺术';
+
+  @override
+  String get interestCooking => '烹饪';
+
+  @override
+  String get interestCoffee => '咖啡';
+
+  @override
+  String get interestLanguages => '语言';
+
+  @override
+  String get interestTechnology => '科技';
+
+  @override
+  String get interestVolunteering => '志愿服务';
+
+  @override
   String get messageSent => '已发送';
 
   @override
