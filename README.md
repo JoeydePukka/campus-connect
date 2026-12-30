@@ -96,6 +96,7 @@ Links use the implicit flow, so they also work in another browser or on another 
 | Sign-up, sign-in, language saved to account | Simulated | Sign-up, email confirmation and sign-in used live by the owner; language saving not checked |
 | Feed, comments, replies, upvotes and downvotes | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | Photos in posts, comments and anonymous discussions | Working on the web | Location and camera data removed on the device and again on the server. The installed Android and iOS apps show photos but cannot add them yet. No signed-in upload tried live yet |
+| Edit and delete own posts, comments and anonymous entries | Working | Editing for five minutes after posting, enforced by the server. Not tried by two signed-in students yet |
 | Anonymous discussions, per-thread aliases | Working | Database rules checked live; starting a discussion used in the app, comments not yet |
 | Conversation requests and messages | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | On-demand translation | Prepared sentences only | Web: works in the browser, all 30 directions run. Mobile: not available, no server engine deployed |

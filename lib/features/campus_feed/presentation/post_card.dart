@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../backend/backend_providers.dart';
@@ -7,6 +8,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/discussion.dart';
 import '../../../shared/widgets/hold_menu.dart';
+import '../../authoring/presentation/own_content_menu.dart';
 import '../../friends/presentation/person_sheet.dart';
 import '../../photos/presentation/photo_grid.dart';
 import '../../safety/presentation/safety_menu.dart';
@@ -26,6 +28,7 @@ class PostCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final isMine = post.author.id == ref.watch(currentUserIdProvider);
     return HoldMenu(
       text: post.content.text,
       onReply: onReply,
@@ -45,14 +48,13 @@ class PostCard extends ConsumerWidget {
                       children: [
                         NameLink(
                           post.author.name,
-                          onTap:
-                              post.author.id == ref.watch(currentUserIdProvider)
+                          onTap: isMine
                               ? null
                               : () =>
                                     showPersonSheet(context, ref, post.author),
                         ),
                         Text(
-                          formatTimestamp(context, post.createdAt),
+                          writtenAt(context, post.createdAt, post.content),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -60,13 +62,27 @@ class PostCard extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  SafetyMenu(
-                    content: post.content.ref,
-                    author: post.author,
-                    onBlocked: () => ref.invalidate(postsProvider),
-                    onMessage: () => messagePerson(context, ref, post.author),
-                    onAddFriend: () => addFriend(context, ref, post.author),
-                  ),
+                  if (isMine)
+                    OwnContentMenu(
+                      content: post.content,
+                      onEdited: () {
+                        ref.invalidate(postsProvider);
+                        ref.invalidate(postProvider(post.id));
+                      },
+                      onDeleted: () {
+                        ref.invalidate(postsProvider);
+                        // On the post's own page there is nothing left to show.
+                        if (onOpen == null) context.go('/home');
+                      },
+                    )
+                  else
+                    SafetyMenu(
+                      content: post.content.ref,
+                      author: post.author,
+                      onBlocked: () => ref.invalidate(postsProvider),
+                      onMessage: () => messagePerson(context, ref, post.author),
+                      onAddFriend: () => addFriend(context, ref, post.author),
+                    ),
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),

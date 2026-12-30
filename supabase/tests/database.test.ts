@@ -1,9 +1,9 @@
 // Runs the real migration on embedded Postgres, with a minimal stand-in for
 // what Supabase provides (roles, auth.users, auth.uid).
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { before, test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
+import { migrations, supabase } from "./setup.ts";
 
 const db = new PGlite();
 const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
@@ -26,38 +26,14 @@ const post = async (user: string, body: string) => {
 const vote = (user: string | null, type: string, item: string, value: number | null, role = "authenticated") =>
   as(user, "select cast_vote($1, $2, $3)", [type, item, value], role);
 
+const edit = (user: string | null, type: string, item: string, version: number, body: string, role = "authenticated") =>
+  as(user, "select edit_content($1, $2, $3, $4)", [type, item, version, body], role);
+const remove = (user: string | null, type: string, item: string, role = "authenticated") =>
+  as(user, "select delete_content($1, $2)", [type, item], role);
+
 before(async () => {
-  await db.exec(`
-    create role anon; create role authenticated; create role service_role bypassrls;
-    create publication supabase_realtime;
-    create schema net; -- stands in for pg_net
-    create table net.calls (url text, body jsonb);
-    create function net.http_post(url text, body jsonb) returns bigint language sql as
-      $$ insert into net.calls values (url, body); select 1::bigint $$;
-    create schema storage; -- stands in for Supabase Storage
-    create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
-    create table storage.objects (bucket_id text, name text, metadata jsonb, created_at timestamptz default now());
-    alter table storage.objects enable row level security;
-    grant usage on schema storage to authenticated, service_role;
-    grant select on storage.objects to authenticated;
-    grant all on storage.objects to service_role;
-    create schema auth;
-    create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
-    create function auth.uid() returns uuid language sql stable as
-      $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-    -- One session per user, with the user's id, unless a test says otherwise.
-    create table auth.sessions (id uuid primary key, user_id uuid, not_after timestamptz);
-    create function auth.first_session() returns trigger language plpgsql as
-      $$ begin insert into auth.sessions values (new.id, new.id); return new; end $$;
-    create trigger first_session after insert on auth.users
-      for each row execute function auth.first_session();
-    create function auth.jwt() returns jsonb language sql stable as
-      $$ select jsonb_build_object('session_id', auth.uid()) $$;
-    grant usage on schema auth to anon, authenticated, service_role;
-    grant usage on schema public to anon, authenticated, service_role;`);
-  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000007_phone_notifications.sql", "20261229000008_votes.sql", "20261229000009_photos.sql", "20261229000010_message_replies.sql", "20261229000012_anonymous_notifications.sql", "20261229000013_hide_blocked_requests.sql", "20261229000014_devices_follow_sessions.sql", "20261229000015_vote_limit.sql"]) {
-    await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
-  }
+  await db.exec(supabase);
+  for (const sql of migrations) await db.exec(sql);
   for (const [u, name] of [[ana, "Ana"], [ben, "Ben"], [eve, "Eve"], [out, "Out"]]) {
     await db.query("insert into auth.users values ($1, $2)",
       [u, { display_name: name, preferred_language: "fr" }]);
@@ -85,7 +61,7 @@ test("posts stay on their campus and authors cannot be forged", async () => {
   assert.equal((await as(ben, "select author_name from post_feed where id = $1", [p]))[0].author_name, "Ana");
   assert.equal((await as(out, "select * from posts")).length, 0);
   await denied(as(eve, "insert into posts (body, author_id) values ('x', $1)", [ana]));
-  assert.equal((await as(eve, "update posts set body = 'hacked' where id = $1 returning id", [p])).length, 0);
+  await denied(as(eve, "update posts set body = 'hacked' where id = $1", [p]));
   await denied(as(out, "insert into post_comments (post_id, body) values ($1, 'hi')", [p]));
   await denied(as(ana, "update profiles set suspended_at = null"));
 });
@@ -160,13 +136,13 @@ test("translations: cached privately, dropped on edit and delete", async () => {
   await denied(as(eve, "select * from content_translations"));
   await denied(as(eve, "select store_translation('post', $1, 1, 'ar', 'e/1', 'en', 'spam')", [p]));
 
-  await as(eve, "update posts set body = 'Hello, edited' where id = $1", [p]);
+  await edit(eve, "post", p, 1, "Hello, edited");
   const row = (await as(eve, "select version, lang from posts where id = $1", [p]))[0];
   assert.deepEqual([row.version, row.lang, await count()], [2, null, 0]);
   assert.equal((await save(1))[0].ok, false, "late result for an old version is refused");
   await save(2);
   assert.equal(await count(), 1);
-  await as(eve, "delete from posts where id = $1", [p]);
+  await remove(eve, "post", p);
   assert.equal(await count(), 0);
 });
 
@@ -175,7 +151,7 @@ test("deleting a post also clears its comments' translations", async () => {
   await as(ben, "insert into post_comments (post_id, body) values ($1, 'hi')", [p]);
   const c = (await as(ben, "select id from post_comments where post_id = $1", [p]))[0].id;
   await server("select store_translation('comment', $1, 1, 'fr', 'e/1', 'en', 'salut')", [c]);
-  await as(eve, "delete from posts where id = $1", [p]);
+  await remove(eve, "post", p);
   assert.equal((await server("select * from content_translations where content_id = $1", [c])).length, 0);
 });
 
@@ -287,7 +263,7 @@ test("notifications: right person, own only, no forging", async () => {
   await comment(ana, null);
   assert.deepEqual(await kinds(ana), []);
   const c = await comment(ben, null);
-  await comment(eve, c);
+  const reply = await comment(eve, c);
   assert.deepEqual(await kinds(ana), ["comment", "comment"]);
   assert.deepEqual(await kinds(ben), ["reply"]);
   assert.equal((await as(ana, "select actor_id a from notifications limit 1"))[0].a, ben);
@@ -298,7 +274,8 @@ test("notifications: right person, own only, no forging", async () => {
   await vote(ben, "post", p, -1);
   assert.equal((await kinds(ana)).filter((k) => k === "like").length, 0, "a downvote never notifies");
   await vote(ben, "post", p, 0);
-  await as(ben, "delete from post_comments where id = $1", [c]);
+  await remove(eve, "comment", reply);
+  await remove(ben, "comment", c);
   assert.deepEqual(await kinds(ana), []);
 
   // Friends.
@@ -886,7 +863,7 @@ test("votes: one per student, private, and only on what they can see", async () 
   assert.equal((await as(uma, "select score from posts where id = $1", [p]))[0].score, 0);
   await db.query("delete from auth.users where id = $1", [wen]);
   assert.equal((await as(uma, "select score from posts where id = $1", [p]))[0].score, 1);
-  await as(uma, "delete from posts where id = $1", [p]);
+  await remove(uma, "post", p);
   const left = await db.query("select 1 from private.votes where content_id = any($1)", [[p, c, nested]]);
   assert.equal(left.rows.length, 0);
 
@@ -921,15 +898,12 @@ test("votes: at most sixty changes in a minute, even on one item", async () => {
 
 test("likes from before the change become upvotes", async () => {
   const old = new PGlite();
-  const setup = readFileSync(new URL(import.meta.url), "utf8").match(/await db\.exec\(`([\s\S]*?)`\);/)![1];
-  await old.exec(setup);
-  const files = ["1_mvp", "2_friend_requests", "3_notifications", "4_my_anonymous_activity", "5_alias_chats", "6_live_updates", "7_phone_notifications", "8_votes"];
-  const load = (f: string) => old.exec(readFileSync(new URL(`../migrations/2026122900000${f}.sql`, import.meta.url), "utf8"));
-  for (const f of files.slice(0, 7)) await load(f);
+  await old.exec(supabase);
+  for (const sql of migrations.slice(0, 7)) await old.exec(sql);
   await old.query("insert into auth.users values ($1, '{\"display_name\":\"Ana\"}'), ($2, '{\"display_name\":\"Ben\"}')", [ana, ben]);
   await old.exec(`insert into posts (author_id, campus_id, body) select id, campus_id, 'old' from profiles where id = '${ana}';
     insert into post_likes (post_id, user_id) select posts.id, profiles.id from posts, profiles;`);
-  await load(files[7]);
+  await old.exec(migrations[7]);
   assert.equal((await old.query<Row>("select score from posts")).rows[0].score, 2);
   assert.equal((await old.query("select 1 from notifications")).rows.length, 0);
 });
@@ -1010,7 +984,7 @@ test("photos follow their item and never say who uploaded them", async () => {
   await db.exec("select private.sweep_photos()");
   assert.deepEqual((await db.query<Row>("select url from net.calls")).rows, [{ url: "https://x.test/functions/v1/photos?sweep=1" }]);
   await db.exec("rollback");
-  await as(kim, "delete from posts where id = $1", [p]);
+  await remove(kim, "post", p);
   assert.equal(await opens(kim, p1), false, "deleted with its post, at once");
   assert.deepEqual(await leftovers(), [spare, theirs, p1, p2, c1].map((x) => `${x}.jpg`).sort());
 
@@ -1075,4 +1049,262 @@ test("a message can answer one of the same chat, never of another", async () => 
   // Equal times keep one order.
   await db.query("update private.alias_messages set created_at = '2026-01-01' where chat_id = $1", [x]);
   assert.deepEqual((await as(ben, "select * from alias_chat_messages($1)", [x])).map((m) => m.id), [m1, m2].sort());
+});
+
+// ---------------------------------------------------------------- edit and delete
+
+const people = async (first: number, names: string[]) => {
+  const ids = names.map((_, i) => `00000000-0000-4000-8000-0000000000${first + i}`);
+  for (const [i, u] of ids.entries()) {
+    await db.query("insert into auth.users values ($1, $2)", [u, { display_name: names[i], preferred_language: "en" }]);
+  }
+  return ids;
+};
+const one = async (u: string, view: string, item: string) => (await as(u, `select * from ${view} where id = $1`, [item]))[0];
+// One of each kind by the first student, with an answer by the second.
+const conversation = async (a: string, b: string) => {
+  const val = async (u: string, sql: string, params: unknown[]) => (await as(u, sql, params))[0].id as string;
+  const p = await val(a, "select create_post('post') id", []);
+  const c = await val(a, "select add_comment($1, 'comment') id", [p]);
+  const r = await val(b, "select add_comment($1, 'reply', $2) id", [p, c]);
+  const t = await val(a, "select create_anonymous_thread('thread') id", []);
+  const ac = await val(a, "select add_anonymous_comment($1, 'comment') id", [t]);
+  const ar = await val(b, "select add_anonymous_comment($1, 'reply', $2) id", [t, ac]);
+  return { p, c, r, t, ac, ar };
+};
+const tables = { post: "posts", comment: "post_comments", anonymous_thread: "anonymous_threads", anonymous_comment: "anonymous_comments" } as const;
+const views = { post: "post_feed", comment: "comment_feed", anonymous_thread: "anonymous_feed", anonymous_comment: "anonymous_comment_feed" } as const;
+
+test("authors edit for five minutes, in place, and nobody else can", async () => {
+  const [nia, oli] = await people(40, ["Nia", "Oli"]);
+  const { p, c, r, t, ac } = await conversation(nia, oli);
+  for (const [type, item] of Object.entries({ post: p, comment: c, anonymous_thread: t, anonymous_comment: ac })) {
+    const table = tables[type as keyof typeof tables], view = views[type as keyof typeof views];
+    const before = await one(oli, view, item);
+    assert.equal(before.edited, false);
+    assert.ok(before.edit_seconds > 0 && before.edit_seconds <= 300);
+
+    await denied(edit(oli, type, item, 1, "not mine"));
+    await denied(edit(null, type, item, 1, "nobody"));
+    await denied(edit(null, type, item, 1, "nobody", "anon"));
+    await denied(as(nia, `update ${table} set body = 'around the function' where id = $1`, [item]));
+    await denied(as(nia, `delete from ${table} where id = $1`, [item]));
+    await denied(edit(nia, type, item, 1, "  \n "), "23514");
+    await denied(edit(nia, type, item, 1, "x".repeat(2001)), "23514");
+    await edit(nia, type, item, 1, before.body);
+    assert.equal((await one(oli, view, item)).edited, false, "saving the same text changes nothing");
+
+    await edit(nia, type, item, 1, `${type} edited`);
+    const after = await one(oli, view, item);
+    assert.deepEqual([after.body, after.version, after.edited], [`${type} edited`, 2, true]);
+    for (const same of ["created_at", "parent_id", "post_id", "thread_id", "alias_no", "score"]) {
+      assert.deepEqual(after[same], before[same], same);
+    }
+    // Written on another device from the old text.
+    await denied(edit(nia, type, item, 1, "overwrites"), "P0409");
+
+    const age = (interval: string) => db.query(`update ${table} set created_at = now() - interval '${interval}' where id = $1`, [item]);
+    await age("4 minutes 50 seconds");
+    await edit(nia, type, item, 2, "just in time");
+    await age("5 minutes 1 second");
+    assert.equal((await one(nia, view, item)).edit_seconds, 0);
+    await denied(edit(nia, type, item, 3, "too late"), "P0408");
+    await denied(edit(oli, type, item, 3, "not mine"), "42501");
+    assert.equal((await one(oli, view, item)).body, "just in time");
+  }
+  assert.equal((await one(nia, "comment_feed", r)).parent_id, c);
+
+  // Suspended students cannot edit, but can still remove what they wrote.
+  await db.query("update profiles set suspended_at = now() where id = $1", [oli]);
+  await denied(edit(oli, "comment", r, 1, "no"));
+  await remove(oli, "comment", r);
+  await db.query("update profiles set suspended_at = null where id = $1", [oli]);
+  await denied(edit(nia, "message", p, 1, "no"));
+  await denied(remove(nia, "message", p));
+});
+
+test("being blocked by the post's author stops editing, not deleting", async () => {
+  const [pam, quin] = await people(42, ["Pam", "Quin"]);
+  const { r } = await conversation(pam, quin);
+  await as(pam, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [pam, quin]);
+  await denied(edit(quin, "comment", r, 1, "one more thing"));
+  await remove(quin, "comment", r);
+  assert.equal((await db.query("select 1 from post_comments where id = $1", [r])).rows.length, 0);
+});
+
+test("a deleted comment leaves a placeholder only while it has replies", async () => {
+  const [rae, sol] = await people(44, ["Rae", "Sol"]);
+  const x = await conversation(rae, sol);
+  for (const [type, item, reply, box, view, feed] of [
+    ["comment", x.c, x.r, x.p, "comment_feed", "post_feed"],
+    ["anonymous_comment", x.ac, x.ar, x.t, "anonymous_comment_feed", "anonymous_feed"]]) {
+    await vote(sol, type, item, 1);
+    assert.equal(Number((await one(sol, feed, box)).comment_count), 2);
+    await denied(remove(sol, type, item));
+    await remove(rae, type, item);
+    const left = await one(sol, view, item);
+    assert.deepEqual([left.deleted, left.body, left.score, left.edited, left.photos], [true, "", 0, false, []]);
+    if (type === "comment") assert.equal(left.author_name, "");
+    assert.equal((await one(sol, view, reply)).parent_id, item, "the reply keeps its place");
+    assert.equal(Number((await one(sol, feed, box)).comment_count), 1);
+    assert.equal((await db.query("select 1 from private.votes where content_id = $1", [item])).rows.length, 0);
+
+    // The placeholder takes no more replies, votes, edits or deletions.
+    await denied(vote(sol, type, item, 1), "23503");
+    await denied(edit(rae, type, item, 2, "back again"));
+    await denied(remove(rae, type, item));
+    await denied(type === "comment" ? as(sol, "select add_comment($1, 'hi', $2)", [box, item])
+      : as(sol, "select add_anonymous_comment($1, 'hi', $2)", [box, item]), "23503");
+
+    await remove(sol, type, reply);
+    assert.equal(await one(sol, view, item), undefined, "the empty placeholder goes with its last reply");
+  }
+  assert.deepEqual((await as(rae, "select kind from my_anonymous_activity()")).map((r) => r.kind), ["thread"]);
+});
+
+test("deleting a comment takes its notification back", async () => {
+  const [tia, uri] = await people(46, ["Tia", "Uri"]);
+  const p = (await as(tia, "select create_post('hello') id"))[0].id;
+  const c = (await as(uri, "select add_comment($1, 'hi') id", [p]))[0].id;
+  await as(tia, "select add_comment($1, 'hi back', $2)", [p, c]);
+  const notices = async () => (await as(tia, "select kind from notifications")).map((r) => r.kind);
+  assert.deepEqual(await notices(), ["comment"]);
+  await remove(uri, "comment", c);
+  assert.deepEqual(await notices(), [], "also when a placeholder stays");
+});
+
+test("deleting a post or discussion removes the whole conversation", async () => {
+  const [val, wes] = await people(48, ["Val", "Wes"]);
+  const { p, c, r, t, ac, ar } = await conversation(val, wes);
+  for (const [type, item] of [["post", p], ["anonymous_thread", t]]) {
+    await vote(wes, type, item, 1);
+    await denied(remove(wes, type, item));
+    await denied(remove(null, type, item));
+    await denied(remove(null, type, item, "anon"));
+    await db.query(`update ${tables[type as keyof typeof tables]} set created_at = now() - interval '9 days' where id = $1`, [item]);
+    await remove(val, type, item);
+  }
+  for (const [table, ids] of [["posts", [p]], ["post_comments", [c, r]], ["anonymous_threads", [t]], ["anonymous_comments", [ac, ar]],
+    ["notifications", []]] as const) {
+    assert.equal((await db.query(`select 1 from ${table} where id = any($1)`, [ids])).rows.length, 0, table);
+  }
+  assert.equal((await db.query("select 1 from private.votes where content_id = any($1)", [[p, t]])).rows.length, 0);
+  assert.equal((await as(val, "select 1 from notifications where post_id = $1", [p])).length, 0);
+});
+
+test("a deleted discussion disappears, but private chats that came from it stay", async () => {
+  const [xia, yan, zed] = await people(50, ["Xia", "Yan", "Zed"]);
+  const { t, ar } = await conversation(xia, yan);
+  await as(zed, "select add_anonymous_comment($1, 'me too')", [t]);
+  await as(yan, "select request_alias_chat($1, 0)", [t]);
+  const chat = (await as(xia, "select id from my_alias_chats()"))[0].id;
+  await as(xia, "select answer_alias_chat($1, true)", [chat]);
+  await as(yan, "select send_alias_message($1, 'just between us')", [chat]);
+  await as(zed, "select request_alias_chat($1, 0)", [t]);
+
+  await remove(xia, "anonymous_thread", t);
+  for (const u of [xia, yan, zed]) {
+    assert.equal(await one(u, "anonymous_feed", t), undefined);
+    assert.equal(await one(u, "anonymous_threads", t), undefined);
+    assert.equal(await one(u, "anonymous_comments", ar), undefined);
+    assert.deepEqual(await as(u, "select * from my_anonymous_activity()"), []);
+  }
+  for (const u of [xia, yan]) {
+    const [row] = await as(u, "select * from my_alias_chats()");
+    assert.deepEqual([row.id, row.status, row.thread_start, row.friend_name], [chat, "open", "", null]);
+    assert.equal((await as(u, "select body from alias_chat_messages($1)", [chat]))[0].body, "just between us");
+  }
+  assert.deepEqual(await as(zed, "select * from my_alias_chats()"), [], "an unanswered request goes too");
+  await denied(as(zed, "select add_anonymous_comment($1, 'hello?')", [t]), "23503");
+  await denied(as(zed, "select request_alias_chat($1, 1)", [t]), "23503");
+  await denied(vote(zed, "anonymous_thread", t, 1), "23503");
+  await denied(edit(xia, "anonymous_thread", t, 2, "back"));
+});
+
+test("nothing about editing or deleting tells who an anonymous author is", async () => {
+  const [abe, bea] = await people(53, ["Abe", "Bea"]);
+  const { t, ac, ar } = await conversation(abe, bea);
+  await edit(abe, "anonymous_thread", t, 1, "changed");
+  await remove(abe, "anonymous_comment", ac);
+  assert.equal((await one(abe, "anonymous_feed", t)).mine, true);
+  assert.equal((await one(bea, "anonymous_feed", t)).mine, false);
+  const seen = JSON.stringify([await one(bea, "anonymous_feed", t), await one(bea, "anonymous_threads", t),
+    await one(bea, "anonymous_comment_feed", ac), await one(bea, "anonymous_comments", ac), await one(bea, "anonymous_comments", ar)]);
+  for (const secret of [abe, "Abe", "comment\""]) assert.ok(!seen.includes(secret), secret);
+  await denied(as(bea, "select private.is_my_content('anonymous_thread', $1)", [t]));
+  await denied(as(bea, "select private.remove_comment('anonymous_comment', $1)", [ar]));
+});
+
+const report = (user: string, type: string, item: string) =>
+  as(user, "insert into reports (content_type, content_id, reason) values ($1, $2, 'harassment')", [type, item]);
+const resolve = (item: string) => server("update reports set resolved_at = now() where content_id = $1", [item]);
+
+test("reported items cannot be deleted until every report is resolved", async () => {
+  const [abe, bea, cid] = await people(90, ["Abe", "Bea", "Cid"]);
+  const { p, c, t, ac } = await conversation(abe, bea);
+  // Comments first: a post waits for them too, which the next test covers.
+  for (const [type, item] of [["comment", c], ["post", p], ["anonymous_comment", ac], ["anonymous_thread", t]]) {
+    await report(bea, type, item);
+    await report(cid, type, item);
+    const before = await one(abe, tables[type as keyof typeof tables], item);
+    await denied(remove(abe, type, item), "P0423");
+    assert.deepEqual(await one(abe, tables[type as keyof typeof tables], item), before, "nothing changed");
+    // Others only learn that it is not theirs, reported or not.
+    await denied(remove(bea, type, item));
+    await denied(remove(null, type, item));
+    await server("update reports set resolved_at = now() where content_id = $1 and reporter_id = $2", [item, bea]);
+    await denied(remove(abe, type, item), "P0423");
+    await resolve(item);
+    await remove(abe, type, item);
+  }
+});
+
+test("a post or discussion waits for reports on anything below it", async () => {
+  const [dee, eli] = await people(93, ["Dee", "Eli"]);
+  const { p, c, r, t, ac, ar } = await conversation(dee, eli);
+  const other = await conversation(dee, eli);
+  // Both answers are replies to a comment, not directly below the post.
+  for (const [type, item, answerType, answer] of [["post", p, "comment", r], ["anonymous_thread", t, "anonymous_comment", ar]]) {
+    await report(dee, answerType, answer);
+    await denied(remove(dee, type, item), "P0423");
+    assert.equal((await one(eli, tables[answerType as keyof typeof tables], answer)).body, "reply");
+    await remove(dee, type, type === "post" ? other.p : other.t); // unaffected
+  }
+  // Deleting the comment in between keeps the reported reply, so it is allowed.
+  await remove(dee, "comment", c);
+  await remove(dee, "anonymous_comment", ac);
+  for (const [answerType, answer] of [["comment", r], ["anonymous_comment", ar]]) {
+    assert.equal((await one(eli, tables[answerType as keyof typeof tables], answer)).body, "reply");
+    await resolve(answer);
+  }
+  await remove(dee, "post", p);
+  await remove(dee, "anonymous_thread", t);
+});
+
+test("students can neither resolve a report nor ask what was reported", async () => {
+  const [fay, gus] = await people(95, ["Fay", "Gus"]);
+  const { p } = await conversation(fay, gus);
+  await report(gus, "post", p);
+  for (const u of [fay, gus]) {
+    await denied(as(u, "select * from reports"));
+    await denied(as(u, "update reports set resolved_at = now() where content_id = $1", [p]));
+    await denied(as(u, "delete from reports where content_id = $1", [p]));
+    await denied(as(u, "select private.has_open_report('post', $1)", [p]));
+  }
+  await denied(as(gus, "insert into reports (content_type, content_id, reason, resolved_at) values ('post', $1, 'spam', now())", [p]));
+});
+
+test("nothing can be reported that is already gone", async () => {
+  const [hal, ivo] = await people(97, ["Hal", "Ivo"]);
+  const { p, c, r, t, ac, ar } = await conversation(hal, ivo);
+  // Comments with an answer stay as placeholders; there is nothing left in them.
+  await remove(hal, "comment", c);
+  await remove(hal, "anonymous_comment", ac);
+  for (const [type, item] of [["comment", c], ["anonymous_comment", ac]]) await denied(report(ivo, type, item), "23503");
+  await remove(hal, "post", p);
+  await remove(hal, "anonymous_thread", t);
+  for (const [type, item] of [["post", p], ["comment", r], ["anonymous_thread", t], ["anonymous_comment", ar]]) {
+    await denied(report(ivo, type, item), "23503");
+  }
+  assert.equal((await db.query("select 1 from reports where content_id = any($1)", [[p, c, r, t, ac, ar]])).rows.length, 0);
 });

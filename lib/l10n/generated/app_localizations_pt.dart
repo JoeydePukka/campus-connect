@@ -675,6 +675,56 @@ class AppLocalizationsPt extends AppLocalizations {
   String get earlierMessage => 'Mensagem anterior';
 
   @override
+  String get edit => 'Editar';
+
+  @override
+  String get delete => 'Excluir';
+
+  @override
+  String get edited => 'Editado';
+
+  @override
+  String get editWindow => 'Você pode editar por 5 minutos após publicar.';
+
+  @override
+  String get deletePostTitle => 'Excluir esta publicação?';
+
+  @override
+  String get deletePostScope =>
+      'Todos os comentários e respostas também serão excluídos. Isso não pode ser desfeito.';
+
+  @override
+  String get deleteThreadTitle => 'Excluir esta discussão?';
+
+  @override
+  String get deleteThreadScope =>
+      'Todos os comentários e respostas também serão excluídos. As conversas privadas que começaram aqui permanecem. Isso não pode ser desfeito.';
+
+  @override
+  String get deleteCommentTitle => 'Excluir este comentário?';
+
+  @override
+  String get deleteCommentScope =>
+      'As respostas de outras pessoas permanecem, com um aviso de que o comentário foi excluído. Isso não pode ser desfeito.';
+
+  @override
+  String get deletedComment => 'Este comentário foi excluído.';
+
+  @override
+  String get discussionDeleted => 'A discussão foi excluída.';
+
+  @override
+  String get errorEditExpired => 'Os 5 minutos para editar terminaram.';
+
+  @override
+  String get errorEditConflict =>
+      'Este texto foi alterado em outro dispositivo. Feche esta janela para ver a versão mais recente.';
+
+  @override
+  String get errorUnderReview =>
+      'Ainda não é possível excluir, porque este conteúdo ou uma resposta foi denunciado. Você poderá excluí-lo depois que a denúncia for analisada.';
+
+  @override
   String get updateReady => 'Uma nova versão está pronta.';
 
   @override

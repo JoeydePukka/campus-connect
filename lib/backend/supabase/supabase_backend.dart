@@ -8,6 +8,7 @@ import '../../core/localization/app_language.dart';
 import '../../features/alias_chats/domain/alias_chats_repository.dart';
 import '../../features/anonymous/domain/anonymous_repository.dart';
 import '../../features/authentication/domain/auth_repository.dart';
+import '../../features/authoring/domain/authoring_repository.dart';
 import '../../features/campus_feed/domain/feed_repository.dart';
 import '../../features/friends/domain/friends_repository.dart';
 import '../../features/messaging/domain/messaging_repository.dart';
@@ -48,6 +49,7 @@ Future<Backend> connectSupabase({
     feed: _SupabaseFeed(client),
     anonymous: _SupabaseAnonymous(client),
     votes: _SupabaseVotes(client),
+    authoring: _SupabaseAuthoring(client),
     photos: _SupabasePhotos(client),
     aliasChats: _SupabaseAliasChats(client),
     messaging: _SupabaseMessaging(client),
@@ -89,6 +91,9 @@ Future<T> _guard<T>(Future<T> Function() run) async {
       '42501' || 'PGRST116' => FailureCode.permission,
       'P0429' => FailureCode.rateLimited,
       'P0410' => FailureCode.photoGone,
+      'P0408' => FailureCode.editExpired,
+      'P0409' => FailureCode.editConflict,
+      'P0423' => FailureCode.underReview,
       // What was being answered has been deleted meanwhile.
       '23503' => FailureCode.gone,
       '23514' => FailureCode.tooLong,
@@ -109,7 +114,15 @@ UserContent _content(ContentType type, _Row row) => UserContent(
   ref: ContentRef(type, row['id'] as String, version: row['version'] as int),
   text: row['body'] as String,
   language: AppLanguage.tryParse(row['lang'] as String?),
+  edited: row['edited'] == true,
+  editableUntil: switch (row['edit_seconds']) {
+    final int seconds => DateTime.now().add(Duration(seconds: seconds)),
+    _ => null,
+  },
 );
+
+/// Deleted, or hidden from this reader.
+_Row _found(_Row? row) => row ?? (throw const AppFailure(FailureCode.gone));
 
 DateTime _date(_Row row) =>
     DateTime.parse(row['created_at'] as String).toLocal();
@@ -240,8 +253,11 @@ class _SupabaseFeed implements FeedRepository {
 
   @override
   Future<Post> fetchPost(String postId) => _guard(
-    () async =>
-        _post(await _db.from('post_feed').select().eq('id', postId).single()),
+    () async => _post(
+      _found(
+        await _db.from('post_feed').select().eq('id', postId).maybeSingle(),
+      ),
+    ),
   );
 
   @override
@@ -270,6 +286,7 @@ class _SupabaseFeed implements FeedRepository {
             name: r['author_name'] as String,
           ),
           content: _content(ContentType.comment, r),
+          deleted: r['deleted'] as bool,
           createdAt: _date(r),
           votes: _votes(r),
           photos: _photos(r),
@@ -304,6 +321,32 @@ List<Photo> _photos(_Row r) => [
       height: p['height'] as int,
     ),
 ];
+
+class _SupabaseAuthoring implements AuthoringRepository {
+  _SupabaseAuthoring(this._db);
+  final SupabaseClient _db;
+
+  @override
+  Future<void> edit(ContentRef item, String text) => _guard(
+    () => _db.rpc<void>(
+      'edit_content',
+      params: {
+        'p_type': item.type.wireName,
+        'p_id': item.id,
+        'p_version': item.version,
+        'p_body': text,
+      },
+    ),
+  );
+
+  @override
+  Future<void> delete(ContentRef item) => _guard(
+    () => _db.rpc<void>(
+      'delete_content',
+      params: {'p_type': item.type.wireName, 'p_id': item.id},
+    ),
+  );
+}
 
 class _SupabasePhotos implements PhotosRepository {
   _SupabasePhotos(this._db);
@@ -359,6 +402,7 @@ class _SupabaseAnonymous implements AnonymousRepository {
   AnonymousThread _thread(_Row r) => AnonymousThread(
     id: r['id'] as String,
     content: _content(ContentType.anonymousThread, r),
+    isMine: r['mine'] as bool,
     createdAt: _date(r),
     commentCount: r['comment_count'] as int,
     votes: _votes(r),
@@ -378,7 +422,13 @@ class _SupabaseAnonymous implements AnonymousRepository {
   @override
   Future<AnonymousThread> fetchThread(String threadId) => _guard(
     () async => _thread(
-      await _db.from('anonymous_feed').select().eq('id', threadId).single(),
+      _found(
+        await _db
+            .from('anonymous_feed')
+            .select()
+            .eq('id', threadId)
+            .maybeSingle(),
+      ),
     ),
   );
 
@@ -406,6 +456,7 @@ class _SupabaseAnonymous implements AnonymousRepository {
               parentId: r['parent_id'] as String?,
               aliasNumber: r['alias_no'] as int,
               content: _content(ContentType.anonymousComment, r),
+              deleted: r['deleted'] as bool,
               createdAt: _date(r),
               votes: _votes(r),
               photos: _photos(r),
@@ -869,6 +920,7 @@ class _SupabaseProfiles implements ProfileRepository {
           'id, post_id, body, version, lang, created_at, '
           'post:posts!post_id(body)',
         )
+        .isFilter('deleted_at', null)
         .eq('author_id', _db.auth.currentUser!.id)
         .order('created_at', ascending: false)
         .limit(100);

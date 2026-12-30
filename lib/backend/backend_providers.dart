@@ -4,6 +4,7 @@ import '../core/config/app_config.dart';
 import '../features/alias_chats/domain/alias_chats_repository.dart';
 import '../features/anonymous/domain/anonymous_repository.dart';
 import '../features/authentication/domain/auth_repository.dart';
+import '../features/authoring/domain/authoring_repository.dart';
 import '../features/campus_feed/domain/feed_repository.dart';
 import '../features/friends/domain/friends_repository.dart';
 import '../features/messaging/domain/messaging_repository.dart';
@@ -25,6 +26,7 @@ class Backend {
     required this.feed,
     required this.anonymous,
     required this.votes,
+    required this.authoring,
     required this.photos,
     required this.aliasChats,
     required this.messaging,
@@ -41,6 +43,7 @@ class Backend {
   final FeedRepository feed;
   final AnonymousRepository anonymous;
   final VotesRepository votes;
+  final AuthoringRepository authoring;
   final PhotosRepository photos;
   final AliasChatsRepository aliasChats;
   final MessagingRepository messaging;

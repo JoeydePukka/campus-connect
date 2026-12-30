@@ -15,6 +15,9 @@ enum FailureCode {
   photoUnreadable,
   photoFull,
   photoGone,
+  editExpired,
+  editConflict,
+  underReview,
   unknown,
 }
 
@@ -45,6 +48,9 @@ class AppFailure implements Exception {
     FailureCode.photoUnreadable => l.errorPhotoUnreadable,
     FailureCode.photoFull => l.errorPhotoFull,
     FailureCode.photoGone => l.errorPhotoGone,
+    FailureCode.editExpired => l.errorEditExpired,
+    FailureCode.editConflict => l.errorEditConflict,
+    FailureCode.underReview => l.errorUnderReview,
     FailureCode.unknown => l.errorUnknown,
   };
 

@@ -676,6 +676,57 @@ class AppLocalizationsEs extends AppLocalizations {
   String get earlierMessage => 'Mensaje anterior';
 
   @override
+  String get edit => 'Editar';
+
+  @override
+  String get delete => 'Eliminar';
+
+  @override
+  String get edited => 'Editado';
+
+  @override
+  String get editWindow =>
+      'Puedes editar durante los 5 minutos después de publicar.';
+
+  @override
+  String get deletePostTitle => '¿Eliminar esta publicación?';
+
+  @override
+  String get deletePostScope =>
+      'También se eliminarán todos sus comentarios y respuestas. Esta acción no se puede deshacer.';
+
+  @override
+  String get deleteThreadTitle => '¿Eliminar esta conversación?';
+
+  @override
+  String get deleteThreadScope =>
+      'También se eliminarán todos sus comentarios y respuestas. Los chats privados que empezaron aquí se conservan. Esta acción no se puede deshacer.';
+
+  @override
+  String get deleteCommentTitle => '¿Eliminar este comentario?';
+
+  @override
+  String get deleteCommentScope =>
+      'Las respuestas de otras personas se conservan, con un aviso de que el comentario se eliminó. Esta acción no se puede deshacer.';
+
+  @override
+  String get deletedComment => 'Este comentario se eliminó.';
+
+  @override
+  String get discussionDeleted => 'La conversación se eliminó.';
+
+  @override
+  String get errorEditExpired => 'Los 5 minutos para editar han terminado.';
+
+  @override
+  String get errorEditConflict =>
+      'Este texto se cambió en otro dispositivo. Cierra esta ventana para ver la última versión.';
+
+  @override
+  String get errorUnderReview =>
+      'Aún no se puede eliminar porque este contenido o una respuesta ha sido denunciado. Podrás eliminarlo cuando se revise la denuncia.';
+
+  @override
   String get updateReady => 'Hay una nueva versión.';
 
   @override

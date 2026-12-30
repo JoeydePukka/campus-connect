@@ -7,6 +7,7 @@ import '../../core/text/text_language.dart';
 import '../../features/alias_chats/domain/alias_chats_repository.dart';
 import '../../features/anonymous/domain/anonymous_repository.dart';
 import '../../features/authentication/domain/auth_repository.dart';
+import '../../features/authoring/domain/authoring_repository.dart';
 import '../../features/campus_feed/domain/feed_repository.dart';
 import '../../features/friends/domain/friends_repository.dart';
 import '../../features/messaging/domain/messaging_repository.dart';
@@ -30,6 +31,7 @@ import 'fixture_texts.dart';
 class FixtureBackend
     implements
         AuthRepository,
+        AuthoringRepository,
         FeedRepository,
         LiveUpdates,
         MessagingRepository,
@@ -52,6 +54,9 @@ class FixtureBackend
 
   @override
   Stream<LiveArea> watchChanges() => _live.stream;
+
+  /// Something changed, as the live server would say.
+  void announce(LiveArea area) => _live.add(area);
 
   /// Lin publishes something while the app is open.
   void receivePost(String text, {bool announced = true}) {
@@ -216,6 +221,7 @@ class FixtureBackend
     feed: this,
     anonymous: _FixtureAnonymous(this),
     votes: this,
+    authoring: this,
     photos: this,
     aliasChats: _FixtureAliasChats(this),
     messaging: this,
@@ -247,6 +253,10 @@ class FixtureBackend
   final _anonymousComments = <String, List<AnonymousComment>>{};
   final _aliases = <String, Map<String, int>>{};
   final _votes = <String, Votes>{};
+  final _edited = <String, UserContent>{};
+
+  /// Comments that are only placeholders.
+  final _deleted = <String>{};
   final _photoFiles = <String, Uint8List>{};
 
   /// Photos by the id of the item they belong to.
@@ -501,6 +511,119 @@ class FixtureBackend
         for (final id in photos) Photo(id: id, width: 4, height: 3),
       ];
 
+  /// How long authors may edit. Tests shorten it.
+  Duration editWindow = const Duration(minutes: 5);
+
+  UserContent _shown(UserContent content, DateTime createdAt) {
+    final current = _edited[content.ref.id] ?? content;
+    return UserContent(
+      ref: current.ref,
+      text: _deleted.contains(content.ref.id) ? '' : current.text,
+      language: current.language,
+      edited:
+          _edited.containsKey(content.ref.id) &&
+          !_deleted.contains(content.ref.id),
+      editableUntil: createdAt.add(editWindow),
+    );
+  }
+
+  /// Everything the signed-in student wrote: its text and when.
+  Map<String, (UserContent, DateTime)> _mine() {
+    final me = _user!.id;
+    return {
+      for (final p in _posts)
+        if (p.author.id == me) p.content.ref.id: (p.content, p.createdAt),
+      for (final c in _comments.values.expand((c) => c))
+        if (c.author.id == me) c.content.ref.id: (c.content, c.createdAt),
+      for (final t in _threads)
+        if (_aliases[t.id]?[me] == 0)
+          t.content.ref.id: (t.content, t.createdAt),
+      for (final MapEntry(key: thread, value: list)
+          in _anonymousComments.entries)
+        for (final c in list)
+          if (_aliases[thread]?[me] == c.aliasNumber)
+            c.content.ref.id: (c.content, c.createdAt),
+    }..removeWhere((id, _) => _deleted.contains(id));
+  }
+
+  @override
+  Future<void> edit(ContentRef item, String text) async {
+    await _wait();
+    final mine = _mine()[item.id];
+    if (mine == null) throw const AppFailure(FailureCode.permission);
+    final current = _shown(mine.$1, mine.$2);
+    if (!current.canEdit) throw const AppFailure(FailureCode.editExpired);
+    if (current.ref != item) throw const AppFailure(FailureCode.editConflict);
+    final next = UserContent(
+      ref: ContentRef(item.type, item.id, version: item.version + 1),
+      text: text,
+      language: detectByScript(text),
+    );
+    _edited[item.id] = next;
+    _contents[next.ref] = next;
+  }
+
+  final _reported = <String>{};
+
+  /// Someone else reports [item]; [resolveReports] is what a moderator does.
+  void receiveReport(ContentRef item) => _reported.add(item.id);
+  void resolveReports() => _reported.clear();
+
+  @override
+  Future<void> delete(ContentRef item) async {
+    await _wait();
+    if (!_mine().containsKey(item.id)) {
+      throw const AppFailure(FailureCode.permission);
+    }
+    if ({
+      item.id,
+      if (item.type == ContentType.post)
+        for (final c in _comments[item.id] ?? const <PostComment>[]) c.id,
+      if (item.type == ContentType.anonymousThread)
+        for (final c
+            in _anonymousComments[item.id] ?? const <AnonymousComment>[])
+          c.id,
+    }.any(_reported.contains)) {
+      throw const AppFailure(FailureCode.underReview);
+    }
+    switch (item.type) {
+      case ContentType.post:
+        _posts.removeWhere((p) => p.content.ref.id == item.id);
+        _comments.remove(item.id);
+      case ContentType.anonymousThread:
+        _threads.removeWhere((t) => t.content.ref.id == item.id);
+        _anonymousComments.remove(item.id);
+      default:
+        _photosOf.remove(item.id);
+        _votes.remove(item.id);
+        _deleted.add(item.id);
+        for (final list in _comments.values) {
+          _prune(list, (c) => c.id, (c) => c.parentId, (c) => c.content);
+        }
+        for (final list in _anonymousComments.values) {
+          _prune(list, (c) => c.id, (c) => c.parentId, (c) => c.content);
+        }
+    }
+  }
+
+  /// Placeholders stay only while something answers them.
+  void _prune<T>(
+    List<T> list,
+    String Function(T) id,
+    String? Function(T) parent,
+    UserContent Function(T) content,
+  ) {
+    var before = -1;
+    while (before != list.length) {
+      before = list.length;
+      final answered = {for (final c in list) parent(c)};
+      list.removeWhere(
+        (c) =>
+            _deleted.contains(content(c).ref.id) && !answered.contains(id(c)),
+      );
+    }
+  }
+
   Votes _votesOn(UserContent content) =>
       _votes[content.ref.id] ?? const Votes();
 
@@ -512,9 +635,11 @@ class FixtureBackend
   Post _withCount(Post p) => Post(
     id: p.id,
     author: p.author,
-    content: p.content,
+    content: _shown(p.content, p.createdAt),
     createdAt: p.createdAt,
-    commentCount: _comments[p.id]?.length ?? 0,
+    commentCount: (_comments[p.id] ?? const [])
+        .where((c) => !_deleted.contains(c.content.ref.id))
+        .length,
     votes: _votesOn(p.content),
     photos: _photosOf[p.content.ref.id] ?? const [],
   );
@@ -534,7 +659,7 @@ class FixtureBackend
     return _withCount(
       _posts.firstWhere(
         (p) => p.id == postId,
-        orElse: () => throw const AppFailure(FailureCode.permission),
+        orElse: () => throw const AppFailure(FailureCode.gone),
       ),
     );
   }
@@ -565,8 +690,9 @@ class FixtureBackend
           PostComment(
             id: c.id,
             parentId: c.parentId,
+            deleted: _deleted.contains(c.content.ref.id),
             author: c.author,
-            content: c.content,
+            content: _shown(c.content, c.createdAt),
             createdAt: c.createdAt,
             votes: _votesOn(c.content),
             photos: _photosOf[c.content.ref.id] ?? const [],
@@ -714,14 +840,14 @@ class FixtureBackend
       // Like the database, hide comments under posts the reader cannot see.
       if (post == null || _blocked.contains(post.author.id)) continue;
       for (final c in entry.value) {
-        if (c.author.id != me) continue;
+        if (c.author.id != me || _deleted.contains(c.content.ref.id)) continue;
         mine.add(
           MyComment(
             id: c.id,
             postId: entry.key,
-            content: c.content,
+            content: _shown(c.content, c.createdAt),
             createdAt: c.createdAt,
-            postPreview: post.content.text,
+            postPreview: _shown(post.content, post.createdAt).text,
           ),
         );
       }
@@ -746,22 +872,24 @@ class FixtureBackend
             kind: AnonymousActivityKind.thread,
             id: thread.id,
             threadId: thread.id,
-            content: thread.content,
+            content: _shown(thread.content, thread.createdAt),
             createdAt: thread.createdAt,
-            threadPreview: thread.content.text,
+            threadPreview: _shown(thread.content, thread.createdAt).text,
           ),
         );
       }
       for (final c in _anonymousComments[thread.id] ?? const []) {
-        if (c.aliasNumber != alias) continue;
+        if (c.aliasNumber != alias || _deleted.contains(c.content.ref.id)) {
+          continue;
+        }
         mine.add(
           MyAnonymousActivity(
             kind: AnonymousActivityKind.comment,
             id: c.id,
             threadId: thread.id,
-            content: c.content,
+            content: _shown(c.content, c.createdAt),
             createdAt: c.createdAt,
-            threadPreview: thread.content.text,
+            threadPreview: _shown(thread.content, thread.createdAt).text,
           ),
         );
       }
@@ -956,10 +1084,13 @@ class _FixtureAliasChats implements AliasChatsRepository {
           aliasNumber: _store._aliases[c.threadId]![c.other.id]!,
           myAliasNumber: _store._aliases[c.threadId]![_store._user!.id]!,
           threadId: c.threadId,
-          threadStart: _store._threads
-              .firstWhere((t) => t.id == c.threadId)
-              .content
-              .text,
+          threadStart:
+              _store._threads
+                  .where((t) => t.id == c.threadId)
+                  .firstOrNull
+                  ?.content
+                  .text ??
+              '',
           close: c.askedByMe && c.askedByThem
               ? CloseFriendState.friends
               : c.askedByMe
@@ -1112,9 +1243,12 @@ class _FixtureAnonymous implements AnonymousRepository {
 
   AnonymousThread _withCount(AnonymousThread t) => AnonymousThread(
     id: t.id,
-    content: t.content,
+    content: _store._shown(t.content, t.createdAt),
+    isMine: _store._aliases[t.id]?[_store._user!.id] == 0,
     createdAt: t.createdAt,
-    commentCount: _store._anonymousComments[t.id]?.length ?? 0,
+    commentCount: (_store._anonymousComments[t.id] ?? const [])
+        .where((c) => !_store._deleted.contains(c.content.ref.id))
+        .length,
     votes: _store._votesOn(t.content),
     photos: _store._photosOf[t.content.ref.id] ?? const [],
   );
@@ -1131,7 +1265,7 @@ class _FixtureAnonymous implements AnonymousRepository {
     return _withCount(
       _store._threads.firstWhere(
         (t) => t.id == threadId,
-        orElse: () => throw const AppFailure(FailureCode.permission),
+        orElse: () => throw const AppFailure(FailureCode.gone),
       ),
     );
   }
@@ -1166,7 +1300,8 @@ class _FixtureAnonymous implements AnonymousRepository {
           id: c.id,
           parentId: c.parentId,
           aliasNumber: c.aliasNumber,
-          content: c.content,
+          deleted: _store._deleted.contains(c.content.ref.id),
+          content: _store._shown(c.content, c.createdAt),
           createdAt: c.createdAt,
           votes: _store._votesOn(c.content),
           photos: _store._photosOf[c.content.ref.id] ?? const [],

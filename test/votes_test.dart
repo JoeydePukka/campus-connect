@@ -96,6 +96,7 @@ void main() {
               feed: b.feed,
               anonymous: b.anonymous,
               votes: _Refusing(),
+              authoring: b.authoring,
               photos: b.photos,
               aliasChats: b.aliasChats,
               messaging: b.messaging,

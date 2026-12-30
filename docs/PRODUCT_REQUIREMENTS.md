@@ -14,6 +14,7 @@
 | Use it in your language | Whole interface in six languages, Arabic right-to-left | Built; needs native review |
 | Take part | Posts, comments, replies, upvotes and downvotes | Built |
 | Share photos | Up to four per post, comment or anonymous discussion, always with text | Built for the web |
+| Edit and delete | Own posts, comments and anonymous entries. Editing for five minutes, then marked "Edited"; deleting at any time, after a confirmation | Built |
 | Speak freely | Anonymous discussions, new alias in each | Built |
 | Talk privately | Conversation requests, messages, replies to a message | Built |
 | Understand each other | Translate on demand, original always available | Works on the web; not in the mobile apps yet |

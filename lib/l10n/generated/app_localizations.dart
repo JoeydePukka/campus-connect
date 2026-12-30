@@ -1231,6 +1231,96 @@ abstract class AppLocalizations {
   /// **'Earlier message'**
   String get earlierMessage;
 
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited'**
+  String get edited;
+
+  /// No description provided for @editWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'You can edit for 5 minutes after posting.'**
+  String get editWindow;
+
+  /// No description provided for @deletePostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this post?'**
+  String get deletePostTitle;
+
+  /// No description provided for @deletePostScope.
+  ///
+  /// In en, this message translates to:
+  /// **'All its comments and replies will be deleted too. This can’t be undone.'**
+  String get deletePostScope;
+
+  /// No description provided for @deleteThreadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this discussion?'**
+  String get deleteThreadTitle;
+
+  /// No description provided for @deleteThreadScope.
+  ///
+  /// In en, this message translates to:
+  /// **'All its comments and replies will be deleted too. Private chats that started here stay. This can’t be undone.'**
+  String get deleteThreadScope;
+
+  /// No description provided for @deleteCommentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this comment?'**
+  String get deleteCommentTitle;
+
+  /// No description provided for @deleteCommentScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies from others stay, under a note that the comment was deleted. This can’t be undone.'**
+  String get deleteCommentScope;
+
+  /// No description provided for @deletedComment.
+  ///
+  /// In en, this message translates to:
+  /// **'This comment was deleted.'**
+  String get deletedComment;
+
+  /// No description provided for @discussionDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The discussion was deleted.'**
+  String get discussionDeleted;
+
+  /// No description provided for @errorEditExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The 5 minutes for editing are over.'**
+  String get errorEditExpired;
+
+  /// No description provided for @errorEditConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This was changed on another device. Close this window to see the latest version.'**
+  String get errorEditConflict;
+
+  /// No description provided for @errorUnderReview.
+  ///
+  /// In en, this message translates to:
+  /// **'This can’t be deleted yet, because it or an answer to it was reported. You can delete it once the report has been reviewed.'**
+  String get errorUnderReview;
+
   /// No description provided for @updateReady.
   ///
   /// In en, this message translates to:

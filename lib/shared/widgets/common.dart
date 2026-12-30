@@ -22,6 +22,9 @@ class AsyncBody<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (value) {
+    // Deleted while open: the last copy must not stay on screen.
+    AsyncValue(error: AppFailure(code: FailureCode.gone) && final error) =>
+      ErrorState(error: error, onRetry: onRetry),
     AsyncValue(hasValue: true, :final value) => builder(value as T),
     AsyncValue(:final error?) => ErrorState(error: error, onRetry: onRetry),
     _ => const Center(

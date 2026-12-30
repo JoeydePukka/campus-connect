@@ -30,12 +30,16 @@ class PostComment {
     required this.content,
     required this.createdAt,
     this.parentId,
+    this.deleted = false,
     this.votes = const Votes(),
     this.photos = const [],
   });
 
   final String id;
   final String? parentId;
+
+  /// Only a placeholder that keeps its replies in place.
+  final bool deleted;
   final Person author;
   final UserContent content;
   final DateTime createdAt;

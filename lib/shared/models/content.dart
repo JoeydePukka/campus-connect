@@ -40,11 +40,24 @@ class ContentRef {
 /// Original text exactly as its author wrote it. Never replaced by a
 /// translation.
 class UserContent {
-  const UserContent({required this.ref, required this.text, this.language});
+  const UserContent({
+    required this.ref,
+    required this.text,
+    this.language,
+    this.edited = false,
+    this.editableUntil,
+  });
 
   final ContentRef ref;
   final String text;
 
   /// Null until detected.
   final AppLanguage? language;
+  final bool edited;
+
+  /// By this device's clock, worked out from the seconds the server says are
+  /// left. Only the author may use it.
+  final DateTime? editableUntil;
+
+  bool get canEdit => editableUntil?.isAfter(DateTime.now()) ?? false;
 }
