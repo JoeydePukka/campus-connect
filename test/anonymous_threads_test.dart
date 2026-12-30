@@ -4,6 +4,7 @@ import 'package:campus_connect/core/theme/app_theme.dart';
 import 'package:campus_connect/features/anonymous/domain/anonymous_repository.dart';
 import 'package:campus_connect/features/anonymous/presentation/alias_colors.dart';
 import 'package:campus_connect/features/anonymous/presentation/thread_view.dart';
+import 'package:campus_connect/shared/widgets/discussion.dart';
 import 'package:campus_connect/features/notifications/domain/notifications_repository.dart';
 import 'package:campus_connect/shared/models/content.dart';
 import 'package:campus_connect/shared/widgets/chat_view.dart';
@@ -144,10 +145,12 @@ void main() {
   });
 
   group('order', () {
-    AnonymousComment at(String id, int minute, [String text = 'x']) =>
-        AnonymousComment(
+    DiscussionEntry at(String id, int minute, [String text = 'x']) =>
+        DiscussionEntry(
           id: id,
-          aliasNumber: 1,
+          number: 1,
+          name: 'USX1',
+          mine: false,
           content: UserContent(
             ref: ContentRef(ContentType.anonymousComment, id),
             text: text,
@@ -163,10 +166,10 @@ void main() {
         comments.reversed,
         [comments[2], ...comments, comments[0]],
       ]) {
-        expect(arrangeComments(arrival).map((c) => c.id), wanted);
+        expect(arrangeEntries(arrival).map((c) => c.id), wanted);
       }
       expect(
-        arrangeComments([at('a', 1), at('a', 1, 'new')]).single.content.text,
+        arrangeEntries([at('a', 1), at('a', 1, 'new')]).single.content.text,
         'new',
       );
     });

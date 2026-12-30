@@ -220,12 +220,27 @@ void main() {
       });
     }
 
+    // Comments keep it in their menu.
+    Future<void> translateComment(
+      WidgetTester tester,
+      AppLanguage to,
+      FixtureText text,
+    ) async {
+      final l = strings(to);
+      await tester.ensureVisible(find.text(text.original).first);
+      await tester.pumpAndSettle();
+      await tester.longPress(find.text(text.original).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.translateTo(to.nameIn(l))).last);
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('comments and replies', (tester) async {
       await pumpCampusConnect(tester);
       final l = strings(AppLanguage.en);
       await tester.tap(postButton(l.commentCount(2)));
       await tester.pumpAndSettle();
-      await tapTranslate(tester, AppLanguage.en, FixtureTexts.noodles);
+      await translateComment(tester, AppLanguage.en, FixtureTexts.noodles);
       expect(find.text(FixtureTexts.noodles.en), findsOneWidget);
     });
 
@@ -234,7 +249,7 @@ void main() {
       final l = strings(AppLanguage.es);
       await tester.tap(postButton(l.commentCount(2)));
       await tester.pumpAndSettle();
-      await tapTranslate(tester, AppLanguage.es, FixtureTexts.thanks);
+      await translateComment(tester, AppLanguage.es, FixtureTexts.thanks);
       expect(find.text(FixtureTexts.thanks.es), findsOneWidget);
     });
 
@@ -292,7 +307,8 @@ void main() {
     ) async {
       await pumpCampusConnect(tester);
       final l = strings(AppLanguage.en);
-      await tester.enterText(find.byType(EditableText).first, '没有翻译的帖子');
+      await openWriteSheet(tester);
+      await tester.enterText(find.byType(EditableText), '没有翻译的帖子');
       await tester.pump();
       await tester.tap(find.byTooltip(l.publish));
       await tester.pumpAndSettle();

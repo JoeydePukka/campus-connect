@@ -1,5 +1,6 @@
 import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
+import 'package:campus_connect/shared/widgets/chat_view.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,11 +36,10 @@ void main() {
   ) async {
     final FixtureBackend store = await pumpCampusConnect(tester);
     await openFirstPost(tester);
-    final card = find.ancestor(
-      of: find.text('Amina (fixture)'),
-      matching: find.byType(Card),
+    final button = find.descendant(
+      of: bubbleOf('Amina (fixture)'),
+      matching: replyButtons,
     );
-    final button = find.descendant(of: card.first, matching: replyButtons);
     await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pumpAndSettle();
@@ -63,7 +63,10 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(
-      find.textContaining('${l.replyingTo('Amina (fixture)')}: '),
+      find.descendant(
+        of: bubbleOf('See you there'),
+        matching: find.widgetWithText(QuotedMessage, 'Amina (fixture)'),
+      ),
       findsOneWidget,
     );
   });
