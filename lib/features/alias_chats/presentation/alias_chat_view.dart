@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../backend/backend_providers.dart';
 import '../../../core/text/text_language.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -11,14 +12,22 @@ import '../../../shared/widgets/warm.dart';
 import '../../../shared/widgets/common.dart';
 import '../../friends/presentation/friends_providers.dart';
 import '../../friends/presentation/person_sheet.dart';
+import '../../messaging/domain/chat_receipts.dart';
+import '../../messaging/presentation/chat_receipts_providers.dart';
 import '../../safety/presentation/safety_menu.dart';
 import '../domain/alias_chats_repository.dart';
 import 'alias_chats_providers.dart';
 
 /// "USX0" and the start of the discussion, so the reader knows who this is.
 class AliasChatTile extends StatelessWidget {
-  const AliasChatTile(this.chat, {super.key, this.selected = false});
+  const AliasChatTile(
+    this.chat, {
+    super.key,
+    this.summary,
+    this.selected = false,
+  });
   final AliasChat chat;
+  final ChatSummary? summary;
   final bool selected;
 
   @override
@@ -36,6 +45,7 @@ class AliasChatTile extends StatelessWidget {
       avatar: const _AliasAvatar(),
       title: [chat.alias, ?chat.friend?.name].join(' · '),
       details: [_ThreadStart(chat)],
+      summary: summary,
       status: status,
       waitingForMe: chat.status == AliasChatStatus.incoming,
       onTap: () => context.go('/messages/alias/${chat.id}'),
@@ -170,6 +180,8 @@ class AliasChatView extends ConsumerWidget {
           ),
         ),
         onRetry: () => ref.invalidate(aliasMessagesProvider(chat.id)),
+        statusOf: ref.watch(chatSummariesProvider).value?[chat.id]?.statusOf,
+        onRead: ref.read(backendProvider).receipts.markRead,
         onSend: chat.status == AliasChatStatus.ended
             ? null
             : (text, replyTo) async {

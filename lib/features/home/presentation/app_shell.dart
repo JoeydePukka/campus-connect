@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,11 +8,12 @@ import '../../../core/config/app_config.dart';
 import '../../../core/responsive/breakpoints.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../messaging/presentation/chat_receipts_providers.dart';
 import 'section_tab.dart';
 
 /// Floating bar on phones, rail on tablets, labelled sidebar on desktop. Rows
 /// are directional, so in Arabic the sidebar moves to the right by itself.
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell(this.shell, {super.key});
   final StatefulNavigationShell shell;
 
@@ -19,7 +21,9 @@ class AppShell extends StatelessWidget {
       shell.goBranch(index, initialLocation: index == shell.currentIndex);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Messages arrive on whatever page is open.
+    ref.listen(chatSummariesProvider, (_, _) {});
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final size = Breakpoints.of(context);

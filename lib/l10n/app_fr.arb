@@ -266,5 +266,9 @@
   "avatar": "Photo de profil",
   "avatarNotice": "Les étudiants de votre campus peuvent voir votre photo. Elle n’apparaît jamais dans les discussions anonymes.",
   "usernameLocked": "Votre nom d’utilisateur est définitif.",
-  "avatarNotSaved": "Votre nom a été enregistré, mais pas la photo. Réessayez."
+  "avatarNotSaved": "Votre nom a été enregistré, mais pas la photo. Réessayez.",
+  "messageSent": "Envoyé",
+  "messageDelivered": "Distribué",
+  "messageRead": "Lu",
+  "unreadMessages": "{count, plural, one{{count} message non lu} other{{count} messages non lus}}"
 }

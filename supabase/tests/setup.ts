@@ -53,4 +53,5 @@ export const migrations = [
   "20261230000019_usernames_and_avatars.sql",
   "20261230000020_photo_only.sql",
   "20261230000021_notification_taps.sql",
+  "20261230000022_chat_receipts.sql",
 ].map((file) => readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));

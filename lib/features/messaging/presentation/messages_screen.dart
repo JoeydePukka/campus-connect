@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show mergeSort;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,7 @@ import '../../alias_chats/presentation/alias_chat_view.dart';
 import '../../alias_chats/presentation/alias_chats_providers.dart';
 import '../../profile/presentation/person_picture.dart';
 import '../domain/messaging_repository.dart';
+import 'chat_receipts_providers.dart';
 import 'messaging_providers.dart';
 import '../../../shared/widgets/app_header.dart';
 
@@ -32,6 +34,7 @@ class MessagesScreen extends ConsumerWidget {
     final wide = Breakpoints.of(context) != ScreenSize.compact;
     final conversations = ref.watch(conversationsProvider);
     final aliasChats = ref.watch(aliasChatsProvider);
+    final summaries = ref.watch(chatSummariesProvider).value ?? const {};
     void retry() {
       ref.invalidate(conversationsProvider);
       ref.invalidate(aliasChatsProvider);
@@ -56,45 +59,78 @@ class MessagesScreen extends ConsumerWidget {
     final list = AsyncBody(
       value: everything,
       onRetry: retry,
-      builder: (items) => items.$1.isEmpty && items.$2.isEmpty
-          ? WarmEmpty(
-              AppSection.messages,
-              icon: Icons.forum_outlined,
-              text: l.emptyConversations,
-            )
-          : ListView(
-              padding: pagePadding(context),
-              children: [
-                for (final c in items.$2)
-                  AliasChatTile(c, selected: wide && c.id == aliasChatId),
-                for (final c in items.$1)
-                  ChatTile(
-                    selected: wide && c.id == conversationId,
-                    accent: CampusColors.of(context)
-                        .section(AppSection.messages)
-                        .accent,
-                    avatar: PersonPicture(c.other),
-                    title: c.other.name,
-                    details: [
-                      if (c.other.username case final username?)
-                        Text(
-                          atUsername(username),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                    ],
-                    waitingForMe:
-                        c.status == ConversationStatus.pending &&
-                        !c.requestedByMe,
-                    status: c.status == ConversationStatus.pending
-                        ? c.requestedByMe
-                              ? l.requestPending(c.other.name)
-                              : l.conversationRequest(c.other.name)
-                        : null,
-                    onTap: () => context.go('/messages/${c.id}'),
-                  ),
-              ],
+      builder: (items) {
+        if (items.$1.isEmpty && items.$2.isEmpty) {
+          return WarmEmpty(
+            AppSection.messages,
+            icon: Icons.forum_outlined,
+            text: l.emptyConversations,
+          );
+        }
+        // Requests to answer, chats still without a message, the others with the
+        // latest first, and last what waits for someone else.
+        (int, DateTime?) place(String id, {required bool toAnswer}) =>
+            switch (summaries[id]) {
+              _ when toAnswer => (0, null),
+              null => (3, null),
+              final s => (s.lastAt == null ? 1 : 2, s.lastAt),
+            };
+        final tiles = <((int, DateTime?), Widget)>[
+          for (final c in items.$2)
+            (
+              place(c.id, toAnswer: c.status == AliasChatStatus.incoming),
+              AliasChatTile(
+                c,
+                summary: summaries[c.id],
+                selected: wide && c.id == aliasChatId,
+              ),
             ),
+          for (final c in items.$1)
+            (
+              place(
+                c.id,
+                toAnswer:
+                    c.status == ConversationStatus.pending && !c.requestedByMe,
+              ),
+              ChatTile(
+                summary: summaries[c.id],
+                selected: wide && c.id == conversationId,
+                accent: CampusColors.of(context)
+                    .section(AppSection.messages)
+                    .accent,
+                avatar: PersonPicture(c.other),
+                title: c.other.name,
+                details: [
+                  if (c.other.username case final username?)
+                    Text(
+                      atUsername(username),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                ],
+                waitingForMe:
+                    c.status == ConversationStatus.pending && !c.requestedByMe,
+                status: c.status == ConversationStatus.pending
+                    ? c.requestedByMe
+                          ? l.requestPending(c.other.name)
+                          : l.conversationRequest(c.other.name)
+                    : null,
+                onTap: () => context.go('/messages/${c.id}'),
+              ),
+            ),
+        ];
+        mergeSort(
+          tiles,
+          compare: (a, b) => switch ((a.$1, b.$1)) {
+            ((2, final x?), (2, final y?)) => y.compareTo(x),
+            ((final x, _), (final y, _)) => x.compareTo(y),
+          },
+        );
+        return ListView(
+          padding: pagePadding(context),
+          children: [for (final (_, tile) in tiles) tile],
+        );
+      },
     );
     // On phones the open chat has its own header with a way back.
     final back = wide ? null : () => context.go('/messages');
@@ -224,6 +260,7 @@ class _Chat extends ConsumerWidget {
             );
     }
     final me = ref.watch(currentUserIdProvider);
+    final summary = ref.watch(chatSummariesProvider).value?[conversation.id];
     return ChatView(
       otherName: name,
       messages: chatLines(
@@ -237,6 +274,8 @@ class _Chat extends ConsumerWidget {
         ),
       ),
       onRetry: () => ref.invalidate(messagesProvider(conversation.id)),
+      statusOf: summary?.statusOf,
+      onRead: ref.read(backendProvider).receipts.markRead,
       onSend: (text, replyTo) => ref
           .read(messagingRepositoryProvider)
           .sendMessage(conversation.id, text, replyTo: replyTo),

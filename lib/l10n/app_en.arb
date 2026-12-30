@@ -492,5 +492,16 @@
   "avatar": "Profile picture",
   "avatarNotice": "Students on your campus can see your picture. It never appears in anonymous discussions.",
   "usernameLocked": "Your username is permanent.",
-  "avatarNotSaved": "Your name was saved, but the picture wasn’t. Try again."
+  "avatarNotSaved": "Your name was saved, but the picture wasn’t. Try again.",
+  "messageSent": "Sent",
+  "messageDelivered": "Delivered",
+  "messageRead": "Read",
+  "unreadMessages": "{count, plural, one{{count} unread message} other{{count} unread messages}}",
+  "@unreadMessages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

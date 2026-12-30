@@ -101,6 +101,7 @@ void main() {
               stickers: b.stickers,
               aliasChats: b.aliasChats,
               messaging: b.messaging,
+              receipts: b.receipts,
               friends: b.friends,
               notifications: b.notifications,
               live: b.live,

@@ -12,6 +12,7 @@ import '../../features/authentication/domain/auth_repository.dart';
 import '../../features/authoring/domain/authoring_repository.dart';
 import '../../features/campus_feed/domain/feed_repository.dart';
 import '../../features/friends/domain/friends_repository.dart';
+import '../../features/messaging/domain/chat_receipts.dart';
 import '../../features/messaging/domain/messaging_repository.dart';
 import '../../features/notifications/domain/notifications_repository.dart';
 import '../../features/photos/domain/photos.dart';
@@ -56,6 +57,7 @@ Future<Backend> connectSupabase({
     stickers: SupabaseStickers(client),
     aliasChats: _SupabaseAliasChats(client),
     messaging: _SupabaseMessaging(client),
+    receipts: _SupabaseReceipts(client),
     friends: _SupabaseFriends(client),
     notifications: _SupabaseNotifications(client),
     live: SupabaseLive(client),
@@ -817,6 +819,70 @@ class _SupabaseMessaging implements MessagingRepository {
       'body': body,
       'reply_to': replyTo,
     }),
+  );
+}
+
+class _SupabaseReceipts implements ChatReceiptsRepository {
+  _SupabaseReceipts(this._db);
+  final SupabaseClient _db;
+
+  static DateTime? _time(Object? value) =>
+      value == null ? null : DateTime.parse(value as String).toLocal();
+
+  /// The table announces changes and holds the positions; messages and counts
+  /// come from a function, asked again only when those can have changed.
+  @override
+  Stream<List<ChatSummary>> watchChats() {
+    var seen = '';
+    var details = const <String, _Row>{};
+    return _db
+        .from('chat_states')
+        .stream(primaryKey: ['id'])
+        .eq('user_id', _db.auth.currentUser!.id)
+        .asyncMap(
+          (states) => _guard(() async {
+            final now = [
+              for (final s in states)
+                '${s['id']} ${s['changed_at']} ${s['read_until']}',
+            ].join();
+            if (now != seen) {
+              final rows = await _db.rpc<List<dynamic>>('my_chat_summaries');
+              details = {for (final r in rows.cast<_Row>()) _chatId(r): r};
+              seen = now;
+            }
+            return [
+              for (final s in states)
+                if (details[_chatId(s)] case final r?)
+                  ChatSummary(
+                    chatId: _chatId(s),
+                    lastText: r['last_body'] as String?,
+                    lastAt: _time(r['last_at']),
+                    lastMine: r['last_mine'] == true,
+                    unread: r['unread'] as int,
+                    toConfirm: r['incoming_id'] as String?,
+                    otherDeliveredUntil: _time(s['other_delivered_until']),
+                    otherReadUntil: _time(s['other_read_until']),
+                  ),
+            ];
+          }),
+        );
+  }
+
+  static String _chatId(_Row r) =>
+      (r['conversation_id'] ?? r['alias_chat_id']) as String;
+
+  @override
+  Future<void> confirmDelivery(List<String> messageIds) => _guard(() async {
+    // As many as the server looks at in one call.
+    for (var i = 0; i < messageIds.length; i += 100) {
+      final some = messageIds.skip(i).take(100).toList();
+      await _db.rpc<void>('confirm_delivery', params: {'p_messages': some});
+    }
+  });
+
+  @override
+  Future<void> markRead(String messageId) => _guard(
+    () => _db.rpc<void>('mark_chat_read', params: {'p_message': messageId}),
   );
 }
 

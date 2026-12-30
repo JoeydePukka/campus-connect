@@ -197,7 +197,12 @@ class PersonAvatar extends StatelessWidget {
         radius: radius,
         backgroundColor: on?.foreground ?? scheme.primaryContainer,
         foregroundColor: on?.background ?? scheme.onPrimaryContainer,
-        child: Text(name.characters.first.toUpperCase()),
+        child: Text(
+          name.characters.first.toUpperCase(),
+          // Beside a name the usual size fits; larger circles need a larger one.
+          style: radius > 24 ? TextStyle(fontSize: radius * 0.8) : null,
+          textScaler: radius > 24 ? TextScaler.noScaling : null,
+        ),
       ),
     );
   }
@@ -220,6 +225,12 @@ String formatTimestamp(BuildContext context, DateTime time) {
 String formatClock(BuildContext context, DateTime time) => (DateFormat.jm(
   Localizations.localeOf(context).toString(),
 )..useNativeDigits = false).format(time);
+
+/// The time today, otherwise the day.
+String formatRecent(BuildContext context, DateTime time) =>
+    DateUtils.isSameDay(time, DateTime.now())
+    ? formatClock(context, time)
+    : formatDay(context, time);
 
 /// "Today", "Yesterday" or the date.
 String formatDay(BuildContext context, DateTime time) {

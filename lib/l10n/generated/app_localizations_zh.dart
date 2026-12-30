@@ -891,4 +891,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get avatarNotSaved => '名字已保存，但图片没有保存。请重试。';
+
+  @override
+  String get messageSent => '已发送';
+
+  @override
+  String get messageDelivered => '已送达';
+
+  @override
+  String get messageRead => '已读';
+
+  @override
+  String unreadMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条未读消息',
+    );
+    return '$_temp0';
+  }
 }

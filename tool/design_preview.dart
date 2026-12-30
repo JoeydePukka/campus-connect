@@ -56,6 +56,17 @@ Future<void> main() async {
       ..receiveMessage('Shall we meet at the library at six?')
       ..receiveMessage('I can bring the notes from Tuesday.');
     await backend.messaging.sendMessage('dev-chat-1', 'Yes, see you there!');
+    store.otherReads('dev-chat-1');
+    await backend.messaging.sendMessage('dev-chat-1', 'I will bring coffee.');
+    store.otherReceives('dev-chat-1');
+    await backend.messaging.sendMessage('dev-chat-1', 'And cake.');
+    // A second chat, open, with something new in it.
+    final thread = (await backend.anonymous.fetchThreads()).last;
+    await backend.anonymous.addComment(thread.id, 'Me too!');
+    store
+      ..acceptMyAliasRequest()
+      ..receiveAliasMessage('I loved that book too.')
+      ..receiveAliasMessage('Which chapter are you on?');
   }
   if (Uri.base.queryParameters.containsKey('photos')) {
     Future<void> post(String text, [List<(int, int)> shapes = const []]) async {

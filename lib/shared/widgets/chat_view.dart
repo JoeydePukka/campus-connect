@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/text/text_language.dart';
 import '../../core/theme/app_theme.dart';
+import '../../features/messaging/domain/chat_receipts.dart';
 import '../../features/translation/presentation/translatable_text.dart';
 import '../../features/translation/presentation/translate_action.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -14,6 +15,7 @@ import '../models/content.dart';
 import 'common.dart';
 import 'composer.dart';
 import 'hold_menu.dart';
+import 'message_ticks.dart';
 import 'warm.dart';
 
 /// One message as shown on screen, whether from a named or an alias chat.
@@ -134,6 +136,8 @@ class ChatView extends StatefulWidget {
     required this.otherName,
     required this.onRetry,
     required this.onSend,
+    this.statusOf,
+    this.onRead,
   });
 
   final AsyncValue<List<ChatLine>> messages;
@@ -142,6 +146,13 @@ class ChatView extends StatefulWidget {
   final String otherName;
   final VoidCallback onRetry;
   final Future<void> Function(String text, String? replyTo)? onSend;
+
+  /// How far a message of the reader's own, sent at this time, has come.
+  final MessageStatus Function(DateTime sentAt)? statusOf;
+
+  /// Called with the newest message of the other student once it is in front of
+  /// the reader: the app in the foreground, this page showing, at the newest.
+  final Future<void> Function(String messageId)? onRead;
 
   @override
   State<ChatView> createState() => _ChatViewState();
@@ -156,6 +167,8 @@ class _ChatViewState extends State<ChatView> {
   String? _highlighted;
   Timer? _highlight;
   bool _awayFromNewest = false;
+  String? _read;
+  late final AppLifecycleListener _lifecycle;
 
   /// True for the one layout in which newer messages first appear.
   bool _arrived = false;
@@ -163,13 +176,40 @@ class _ChatViewState extends State<ChatView> {
   List<ChatLine> _arranged() =>
       arrangeMessages(widget.messages.value ?? const []);
 
+  void _checkRead() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted || widget.onRead == null || _awayFromNewest) return;
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state != null && state != AppLifecycleState.resumed) return;
+    // Off while another section of the app is showing.
+    if (!TickerMode.valuesOf(context).enabled) return;
+    final newest = _lines.where((line) => !line.mine).lastOrNull?.id;
+    if (newest == null || newest == _read) return;
+    _read = newest;
+    unawaited(
+      widget.onRead!(newest).catchError((Object e) {
+        // Tried again with the next message or return to the chat.
+        if (_read == newest) _read = null;
+        debugPrint('mark read: ${e.runtimeType}');
+      }),
+    );
+  });
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _checkRead);
     _scroll.addListener(() {
       final away = _scroll.offset > _KeepPlace.nearNewest;
       if (away != _awayFromNewest) setState(() => _awayFromNewest = away);
+      if (!_awayFromNewest) _checkRead();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    TickerMode.valuesOf(context); // Called again when this page is shown.
+    _checkRead();
   }
 
   @override
@@ -182,10 +222,12 @@ class _ChatViewState extends State<ChatView> {
       _arrived = true;
       WidgetsBinding.instance.addPostFrameCallback((_) => _arrived = false);
     }
+    _checkRead();
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _highlight?.cancel();
     _composer.dispose();
     _scroll.dispose();
@@ -341,6 +383,9 @@ class _ChatViewState extends State<ChatView> {
                     // Never the full width, so the side is always clear.
                     maxWidth: (constraints.maxWidth * 0.75).clamp(0, 440),
                     highlighted: line.id == _highlighted,
+                    status: line.mine
+                        ? widget.statusOf?.call(line.sentAt)
+                        : null,
                     lastInRow:
                         i == _lines.length - 1 ||
                         _lines[i + 1].mine != line.mine ||
@@ -439,6 +484,7 @@ class _Bubble extends ConsumerWidget {
     this.line, {
     required this.maxWidth,
     required this.highlighted,
+    required this.status,
     required this.lastInRow,
     required this.quote,
     required this.onReply,
@@ -447,6 +493,9 @@ class _Bubble extends ConsumerWidget {
   final ChatLine line;
   final double maxWidth;
   final bool highlighted;
+
+  /// Only for the reader's own messages.
+  final MessageStatus? status;
 
   /// The last of several in a row by one student has the pointed corner.
   final bool lastInRow;
@@ -535,12 +584,19 @@ class _Bubble extends ConsumerWidget {
               offer: false,
             ),
           );
-    final time = Text(
-      formatClock(context, line.sentAt),
-      textAlign: TextAlign.end,
-      style: theme.textTheme.labelSmall?.copyWith(
-        color: mine ? ink.withAlpha(215) : scheme.onSurfaceVariant,
-      ),
+    final quiet = mine ? ink.withAlpha(215) : scheme.onSurfaceVariant;
+    final time = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.end,
+      spacing: AppSpacing.xs,
+      children: [
+        Text(
+          formatClock(context, line.sentAt),
+          style: theme.textTheme.labelSmall?.copyWith(color: quiet),
+        ),
+        if (status case final status?)
+          MessageTicks(status, color: quiet, readColor: ink, onRead: color),
+      ],
     );
 
     return Align(
