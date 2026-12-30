@@ -707,4 +707,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dayYesterday => '昨天';
+
+  @override
+  String notifyMention(String name) {
+    return '$name 在匿名讨论中提到了你。';
+  }
+
+  @override
+  String get errorTooManyMentions => '一条评论最多可以提到 5 个人。';
+
+  @override
+  String mentionUnknown(String names) {
+    return '$names：这里没有这个人，不会通知任何人。';
+  }
+
+  @override
+  String get mentionSuggestions => '可以提到的人';
 }

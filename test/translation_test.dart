@@ -247,17 +247,38 @@ void main() {
     });
 
     testWidgets('an anonymous discussion and its comments', (tester) async {
-      await pumpCampusConnect(tester);
+      final store = await pumpCampusConnect(tester);
       final l = strings(AppLanguage.en);
       await tester.tap(find.text(l.navAnonymous));
       await tester.pumpAndSettle();
       await tester.tap(find.text(l.commentCount(1)));
       await tester.pumpAndSettle();
       await tapTranslate(tester, AppLanguage.en, FixtureTexts.homesick);
-      await tapTranslate(tester, AppLanguage.en, FixtureTexts.normal);
+      // Comments keep it in their menu.
+      Future<void> choose(String text, String action) async {
+        await tester.longPress(find.text(text));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(action).last);
+        await tester.pumpAndSettle();
+      }
+
+      final translate = l.translateTo(AppLanguage.en.nameIn(l));
+      await choose(FixtureTexts.normal.original, translate);
+      expect(find.text(FixtureTexts.normal.en), findsOneWidget);
+      await choose(FixtureTexts.normal.en, l.showOriginal);
+      expect(find.text(FixtureTexts.normal.original), findsOneWidget);
+      await choose(FixtureTexts.normal.original, l.seeTranslation);
+
+      store.receiveAnonymousComment('没有翻译的评论');
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+      await choose('没有翻译的评论', translate);
+      expect(find.text(l.errorTranslation), findsOneWidget);
+      expect(find.text(l.retry), findsOneWidget);
+      expect(find.text('没有翻译的评论'), findsOneWidget);
+
       expect(find.text(FixtureTexts.homesick.en), findsOneWidget);
       expect(find.text(FixtureTexts.normal.en), findsOneWidget);
-      expect(find.text('USX1'), findsOneWidget);
+      expect(find.text('USX1'), findsNWidgets(2));
     });
 
     testWidgets('failure shows Retry and leaves the original readable', (

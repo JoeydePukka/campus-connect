@@ -733,4 +733,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dayYesterday => 'أمس';
+
+  @override
+  String notifyMention(String name) {
+    return 'أشار إليك $name في نقاش مجهول.';
+  }
+
+  @override
+  String get errorTooManyMentions =>
+      'يمكنك الإشارة إلى 5 أشخاص كحد أقصى في التعليق الواحد.';
+
+  @override
+  String mentionUnknown(String names) {
+    return '$names: لا أحد هنا بهذا الاسم، لذلك لن يصل إشعار لأحد.';
+  }
+
+  @override
+  String get mentionSuggestions => 'أشخاص يمكنك الإشارة إليهم';
 }

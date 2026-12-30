@@ -35,6 +35,7 @@ class AnonymousComment {
     this.deleted = false,
     this.votes = const Votes(),
     this.photos = const [],
+    this.mentions = const {},
   });
 
   final String id;
@@ -50,10 +51,36 @@ class AnonymousComment {
   final Votes votes;
   final List<Photo> photos;
 
+  /// Aliases the server recognised in the text and notified.
+  final Set<int> mentions;
+
   String get alias => aliasName(aliasNumber);
 }
 
 String aliasName(int number) => 'USX$number';
+
+/// "@USX2" as a word of its own; the second group is the token. Keep in step
+/// with private.find_mentions, which decides whom it reaches. Written without
+/// lookbehind, which older iPhones cannot read.
+final mentionPattern = RegExp(
+  r'(^|[^A-Za-z0-9_])(@USX(0|[1-9][0-9]{0,4}))(?![A-Za-z0-9_])',
+  caseSensitive: false,
+);
+
+Set<int> mentionsIn(String text) => {
+  for (final match in mentionPattern.allMatches(text)) int.parse(match[3]!),
+};
+
+/// The server refuses more in one comment.
+const maxMentions = 5;
+
+/// Oldest first by the server's time, each comment once. Equal times are
+/// settled by id, so the order never depends on how comments arrived.
+List<AnonymousComment> arrangeComments(Iterable<AnonymousComment> comments) =>
+    {for (final c in comments) c.id: c}.values.toList()..sort((a, b) {
+      final byTime = a.createdAt.compareTo(b.createdAt);
+      return byTime != 0 ? byTime : a.id.compareTo(b.id);
+    });
 
 abstract interface class AnonymousRepository {
   Future<List<AnonymousThread>> fetchThreads();
@@ -63,10 +90,13 @@ abstract interface class AnonymousRepository {
 
   /// The caller's own alias number in this thread, or null before joining.
   Future<int?> myAlias(String threadId);
+
+  /// [key] is a random UUID. Sending the same one again does not comment twice.
   Future<void> addComment(
     String threadId,
     String body, {
     String? parentId,
     List<String> photos = const [],
+    String? key,
   });
 }

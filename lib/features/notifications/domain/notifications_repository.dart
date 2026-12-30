@@ -16,7 +16,8 @@ enum NotificationKind {
   aliasMessage('alias_message'),
   aliasClose('alias_close'),
   anonymousComment('anonymous_comment'),
-  anonymousReply('anonymous_reply');
+  anonymousReply('anonymous_reply'),
+  anonymousMention('anonymous_mention');
 
   const NotificationKind(this.wireName);
   final String wireName;
@@ -40,6 +41,7 @@ class AppNotification {
     this.conversationId,
     this.aliasChatId,
     this.threadId,
+    this.anonymousCommentId,
   });
 
   final String id;
@@ -52,6 +54,9 @@ class AppNotification {
   final String? conversationId;
   final String? aliasChatId;
   final String? threadId;
+
+  /// The comment with the mention.
+  final String? anonymousCommentId;
 
   String get name => actor?.name ?? aliasName(aliasNumber!);
 }

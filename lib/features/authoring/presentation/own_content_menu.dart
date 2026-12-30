@@ -38,7 +38,7 @@ class OwnContentMenu extends ConsumerWidget {
       // Runs on opening, so the time left is up to date.
       itemBuilder: (_) => [
         PopupMenuItem(
-          value: () => _edit(context),
+          value: () => editContent(context, content, onEdited),
           enabled: content.canEdit,
           child: content.canEdit
               ? Text(l.edit)
@@ -52,7 +52,7 @@ class OwnContentMenu extends ConsumerWidget {
                 ),
         ),
         PopupMenuItem(
-          value: () => _delete(context, ref),
+          value: () => deleteContent(context, ref, content, onDeleted),
           child: Text(
             l.delete,
             style: TextStyle(color: theme.colorScheme.error),
@@ -61,49 +61,59 @@ class OwnContentMenu extends ConsumerWidget {
       ],
     );
   }
+}
 
-  Future<void> _edit(BuildContext context) async {
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (_) => _EditDialog(content),
-    );
-    if (saved == true && context.mounted) onEdited();
-  }
+Future<void> editContent(
+  BuildContext context,
+  UserContent content,
+  VoidCallback onEdited,
+) async {
+  final saved = await showDialog<bool>(
+    context: context,
+    builder: (_) => _EditDialog(content),
+  );
+  if (saved == true && context.mounted) onEdited();
+}
 
-  Future<void> _delete(BuildContext context, WidgetRef ref) async {
-    final l = AppLocalizations.of(context);
-    final authoring = ref.read(backendProvider).authoring;
-    final (title, scope) = switch (content.ref.type) {
-      ContentType.post => (l.deletePostTitle, l.deletePostScope),
-      ContentType.anonymousThread => (l.deleteThreadTitle, l.deleteThreadScope),
-      _ => (l.deleteCommentTitle, l.deleteCommentScope),
-    };
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(scope),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l.cancel),
+/// Asks first.
+Future<void> deleteContent(
+  BuildContext context,
+  WidgetRef ref,
+  UserContent content,
+  VoidCallback onDeleted,
+) async {
+  final l = AppLocalizations.of(context);
+  final authoring = ref.read(backendProvider).authoring;
+  final (title, scope) = switch (content.ref.type) {
+    ContentType.post => (l.deletePostTitle, l.deletePostScope),
+    ContentType.anonymousThread => (l.deleteThreadTitle, l.deleteThreadScope),
+    _ => (l.deleteCommentTitle, l.deleteCommentScope),
+  };
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(title),
+      content: Text(scope),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: Theme.of(context).colorScheme.error,
+            foregroundColor: Theme.of(context).colorScheme.onError,
           ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-              foregroundColor: Theme.of(context).colorScheme.onError,
-            ),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l.delete),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
-    if (await runAction(context, () => authoring.delete(content.ref)) &&
-        context.mounted) {
-      onDeleted();
-    }
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l.delete),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return;
+  if (await runAction(context, () => authoring.delete(content.ref)) &&
+      context.mounted) {
+    onDeleted();
   }
 }
 

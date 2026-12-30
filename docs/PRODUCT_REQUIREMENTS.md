@@ -16,6 +16,7 @@
 | Share photos | Up to four per post, comment or anonymous discussion, always with text | Built for the web |
 | Edit and delete | Own posts, comments and anonymous entries. Editing for five minutes, then marked "Edited"; deleting at any time, after a confirmation | Built |
 | Speak freely | Anonymous discussions, new alias in each | Built |
+| Follow an anonymous discussion | One timeline in order of time, a fixed colour per alias, replies that quote and lead to the original, `@USX2` mentions with suggestions and their own notification | Built; mentions not live yet |
 | Talk privately | Conversation requests, messages, replies to a message | Built |
 | Understand each other | Translate on demand, original always available | Works on the web; not in the mobile apps yet |
 | Stay safe | Report, block | Built; moderation tool missing |

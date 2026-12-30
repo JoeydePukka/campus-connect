@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../../core/errors/app_failure.dart';
@@ -74,19 +75,53 @@ class FixtureBackend
     if (announced) _live.add(LiveArea.feed);
   }
 
-  /// USX1 comments in the first discussion while the app is open.
-  void receiveAnonymousComment(String text) {
+  /// Someone comments in the first discussion while the app is open. [sentAt]
+  /// lets it arrive out of order. Returns the comment's id.
+  String receiveAnonymousComment(
+    String text, {
+    int alias = 1,
+    DateTime? sentAt,
+    String? parentId,
+  }) {
+    final threadId = _threads.last.id;
     final content = _add(ContentType.anonymousComment, text);
-    _anonymousComments[_threads.last.id]!.add(
+    _anonymousComments[threadId]!.add(
       AnonymousComment(
         id: content.ref.id,
-        aliasNumber: 1,
+        parentId: parentId,
+        aliasNumber: alias,
         content: content,
-        createdAt: DateTime.now(),
+        createdAt: sentAt ?? DateTime.now(),
       ),
     );
+    final mentions = _mentions(threadId, text, alias);
+    if (mentions.contains(_aliases[threadId]![_user?.id])) {
+      _notifications.insert(
+        0,
+        AppNotification(
+          id: 'dev-n-${_nextId++}',
+          kind: NotificationKind.anonymousMention,
+          aliasNumber: alias,
+          threadId: threadId,
+          anonymousCommentId: content.ref.id,
+          createdAt: DateTime.now(),
+          read: false,
+        ),
+      );
+      _notificationChanges.add(null);
+    }
     _live.add(LiveArea.anonymous);
+    return content.ref.id;
   }
+
+  /// As on the server: only aliases that can be seen in the discussion.
+  Set<int> _mentions(String threadId, String text, int writer) =>
+      mentionsIn(text).intersection({
+        0,
+        for (final c
+            in _anonymousComments[threadId] ?? const <AnonymousComment>[])
+          if (!_deleted.contains(c.id)) c.aliasNumber,
+      })..remove(writer);
 
   /// João writes in the open named chat. [sentAt] lets it arrive out of order.
   void receiveMessage(String text, {DateTime? sentAt}) {
@@ -257,6 +292,7 @@ class FixtureBackend
 
   /// Comments that are only placeholders.
   final _deleted = <String>{};
+  final _commentKeys = <String>{};
   final _photoFiles = <String, Uint8List>{};
 
   /// Photos by the id of the item they belong to.
@@ -1227,6 +1263,7 @@ class _FixtureNotifications implements NotificationsRepository {
         aliasNumber: n.aliasNumber,
         aliasChatId: n.aliasChatId,
         threadId: n.threadId,
+        anonymousCommentId: n.anonymousCommentId,
         createdAt: n.createdAt,
         read: true,
         postId: n.postId,
@@ -1300,6 +1337,11 @@ class _FixtureAnonymous implements AnonymousRepository {
           id: c.id,
           parentId: c.parentId,
           aliasNumber: c.aliasNumber,
+          mentions: _store._mentions(
+            threadId,
+            _store._shown(c.content, c.createdAt).text,
+            c.aliasNumber,
+          ),
           deleted: _store._deleted.contains(c.content.ref.id),
           content: _store._shown(c.content, c.createdAt),
           createdAt: c.createdAt,
@@ -1319,10 +1361,23 @@ class _FixtureAnonymous implements AnonymousRepository {
     String body, {
     String? parentId,
     List<String> photos = const [],
+    String? key,
   }) async {
     await _store._wait();
+    if (key != null && !_store._commentKeys.add(key)) return;
     final aliases = _store._aliases[threadId]!;
-    final alias = aliases[_store._user!.id] ??= aliases.length;
+    final alias = aliases[_store._user!.id] ??=
+        [
+          ...aliases.values,
+          for (final c
+              in _store._anonymousComments[threadId] ??
+                  const <AnonymousComment>[])
+            c.aliasNumber,
+        ].fold(0, math.max) +
+        1;
+    if (_store._mentions(threadId, body, alias).length > maxMentions) {
+      throw const AppFailure(FailureCode.tooManyMentions);
+    }
     final content = _store._add(ContentType.anonymousComment, body);
     _store._attach(content, photos);
     (_store._anonymousComments[threadId] ??= []).add(

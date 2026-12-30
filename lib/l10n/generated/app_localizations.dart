@@ -1344,6 +1344,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yesterday'**
   String get dayYesterday;
+
+  /// No description provided for @notifyMention.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} mentioned you in an anonymous discussion.'**
+  String notifyMention(String name);
+
+  /// No description provided for @errorTooManyMentions.
+  ///
+  /// In en, this message translates to:
+  /// **'You can mention at most 5 people in one comment.'**
+  String get errorTooManyMentions;
+
+  /// No description provided for @mentionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'{names}: nobody here by that name, so no one will be notified.'**
+  String mentionUnknown(String names);
+
+  /// No description provided for @mentionSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'People you can mention'**
+  String get mentionSuggestions;
 }
 
 class _AppLocalizationsDelegate

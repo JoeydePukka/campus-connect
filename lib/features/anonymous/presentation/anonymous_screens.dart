@@ -17,6 +17,8 @@ import '../../safety/presentation/safety_menu.dart';
 import '../../translation/presentation/translatable_text.dart';
 import '../../voting/presentation/vote_bar.dart';
 import '../domain/anonymous_repository.dart';
+import 'alias_colors.dart';
+import 'thread_view.dart';
 
 final _repositoryProvider = Provider(
   (ref) => ref.watch(backendProvider).anonymous,
@@ -140,6 +142,7 @@ class _ThreadCard extends ConsumerWidget {
                       children: [
                         NameLink(
                           aliasName(0),
+                          color: AliasColors.of(context, thread.id, 0).name,
                           onTap: isMine
                               ? null
                               : () => showAliasSheet(
@@ -223,9 +226,13 @@ class AnonymousThreadScreen extends ConsumerWidget {
     this.threadId, {
     super.key,
     this.startWithReply = false,
+    this.showComment,
   });
   final String threadId;
   final bool startWithReply;
+
+  /// The comment a notification was about.
+  final String? showComment;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -241,57 +248,33 @@ class AnonymousThreadScreen extends ConsumerWidget {
         child: AsyncBody(
           value: ref.watch(_threadProvider(threadId)),
           onRetry: refresh,
-          builder: (detail) => DiscussionView(
+          builder: (detail) => ThreadView(
+            key: ValueKey(threadId),
+            threadId: threadId,
+            comments: detail.comments,
+            myAlias: detail.myAlias,
             header: (reply) => _ThreadCard(detail.thread, onReply: reply),
-            author: aliasName(0),
             startWithReply: startWithReply,
-            entries: [
-              for (final c in detail.comments)
-                DiscussionEntry(
-                  id: c.id,
-                  parentId: c.parentId,
-                  deleted: c.deleted,
-                  name: c.alias,
-                  onNameTap: c.aliasNumber == detail.myAlias
-                      ? null
-                      : () => showAliasSheet(
-                          context,
-                          ref,
-                          threadId: threadId,
-                          aliasNumber: c.aliasNumber,
-                          onAsked: refresh,
-                        ),
-                  badge: c.aliasNumber == detail.myAlias
-                      ? l.you
-                      : c.aliasNumber == 0
-                      ? l.originalPoster
-                      : null,
-                  content: c.content,
-                  createdAt: c.createdAt,
-                  votes: c.votes,
-                  photos: c.photos,
-                  onVoted: refresh,
-                  menu: c.aliasNumber == detail.myAlias
-                      ? OwnContentMenu(
-                          content: c.content,
-                          onEdited: refresh,
-                          onDeleted: refresh,
-                        )
-                      : SafetyMenu(content: c.content.ref),
-                ),
-            ],
-            photos: ComposerPhotos.anonymous,
-            onSend: (text, parentId, photos) async {
-              await ref
-                  .read(_repositoryProvider)
-                  .addComment(
-                    threadId,
-                    text,
-                    parentId: parentId,
-                    photos: photos,
-                  );
-              refresh();
-            },
+            showComment: showComment,
+            onChanged: refresh,
+            onSend:
+                (
+                  text, {
+                  required parentId,
+                  required photos,
+                  required key,
+                }) async {
+                  await ref
+                      .read(_repositoryProvider)
+                      .addComment(
+                        threadId,
+                        text,
+                        parentId: parentId,
+                        photos: photos,
+                        key: key,
+                      );
+                  refresh();
+                },
           ),
         ),
       ),

@@ -5,12 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/localization/preferences_controller.dart';
 import '../../core/text/text_language.dart';
 import '../../core/theme/app_theme.dart';
-import '../../features/translation/models/translation.dart';
 import '../../features/translation/presentation/translatable_text.dart';
-import '../../features/translation/presentation/translation_controller.dart';
+import '../../features/translation/presentation/translate_action.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../models/content.dart';
 import 'common.dart';
@@ -294,6 +292,23 @@ class _ChatViewState extends State<ChatView> {
     );
   }
 
+  Widget _quote(
+    ChatLine line, {
+    required String name,
+    String? text,
+    VoidCallback? onTap,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    return QuotedMessage(
+      name: name,
+      text: text,
+      onTap: onTap,
+      ink: line.mine ? AppColors.onMyBubble : scheme.onSurface,
+      accent: line.mine ? AppColors.onMyBubble : scheme.secondary,
+      shade: line.mine ? 36 : 18,
+    );
+  }
+
   // Built whole rather than lazily, so heights are exact: that is what keeps
   // the reader's place and lets a quote lead to its message. Both kinds of chat
   // load at most 200 messages.
@@ -315,7 +330,8 @@ class _ChatViewState extends State<ChatView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (i, line) in _lines.indexed) ...[
-                if (i == 0 || !_sameDay(_lines[i - 1], line)) _Day(line.sentAt),
+                if (i == 0 || !_sameDay(_lines[i - 1], line))
+                  DayLabel(line.sentAt),
                 Padding(
                   key: _keys.putIfAbsent(line.id, GlobalKey.new),
                   // Messages of one student in a row sit closer together.
@@ -336,15 +352,15 @@ class _ChatViewState extends State<ChatView> {
                         _lines[i + 1].mine != line.mine ||
                         !_sameDay(line, _lines[i + 1]),
                     quote: switch (byId[line.replyTo]) {
-                      final original? => _Quote(
+                      final original? => _quote(
+                        line,
                         name: _nameOf(original),
                         text: original.content.text,
-                        onMine: line.mine,
                         onTap: () => _show(original.id),
                       ),
-                      null when line.replyTo != null => _Quote(
+                      null when line.replyTo != null => _quote(
+                        line,
                         name: AppLocalizations.of(context).earlierMessage,
-                        onMine: line.mine,
                       ),
                       null => null,
                     },
@@ -363,8 +379,8 @@ class _ChatViewState extends State<ChatView> {
 bool _sameDay(ChatLine a, ChatLine b) =>
     DateUtils.isSameDay(a.sentAt, b.sentAt);
 
-class _Day extends StatelessWidget {
-  const _Day(this.time);
+class DayLabel extends StatelessWidget {
+  const DayLabel(this.time, {super.key});
   final DateTime time;
 
   @override
@@ -447,8 +463,6 @@ class _Bubble extends ConsumerWidget {
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final target = ref.read(languageProvider);
-    final translation = translationControllerProvider(line.content.ref);
     final box = context.findRenderObject()! as RenderBox;
     final overlay =
         Navigator.of(
@@ -484,31 +498,8 @@ class _Bubble extends ConsumerWidget {
         if (onReply case final reply?) item(Icons.reply, l.reply, reply),
         // Your own words need no translating.
         if (!line.mine)
-          ?switch (ref.read(translation)) {
-            ShowingTranslation(
-              translation: Translation(alreadyInTarget: false),
-            ) =>
-              item(
-                Icons.translate,
-                l.showOriginal,
-                () => ref.read(translation.notifier).showOriginal(),
-              ),
-            ShowingOriginal(ready: _?) => item(
-              Icons.translate,
-              l.seeTranslation,
-              () => ref.read(translation.notifier).showTranslation(),
-            ),
-            _
-                when ref
-                    .read(translationServiceProvider)
-                    .canOffer(line.content, target) =>
-              item(
-                Icons.translate,
-                l.translateTo(target.nameIn(l)),
-                () => ref.read(translation.notifier).translate(line.content),
-              ),
-            _ => null,
-          },
+          if (translateAction(ref, l, line.content) case final translate?)
+            item(Icons.translate, translate.label, translate.run),
         item(Icons.copy, l.copyText, () async {
           await Clipboard.setData(ClipboardData(text: line.content.text));
           messenger.showSnackBar(SnackBar(content: Text(l.textCopied)));
@@ -611,26 +602,32 @@ class _Bubble extends ConsumerWidget {
 }
 
 /// The message being answered. Tapping it shows the original.
-class _Quote extends StatelessWidget {
-  const _Quote({
+class QuotedMessage extends StatelessWidget {
+  const QuotedMessage({
+    super.key,
     required this.name,
-    required this.onMine,
+    required this.ink,
+    required this.accent,
+    this.shade = 18,
+    this.maxLines = 1,
     this.text,
     this.onTap,
   });
   final String name;
 
-  /// Whether it is inside one of the reader's own messages.
-  final bool onMine;
+  /// The colour of [text], and, thinned by [shade], of the background.
+  final Color ink;
+  final int shade;
+
+  /// The colour of [name].
+  final Color accent;
+  final int maxLines;
   final String? text;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final ink = onMine ? AppColors.onMyBubble : scheme.onSurface;
-    final accent = onMine ? AppColors.onMyBubble : scheme.secondary;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: InkWell(
@@ -638,7 +635,7 @@ class _Quote extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         child: Ink(
           decoration: BoxDecoration(
-            color: ink.withAlpha(onMine ? 36 : 18),
+            color: ink.withAlpha(shade),
             borderRadius: BorderRadius.circular(8),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -657,7 +654,7 @@ class _Quote extends StatelessWidget {
               if (text case final text?)
                 Text(
                   text.replaceAll(RegExp(r'\s+'), ' '),
-                  maxLines: 1,
+                  maxLines: maxLines,
                   overflow: TextOverflow.ellipsis,
                   textDirection: contentDirection(text),
                   style: theme.textTheme.bodySmall?.copyWith(color: ink),

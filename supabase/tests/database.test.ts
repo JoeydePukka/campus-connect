@@ -1235,6 +1235,138 @@ test("nothing about editing or deleting tells who an anonymous author is", async
   await denied(as(bea, "select private.remove_comment('anonymous_comment', $1)", [ar]));
 });
 
+// ---------------------------------------------------------------- mentions
+
+test("mentions: found by the server, only for aliases visible in the same discussion", async () => {
+  const [ada, bob, cat] = [await student("f1", "Ada"), await student("f2", "Bob"), await student("f3", "Cat")];
+  const start = async (u: string) => (await as(u, "select create_anonymous_thread('m') id"))[0].id as string;
+  const t = await start(ada);
+  const say = async (u: string, body: string, parent: string | null = null, key: string | null = null) =>
+    (await as(u, "select add_anonymous_comment($1, $2, $3, '{}', $4) id", [t, body, parent, key]))[0].id as string;
+  const found = async (c: string) => (await as(cat, "select mentions m from anonymous_comment_feed where id = $1", [c]))[0].m;
+  const bells = async (u: string) => (await as(u,
+    "select kind, alias_no, anonymous_comment_id c from notifications where thread_id = $1 order by created_at, kind", [t]));
+
+  // Numbers of another discussion mean nothing here.
+  const other = await start(bob);
+  await as(cat, "select add_anonymous_comment($1, 'x')", [other]);
+  const b = await say(bob, "hi");
+  assert.deepEqual(await found(await say(bob, "@USX2 @USX7 @USX1 mail@USX0 @USX0x @USX00")), [], "unknown, own, and not mentions");
+  const c = await say(cat, "hello");
+
+  // Case, punctuation, repeats, and scripts written without spaces.
+  assert.deepEqual(await found(await say(cat, "你好@USX1，@usx0! @USX1")), [0, 1]);
+  assert.deepEqual(await found(await say(cat, "@USX10 @USX1 @USX0")), [0, 1]);
+  await server("delete from notifications where thread_id = $1", [t]);
+
+  // Ada wrote the discussion and Bob is answered: each hears once, about the mention.
+  const m = await say(cat, "@USX0 @USX1 @USX1 look", b);
+  const entry = [{ kind: "anonymous_mention", alias_no: 2, c: m }];
+  assert.deepEqual([await bells(ada), await bells(bob), await bells(cat)], [entry, entry, []]);
+
+  // Ordinary answers afterwards neither replace nor merge with it.
+  await say(bob, "unrelated"); await say(cat, "unrelated");
+  assert.deepEqual((await bells(ada)).map((r) => r.kind), ["anonymous_mention", "anonymous_comment"]);
+  const second = await say(cat, "@USX0 again");
+  assert.deepEqual((await bells(ada)).filter((r) => r.kind === "anonymous_mention").map((r) => r.c), [m, second]);
+  const rows = JSON.stringify(await as(ada, "select * from notifications"));
+  assert.ok(![bob, cat].some((x) => rows.includes(x)) && !rows.includes("again"), "no account, no content");
+
+  // Blocking by name changes nothing, or it would reveal who an alias is.
+  await as(ada, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [ada, bob]);
+  const blocked = await say(bob, "@USX0 hey");
+  assert.ok((await bells(ada)).some((r) => r.c === blocked));
+
+  // An edit can add someone. Nobody hears twice about one comment.
+  const e = await say(cat, "@USX0 typo");
+  await edit(cat, "anonymous_comment", e, 1, "@USX0 @USX1 fixed");
+  assert.deepEqual(await found(e), [0, 1]);
+  for (const u of [ada, bob]) assert.equal((await bells(u)).filter((r) => r.c === e).length, 1);
+
+  // Deleting takes the notification along, also when a placeholder stays.
+  await say(bob, "answer", e);
+  await remove(cat, "anonymous_comment", e);
+  assert.deepEqual(await found(e), []);
+  await remove(cat, "anonymous_comment", second);
+  for (const x of [e, second]) assert.ok(!(await bells(ada)).some((r) => r.c === x));
+
+  // Someone with nothing left to see can no longer be mentioned.
+  const [dan, eli] = [await student("f4", "Dan"), await student("f5", "Eli")];
+  const d = await say(dan, "bye");
+  await remove(dan, "anonymous_comment", d);
+  assert.deepEqual(await found(await say(eli, "@USX3 hello")), []);
+  assert.deepEqual(await bells(dan), []);
+
+  // Nobody writes the column or an entry directly, or reads the send keys.
+  await denied(as(cat, "update anonymous_comments set mentions = '{0}' where id = $1", [c]));
+  await denied(as(cat, "insert into notifications (user_id, kind, thread_id, alias_no, anonymous_comment_id) values ($1, 'anonymous_mention', $2, 2, $3)", [ada, t, c]));
+  await denied(as(cat, "select * from private.comment_keys"));
+  await denied(as(cat, "select private.notify_mentions($1, $2, 2, '{0}')", [c, t]));
+
+  await db.query("delete from anonymous_threads where id = $1", [t]);
+  assert.deepEqual(await bells(ada), []);
+});
+
+test("mentions: sending again returns the first comment and notifies once", async () => {
+  const [fay, gus] = [await student("f6", "Fay"), await student("f7", "Gus")];
+  const t = (await as(fay, "select create_anonymous_thread('retry') id"))[0].id;
+  const send = async (u: string, key: string | null) =>
+    (await as(u, "select add_anonymous_comment($1, '@USX0 hi', null, '{}', $2) id", [t, key]))[0].id;
+  const count = async () => Number((await as(fay, "select count(*) n from notifications where thread_id = $1", [t]))[0].n);
+  const first = await send(gus, id(7));
+  assert.equal(await send(gus, id(7)), first);
+  assert.equal(await count(), 1);
+  assert.notEqual(await send(fay, id(7)), first, "keys belong to one student");
+  assert.notEqual(await send(gus, id(8)), first);
+  assert.notEqual(await send(gus, null), first);
+  assert.equal(await count(), 3);
+  // The app from before this version sends no key.
+  await as(gus, "select add_anonymous_comment(p_thread => $1, p_body => 'old app', p_parent => null, p_photos => '{}')", [t]);
+});
+
+test("mentions: at most five a comment and twenty in ten minutes", async () => {
+  const people = [];
+  for (let i = 0; i < 7; i++) people.push(await student(`e${3 + i}`, `P${i}`));
+  const [hal, ...rest] = people;
+  const t = (await as(hal, "select create_anonymous_thread('busy') id"))[0].id;
+  const say = (u: string, body: string) => as(u, "select add_anonymous_comment($1, $2)", [t, body]);
+  for (const u of rest) await say(u, "here");
+  await denied(say(hal, "@USX1 @USX2 @USX3 @USX4 @USX5 @USX6"), "P0413");
+  for (let i = 0; i < 4; i++) await say(hal, "@USX1 @USX2 @USX3 @USX4 @USX5");
+  await denied(say(hal, "@USX1 once more"), "P0429");
+  await say(hal, "without a mention");
+  await db.exec("update anonymous_comments set created_at = created_at - interval '11 minutes'");
+  await say(hal, "@USX1 later");
+  assert.equal((await as(rest[0], "select 1 from notifications where kind = 'anonymous_mention'")).length, 5);
+});
+
+test("mentions: always reach the phone, even right after another notification", async () => {
+  const [ivy, jon] = [await student("fa", "Ivy"), await student("fb", "Jon")];
+  await saveDevice(ivy, endpoint("ivy"));
+  const t = (await as(ivy, "select create_anonymous_thread('push') id"))[0].id;
+  const say = (body: string) => as(jon, "select add_anonymous_comment($1, $2)", [t, body]);
+  await calls();
+  await say("first");
+  assert.equal((await calls()).length, 1);
+  await say("quiet: within a minute");
+  assert.equal((await calls()).length, 0);
+  for (const text of ["@USX0 one", "@USX0 two"]) {
+    await say(text);
+    const jobs = await calls();
+    assert.equal(jobs.length, 1, text);
+    const data = await claim(jobs[0]);
+    assert.equal(data.kind, "anonymous_mention");
+    assert.ok(![jon, t, "USX"].some((x) => JSON.stringify(data).includes(x)));
+  }
+  // Without a device the entry in the app is still there.
+  await db.query("delete from private.push_subscriptions where user_id = $1", [ivy]);
+  await say("@USX0 three");
+  assert.equal((await calls()).length, 0);
+  assert.equal((await as(ivy, "select 1 from notifications where kind = 'anonymous_mention'")).length, 3);
+});
+
+// ---------------------------------------------------------------- reports
+
 const report = (user: string, type: string, item: string) =>
   as(user, "insert into reports (content_type, content_id, reason) values ($1, $2, 'harassment')", [type, item]);
 const resolve = (item: string) => server("update reports set resolved_at = now() where content_id = $1", [item]);

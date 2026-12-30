@@ -206,5 +206,9 @@
   "updateReady": "新版本已准备好。",
   "updateNow": "更新",
   "dayToday": "今天",
-  "dayYesterday": "昨天"
+  "dayYesterday": "昨天",
+  "notifyMention": "{name} 在匿名讨论中提到了你。",
+  "errorTooManyMentions": "一条评论最多可以提到 5 个人。",
+  "mentionUnknown": "{names}：这里没有这个人，不会通知任何人。",
+  "mentionSuggestions": "可以提到的人"
 }

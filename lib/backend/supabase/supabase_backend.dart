@@ -93,6 +93,7 @@ Future<T> _guard<T>(Future<T> Function() run) async {
       'P0410' => FailureCode.photoGone,
       'P0408' => FailureCode.editExpired,
       'P0409' => FailureCode.editConflict,
+      'P0413' => FailureCode.tooManyMentions,
       'P0423' => FailureCode.underReview,
       // What was being answered has been deleted meanwhile.
       '23503' => FailureCode.gone,
@@ -455,6 +456,7 @@ class _SupabaseAnonymous implements AnonymousRepository {
               id: r['id'] as String,
               parentId: r['parent_id'] as String?,
               aliasNumber: r['alias_no'] as int,
+              mentions: {...(r['mentions'] as List).cast<int>()},
               content: _content(ContentType.anonymousComment, r),
               deleted: r['deleted'] as bool,
               createdAt: _date(r),
@@ -475,6 +477,7 @@ class _SupabaseAnonymous implements AnonymousRepository {
     String body, {
     String? parentId,
     List<String> photos = const [],
+    String? key,
   }) => _guard(
     () => _db.rpc<void>(
       'add_anonymous_comment',
@@ -483,6 +486,7 @@ class _SupabaseAnonymous implements AnonymousRepository {
         'p_body': body,
         'p_parent': parentId,
         'p_photos': photos,
+        'p_key': key,
       },
     ),
   );
@@ -835,7 +839,7 @@ class _SupabaseNotifications implements NotificationsRepository {
         .from('notifications')
         .select(
           'id, kind, post_id, conversation_id, alias_chat_id, alias_no, thread_id, '
-          'created_at, read_at, '
+          'anonymous_comment_id, created_at, read_at, '
           'actor:profiles!actor_id(id, display_name)',
         )
         .order('created_at', ascending: false)
@@ -856,6 +860,7 @@ class _SupabaseNotifications implements NotificationsRepository {
             aliasNumber: r['alias_no'] as int?,
             aliasChatId: r['alias_chat_id'] as String?,
             threadId: r['thread_id'] as String?,
+            anonymousCommentId: r['anonymous_comment_id'] as String?,
             createdAt: _date(r),
             read: r['read_at'] != null,
             postId: r['post_id'] as String?,

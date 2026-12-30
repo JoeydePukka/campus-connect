@@ -30,7 +30,11 @@ class NotificationsButton extends ConsumerWidget {
 }
 
 class NotificationsScreen extends ConsumerStatefulWidget {
-  const NotificationsScreen({super.key});
+  const NotificationsScreen({super.key, this.openMention = false});
+
+  /// Goes straight to the newest unread mention, after a tap on the phone
+  /// notification about it. That one says nothing about where it leads.
+  final bool openMention;
 
   @override
   ConsumerState<NotificationsScreen> createState() =>
@@ -41,6 +45,31 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   /// Opening the page marks everything read, but what was new stays
   /// highlighted until the reader leaves.
   final _new = <String>{};
+  late bool _openMention = widget.openMention;
+
+  @override
+  void didUpdateWidget(NotificationsScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.openMention && !old.openMention) {
+      _openMention = true;
+      _open(ref.read(notificationsProvider).value ?? const []);
+    }
+  }
+
+  void _open(List<AppNotification> items) {
+    final mention = items
+        .where(
+          (n) =>
+              n.kind == NotificationKind.anonymousMention &&
+              (!n.read || _new.contains(n.id)),
+        )
+        .firstOrNull;
+    if (mention == null) return;
+    _openMention = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.go(_mentionPath(mention));
+    });
+  }
 
   @override
   void initState() {
@@ -53,6 +82,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       if (unread.isEmpty) return;
       _new.addAll(unread);
       _markRead();
+      if (_openMention) _open(next.value!);
     }, fireImmediately: true);
   }
 
@@ -98,6 +128,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     );
   }
 }
+
+String _mentionPath(AppNotification item) =>
+    '/anonymous/${item.threadId}?comment=${item.anonymousCommentId}';
 
 class _NotificationTile extends StatelessWidget {
   const _NotificationTile(this.item, {required this.isNew});
@@ -183,6 +216,11 @@ class _NotificationTile extends StatelessWidget {
         Icons.reply,
         l.notifyReply(name),
         '/anonymous/${item.threadId}',
+      ),
+      NotificationKind.anonymousMention => (
+        Icons.alternate_email,
+        l.notifyMention(name),
+        _mentionPath(item),
       ),
     };
     return Card(
