@@ -29,3 +29,7 @@ Sample data only. Add `?board` to the address for the colour board, which is dra
 ## Photos and votes in a post
 
 `home-layout/` shows sample posts before and after homepage feedback 1 (issue #46): phone, desktop, a 320-pixel phone and Arabic. To see the same posts, open the design preview with `?photos#/home`.
+
+## Starting an anonymous discussion
+
+`write-button/` shows sample discussions before and after issue #48: before, at the top, scrolled down, writing, dark, and Arabic on a 320-pixel phone; then tablet and desktop.

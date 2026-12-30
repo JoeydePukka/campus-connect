@@ -198,6 +198,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get anonymousHint => '发起匿名讨论';
 
   @override
+  String get newDiscussion => '新讨论';
+
+  @override
   String get anonymousNotice =>
       '其他同学只能看到你的代号,且每个讨论中的代号各不相同。获授权的管理员仍可处理违规行为。点击代号可请求私聊。';
 

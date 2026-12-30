@@ -209,6 +209,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get anonymousHint => 'Start an anonymous discussion';
 
   @override
+  String get newDiscussion => 'New discussion';
+
+  @override
   String get anonymousNotice =>
       'Other students only see an alias that is different in each discussion. Authorised moderators can still act on abuse. Tap an alias to ask for a private chat.';
 

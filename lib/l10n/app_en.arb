@@ -73,6 +73,7 @@
   "downvote": "Downvote",
   "anonymousTitle": "Anonymous discussions",
   "anonymousHint": "Start an anonymous discussion",
+  "newDiscussion": "New discussion",
   "anonymousNotice": "Other students only see an alias that is different in each discussion. Authorised moderators can still act on abuse. Tap an alias to ask for a private chat.",
   "emptyAnonymous": "No discussions yet.",
   "originalPoster": "Author",

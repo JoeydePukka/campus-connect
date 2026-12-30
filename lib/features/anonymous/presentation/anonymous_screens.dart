@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +19,7 @@ import '../../translation/presentation/translatable_text.dart';
 import '../../voting/presentation/vote_bar.dart';
 import '../domain/anonymous_repository.dart';
 import 'thread_view.dart';
+import 'write_sheet.dart';
 import '../../../shared/widgets/app_header.dart';
 
 final _repositoryProvider = Provider(
@@ -49,65 +51,125 @@ final _threadProvider = FutureProvider.autoDispose
       return (thread: thread, comments: comments, myAlias: alias);
     });
 
-class AnonymousScreen extends ConsumerWidget {
+class AnonymousScreen extends ConsumerStatefulWidget {
   const AnonymousScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AnonymousScreen> createState() => _AnonymousScreenState();
+}
+
+class _AnonymousScreenState extends ConsumerState<AnonymousScreen> {
+  final _scroll = ScrollController();
+  final _draft = ComposerDraft();
+  bool _wide = true;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _draft.dispose();
+    super.dispose();
+  }
+
+  Future<void> _write() async {
+    final sent = await showWriteSheet(
+      context,
+      draft: _draft,
+      onSend: (text, photos) async {
+        await ref.read(_repositoryProvider).createThread(text, photos: photos);
+        ref.invalidate(threadsProvider);
+      },
+    );
+    // The new discussion is at the top.
+    if (sent && mounted && _scroll.hasClients) {
+      setState(() => _wide = true);
+      _scroll.jumpTo(0);
+      // A long list corrects its offset while laying out posts it had dropped.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _scroll.hasClients) _scroll.jumpTo(0);
+      });
+    }
+  }
+
+  bool _onScroll(UserScrollNotification scroll) {
+    final wide = switch (scroll.direction) {
+      ScrollDirection.reverse => false,
+      ScrollDirection.forward => true,
+      ScrollDirection.idle => _wide,
+    };
+    if (scroll.metrics.axis == Axis.vertical && wide != _wide) {
+      setState(() => _wide = wide);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppHeader(section: AppSection.anonymous, title: l.anonymousTitle),
-      body: ContentWidth(
-        child: RefreshIndicator(
-          onRefresh: () => ref.refresh(threadsProvider.future),
-          child: AsyncBody(
-            value: ref.watch(threadsProvider),
-            onRetry: () => ref.invalidate(threadsProvider),
-            builder: (threads) => ListView(
-              padding: pagePadding(context),
-              children: [
-                Composer(
-                  hint: l.anonymousHint,
-                  sendLabel: l.publish,
-                  maxLength: 2000,
-                  photos: ComposerPhotos.anonymous,
-                  onSend: (text, photos) async {
-                    await ref
-                        .read(_repositoryProvider)
-                        .createThread(text, photos: photos);
-                    ref.invalidate(threadsProvider);
-                  },
+    final feed = ContentWidth(
+      child: RefreshIndicator(
+        onRefresh: () => ref.refresh(threadsProvider.future),
+        child: AsyncBody(
+          value: ref.watch(threadsProvider),
+          onRetry: () => ref.invalidate(threadsProvider),
+          builder: (threads) => ListView(
+            controller: _scroll,
+            // So that the button does not cover the end of the last one.
+            padding:
+                pagePadding(context) +
+                const EdgeInsets.only(bottom: WriteButton.height),
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  l.anonymousNotice,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
+              ),
+              if (threads.isEmpty)
+                EmptyState(
+                  icon: Icons.theater_comedy_outlined,
+                  text: l.emptyAnonymous,
+                ),
+              for (final thread in threads)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text(
-                    l.anonymousNotice,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                  key: ValueKey(thread.id),
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _ThreadCard(
+                    thread,
+                    showOpen: true,
+                    onReply: () =>
+                        context.go('/anonymous/${thread.id}?reply=1'),
                   ),
                 ),
-                if (threads.isEmpty)
-                  EmptyState(
-                    icon: Icons.theater_comedy_outlined,
-                    text: l.emptyAnonymous,
-                  ),
-                for (final thread in threads)
-                  Padding(
-                    key: ValueKey(thread.id),
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: _ThreadCard(
-                      thread,
-                      showOpen: true,
-                      onReply: () =>
-                          context.go('/anonymous/${thread.id}?reply=1'),
-                    ),
-                  ),
-              ],
-            ),
+            ],
           ),
         ),
+      ),
+    );
+    return Scaffold(
+      appBar: AppHeader(section: AppSection.anonymous, title: l.anonymousTitle),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: NotificationListener<UserScrollNotification>(
+              onNotification: _onScroll,
+              child: feed,
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              // Above the tab bar, whose height arrives as padding.
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.paddingOf(context).bottom + 12,
+              ),
+              child: WriteButton(wide: _wide, onPressed: _write),
+            ),
+          ),
+        ],
       ),
     );
   }

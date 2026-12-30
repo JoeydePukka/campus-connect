@@ -4,6 +4,7 @@ import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/config/app_config.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
 import 'package:campus_connect/core/localization/preferences_controller.dart';
+import 'package:campus_connect/features/anonymous/domain/anonymous_repository.dart';
 import 'package:campus_connect/features/home/presentation/section_tab.dart';
 import 'package:campus_connect/features/photos/domain/photos.dart';
 import 'package:campus_connect/features/photos/presentation/photo_providers.dart';
@@ -28,6 +29,7 @@ Future<FixtureBackend> pumpCampusConnect(
   SessionUser? user = FixtureBackend.me,
   bool keepStorage = false,
   FixtureBackend? backend,
+  AnonymousRepository? anonymous,
   PhotoDevice? camera,
   AppUpdateSource? updates,
   PushDevice? pushDevice,
@@ -47,7 +49,9 @@ Future<FixtureBackend> pumpCampusConnect(
       retry: (_, _) => null,
       overrides: [
         appConfigProvider.overrideWithValue(const AppConfig(useFixtures: true)),
-        backendProvider.overrideWithValue(backend.asBackend()),
+        backendProvider.overrideWithValue(
+          backend.asBackend(anonymous: anonymous),
+        ),
         if (updates != null) appUpdateSourceProvider.overrideWithValue(updates),
         if (camera != null) photoDeviceProvider.overrideWithValue(camera),
         if (pushDevice != null)

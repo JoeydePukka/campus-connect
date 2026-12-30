@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/errors/app_failure.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
+import 'package:campus_connect/features/anonymous/presentation/write_sheet.dart';
 import 'package:campus_connect/features/photos/domain/photos.dart';
 import 'package:campus_connect/features/photos/presentation/photo_grid.dart';
 import 'package:flutter/foundation.dart';
@@ -154,6 +155,8 @@ void main() {
   ) async {
     await pumpCampusConnect(tester, camera: _Gallery());
     await tester.tap(tab(l.navAnonymous));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(WriteButton));
     await tester.pumpAndSettle();
     await choose(tester);
     expect(find.text(l.photoNoticeAnonymous), findsOneWidget);
