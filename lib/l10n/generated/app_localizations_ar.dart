@@ -124,6 +124,26 @@ class AppLocalizationsAr extends AppLocalizations {
       'تحقق من بريدك الإلكتروني لتأكيد حسابك، ثم سجّل الدخول.';
 
   @override
+  String get checkEmailTitle => 'تحقق من بريدك الإلكتروني';
+
+  @override
+  String get checkEmailBody =>
+      'أرسلنا رابطًا إلى العنوان أدناه. اضغط على الرابط لتأكيد حسابك، ثم عُد إلى هنا وسجّل الدخول.';
+
+  @override
+  String get checkEmailSpam =>
+      'لم تجد الرسالة؟ ابحث في مجلد الرسائل غير المرغوب فيها. قد يستغرق وصولها بضع دقائق.';
+
+  @override
+  String get checkEmailAgain => 'إعادة الإرسال';
+
+  @override
+  String get checkEmailSent => 'أُعيد الإرسال. يعمل أحدث رابط فقط.';
+
+  @override
+  String get checkEmailDone => 'حسنًا، سأتحقق';
+
+  @override
   String get unofficialNotice =>
       'مشروع مجتمعي طلابي. ليس خدمة رسمية لجامعة شاوشينغ.';
 

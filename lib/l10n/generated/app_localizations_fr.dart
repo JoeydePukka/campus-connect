@@ -126,6 +126,27 @@ class AppLocalizationsFr extends AppLocalizations {
       'Consultez vos e-mails pour confirmer votre compte, puis connectez-vous.';
 
   @override
+  String get checkEmailTitle => 'Consultez vos e-mails';
+
+  @override
+  String get checkEmailBody =>
+      'Nous avons envoyé un lien à l’adresse ci-dessous. Touchez ce lien pour confirmer votre compte, puis revenez ici pour vous connecter.';
+
+  @override
+  String get checkEmailSpam =>
+      'Introuvable ? Regardez dans les spams ou courriers indésirables. Cela peut prendre quelques minutes.';
+
+  @override
+  String get checkEmailAgain => 'Renvoyer l’e-mail';
+
+  @override
+  String get checkEmailSent =>
+      'E-mail renvoyé. Seul le lien le plus récent fonctionne.';
+
+  @override
+  String get checkEmailDone => 'OK, je vérifie';
+
+  @override
   String get unofficialNotice =>
       'Un projet de la communauté étudiante. Ce n’est pas un service officiel de l’Université de Shaoxing.';
 

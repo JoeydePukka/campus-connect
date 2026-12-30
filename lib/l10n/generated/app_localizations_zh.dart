@@ -118,6 +118,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get confirmEmail => '请查收邮件确认账号,然后登录。';
 
   @override
+  String get checkEmailTitle => '请查收邮件';
+
+  @override
+  String get checkEmailBody => '我们已向下面的邮箱发送了一个链接。点击链接确认账号,然后回到这里登录。';
+
+  @override
+  String get checkEmailSpam => '没找到?请查看垃圾邮件文件夹。邮件可能需要几分钟才能送达。';
+
+  @override
+  String get checkEmailAgain => '重新发送';
+
+  @override
+  String get checkEmailSent => '已重新发送。只有最新的链接有效。';
+
+  @override
+  String get checkEmailDone => '好的,我去查看';
+
+  @override
   String get unofficialNotice => '学生社区项目,并非绍兴大学官方服务。';
 
   @override

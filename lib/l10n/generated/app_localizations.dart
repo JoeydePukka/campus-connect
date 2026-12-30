@@ -319,6 +319,42 @@ abstract class AppLocalizations {
   /// **'Check your email to confirm your account, then sign in.'**
   String get confirmEmail;
 
+  /// No description provided for @checkEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get checkEmailTitle;
+
+  /// No description provided for @checkEmailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to the address below. Tap the link to confirm your account, then come back here and sign in.'**
+  String get checkEmailBody;
+
+  /// No description provided for @checkEmailSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t find it? Look in your spam or junk folder. It can take a few minutes.'**
+  String get checkEmailSpam;
+
+  /// No description provided for @checkEmailAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it again'**
+  String get checkEmailAgain;
+
+  /// No description provided for @checkEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent again. Only the newest link works.'**
+  String get checkEmailSent;
+
+  /// No description provided for @checkEmailDone.
+  ///
+  /// In en, this message translates to:
+  /// **'OK, I’ll check'**
+  String get checkEmailDone;
+
   /// No description provided for @unofficialNotice.
   ///
   /// In en, this message translates to:

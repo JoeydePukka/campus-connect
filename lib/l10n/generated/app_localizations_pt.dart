@@ -125,6 +125,27 @@ class AppLocalizationsPt extends AppLocalizations {
       'Verifique seu e-mail para confirmar a conta e depois entre.';
 
   @override
+  String get checkEmailTitle => 'Verifique seu e-mail';
+
+  @override
+  String get checkEmailBody =>
+      'Enviamos um link para o endereço abaixo. Toque no link para confirmar sua conta e depois volte aqui para entrar.';
+
+  @override
+  String get checkEmailSpam =>
+      'Não encontrou? Procure na pasta de spam ou lixo eletrônico. Pode levar alguns minutos.';
+
+  @override
+  String get checkEmailAgain => 'Enviar de novo';
+
+  @override
+  String get checkEmailSent =>
+      'Enviado de novo. Só o link mais recente funciona.';
+
+  @override
+  String get checkEmailDone => 'OK, vou verificar';
+
+  @override
   String get unofficialNotice =>
       'Um projeto da comunidade estudantil. Não é um serviço oficial da Universidade de Shaoxing.';
 
