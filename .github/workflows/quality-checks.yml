@@ -45,7 +45,15 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
+      # Embedded Postgres has one connection. The runner's own one has more.
+      - name: Start Postgres for the tests with two connections
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres createuser --superuser "$USER"
+          createdb races
       - run: npm test
+        env:
+          RACE_DATABASE: races
 
   policy:
     runs-on: ubuntu-latest

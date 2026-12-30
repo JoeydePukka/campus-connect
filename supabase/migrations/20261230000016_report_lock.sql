@@ -17,10 +17,13 @@ language sql stable security definer set search_path = '' as $$
             where r.resolved_at is null and r.content_type::text = 'anonymous_comment' and c.thread_id = p_id));
 $$;
 
--- Reporting takes turns with deleting: delete_content locks the conversation, so
--- it waits for a report that is just being saved and then sees it.
+-- Reporting takes turns with deleting: delete_content locks the conversation. A
+-- report that comes first is seen by the deletion. One that comes second finds
+-- nothing left to report and is refused, also for a deleted comment's placeholder.
 create function private.report_before_delete() returns trigger
 language plpgsql security definer set search_path = '' as $$
+declare
+  present boolean;
 begin
   perform 1 from public.posts
     where id = case new.content_type::text
@@ -32,6 +35,20 @@ begin
       when 'anonymous_thread' then new.content_id
       when 'anonymous_comment' then (select thread_id from public.anonymous_comments where id = new.content_id) end
     for key share;
+  -- A statement of its own, so it sees what happened while waiting.
+  select case new.content_type::text
+    when 'post' then exists (select 1 from public.posts where id = new.content_id)
+    when 'comment' then exists (select 1 from public.post_comments
+      where id = new.content_id and deleted_at is null)
+    when 'anonymous_thread' then exists (select 1 from public.anonymous_threads
+      where id = new.content_id and deleted_at is null)
+    when 'anonymous_comment' then exists (select 1 from public.anonymous_comments
+      where id = new.content_id and deleted_at is null)
+    -- Other kinds, such as messages, are not deleted through delete_content.
+    else true end into present;
+  if not present then
+    raise exception 'content is gone' using errcode = '23503';
+  end if;
   return new;
 end $$;
 create trigger report_before_delete before insert on public.reports
