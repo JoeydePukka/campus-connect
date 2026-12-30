@@ -202,6 +202,7 @@
   "discussionDeleted": "La discussion a été supprimée.",
   "errorEditExpired": "Les 5 minutes pour modifier sont écoulées.",
   "errorEditConflict": "Ce texte a été modifié sur un autre appareil. Fermez cette fenêtre pour voir la dernière version.",
+  "errorUnderReview": "Suppression impossible pour l’instant : ce contenu ou une réponse a été signalé. Vous pourrez le supprimer une fois le signalement examiné.",
   "updateReady": "Une nouvelle version est prête.",
   "updateNow": "Mettre à jour",
   "dayToday": "Aujourd’hui",

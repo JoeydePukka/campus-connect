@@ -26,7 +26,7 @@ Alias messages are private: like other messages, only the two students can read 
 - No keys in the app beyond Supabase's publishable one. Translation keys stay on the server.
 - On the web, translation happens on the reader's device and the text is not sent anywhere. Through the server, it follows the original's permissions and private messages stay on our own engine.
 - Deleting an account in the database removes its posts, comments, messages and alias links. **Anonymous threads and comments stay**, no longer linked to anyone: say this in the privacy notice, or change it.
-- Students delete their own posts, comments and anonymous entries at any time. The text, votes, photos and notifications go at once; photo files within about two hours. **The text of a deleted or edited item is not kept, even if it was reported.** Decide before launch whether reports should keep a private copy.
+- Students delete their own posts, comments and anonymous entries at any time. The text, votes, photos and notifications go at once; photo files within about two hours. **While a report is open, its author cannot delete the item**, nor the post or discussion it belongs to (`20261230000016_report_lock.sql`, owner's decision). The refusal tells the author that something there was reported, never by whom. Everyone else gets the same answer as for any item that is not theirs. Otherwise the text of a deleted item is not kept. Still open: an edit within the first five minutes replaces reported text, deleting the whole account removes it, a report disappears with the account of whoever made it, and reports are resolved by hand on the server until there is a moderation screen.
 - Only an email and display name are collected. No student ID documents.
 
 ## Emailed links

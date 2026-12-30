@@ -60,7 +60,7 @@ before(async () => {
       $$ select jsonb_build_object('session_id', auth.uid()) $$;
     grant usage on schema auth to anon, authenticated, service_role;
     grant usage on schema public to anon, authenticated, service_role;`);
-  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000007_phone_notifications.sql", "20261229000008_votes.sql", "20261229000009_photos.sql", "20261229000010_message_replies.sql", "20261229000011_edit_delete.sql", "20261229000012_anonymous_notifications.sql", "20261229000013_hide_blocked_requests.sql", "20261229000014_devices_follow_sessions.sql", "20261229000015_vote_limit.sql", "20261230000016_mentions.sql"]) {
+  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000007_phone_notifications.sql", "20261229000008_votes.sql", "20261229000009_photos.sql", "20261229000010_message_replies.sql", "20261229000011_edit_delete.sql", "20261229000012_anonymous_notifications.sql", "20261229000013_hide_blocked_requests.sql", "20261229000014_devices_follow_sessions.sql", "20261229000015_vote_limit.sql", "20261230000016_report_lock.sql", "20261230000017_mentions.sql"]) {
     await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
   }
   for (const [u, name] of [[ana, "Ana"], [ben, "Ben"], [eve, "Eve"], [out, "Out"]]) {
@@ -1395,4 +1395,65 @@ test("mentions: always reach the phone, even right after another notification", 
   await say("@USX0 three");
   assert.equal((await calls()).length, 0);
   assert.equal((await as(ivy, "select 1 from notifications where kind = 'anonymous_mention'")).length, 3);
+});
+
+// ---------------------------------------------------------------- reports
+
+const report = (user: string, type: string, item: string) =>
+  as(user, "insert into reports (content_type, content_id, reason) values ($1, $2, 'harassment')", [type, item]);
+const resolve = (item: string) => server("update reports set resolved_at = now() where content_id = $1", [item]);
+
+test("reported items cannot be deleted until every report is resolved", async () => {
+  const [abe, bea, cid] = await people(90, ["Abe", "Bea", "Cid"]);
+  const { p, c, t, ac } = await conversation(abe, bea);
+  // Comments first: a post waits for them too, which the next test covers.
+  for (const [type, item] of [["comment", c], ["post", p], ["anonymous_comment", ac], ["anonymous_thread", t]]) {
+    await report(bea, type, item);
+    await report(cid, type, item);
+    const before = await one(abe, tables[type as keyof typeof tables], item);
+    await denied(remove(abe, type, item), "P0423");
+    assert.deepEqual(await one(abe, tables[type as keyof typeof tables], item), before, "nothing changed");
+    // Others only learn that it is not theirs, reported or not.
+    await denied(remove(bea, type, item));
+    await denied(remove(null, type, item));
+    await server("update reports set resolved_at = now() where content_id = $1 and reporter_id = $2", [item, bea]);
+    await denied(remove(abe, type, item), "P0423");
+    await resolve(item);
+    await remove(abe, type, item);
+  }
+});
+
+test("a post or discussion waits for reports on anything below it", async () => {
+  const [dee, eli] = await people(93, ["Dee", "Eli"]);
+  const { p, c, r, t, ac, ar } = await conversation(dee, eli);
+  const other = await conversation(dee, eli);
+  // Both answers are replies to a comment, not directly below the post.
+  for (const [type, item, answerType, answer] of [["post", p, "comment", r], ["anonymous_thread", t, "anonymous_comment", ar]]) {
+    await report(dee, answerType, answer);
+    await denied(remove(dee, type, item), "P0423");
+    assert.equal((await one(eli, tables[answerType as keyof typeof tables], answer)).body, "reply");
+    await remove(dee, type, type === "post" ? other.p : other.t); // unaffected
+  }
+  // Deleting the comment in between keeps the reported reply, so it is allowed.
+  await remove(dee, "comment", c);
+  await remove(dee, "anonymous_comment", ac);
+  for (const [answerType, answer] of [["comment", r], ["anonymous_comment", ar]]) {
+    assert.equal((await one(eli, tables[answerType as keyof typeof tables], answer)).body, "reply");
+    await resolve(answer);
+  }
+  await remove(dee, "post", p);
+  await remove(dee, "anonymous_thread", t);
+});
+
+test("students can neither resolve a report nor ask what was reported", async () => {
+  const [fay, gus] = await people(95, ["Fay", "Gus"]);
+  const { p } = await conversation(fay, gus);
+  await report(gus, "post", p);
+  for (const u of [fay, gus]) {
+    await denied(as(u, "select * from reports"));
+    await denied(as(u, "update reports set resolved_at = now() where content_id = $1", [p]));
+    await denied(as(u, "delete from reports where content_id = $1", [p]));
+    await denied(as(u, "select private.has_open_report('post', $1)", [p]));
+  }
+  await denied(as(gus, "insert into reports (content_type, content_id, reason, resolved_at) values ('post', $1, 'spam', now())", [p]));
 });

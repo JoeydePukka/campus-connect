@@ -202,6 +202,7 @@
   "discussionDeleted": "A discussão foi excluída.",
   "errorEditExpired": "Os 5 minutos para editar terminaram.",
   "errorEditConflict": "Este texto foi alterado em outro dispositivo. Feche esta janela para ver a versão mais recente.",
+  "errorUnderReview": "Ainda não é possível excluir, porque este conteúdo ou uma resposta foi denunciado. Você poderá excluí-lo depois que a denúncia for analisada.",
   "updateReady": "Uma nova versão está pronta.",
   "updateNow": "Atualizar",
   "dayToday": "Hoje",

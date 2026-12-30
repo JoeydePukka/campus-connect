@@ -719,6 +719,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'جرى تغيير هذا النص على جهاز آخر. أغلق هذه النافذة لرؤية أحدث نسخة.';
 
   @override
+  String get errorUnderReview =>
+      'لا يمكن حذف هذا الآن، لأنه أو أحد الردود عليه قد أُبلغ عنه. يمكنك حذفه بعد مراجعة البلاغ.';
+
+  @override
   String get updateReady => 'يتوفر إصدار جديد.';
 
   @override

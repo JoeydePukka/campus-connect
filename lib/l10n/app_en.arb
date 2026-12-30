@@ -411,6 +411,7 @@
   "discussionDeleted": "The discussion was deleted.",
   "errorEditExpired": "The 5 minutes for editing are over.",
   "errorEditConflict": "This was changed on another device. Close this window to see the latest version.",
+  "errorUnderReview": "This can’t be deleted yet, because it or an answer to it was reported. You can delete it once the report has been reviewed.",
   "updateReady": "A new version is ready.",
   "updateNow": "Update",
   "dayToday": "Today",
