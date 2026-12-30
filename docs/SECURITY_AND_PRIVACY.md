@@ -60,7 +60,7 @@ Settle these before a public launch, and get the university's view before the be
 
 ## Notifications while the app is closed
 
-- **On the lock screen:** only the kind of event, such as "New message". Never a name, any content, or that a chat or comment came from an anonymous discussion.
+- **On the lock screen:** only the kind of event, such as "New message". Never a name, any content, or that a chat or comment came from an anonymous discussion. The device also receives the notification's own random id, which is not shown. It opens nothing without its owner's sign-in: the server finds no such entry for anyone else, and the app then opens the ordinary list.
 - **Who carries them:** the browser maker's service (Google, Apple, Mozilla or Microsoft). The text is encrypted for the device, so the service sees only that something was sent to it, and when.
 - **Stored:** each device's address and encryption keys, in the private schema, at most ten per student. Removed when the student turns notifications off, signs out, deletes the account, or the browser reports the address gone.
 - **Signing out:** a device belongs to the sign-in that registered it (`20261229000014_devices_follow_sessions.sql`). The server checks that this session still exists before every send, and removes the device if not. So signing out anywhere, or a session ending while the app is closed, stops notifications even if the app never says so. The app also switches the browser off whenever it finds itself signed out.

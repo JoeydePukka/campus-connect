@@ -506,7 +506,10 @@ void main() {
       // As after tapping the phone notification.
       final context = tester.element(find.byType(ThreadView));
       store.receiveAnonymousComment('Again @USX$alias');
-      GoRouter.of(context).go('/home/notifications?open=mention');
+      final again =
+          (await store.asBackend().notifications.watchNotifications().first)
+              .firstWhere((n) => !n.read);
+      GoRouter.of(context).go('/home/notifications?open=${again.id}');
       await settleLive(tester);
       expect(find.textContaining('Again ').hitTestable(), findsOneWidget);
     });

@@ -345,6 +345,15 @@ test("notifications: anonymous discussions tell the author and whoever was answe
   await say(tom, own);
   assert.deepEqual(await mine(sue), entry("anonymous_reply", 1), "an answer to the author counts once");
 
+  // It leads to the latest answer, and stays when that is deleted.
+  const leads = async (u: string) => (await as(u, "select answer_id a, anonymous_comment_id m from notifications"))[0];
+  const last = await say(tom, own);
+  assert.deepEqual(await leads(sue), { a: last, m: null });
+  await as(tom, "select delete_content('anonymous_comment', $1)", [last]);
+  assert.deepEqual(await mine(sue), entry("anonymous_reply", 1), "the entry stays");
+  await server("delete from anonymous_comments where id = $1", [last]);
+  assert.deepEqual(await leads(sue), { a: null, m: null });
+
   // Nothing in a row points to the person who wrote.
   const rows = await as(sue, "select * from notifications");
   assert.equal(rows[0].actor_id, null);
@@ -694,6 +703,18 @@ test("phone notifications: one job per event, without names or content", async (
   const data = await claim(job);
   assert.equal(data.kind, "comment");
   assert.equal(data.lang, "ar");
+  // The id leads its owner, and nobody else, to the comment.
+  const find = (u: string) => as(u, "select kind, post_id from notifications where id = $1", [data.id]);
+  assert.deepEqual(await find(pia), [{ kind: "comment", post_id: p }]);
+  assert.deepEqual(await find(pol), []);
+  const unread = async () => (await as(pia, "select id from notifications where read_at is null")).map((r) => r.id);
+  const before = await unread();
+  await as(pol, "select mark_notification_read($1)", [data.id]);
+  assert.deepEqual(await unread(), before, "not by someone else");
+  await as(pia, "select mark_notification_read($1)", [data.id]);
+  assert.deepEqual(await unread(), before.filter((x) => x !== data.id), "only the one tapped");
+  assert.ok(before.length > 1);
+  await denied(as(null, "select mark_notification_read($1)", [data.id], "anon"));
   assert.deepEqual(data.subscriptions.map((s: Row) => s.endpoint), [endpoint("pia-1")]);
   assert.ok(!/secret words|Pol|Pia/.test(JSON.stringify(data)) && !JSON.stringify(data).includes(pol));
   assert.equal(await claim(job), null, "a job works once");

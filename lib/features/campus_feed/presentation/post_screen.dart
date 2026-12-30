@@ -14,9 +14,17 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_header.dart';
 
 class PostScreen extends ConsumerWidget {
-  const PostScreen(this.postId, {super.key, this.startWithReply = false});
+  const PostScreen(
+    this.postId, {
+    super.key,
+    this.startWithReply = false,
+    this.showComment,
+  });
   final String postId;
   final bool startWithReply;
+
+  /// The comment a notification was about.
+  final String? showComment;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,9 +49,11 @@ class PostScreen extends ConsumerWidget {
             value: comments,
             onRetry: refresh,
             builder: (comments) => DiscussionView(
+              key: ValueKey(postId),
               header: (reply) => PostCard(post, onReply: reply),
               author: post.author.name,
               startWithReply: startWithReply,
+              showComment: showComment,
               entries: [
                 for (final c in comments)
                   DiscussionEntry(

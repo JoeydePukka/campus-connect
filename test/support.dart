@@ -6,6 +6,7 @@ import 'package:campus_connect/core/localization/app_language.dart';
 import 'package:campus_connect/core/localization/preferences_controller.dart';
 import 'package:campus_connect/features/anonymous/domain/anonymous_repository.dart';
 import 'package:campus_connect/features/home/presentation/section_tab.dart';
+import 'package:campus_connect/features/notifications/domain/notifications_repository.dart';
 import 'package:campus_connect/features/photos/domain/photos.dart';
 import 'package:campus_connect/features/photos/presentation/photo_providers.dart';
 import 'package:campus_connect/features/push/domain/push.dart';
@@ -32,6 +33,7 @@ Future<FixtureBackend> pumpCampusConnect(
   bool keepStorage = false,
   FixtureBackend? backend,
   AnonymousRepository? anonymous,
+  NotificationsRepository? notifications,
   PhotoDevice? camera,
   StickerDevice? stickerDevice,
   AppUpdateSource? updates,
@@ -58,7 +60,7 @@ Future<FixtureBackend> pumpCampusConnect(
               : const AppConfig(supabaseUrl: 'test', supabaseKey: 'test'),
         ),
         backendProvider.overrideWithValue(
-          backend.asBackend(anonymous: anonymous),
+          backend.asBackend(anonymous: anonymous, notifications: notifications),
         ),
         if (updates != null) appUpdateSourceProvider.overrideWithValue(updates),
         if (camera != null) photoDeviceProvider.overrideWithValue(camera),

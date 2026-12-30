@@ -102,7 +102,7 @@ void main() {
       find
           .descendant(
             of: find.byType(DiscussionView),
-            matching: find.byType(ListView),
+            matching: find.byType(SingleChildScrollView),
           )
           .first,
       const Offset(0, -3000),

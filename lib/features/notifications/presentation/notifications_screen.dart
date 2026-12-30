@@ -9,6 +9,7 @@ import '../../../shared/widgets/common.dart';
 import '../../push/presentation/push_card.dart';
 import '../../profile/presentation/person_picture.dart';
 import '../domain/notifications_repository.dart';
+import 'notification_tap.dart';
 import 'notifications_providers.dart';
 import '../../../shared/widgets/app_header.dart';
 
@@ -43,11 +44,7 @@ class NotificationsButton extends ConsumerWidget {
 }
 
 class NotificationsScreen extends ConsumerStatefulWidget {
-  const NotificationsScreen({super.key, this.openMention = false});
-
-  /// Goes straight to the newest unread mention, after a tap on the phone
-  /// notification about it. That one says nothing about where it leads.
-  final bool openMention;
+  const NotificationsScreen({super.key});
 
   @override
   ConsumerState<NotificationsScreen> createState() =>
@@ -58,31 +55,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   /// Opening the page marks everything read, but what was new stays
   /// highlighted until the reader leaves.
   final _new = <String>{};
-  late bool _openMention = widget.openMention;
-
-  @override
-  void didUpdateWidget(NotificationsScreen old) {
-    super.didUpdateWidget(old);
-    if (widget.openMention && !old.openMention) {
-      _openMention = true;
-      _open(ref.read(notificationsProvider).value ?? const []);
-    }
-  }
-
-  void _open(List<AppNotification> items) {
-    final mention = items
-        .where(
-          (n) =>
-              n.kind == NotificationKind.anonymousMention &&
-              (!n.read || _new.contains(n.id)),
-        )
-        .firstOrNull;
-    if (mention == null) return;
-    _openMention = false;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.go(_mentionPath(mention));
-    });
-  }
 
   @override
   void initState() {
@@ -95,7 +67,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       if (unread.isEmpty) return;
       _new.addAll(unread);
       _markRead();
-      if (_openMention) _open(next.value!);
     }, fireImmediately: true);
   }
 
@@ -143,9 +114,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   }
 }
 
-String _mentionPath(AppNotification item) =>
-    '/anonymous/${item.threadId}?comment=${item.anonymousCommentId}';
-
 class _NotificationTile extends StatelessWidget {
   const _NotificationTile(this.item, {required this.isNew});
   final AppNotification item;
@@ -155,86 +123,58 @@ class _NotificationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final name = item.name;
-    final (icon, text, target) = switch (item.kind) {
+    final (icon, text) = switch (item.kind) {
       NotificationKind.comment => (
         Icons.chat_bubble_outline,
         l.notifyComment(name),
-        '/home/post/${item.postId}',
       ),
-      NotificationKind.reply => (
-        Icons.reply,
-        l.notifyReply(name),
-        '/home/post/${item.postId}',
-      ),
-      NotificationKind.like => (
-        Icons.arrow_upward,
-        l.notifyLike(name),
-        '/home/post/${item.postId}',
-      ),
+      NotificationKind.reply => (Icons.reply, l.notifyReply(name)),
+      NotificationKind.like => (Icons.arrow_upward, l.notifyLike(name)),
       NotificationKind.friendRequest => (
         Icons.person_add_alt,
         l.friendRequestFrom(name),
-        '/profile/friends',
       ),
       NotificationKind.friendAccepted => (
         Icons.group_outlined,
         l.notifyFriendAccepted(name),
-        '/profile/friends',
       ),
       NotificationKind.chatRequest => (
         Icons.chat_outlined,
         l.conversationRequest(name),
-        '/messages/${item.conversationId}',
       ),
       NotificationKind.chatAccepted => (
         Icons.chat_outlined,
         l.notifyChatAccepted(name),
-        '/messages/${item.conversationId}',
       ),
-      NotificationKind.message => (
-        Icons.mail_outline,
-        l.notifyMessage(name),
-        '/messages/${item.conversationId}',
-      ),
+      NotificationKind.message => (Icons.mail_outline, l.notifyMessage(name)),
       NotificationKind.friendPost => (
         Icons.article_outlined,
         l.notifyFriendPost(name),
-        '/home/post/${item.postId}',
       ),
       NotificationKind.aliasRequest => (
         Icons.chat_outlined,
         l.conversationRequest(name),
-        '/messages/alias/${item.aliasChatId}',
       ),
       NotificationKind.aliasAccepted => (
         Icons.chat_outlined,
         l.notifyChatAccepted(name),
-        '/messages/alias/${item.aliasChatId}',
       ),
       NotificationKind.aliasMessage => (
         Icons.mail_outline,
         l.notifyMessage(name),
-        '/messages/alias/${item.aliasChatId}',
       ),
       NotificationKind.aliasClose => (
         Icons.group_add_outlined,
         l.closeFriendRequest(name),
-        '/messages/alias/${item.aliasChatId}',
       ),
       NotificationKind.anonymousComment => (
         Icons.chat_bubble_outline,
         l.notifyComment(name),
-        '/anonymous/${item.threadId}',
       ),
-      NotificationKind.anonymousReply => (
-        Icons.reply,
-        l.notifyReply(name),
-        '/anonymous/${item.threadId}',
-      ),
+      NotificationKind.anonymousReply => (Icons.reply, l.notifyReply(name)),
       NotificationKind.anonymousMention => (
         Icons.alternate_email,
         l.notifyMention(name),
-        _mentionPath(item),
       ),
     };
     return Card(
@@ -258,7 +198,7 @@ class _NotificationTile extends StatelessWidget {
           icon,
           color: isNew ? Theme.of(context).colorScheme.primary : null,
         ),
-        onTap: () => context.go(target),
+        onTap: () => context.go(notificationPath(item)),
       ),
     );
   }

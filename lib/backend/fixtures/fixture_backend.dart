@@ -57,6 +57,12 @@ class FixtureBackend
   @override
   Stream<LiveArea> watchChanges() => _live.stream;
 
+  /// Any notification, as the server's triggers would write it.
+  void receiveNotification(AppNotification item) {
+    _notifications.insert(0, item);
+    _notificationChanges.add(null);
+  }
+
   /// Something changed, as the live server would say.
   void announce(LiveArea area) => _live.add(area);
 
@@ -162,6 +168,7 @@ class FixtureBackend
           kind: NotificationKind.anonymousComment,
           aliasNumber: alias,
           threadId: threadId,
+          anonymousCommentId: content.ref.id,
           createdAt: DateTime.now(),
           read: false,
         ),
@@ -252,7 +259,10 @@ class FixtureBackend
   void endAliasChatFromOtherSide() =>
       _aliasChats.first.opened = AliasChatStatus.ended;
 
-  Backend asBackend({AnonymousRepository? anonymous}) => Backend(
+  Backend asBackend({
+    AnonymousRepository? anonymous,
+    NotificationsRepository? notifications,
+  }) => Backend(
     auth: this,
     feed: this,
     anonymous: anonymous ?? _FixtureAnonymous(this),
@@ -263,7 +273,7 @@ class FixtureBackend
     aliasChats: _FixtureAliasChats(this),
     messaging: this,
     friends: _FixtureFriends(this),
-    notifications: _FixtureNotifications(this),
+    notifications: notifications ?? _FixtureNotifications(this),
     live: this,
     push: _FixturePush(this),
     profiles: this,
@@ -474,6 +484,7 @@ class FixtureBackend
         createdAt: now.subtract(const Duration(days: 1)),
         read: true,
         postId: first,
+        commentId: comment.id,
       ),
     ]);
   }
@@ -1397,21 +1408,22 @@ class _FixtureNotifications implements NotificationsRepository {
     await _store._wait();
     final items = _store._notifications;
     for (final (i, n) in items.indexed) {
-      items[i] = AppNotification(
-        id: n.id,
-        kind: n.kind,
-        actor: n.actor,
-        aliasNumber: n.aliasNumber,
-        aliasChatId: n.aliasChatId,
-        threadId: n.threadId,
-        anonymousCommentId: n.anonymousCommentId,
-        createdAt: n.createdAt,
-        read: true,
-        postId: n.postId,
-        conversationId: n.conversationId,
-      );
+      items[i] = n.asRead();
     }
     _store._notificationChanges.add(null);
+  }
+
+  @override
+  Future<AppNotification?> open(String id) async {
+    await _store._wait();
+    final items = _store._notifications;
+    final i = items.indexWhere(
+      (n) => n.id == id && !_store._blocked.contains(n.actor?.id),
+    );
+    if (i < 0) return null;
+    items[i] = items[i].asRead();
+    _store._notificationChanges.add(null);
+    return items[i];
   }
 }
 

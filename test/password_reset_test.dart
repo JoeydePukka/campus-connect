@@ -3,6 +3,7 @@ import 'package:campus_connect/core/routing/app_router.dart';
 import 'package:campus_connect/features/authentication/presentation/auth_screen.dart';
 import 'package:campus_connect/features/authentication/presentation/new_password_screen.dart';
 import 'package:campus_connect/features/campus_feed/presentation/feed_screen.dart';
+import 'package:campus_connect/features/messaging/presentation/messages_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -59,7 +60,8 @@ void main() {
 
     await tester.enterText(fields.last, 'long enough 1');
     await tap(tester, l.savePassword);
-    expect(find.byType(FeedScreen), findsOneWidget);
+    // The page asked for meanwhile.
+    expect(find.byType(MessagesScreen), findsOneWidget);
   });
 
   testWidgets('can leave the reset page by signing out', (tester) async {

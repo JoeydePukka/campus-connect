@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -95,6 +97,7 @@ class DiscussionView extends StatefulWidget {
     required this.onSend,
     this.photos = ComposerPhotos.named,
     this.startWithReply = false,
+    this.showComment,
   });
 
   /// The opening item. Its reply button calls the function it is given.
@@ -105,6 +108,9 @@ class DiscussionView extends StatefulWidget {
 
   /// Opens ready to answer the opening item.
   final bool startWithReply;
+
+  /// The comment to scroll to, after a tap on a notification about it.
+  final String? showComment;
   final List<DiscussionEntry> entries;
   final ComposerPhotos photos;
   final Future<void> Function(
@@ -125,6 +131,11 @@ class _DiscussionViewState extends State<DiscussionView> {
   /// A null id means the opening item.
   ({String? id, String name})? _replyTo;
 
+  final _keys = <String, GlobalKey>{};
+  late String? _toShow = widget.showComment;
+  String? _highlighted;
+  Timer? _highlight;
+
   @override
   void initState() {
     super.initState();
@@ -134,10 +145,43 @@ class _DiscussionViewState extends State<DiscussionView> {
         if (mounted) _composer.requestFocus();
       });
     }
+    _showRequested();
+  }
+
+  @override
+  void didUpdateWidget(DiscussionView old) {
+    super.didUpdateWidget(old);
+    if (widget.showComment != old.showComment) _toShow = widget.showComment;
+    _keys.removeWhere((id, _) => !widget.entries.any((e) => e.id == id));
+    _showRequested();
+  }
+
+  /// Waits until the comment is there: it can arrive after the page.
+  void _showRequested() {
+    final id = _toShow;
+    if (id == null || !widget.entries.any((e) => e.id == id)) return;
+    _toShow = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _keys[id]?.currentContext;
+      if (!mounted || target == null) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          target,
+          alignment: 0.4,
+          duration: const Duration(milliseconds: 250),
+        ),
+      );
+      setState(() => _highlighted = id);
+      _highlight?.cancel();
+      _highlight = Timer(const Duration(seconds: 2), () {
+        if (mounted) setState(() => _highlighted = null);
+      });
+    });
   }
 
   @override
   void dispose() {
+    _highlight?.cancel();
     _composer.dispose();
     super.dispose();
   }
@@ -153,27 +197,35 @@ class _DiscussionViewState extends State<DiscussionView> {
     final rows = arrangeReplies(widget.entries);
     final byId = {for (final e in widget.entries) e.id: e};
     return WithComposer(
-      body: ListView(
+      // Built whole rather than lazily, so that any comment can be shown.
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.md),
-        children: [
-          widget.header(() => _reply(null, widget.author)),
-          const SizedBox(height: AppSpacing.md),
-          if (rows.isEmpty)
-            EmptyState(icon: Icons.chat_bubble_outline, text: l.emptyComments),
-          for (final (entry, isReply) in rows)
-            Padding(
-              key: ValueKey(entry.id),
-              padding: EdgeInsetsDirectional.only(
-                start: isReply ? AppSpacing.lg : 0,
-                bottom: AppSpacing.sm,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            widget.header(() => _reply(null, widget.author)),
+            const SizedBox(height: AppSpacing.md),
+            if (rows.isEmpty)
+              EmptyState(
+                icon: Icons.chat_bubble_outline,
+                text: l.emptyComments,
               ),
-              child: _EntryCard(
-                entry,
-                parent: byId[entry.parentId],
-                onReply: () => _reply(entry.id, entry.name),
+            for (final (entry, isReply) in rows)
+              Padding(
+                key: _keys.putIfAbsent(entry.id, GlobalKey.new),
+                padding: EdgeInsetsDirectional.only(
+                  start: isReply ? AppSpacing.lg : 0,
+                  bottom: AppSpacing.sm,
+                ),
+                child: _EntryCard(
+                  entry,
+                  parent: byId[entry.parentId],
+                  highlighted: entry.id == _highlighted,
+                  onReply: () => _reply(entry.id, entry.name),
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
       composer: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -196,22 +248,35 @@ class _DiscussionViewState extends State<DiscussionView> {
 }
 
 class _EntryCard extends StatelessWidget {
-  const _EntryCard(this.entry, {required this.onReply, this.parent});
+  const _EntryCard(
+    this.entry, {
+    required this.onReply,
+    required this.highlighted,
+    this.parent,
+  });
   final DiscussionEntry entry;
 
   /// What it answers, unless that is hidden from the reader.
   final DiscussionEntry? parent;
   final VoidCallback onReply;
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final shape = highlighted
+        ? RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: theme.colorScheme.primary, width: 2),
+          )
+        : null;
     final quiet = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
     if (entry.deleted) {
       return Card(
+        shape: shape,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Text(
@@ -225,6 +290,7 @@ class _EntryCard extends StatelessWidget {
       text: entry.content.text,
       onReply: onReply,
       child: Card(
+        shape: shape,
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 4, 4),
           child: Column(
