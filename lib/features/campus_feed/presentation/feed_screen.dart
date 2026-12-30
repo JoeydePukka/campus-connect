@@ -10,6 +10,7 @@ import '../../../shared/widgets/composer.dart';
 import '../../notifications/presentation/notifications_screen.dart';
 import 'feed_providers.dart';
 import 'post_card.dart';
+import '../../../shared/widgets/app_header.dart';
 
 class FeedScreen extends ConsumerWidget {
   const FeedScreen({super.key});
@@ -18,8 +19,9 @@ class FeedScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('${AppConfig.appName} · ${AppConfig.campusCode}'),
+      appBar: AppHeader(
+        section: AppSection.home,
+        title: '${AppConfig.appName} · ${AppConfig.campusCode}',
         actions: const [NotificationsButton()],
       ),
       body: ContentWidth(
@@ -29,7 +31,7 @@ class FeedScreen extends ConsumerWidget {
             value: ref.watch(postsProvider),
             onRetry: () => ref.invalidate(postsProvider),
             builder: (posts) => ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: pagePadding(context),
               itemCount: posts.isEmpty ? 2 : posts.length + 1,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, i) {

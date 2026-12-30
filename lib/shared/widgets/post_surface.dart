@@ -21,7 +21,7 @@ class PostSurface extends StatelessWidget {
   final List<Widget> side;
 
   /// The flag or menu, two arrows and the score.
-  static const _sideHeight = 144.0;
+  static const _sideHeight = 156.0;
 
   @override
   Widget build(BuildContext context) => Card(
@@ -47,10 +47,7 @@ class PostSurface extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: content,
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6, bottom: 2),
-                    child: Wrap(spacing: 7, runSpacing: 6, children: actions),
-                  ),
+                  Wrap(spacing: 7, children: actions),
                 ],
               ),
             ),
@@ -93,9 +90,11 @@ class PostButton extends StatelessWidget {
         backgroundColor: colors.button,
         foregroundColor: colors.onButton,
         iconColor: accent.color,
-        minimumSize: const Size(44, 36),
+        minimumSize: const Size(48, 30),
         padding: const EdgeInsets.symmetric(horizontal: 11),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        visualDensity: VisualDensity.standard,
+        // Looks 30 high, but can be tapped in 48.
+        tapTargetSize: MaterialTapTargetSize.padded,
       ),
       icon: Icon(icon, size: 17),
       label: Text(label, semanticsLabel: description),
@@ -115,7 +114,8 @@ ButtonStyle postIconStyle(PostColors colors, {bool chosen = false}) =>
     IconButton.styleFrom(
       foregroundColor: chosen ? colors.background : colors.foreground,
       backgroundColor: chosen ? colors.foreground : null,
-      minimumSize: const Size.square(40),
+      minimumSize: const Size.square(44),
       padding: EdgeInsets.zero,
+      visualDensity: VisualDensity.standard,
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     );

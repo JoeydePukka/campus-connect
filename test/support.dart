@@ -4,6 +4,7 @@ import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/config/app_config.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
 import 'package:campus_connect/core/localization/preferences_controller.dart';
+import 'package:campus_connect/features/home/presentation/section_tab.dart';
 import 'package:campus_connect/features/photos/domain/photos.dart';
 import 'package:campus_connect/features/photos/presentation/photo_providers.dart';
 import 'package:campus_connect/features/push/domain/push.dart';
@@ -70,6 +71,10 @@ AppLocalizations strings(AppLanguage language) =>
 Finder postButton(String description) => find.byWidgetPredicate(
   (w) => w is PostButton && w.description == description,
 );
+
+/// A section in the bar, rail or sidebar. The bar shows only the chosen name.
+Finder tab(String label) =>
+    find.byWidgetPredicate((w) => w is SectionTab && w.label == label);
 
 /// Reply, on posts and on comments.
 final replyButtons = find.byWidgetPredicate(

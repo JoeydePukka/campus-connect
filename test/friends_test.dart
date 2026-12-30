@@ -126,7 +126,7 @@ void main() {
     ) async {
       await pumpCampusConnect(tester);
       final l = strings(AppLanguage.en);
-      await tester.tap(find.text(l.navProfile));
+      await tester.tap(tab(l.navProfile));
       await tester.pumpAndSettle();
       await tester.tap(find.text(l.friendsTitle));
       await tester.pumpAndSettle();
@@ -146,7 +146,7 @@ void main() {
     testWidgets('decline removes the request', (tester) async {
       await pumpCampusConnect(tester);
       final l = strings(AppLanguage.en);
-      await tester.tap(find.text(l.navProfile));
+      await tester.tap(tab(l.navProfile));
       await tester.pumpAndSettle();
       await tester.tap(find.text(l.friendsTitle));
       await tester.pumpAndSettle();
@@ -168,7 +168,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(l.friendRequestSent('Lin (fixture)')), findsOneWidget);
 
-      await tester.tap(find.text(l.navProfile));
+      await tester.tap(tab(l.navProfile));
       await tester.pumpAndSettle();
       await tester.tap(find.text(l.friendsTitle));
       await tester.pumpAndSettle();
@@ -187,7 +187,7 @@ void main() {
         ) async {
           await pumpCampusConnect(tester, language: language, size: size);
           final l = strings(language);
-          await tester.tap(find.text(l.navProfile).last);
+          await tester.tap(tab(l.navProfile));
           await tester.pumpAndSettle();
           await tester.ensureVisible(find.text(l.friendsTitle));
           await tester.pumpAndSettle();

@@ -7,6 +7,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/models/person.dart';
 import '../../../shared/widgets/common.dart';
 import 'friends_providers.dart';
+import '../../../shared/widgets/app_header.dart';
 
 /// Incoming requests, sent requests and friends, in three separate sections.
 class FriendsScreen extends ConsumerWidget {
@@ -34,8 +35,9 @@ class FriendsScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.friendsTitle),
+      appBar: AppHeader(
+        section: AppSection.profile,
+        title: l.friendsTitle,
         leading: BackButton(onPressed: () => context.go('/profile')),
       ),
       body: ContentWidth(
@@ -45,7 +47,7 @@ class FriendsScreen extends ConsumerWidget {
           builder: (overview) => overview.isEmpty
               ? EmptyState(icon: Icons.group_outlined, text: l.friendsEmpty)
               : ListView(
-                  padding: const EdgeInsets.all(AppSpacing.md),
+                  padding: pagePadding(context),
                   children: [
                     if (overview.incoming.isNotEmpty)
                       section(l.friendsIncoming, [

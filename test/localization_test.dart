@@ -62,13 +62,13 @@ void main() {
 
       expect(find.text(l.composerHint), findsOneWidget);
       expect(find.text(l.devBanner), findsOneWidget);
-      await tester.tap(find.text(l.navAnonymous));
+      await tester.tap(tab(l.navAnonymous));
       await tester.pumpAndSettle();
       expect(find.text(l.anonymousTitle), findsOneWidget);
-      await tester.tap(find.text(l.navMessages));
+      await tester.tap(tab(l.navMessages));
       await tester.pumpAndSettle();
       expect(find.text(l.messagesTitle), findsWidgets);
-      await tester.tap(find.text(l.navProfile));
+      await tester.tap(tab(l.navProfile));
       await tester.pumpAndSettle();
       expect(find.text(l.editBio), findsOneWidget);
       await tester.tap(find.byTooltip(l.settingsTitle));
@@ -109,7 +109,7 @@ void main() {
     await pumpCampusConnect(tester);
     final en = strings(AppLanguage.en);
     await tester.enterText(find.byType(EditableText).first, 'My draft');
-    await tester.tap(find.text(en.navProfile));
+    await tester.tap(tab(en.navProfile));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(en.settingsTitle));
     await tester.pumpAndSettle();
@@ -118,7 +118,7 @@ void main() {
 
     final ar = strings(AppLanguage.ar);
     expect(find.text(ar.settingsTitle), findsOneWidget);
-    await tester.tap(find.text(ar.navHome));
+    await tester.tap(tab(ar.navHome));
     await tester.pumpAndSettle();
     expect(find.text('My draft'), findsOneWidget);
   });
@@ -128,7 +128,7 @@ void main() {
   ) async {
     const size = Size(1280, 800);
     await pumpCampusConnect(tester, language: AppLanguage.ar, size: size);
-    final nav = tester.getCenter(find.text(strings(AppLanguage.ar).navHome));
+    final nav = tester.getCenter(tab(strings(AppLanguage.ar).navHome));
     expect(nav.dx, greaterThan(size.width / 2));
   });
 
@@ -155,7 +155,7 @@ void main() {
         await pumpCampusConnect(tester, language: language, size: size);
         final l = strings(language);
         for (final label in [l.navAnonymous, l.navMessages, l.navProfile]) {
-          await tester.tap(find.text(label).last);
+          await tester.tap(tab(label));
           await tester.pumpAndSettle();
         }
         await tester.tap(find.byTooltip(l.settingsTitle));

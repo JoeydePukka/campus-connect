@@ -185,7 +185,7 @@ void main() {
 
   group('screens', () {
     Future<void> openActivity(WidgetTester tester, AppLocalizations l) async {
-      await tester.tap(find.text(l.navProfile));
+      await tester.tap(tab(l.navProfile));
       await tester.pumpAndSettle();
       await tester.tap(find.text(l.activityTitle));
       await tester.pumpAndSettle();
@@ -193,7 +193,7 @@ void main() {
 
     testWidgets('profile is a dashboard with clear navigation', (tester) async {
       await pumpCampusConnect(tester);
-      await tester.tap(find.text(l.navProfile));
+      await tester.tap(tab(l.navProfile));
       await tester.pumpAndSettle();
       expect(find.text('Dev Student'), findsOneWidget);
       expect(find.text(l.bio), findsOneWidget);
@@ -258,7 +258,7 @@ void main() {
     ) async {
       final backend = await pumpCampusConnect(tester);
       await backend.asBackend().anonymous.createThread('Visible thread');
-      await tester.tap(find.text(l.navAnonymous));
+      await tester.tap(tab(l.navAnonymous));
       await tester.pumpAndSettle();
       expect(find.text(l.activityAnonymousThread), findsNothing);
       expect(find.text(l.activityAnonymous), findsNothing);

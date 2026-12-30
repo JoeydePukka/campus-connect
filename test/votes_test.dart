@@ -79,7 +79,7 @@ void main() {
     tester,
   ) async {
     await pumpCampusConnect(tester);
-    await tester.tap(find.text(l.navAnonymous).last);
+    await tester.tap(tab(l.navAnonymous));
     await tester.pumpAndSettle();
     await tap(tester, l.upvote);
     expect(shown(tester), const Votes(score: 1, mine: Vote.up));

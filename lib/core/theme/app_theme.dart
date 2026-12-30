@@ -57,6 +57,28 @@ class PostColors {
   final Color onButton;
 }
 
+/// The four parts of the app, in the order of their tabs.
+enum AppSection { home, anonymous, messages, profile }
+
+/// A section's header and tab.
+@immutable
+class SectionColors {
+  const SectionColors({
+    required this.background,
+    required this.shade,
+    required this.accent,
+  });
+
+  final Color background;
+
+  /// Circles behind the title: always darker, so white stays readable.
+  final Color shade;
+  final Color foreground = Colors.white;
+
+  /// The tab while another one is chosen.
+  final Accent accent;
+}
+
 /// Colours that Material's own [ColorScheme] has no place for.
 @immutable
 class CampusColors extends ThemeExtension<CampusColors> {
@@ -69,6 +91,9 @@ class CampusColors extends ThemeExtension<CampusColors> {
     required this.plum,
     required this.home,
     required this.anonymous,
+    required this.sections,
+    required this.bell,
+    required this.badge,
   });
 
   static CampusColors of(BuildContext context) =>
@@ -84,6 +109,16 @@ class CampusColors extends ThemeExtension<CampusColors> {
   /// One for each [PostHue].
   final List<PostColors> home;
   final List<PostColors> anonymous;
+
+  /// One for each [AppSection].
+  final List<SectionColors> sections;
+  SectionColors section(AppSection section) => sections[section.index];
+
+  /// The bell in the header, on its own background.
+  final Accent bell;
+
+  /// Behind the white number on the bell.
+  final Color badge;
 
   /// Worked out from the post's id alone, never from its author, so it is the
   /// same everywhere and says nothing about who wrote it.
@@ -142,6 +177,30 @@ class CampusColors extends ThemeExtension<CampusColors> {
       button: Colors.white,
       onButton: AppColors.ink,
     ),
+    sections: const [
+      SectionColors(
+        background: Color(0xFFD23C14),
+        shade: Color(0xFFB02F0C),
+        accent: Accent(Color(0xFFC2371A), Color(0xFFFFE6DE)),
+      ),
+      SectionColors(
+        background: Color(0xFF6B3DF5),
+        shade: Color(0xFF5529D1),
+        accent: Accent(Color(0xFF5B34E6), Color(0xFFEBE5FF)),
+      ),
+      SectionColors(
+        background: Color(0xFF1667E8),
+        shade: Color(0xFF0F52BF),
+        accent: Accent(Color(0xFF1B5BD8), Color(0xFFE0EBFF)),
+      ),
+      SectionColors(
+        background: Color(0xFF07805C),
+        shade: Color(0xFF056548),
+        accent: Accent(Color(0xFF0A7355), Color(0xFFD8F4E9)),
+      ),
+    ],
+    bell: const Accent(AppColors.ink, Color(0xFFFFC93C)),
+    badge: const Color(0xFFD0247F),
   );
 
   static final dark = CampusColors(
@@ -153,6 +212,30 @@ class CampusColors extends ThemeExtension<CampusColors> {
     plum: const Accent(Color(0xFFFF93C9), Color(0xFF50213D)),
     home: _dull,
     anonymous: _dull,
+    sections: const [
+      SectionColors(
+        background: Color(0xFF6E3426),
+        shade: Color(0xFF552619),
+        accent: Accent(Color(0xFFFF8F70), Color(0xFF4F271B)),
+      ),
+      SectionColors(
+        background: Color(0xFF46397F),
+        shade: Color(0xFF352A66),
+        accent: Accent(Color(0xFFAF98FF), Color(0xFF352A70)),
+      ),
+      SectionColors(
+        background: Color(0xFF28497A),
+        shade: Color(0xFF1C375F),
+        accent: Accent(Color(0xFF86B4FF), Color(0xFF1F3766)),
+      ),
+      SectionColors(
+        background: Color(0xFF1F5848),
+        shade: Color(0xFF164437),
+        accent: Accent(Color(0xFF55DDAC), Color(0xFF10463A)),
+      ),
+    ],
+    bell: const Accent(Color(0xFFFFD15C), Color(0xFF624E1E)),
+    badge: const Color(0xFF8E3567),
   );
 
   static final _dull = _posts(
@@ -175,6 +258,9 @@ class CampusColors extends ThemeExtension<CampusColors> {
     Accent? plum,
     List<PostColors>? home,
     List<PostColors>? anonymous,
+    List<SectionColors>? sections,
+    Accent? bell,
+    Color? badge,
   }) => CampusColors(
     persimmon: persimmon ?? this.persimmon,
     violet: violet ?? this.violet,
@@ -184,6 +270,9 @@ class CampusColors extends ThemeExtension<CampusColors> {
     plum: plum ?? this.plum,
     home: home ?? this.home,
     anonymous: anonymous ?? this.anonymous,
+    sections: sections ?? this.sections,
+    bell: bell ?? this.bell,
+    badge: badge ?? this.badge,
   );
 
   /// Switches halfway. Blending would pass through unreadable pairs.

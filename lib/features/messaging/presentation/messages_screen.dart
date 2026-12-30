@@ -13,6 +13,7 @@ import '../../alias_chats/presentation/alias_chat_view.dart';
 import '../../alias_chats/presentation/alias_chats_providers.dart';
 import '../domain/messaging_repository.dart';
 import 'messaging_providers.dart';
+import '../../../shared/widgets/app_header.dart';
 
 /// Named chats and alias chats in one list. One pane on phones, list and conversation side by side on wide screens.
 class MessagesScreen extends ConsumerWidget {
@@ -95,7 +96,11 @@ class MessagesScreen extends ConsumerWidget {
 
     if (wide) {
       return Scaffold(
-        appBar: AppBar(title: Text(l.messagesTitle)),
+        appBar: AppHeader(
+          section: AppSection.messages,
+          title: l.messagesTitle,
+          fullWidth: true,
+        ),
         body: Row(
           children: [
             SizedBox(width: 280, child: list),
@@ -107,8 +112,9 @@ class MessagesScreen extends ConsumerWidget {
     }
     if (selected != null || selectedAlias != null) return Scaffold(body: chat);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.messagesTitle),
+      appBar: AppHeader(
+        section: AppSection.messages,
+        title: l.messagesTitle,
         leading: conversationId == null && aliasChatId == null
             ? null
             : BackButton(onPressed: () => context.go('/messages')),
@@ -144,8 +150,9 @@ class _Chat extends ConsumerWidget {
               text: l.requestPending(name),
             )
           : Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.xl),
+              child: SafeArea(
+                top: false,
+                minimum: const EdgeInsets.all(AppSpacing.xl),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   spacing: AppSpacing.md,

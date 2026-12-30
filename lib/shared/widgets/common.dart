@@ -74,7 +74,13 @@ class _Centered extends StatelessWidget {
     final theme = Theme.of(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.xl,
+          AppSpacing.xl,
+          AppSpacing.xl,
+          // Clear of the floating tab bar.
+          AppSpacing.xl + MediaQuery.paddingOf(context).bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.md,
@@ -107,6 +113,11 @@ class ContentWidth extends StatelessWidget {
     ),
   );
 }
+
+/// Around a page that scrolls. Leaves room to scroll past the floating tab bar.
+EdgeInsets pagePadding(BuildContext context) =>
+    const EdgeInsets.all(AppSpacing.md) +
+    EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom);
 
 /// A student's name or alias. With [onTap] it looks and behaves like a link.
 class NameLink extends StatelessWidget {

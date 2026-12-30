@@ -9,6 +9,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
 import '../../push/presentation/push_card.dart';
 import '../../push/presentation/push_controller.dart';
+import '../../../shared/widgets/app_header.dart';
 
 /// Used in onboarding, on the sign-in screen and in Settings.
 class LanguagePicker extends ConsumerWidget {
@@ -41,10 +42,10 @@ class SettingsScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(l.settingsTitle)),
+      appBar: AppHeader(section: AppSection.profile, title: l.settingsTitle),
       body: ContentWidth(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: pagePadding(context),
           children: [
             Text(l.language, style: text.titleMedium),
             const SizedBox(height: AppSpacing.xs),

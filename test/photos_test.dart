@@ -153,7 +153,7 @@ void main() {
     tester,
   ) async {
     await pumpCampusConnect(tester, camera: _Gallery());
-    await tester.tap(find.text(l.navAnonymous).last);
+    await tester.tap(tab(l.navAnonymous));
     await tester.pumpAndSettle();
     await choose(tester);
     expect(find.text(l.photoNoticeAnonymous), findsOneWidget);
