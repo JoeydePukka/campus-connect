@@ -2,7 +2,7 @@
 // redrawn smaller before they leave the device, which also drops the location
 // and camera details. The server removes those again.
 (() => {
-  const SIDE = 1280, BYTES = 900000, STICKER_SIDE = 320;
+  const SIDE = 1280, BYTES = 900000, AVATAR_BYTES = 290000, STICKER_SIDE = 320, AVATAR_SIDE = 512;
 
   const choose = (camera, several) => new Promise((done) => {
     const input = document.createElement('input');
@@ -70,8 +70,42 @@
     }
   };
 
+  // The middle square, for profile pictures.
+  const cutSquare = async (file) => {
+    const address = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = address;
+      await image.decode();
+      const cut = Math.min(image.naturalWidth, image.naturalHeight);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = Math.max(16, Math.min(AVATAR_SIDE, cut));
+      const draw = canvas.getContext('2d');
+      draw.imageSmoothingQuality = 'high';
+      draw.fillStyle = '#fff'; // JPEG has no transparency.
+      draw.fillRect(0, 0, canvas.width, canvas.height);
+      draw.drawImage(image, (image.naturalWidth - cut) / 2, (image.naturalHeight - cut) / 2, cut, cut,
+        0, 0, canvas.width, canvas.height);
+      for (const quality of [0.85, 0.6]) {
+        const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', quality));
+        if (blob && blob.size <= AVATAR_BYTES) return new Uint8Array(await blob.arrayBuffer());
+      }
+      return null;
+    } catch {
+      return null; // A format this browser cannot open.
+    } finally {
+      URL.revokeObjectURL(address);
+    }
+  };
+
   window.campusConnectPhotos = {
     shrink,
+    cutSquare,
+    // Must run directly after a tap, like pick.
+    async pickAvatar() {
+      const [file] = await choose(false, false);
+      return file ? [await cutSquare(file)] : [];
+    },
     shrinkSticker,
     // Must run directly after a tap, like pick.
     async pickSticker() {
