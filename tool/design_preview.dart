@@ -37,6 +37,13 @@ Future<void> main() async {
     await backend.anonymous.createThread(text);
   }
   await backend.auth.signIn(email: '', password: '');
+  if (Uri.base.queryParameters.containsKey('chats')) {
+    store
+      ..receiveAliasRequest()
+      ..receiveMessage('Shall we meet at the library at six?')
+      ..receiveMessage('I can bring the notes from Tuesday.');
+    await backend.messaging.sendMessage('dev-chat-1', 'Yes, see you there!');
+  }
   if (Uri.base.queryParameters.containsKey('photos')) {
     Future<void> post(String text, [List<(int, int)> shapes = const []]) async {
       final ids = <String>[];

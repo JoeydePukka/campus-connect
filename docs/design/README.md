@@ -33,3 +33,7 @@ Sample data only. Add `?board` to the address for the colour board, which is dra
 ## Starting an anonymous discussion
 
 `write-button/` shows sample discussions before and after issue #48: before, at the top, scrolled down, writing, dark, and Arabic on a 320-pixel phone; then tablet and desktop.
+
+## Messages
+
+`messages/` shows the coloured Messages screens with sample chats (issue #49, part A). To see them, open the design preview with `?chats#/messages`.
