@@ -117,6 +117,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final creating = _mode == _Mode.create;
     final forgot = _mode == _Mode.forgot;
     return BrandedPage(
+      step: _mode,
       children: [
         if (_toConfirm case final email?) ...[
           Card(
