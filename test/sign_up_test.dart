@@ -1,9 +1,19 @@
+import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
+import 'package:campus_connect/core/errors/app_failure.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
 import 'package:campus_connect/features/authentication/presentation/check_email.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
+
+class _Refusing extends FixtureBackend {
+  _Refusing() : super(latency: Duration.zero);
+
+  @override
+  Future<void> resendConfirmation(String email) async =>
+      throw const AppFailure(FailureCode.rateLimited);
+}
 
 void main() {
   testWidgets('after signing up, says to check the email and offers sign-in', (
@@ -47,6 +57,36 @@ void main() {
     expect(find.text(l.signIn), findsOneWidget);
     expect(
       find.widgetWithText(TextFormField, 'dee@example.invalid'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a refused resend is shown as an error, not as sent', (
+    tester,
+  ) async {
+    final l = strings(AppLanguage.en);
+    final backend = _Refusing()..requiresEmailConfirmation = true;
+    await pumpCampusConnect(tester, user: null, backend: backend);
+    await tester.tap(find.text(l.needAccount));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Dee');
+    await tester.enterText(fields.at(1), 'dee@example.invalid');
+    await tester.enterText(fields.at(2), 'long enough 1');
+    await tester.ensureVisible(find.text(l.signUp));
+    await tester.tap(find.text(l.signUp));
+    await tester.pumpAndSettle();
+
+    final again = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.text(l.checkEmailAgain),
+    );
+    await tester.ensureVisible(again);
+    await tester.tap(again);
+    await tester.pumpAndSettle();
+    expect(find.text(l.checkEmailSent), findsNothing);
+    expect(
+      find.text(const AppFailure(FailureCode.rateLimited).message(l)),
       findsOneWidget,
     );
   });
