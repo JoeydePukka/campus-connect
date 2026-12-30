@@ -33,7 +33,7 @@ void main() {
     final store = await pumpCampusConnect(tester);
     await tester.tap(find.text(_l.navAnonymous));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(_l.commentCount(1)));
+    await tester.tap(postButton(_l.commentCount(1)));
     await tester.pumpAndSettle();
     store.receiveAnonymousComment('Me too');
     await tester.pump(const Duration(milliseconds: 600));

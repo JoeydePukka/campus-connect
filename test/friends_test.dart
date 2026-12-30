@@ -11,9 +11,10 @@ Matcher get _denied => throwsA(
   isA<AppFailure>().having((e) => e.code, 'code', FailureCode.permission),
 );
 
-Backend _backend() =>
-    FixtureBackend(latency: Duration.zero, signedInAs: FixtureBackend.me)
-        .asBackend();
+Backend _backend() => FixtureBackend(
+  latency: Duration.zero,
+  signedInAs: FixtureBackend.me,
+).asBackend();
 
 void main() {
   group('friend request rules (fixtures)', () {
@@ -24,24 +25,30 @@ void main() {
       expect(overview.friends.map((f) => f.person.id), ['dev-joao']);
     });
 
-    test('sending creates one outgoing request, and repeating is harmless', () async {
-      final friends = _backend().friends;
-      await friends.sendRequest('dev-lin');
-      await friends.sendRequest('dev-lin');
-      final overview = await friends.fetchFriends();
-      expect(overview.outgoing.map((r) => r.person.id), ['dev-lin']);
-      // Asking someone who is already a friend changes nothing.
-      await friends.sendRequest('dev-joao');
-      expect((await friends.fetchFriends()).friends, hasLength(1));
-    });
+    test(
+      'sending creates one outgoing request, and repeating is harmless',
+      () async {
+        final friends = _backend().friends;
+        await friends.sendRequest('dev-lin');
+        await friends.sendRequest('dev-lin');
+        final overview = await friends.fetchFriends();
+        expect(overview.outgoing.map((r) => r.person.id), ['dev-lin']);
+        // Asking someone who is already a friend changes nothing.
+        await friends.sendRequest('dev-joao');
+        expect((await friends.fetchFriends()).friends, hasLength(1));
+      },
+    );
 
-    test('cannot ask yourself, an unknown campus or a blocked student', () async {
-      final backend = _backend();
-      await expectLater(backend.friends.sendRequest('dev-me'), _denied);
-      await expectLater(backend.friends.sendRequest('other-campus'), _denied);
-      await backend.safety.block('dev-lin');
-      await expectLater(backend.friends.sendRequest('dev-lin'), _denied);
-    });
+    test(
+      'cannot ask yourself, an unknown campus or a blocked student',
+      () async {
+        final backend = _backend();
+        await expectLater(backend.friends.sendRequest('dev-me'), _denied);
+        await expectLater(backend.friends.sendRequest('other-campus'), _denied);
+        await backend.safety.block('dev-lin');
+        await expectLater(backend.friends.sendRequest('dev-lin'), _denied);
+      },
+    );
 
     test('a request from the other student makes a friendship', () async {
       final friends = _backend().friends;
@@ -55,15 +62,18 @@ void main() {
       );
     });
 
-    test('accept moves a request to friends, and accepting twice is harmless', () async {
-      final friends = _backend().friends;
-      final id = (await friends.fetchFriends()).incoming.single.id;
-      await friends.acceptRequest(id);
-      await friends.acceptRequest(id);
-      final overview = await friends.fetchFriends();
-      expect(overview.incoming, isEmpty);
-      expect(overview.friends, hasLength(2));
-    });
+    test(
+      'accept moves a request to friends, and accepting twice is harmless',
+      () async {
+        final friends = _backend().friends;
+        final id = (await friends.fetchFriends()).incoming.single.id;
+        await friends.acceptRequest(id);
+        await friends.acceptRequest(id);
+        final overview = await friends.fetchFriends();
+        expect(overview.incoming, isEmpty);
+        expect(overview.friends, hasLength(2));
+      },
+    );
 
     test('decline removes the request, and it can be sent again', () async {
       final friends = _backend().friends;
@@ -152,7 +162,7 @@ void main() {
       await pumpCampusConnect(tester);
       final l = strings(AppLanguage.en);
       // The first post is written by Lin.
-      await tester.tap(find.byTooltip(l.more).first);
+      await tester.tap(find.text('Lin (fixture)').first);
       await tester.pumpAndSettle();
       await tester.tap(find.text(l.addFriend));
       await tester.pumpAndSettle();

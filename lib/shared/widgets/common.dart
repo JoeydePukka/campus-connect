@@ -110,7 +110,16 @@ class ContentWidth extends StatelessWidget {
 
 /// A student's name or alias. With [onTap] it looks and behaves like a link.
 class NameLink extends StatelessWidget {
-  const NameLink(this.name, {super.key, this.onTap, this.color});
+  const NameLink(
+    this.name, {
+    super.key,
+    this.onTap,
+    this.color,
+    this.bold = false,
+  });
+
+  /// On coloured posts, where thin letters are harder to read.
+  final bool bold;
   final String name;
 
   /// Instead of the usual one.
@@ -120,7 +129,9 @@ class NameLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final style = theme.textTheme.titleSmall;
+    final style = theme.textTheme.titleSmall?.copyWith(
+      fontWeight: bold ? FontWeight.w700 : null,
+    );
     if (onTap == null) {
       return Text(
         name,
@@ -157,9 +168,12 @@ class NameLink extends StatelessWidget {
 }
 
 class PersonAvatar extends StatelessWidget {
-  const PersonAvatar(this.name, {super.key, this.radius = 20});
+  const PersonAvatar(this.name, {super.key, this.radius = 20, this.on});
   final String name;
   final double radius;
+
+  /// The coloured post it stands on, if any.
+  final PostColors? on;
 
   @override
   Widget build(BuildContext context) {
@@ -167,8 +181,8 @@ class PersonAvatar extends StatelessWidget {
     return ExcludeSemantics(
       child: CircleAvatar(
         radius: radius,
-        backgroundColor: scheme.primaryContainer,
-        foregroundColor: scheme.onPrimaryContainer,
+        backgroundColor: on?.foreground ?? scheme.primaryContainer,
+        foregroundColor: on?.background ?? scheme.onPrimaryContainer,
         child: Text(name.characters.first.toUpperCase()),
       ),
     );

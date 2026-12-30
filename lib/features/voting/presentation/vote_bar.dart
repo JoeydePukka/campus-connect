@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../backend/backend_providers.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/models/content.dart';
 import '../../../shared/widgets/common.dart';
+import '../../../shared/widgets/post_surface.dart';
 import '../domain/votes.dart';
 
 /// Still 40 pixels square: comfortable to tap.
@@ -22,6 +24,7 @@ class VoteBar extends ConsumerStatefulWidget {
     required this.votes,
     required this.onVoted,
     this.compact = false,
+    this.on,
   });
 
   final ContentRef item;
@@ -32,6 +35,10 @@ class VoteBar extends ConsumerStatefulWidget {
 
   /// Smaller buttons, for comments.
   final bool compact;
+
+  /// The coloured post it stands on, if any. The arrows are then one above the
+  /// other, and the chosen one is filled.
+  final PostColors? on;
 
   @override
   ConsumerState<VoteBar> createState() => _VoteBarState();
@@ -76,29 +83,46 @@ class _VoteBarState extends ConsumerState<VoteBar> {
     final votes = _expected ?? widget.votes;
     final score = formatNumber(context, votes.score);
 
+    final on = widget.on;
     Widget arrow(Vote vote, IconData icon, String label, Color chosen) =>
         IconButton(
           tooltip: label,
           isSelected: votes.mine == vote,
-          style: widget.compact ? compactButton : null,
+          style: on != null
+              ? postIconStyle(on, chosen: votes.mine == vote)
+              : widget.compact
+              ? compactButton
+              : null,
           onPressed: () => _tap(vote),
           icon: Icon(
             icon,
-            size: 18,
-            color: votes.mine == vote ? chosen : colors.onSurfaceVariant,
+            size: on == null ? 18 : 22,
+            color: on != null
+                ? null
+                : votes.mine == vote
+                ? chosen
+                : colors.onSurfaceVariant,
           ),
         );
 
-    return Row(
+    return Flex(
+      direction: on == null ? Axis.horizontal : Axis.vertical,
       mainAxisSize: MainAxisSize.min,
       children: [
         arrow(Vote.up, Icons.arrow_upward, l.upvote, colors.primary),
         Text(
           score,
           semanticsLabel: l.voteScore(score),
-          style: TextStyle(
-            fontWeight: votes.mine == null ? null : FontWeight.bold,
-          ),
+          style: on == null
+              ? TextStyle(
+                  fontWeight: votes.mine == null ? null : FontWeight.bold,
+                )
+              : TextStyle(
+                  color: on.foreground,
+                  fontSize: 17,
+                  height: 1.3,
+                  fontWeight: FontWeight.w800,
+                ),
         ),
         arrow(Vote.down, Icons.arrow_downward, l.downvote, colors.error),
       ],

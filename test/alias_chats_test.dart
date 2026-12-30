@@ -24,7 +24,7 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 
 Future<void> _openDiscussion(WidgetTester tester) async {
   await _tap(tester, find.text(_l.navAnonymous));
-  await _tap(tester, find.text(_l.commentCount(1)));
+  await _tap(tester, postButton(_l.commentCount(1)));
 }
 
 void main() {

@@ -21,11 +21,15 @@ class OwnContentMenu extends ConsumerWidget {
     required this.content,
     required this.onEdited,
     required this.onDeleted,
+    this.style,
   });
 
   final UserContent content;
   final VoidCallback onEdited;
   final VoidCallback onDeleted;
+
+  /// Of the button that opens it.
+  final ButtonStyle? style;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,6 +37,7 @@ class OwnContentMenu extends ConsumerWidget {
     final theme = Theme.of(context);
     return PopupMenuButton<VoidCallback>(
       tooltip: l.more,
+      style: style,
       icon: const Icon(Icons.more_horiz),
       onSelected: (action) => action(),
       // Runs on opening, so the time left is up to date.

@@ -1,5 +1,6 @@
 import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
+import 'package:campus_connect/core/theme/app_theme.dart';
 import 'package:campus_connect/features/anonymous/domain/anonymous_repository.dart';
 import 'package:campus_connect/features/anonymous/presentation/alias_colors.dart';
 import 'package:campus_connect/features/anonymous/presentation/thread_view.dart';
@@ -109,15 +110,16 @@ void main() {
         expect({for (final c in all) c.name}, hasLength(24));
         expect({for (final c in all) c.bubble}, hasLength(24));
         final dark = brightness == Brightness.dark;
-        final ink = dark ? Colors.white : const Color(0xFF10131F);
+        final scheme = (dark ? AppTheme.dark() : AppTheme.light()).colorScheme;
+        final ink = scheme.onSurface;
         final lists = [
           for (final c in all) ...[
             c.bubble,
             // A quote inside the bubble.
             Color.alphaBlend(ink.withAlpha(18), c.bubble),
           ],
-          if (dark) const Color(0xFF191D2C) else Colors.white,
-          if (dark) const Color(0xFF2A3045) else const Color(0xFFE6E7F2),
+          scheme.surfaceContainerLow,
+          scheme.surfaceContainerHighest,
         ];
         for (final background in lists) {
           expect(contrast(ink, background), greaterThan(7));
@@ -312,7 +314,7 @@ void main() {
         await openThread(tester, store);
         // Only on the opening text, not on every comment.
         expect(
-          find.text(l.translateTo(AppLanguage.en.nameIn(l))),
+          postButton(l.translateTo(AppLanguage.en.nameIn(l))),
           findsOneWidget,
         );
         await hold(tester, '你好，今天去图书馆吗？');

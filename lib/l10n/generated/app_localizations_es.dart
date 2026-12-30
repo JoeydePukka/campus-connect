@@ -129,9 +129,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Un proyecto de la comunidad estudiantil. No es un servicio oficial de la Universidad de Shaoxing.';
 
   @override
-  String get feedTitle => 'Muro del campus';
-
-  @override
   String get composerHint => '¿Qué pasa en el campus?';
 
   @override
@@ -342,6 +339,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get translationPrivacyBody =>
       'El contenido solo se traduce cuando alguien pulsa Traducir. Entonces el texto se envía desde nuestro servidor al servicio de traducción. Los mensajes privados solo se envían a un servicio de traducción gestionado por nosotros.';
+
+  @override
+  String get translate => 'Traducir';
 
   @override
   String translateTo(String language) {
