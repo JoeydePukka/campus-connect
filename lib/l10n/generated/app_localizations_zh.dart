@@ -647,6 +647,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get photoUploading => '正在上传照片';
 
   @override
+  String get photo => '照片';
+
+  @override
   String photoNumber(int number, int total) {
     return '第 $number 张，共 $total 张';
   }

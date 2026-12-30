@@ -669,6 +669,7 @@ class _SupabaseAliasChats implements AliasChatsRepository {
           myAliasNumber: r['my_alias_no'] as int,
           threadId: r['thread_id'] as String,
           threadStart: r['thread_start'] as String,
+          threadDeleted: r['thread_deleted'] as bool,
           close: CloseFriendState.values.firstWhere(
             (s) => s.wireName == r['close'],
           ),
@@ -1068,7 +1069,7 @@ class _SupabaseProfiles implements ProfileRepository {
     final rows = await _db
         .from('post_comments')
         .select(
-          'id, post_id, body, version, lang, created_at, '
+          'id, post_id, body, version, lang, created_at, sticker, '
           'post:posts!post_id(body)',
         )
         .isFilter('deleted_at', null)
@@ -1083,6 +1084,7 @@ class _SupabaseProfiles implements ProfileRepository {
           content: _content(ContentType.comment, r),
           createdAt: _date(r),
           postPreview: (r['post'] as _Row?)?['body'] as String?,
+          hasSticker: r['sticker'] != null,
         ),
     ];
   });
@@ -1111,6 +1113,7 @@ class _SupabaseProfiles implements ProfileRepository {
                 ),
                 createdAt: _date(r),
                 threadPreview: r['thread_body'] as String,
+                hasSticker: r['sticker'] as bool,
               );
             }(),
         ];

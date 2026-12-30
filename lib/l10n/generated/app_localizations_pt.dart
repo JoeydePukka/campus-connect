@@ -668,6 +668,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get photoUploading => 'Enviando foto';
 
   @override
+  String get photo => 'Foto';
+
+  @override
   String photoNumber(int number, int total) {
     return 'Foto $number de $total';
   }

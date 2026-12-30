@@ -666,6 +666,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get photoUploading => 'جارٍ رفع الصورة';
 
   @override
+  String get photo => 'صورة';
+
+  @override
   String photoNumber(int number, int total) {
     return 'الصورة $number من $total';
   }

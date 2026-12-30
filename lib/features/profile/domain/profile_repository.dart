@@ -18,6 +18,7 @@ class MyComment {
     required this.content,
     required this.createdAt,
     this.postPreview,
+    this.hasSticker = false,
   });
 
   final String id;
@@ -28,6 +29,7 @@ class MyComment {
   /// Start of the post it was written under. Null when that post can no longer
   /// be shown to the reader, for example after blocking its author.
   final String? postPreview;
+  final bool hasSticker;
 }
 
 enum AnonymousActivityKind { thread, comment }
@@ -43,6 +45,7 @@ class MyAnonymousActivity {
     required this.content,
     required this.createdAt,
     required this.threadPreview,
+    this.hasSticker = false,
   });
 
   final AnonymousActivityKind kind;
@@ -55,6 +58,7 @@ class MyAnonymousActivity {
 
   /// Start of the discussion the entry belongs to.
   final String threadPreview;
+  final bool hasSticker;
 }
 
 abstract interface class ProfileRepository {

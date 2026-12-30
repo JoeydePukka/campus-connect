@@ -76,7 +76,7 @@ class Composer extends ConsumerStatefulWidget {
   final bool pill;
 
   /// Gets the text, the ids of uploaded photos and what to send the sticker as.
-  /// The text is empty only when there is a sticker.
+  /// The text is empty only when there is a photo or a sticker.
   final Future<void> Function(String text, List<String> photos, String? sticker)
   onSend;
 
@@ -236,10 +236,16 @@ class _ComposerState extends ConsumerState<Composer> {
     super.dispose();
   }
 
+  bool get _isEmpty =>
+      _text.text.trim().isEmpty && _sticker == null && _attachments.isEmpty;
+
+  /// Not while a photo is on its way, nor after one failed: it would be missing.
+  bool get _isReady => !_sending && _attachments.every((a) => a.id != null);
+
   Future<void> _send() async {
     final text = _text.text.trim();
     final sticker = _sticker;
-    if (text.isEmpty && sticker == null || _sending) return;
+    if (_isEmpty || !_isReady) return;
     setState(() => _sending = true);
     final photos = [for (final a in _attachments) a.id!];
     final sent = await runAction(
@@ -297,7 +303,6 @@ class _ComposerState extends ConsumerState<Composer> {
     final photos =
         widget.photos != ComposerPhotos.none &&
         ref.watch(photoDeviceProvider).isSupported;
-    final ready = !_sending && _attachments.every((a) => a.id != null);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -454,10 +459,7 @@ class _ComposerState extends ConsumerState<Composer> {
                             foregroundColor: AppColors.onMyBubble,
                           )
                         : null,
-                    onPressed:
-                        value.text.trim().isEmpty && _sticker == null || !ready
-                        ? null
-                        : _send,
+                    onPressed: _isEmpty || !_isReady ? null : _send,
                     icon: _sending
                         ? const SizedBox.square(
                             dimension: 20,

@@ -73,15 +73,17 @@ class PostCard extends ConsumerWidget {
           ],
         ),
         content: [
-          const SizedBox(height: AppSpacing.xs),
-          TranslatableText(
-            post.content,
-            offer: false,
-            ink: colors.foreground,
-            style: Theme.of(context).textTheme.bodyLarge
-                ?.copyWith(fontWeight: FontWeight.w500),
-            selectable: !HoldMenu.replacesSelection,
-          ),
+          if (post.content.text.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            TranslatableText(
+              post.content,
+              offer: false,
+              ink: colors.foreground,
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(fontWeight: FontWeight.w500),
+              selectable: !HoldMenu.replacesSelection,
+            ),
+          ],
           PhotoGrid(post.photos, inPost: true),
         ],
         actions: [
