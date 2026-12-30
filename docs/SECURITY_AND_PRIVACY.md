@@ -114,7 +114,7 @@ Settle these before a public launch, and get the university's view before the be
 
 **What an admin sees:** email, username, when the account was made, the latest sign-in, and a list of sign-ins. No account ids, messages, posts, addresses or devices, and nothing that links an account to an alias. Times are rounded down to the hour in the database: exact ones, next to the times of anonymous posts, could show who wrote them. Settings tells every student what the page shows.
 
-**Which sign-ins:** every new session from the moment migration 28 runs, for 90 days. Before that there is no history: only the sessions that were still open could be copied, and the page marks them as incomplete. Opening the app while still signed in is not a sign-in. Failed attempts are not available.
+**Which sign-ins:** every new session from the moment migration 29 runs, for 90 days. Before that there is no history: only the sessions that were still open could be copied, and the page marks them as incomplete. Opening the app while still signed in is not a sign-in. Failed attempts are not available.
 
 **Adding the first admin.** The project owner runs this once in the SQL editor of the Supabase project, with their own username in small letters and without the @:
 
