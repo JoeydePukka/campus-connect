@@ -297,6 +297,9 @@ class FixtureBackend
 
   /// Photos by the id of the item they belong to.
   final _photosOf = <String, List<Photo>>{};
+
+  /// Width and height given to photos that are attached from now on.
+  (int, int) photoShape = (4, 3);
   final _conversations = <Conversation>[];
   final _messages = <String, List<ChatMessage>>{};
   final _blocked = <String>{};
@@ -544,7 +547,8 @@ class FixtureBackend
 
   void _attach(UserContent content, List<String> photos) =>
       _photosOf[content.ref.id] = [
-        for (final id in photos) Photo(id: id, width: 4, height: 3),
+        for (final id in photos)
+          Photo(id: id, width: photoShape.$1, height: photoShape.$2),
       ];
 
   /// How long authors may edit. Tests shorten it.
