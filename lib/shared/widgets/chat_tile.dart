@@ -155,7 +155,7 @@ class _LastMessage extends StatelessWidget {
           ),
         Expanded(
           child: Text(
-            contentPreview(l, summary.lastText!),
+            contentPreview(l, summary.lastText!, hasVoice: summary.lastVoice),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textDirection: contentDirection(summary.lastText!),

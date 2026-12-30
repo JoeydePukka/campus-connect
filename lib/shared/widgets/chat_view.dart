@@ -12,6 +12,9 @@ import '../../features/photos/domain/photos.dart';
 import '../../features/photos/presentation/photo_grid.dart';
 import '../../features/translation/presentation/translatable_text.dart';
 import '../../features/translation/presentation/translate_action.dart';
+import '../../features/voice/domain/voice.dart';
+import '../../features/voice/presentation/voice_player.dart';
+import '../../features/voice/presentation/voice_tile.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../models/content.dart';
 import 'common.dart';
@@ -29,6 +32,7 @@ typedef ChatLine = ({
   bool mine,
   String? replyTo,
   List<Photo> photos,
+  VoiceNote? voice,
 });
 
 /// Oldest first by the server's time, each message once. Equal times are
@@ -133,7 +137,7 @@ class ChatHeader extends StatelessWidget {
 }
 
 /// Messages, newest at the bottom, and a composer unless [onSend] is null.
-class ChatView extends StatefulWidget {
+class ChatView extends ConsumerStatefulWidget {
   const ChatView({
     super.key,
     required this.messages,
@@ -153,11 +157,12 @@ class ChatView extends StatefulWidget {
   final Future<void> Function(
     String text,
     List<String> photos,
+    String? voice,
     String? replyTo,
   )?
   onSend;
 
-  /// Between aliases: warns that a photo can show who someone is.
+  /// Between aliases: warns that a photo or a voice can show who someone is.
   final bool anonymous;
 
   /// How far a message of the reader's own, sent at this time, has come.
@@ -168,10 +173,10 @@ class ChatView extends StatefulWidget {
   final Future<void> Function(String messageId)? onRead;
 
   @override
-  State<ChatView> createState() => _ChatViewState();
+  ConsumerState<ChatView> createState() => _ChatViewState();
 }
 
-class _ChatViewState extends State<ChatView> {
+class _ChatViewState extends ConsumerState<ChatView> {
   final _composer = FocusNode();
   final _scroll = ScrollController();
   final _keys = <String, GlobalKey>{};
@@ -182,6 +187,7 @@ class _ChatViewState extends State<ChatView> {
   bool _awayFromNewest = false;
   String? _read;
   late final AppLifecycleListener _lifecycle;
+  late final VoicePlayer _player;
 
   /// True for the one layout in which newer messages first appear.
   bool _arrived = false;
@@ -210,6 +216,7 @@ class _ChatViewState extends State<ChatView> {
   @override
   void initState() {
     super.initState();
+    _player = ref.read(voicePlayerProvider.notifier);
     _lifecycle = AppLifecycleListener(onResume: _checkRead);
     _scroll.addListener(() {
       final away = _scroll.offset > _KeepPlace.nearNewest;
@@ -241,6 +248,9 @@ class _ChatViewState extends State<ChatView> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    // Not a voice from a chat that is closed. After this frame: widgets being
+    // removed must not change what others show.
+    scheduleMicrotask(_player.stop);
     _highlight?.cancel();
     _composer.dispose();
     _scroll.dispose();
@@ -255,8 +265,8 @@ class _ChatViewState extends State<ChatView> {
     _composer.requestFocus();
   }
 
-  Future<void> _send(String text, List<String> photos) async {
-    await widget.onSend!(text, photos, _replyTo?.id);
+  Future<void> _send(String text, List<String> photos, [String? voice]) async {
+    await widget.onSend!(text, photos, voice, _replyTo?.id);
     if (!mounted) return;
     setState(() => _replyTo = null);
     _toNewest();
@@ -337,11 +347,13 @@ class _ChatViewState extends State<ChatView> {
             null => null,
           },
           replyingToText: switch (_replyTo) {
-            final line? => contentPreview(l, line.content.text),
+            final line? => _preview(l, line),
             null => null,
           },
           onCancelReply: () => setState(() => _replyTo = null),
           onSend: (text, photos, _) => _send(text, photos),
+          onVoice: (voice) => _send('', const [], voice),
+          voiceNotice: widget.anonymous ? l.voiceNoticeAnonymous : null,
         ),
       ),
     );
@@ -413,10 +425,7 @@ class _ChatViewState extends State<ChatView> {
                       final original? => _quote(
                         line,
                         name: _nameOf(original),
-                        text: contentPreview(
-                          AppLocalizations.of(context),
-                          original.content.text,
-                        ),
+                        text: _preview(AppLocalizations.of(context), original),
                         onTap: () => _show(original.id),
                       ),
                       null when line.replyTo != null => _quote(
@@ -436,6 +445,9 @@ class _ChatViewState extends State<ChatView> {
     },
   );
 }
+
+String _preview(AppLocalizations l, ChatLine line) =>
+    contentPreview(l, line.content.text, hasVoice: line.voice != null);
 
 bool _sameDay(ChatLine a, ChatLine b) =>
     DateUtils.isSameDay(a.sentAt, b.sentAt);
@@ -646,7 +658,23 @@ class _Bubble extends ConsumerWidget {
                   : () => _open(context, ref),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-                child: line.photos.isNotEmpty
+                child: line.voice != null
+                    ? SizedBox(
+                        width: 240,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ?quote,
+                            VoiceTile(
+                              id: line.voice!.id,
+                              seconds: line.voice!.seconds,
+                              ink: ink,
+                            ),
+                            time,
+                          ],
+                        ),
+                      )
+                    : line.photos.isNotEmpty
                     ? SizedBox(
                         width: 280,
                         child: Column(

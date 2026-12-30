@@ -179,6 +179,7 @@ class AliasChatView extends ConsumerWidget {
             mine: m.mine,
             replyTo: m.replyTo,
             photos: m.photos,
+            voice: m.voice,
           ),
         ),
         onRetry: () => ref.invalidate(aliasMessagesProvider(chat.id)),
@@ -186,12 +187,13 @@ class AliasChatView extends ConsumerWidget {
         onRead: ref.read(backendProvider).receipts.markRead,
         onSend: chat.status == AliasChatStatus.ended
             ? null
-            : (text, photos, replyTo) async {
+            : (text, photos, voice, replyTo) async {
                 try {
                   await repository.sendMessage(
                     chat.id,
                     text,
                     photos: photos,
+                    voice: voice,
                     replyTo: replyTo,
                   );
                 } catch (_) {

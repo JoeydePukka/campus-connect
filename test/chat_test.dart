@@ -16,6 +16,7 @@ ChatLine _line(String id, DateTime at) => (
   mine: false,
   replyTo: null,
   photos: const [],
+  voice: null,
 );
 
 Future<FixtureBackend> _open(

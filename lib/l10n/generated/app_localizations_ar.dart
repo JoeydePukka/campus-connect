@@ -685,6 +685,47 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر فتح إحدى الصور. جرّب ملف JPEG أو PNG.';
 
   @override
+  String get voiceMessage => 'رسالة صوتية';
+
+  @override
+  String get voiceRecord => 'تسجيل رسالة صوتية';
+
+  @override
+  String get voiceRecording => 'جارٍ التسجيل…';
+
+  @override
+  String get voiceStop => 'إيقاف التسجيل';
+
+  @override
+  String get voiceDelete => 'حذف التسجيل';
+
+  @override
+  String get voicePlay => 'تشغيل';
+
+  @override
+  String get voicePause => 'إيقاف مؤقت';
+
+  @override
+  String get voiceNoticeAnonymous => 'قد يكشف صوتك هويتك.';
+
+  @override
+  String get errorMicrophone =>
+      'لا يمكن لـ Campus Connect استخدام الميكروفون. اسمح به في إعدادات المتصفح ثم حاول مرة أخرى.';
+
+  @override
+  String get errorVoiceEmpty => 'لم يُسجَّل أي صوت. حاول مرة أخرى.';
+
+  @override
+  String get errorVoiceGone => 'لم يعد هذا التسجيل متاحًا. أرسله من جديد.';
+
+  @override
+  String get errorVoiceUnplayable => 'لا يمكن تشغيل هذه الرسالة الصوتية هنا.';
+
+  @override
+  String get errorVoiceFull =>
+      'لا توجد مساحة للرسائل الصوتية حاليًا. ما زال بإمكانك إرسال نص.';
+
+  @override
   String get errorPhotoFull =>
       'لا توجد مساحة لمزيد من الصور حاليًا. ما زال بإمكانك نشر نص.';
 

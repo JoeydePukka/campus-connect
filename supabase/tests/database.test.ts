@@ -508,7 +508,7 @@ test("alias chat: names stay hidden until both ask to be close friends", async (
   const read = (u: string) => as(u, "select * from alias_chat_messages($1)", [c]);
   assert.deepEqual((await read(gus)).map((m) => [m.body, m.mine]),
     [["hello", false], ["again", false], ["hi", true]]);
-  assert.deepEqual(Object.keys((await read(gus))[0]).sort(), ["body", "created_at", "id", "mine", "photos", "reply_to"]);
+  assert.deepEqual(Object.keys((await read(gus))[0]).sort(), ["body", "created_at", "id", "mine", "photos", "reply_to", "voice"]);
   assert.deepEqual(await kinds(gus), ["alias_message"], "one notification per chat");
   await denied(read(ivy));
   await denied(say(ivy, c, "intruder"));

@@ -21,6 +21,7 @@ import '../../features/safety/domain/safety_repository.dart';
 import '../../features/stickers/domain/stickers.dart';
 import '../../features/translation/domain/translation_provider.dart';
 import '../../features/translation/models/translation.dart';
+import '../../features/voice/domain/voice.dart';
 import '../../features/voting/domain/votes.dart';
 import '../../shared/live/live_updates.dart';
 import '../../shared/models/content.dart';
@@ -42,6 +43,7 @@ class FixtureBackend
         ProfileRepository,
         SafetyRepository,
         TranslationProvider,
+        VoiceRepository,
         VotesRepository {
   FixtureBackend({
     this.latency = const Duration(milliseconds: 350),
@@ -136,6 +138,7 @@ class FixtureBackend
     String text, {
     DateTime? sentAt,
     List<String> photos = const [],
+    String? voice,
   }) {
     final content = _add(ContentType.message, text);
     _attach(content, photos);
@@ -146,6 +149,7 @@ class FixtureBackend
         content: content,
         sentAt: sentAt ?? DateTime.now(),
         photos: _photosOf[content.ref.id]!,
+        voice: _note(voice),
       ),
     );
     _messageChanges.add(null);
@@ -205,8 +209,9 @@ class FixtureBackend
     required bool mine,
     String? replyTo,
     List<String> photos = const [],
+    String? voice,
   }) {
-    _checkComplete(text, photos);
+    if (voice == null) _checkComplete(text, photos);
     final content = _add(ContentType.anonymousMessage, text);
     _attach(content, photos);
     c.messages.add(
@@ -217,6 +222,7 @@ class FixtureBackend
         sentAt: DateTime.now(),
         replyTo: replyTo,
         photos: _photosOf[content.ref.id]!,
+        voice: _note(voice),
       ),
     );
     _messageChanges.add(null);
@@ -273,7 +279,7 @@ class FixtureBackend
   }
 
   /// A chat of either kind, oldest first.
-  List<({String id, bool mine, String text, DateTime at})> _written(
+  List<({String id, bool mine, String text, bool voice, DateTime at})> _written(
     String chatId,
   ) => [
     for (final m in _messages[chatId] ?? const <ChatMessage>[])
@@ -281,12 +287,19 @@ class FixtureBackend
         id: m.id,
         mine: m.senderId == _user!.id,
         text: m.content.text,
+        voice: m.voice != null,
         at: m.sentAt,
       ),
     for (final c in _aliasChats)
       if (c.id == chatId)
         for (final m in c.messages)
-          (id: m.id, mine: m.mine, text: m.content.text, at: m.sentAt),
+          (
+            id: m.id,
+            mine: m.mine,
+            text: m.content.text,
+            voice: m.voice != null,
+            at: m.sentAt,
+          ),
   ]..sort((a, b) => a.at.compareTo(b.at));
 
   void receiveCloseFriendAsk() {
@@ -308,6 +321,7 @@ class FixtureBackend
     votes: this,
     authoring: this,
     photos: this,
+    voice: this,
     stickers: stickers,
     aliasChats: _FixtureAliasChats(this),
     messaging: this,
@@ -696,6 +710,23 @@ class FixtureBackend
   @override
   Future<Uint8List> download(String id) async => _photoFiles[id]!;
 
+  final _voiceFiles = <String, Uint8List>{};
+
+  @override
+  Future<String> uploadVoice(Uint8List recording) async {
+    await _wait();
+    final id = 'dev-voice-${_voiceFiles.length}';
+    _voiceFiles[id] = recording;
+    return id;
+  }
+
+  @override
+  Future<Uint8List> downloadVoice(String id) async => _voiceFiles[id]!;
+
+  VoiceNote? _note(String? id) => id == null
+      ? null
+      : VoiceNote(id: id, seconds: voiceSeconds(_voiceFiles[id]!));
+
   /// Refuses what has neither words nor anything attached.
   void _checkComplete(String body, List<String> photos, [String? sticker]) {
     if (body.trim().isEmpty && photos.isEmpty && sticker == null) {
@@ -981,8 +1012,9 @@ class FixtureBackend
     String body, {
     String? replyTo,
     List<String> photos = const [],
+    String? voice,
   }) async {
-    _checkComplete(body, photos);
+    if (voice == null) _checkComplete(body, photos);
     final content = _add(ContentType.message, body);
     _attach(content, photos);
     (_messages[conversationId] ??= []).add(
@@ -993,6 +1025,7 @@ class FixtureBackend
         sentAt: DateTime.now(),
         replyTo: replyTo,
         photos: _photosOf[content.ref.id]!,
+        voice: _note(voice),
       ),
     );
     _messageChanges.add(null);
@@ -1405,6 +1438,7 @@ class _FixtureAliasChats implements AliasChatsRepository {
     String body, {
     String? replyTo,
     List<String> photos = const [],
+    String? voice,
   }) async {
     await _store._wait();
     _store._addAliasMessage(
@@ -1413,6 +1447,7 @@ class _FixtureAliasChats implements AliasChatsRepository {
       mine: true,
       replyTo: replyTo,
       photos: photos,
+      voice: voice,
     );
   }
 
@@ -1464,6 +1499,7 @@ class _FixtureReceipts implements ChatReceiptsRepository {
       lastText: all.lastOrNull?.text,
       lastAt: all.lastOrNull?.at,
       lastMine: all.lastOrNull?.mine ?? false,
+      lastVoice: all.lastOrNull?.voice ?? false,
       unread: received.where((m) => m.at.isAfter(read)).length,
       toConfirm: named ? received.lastOrNull?.id : null,
       otherDeliveredUntil: named ? _store._otherDelivered[chatId] : null,

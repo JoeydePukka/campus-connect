@@ -96,3 +96,11 @@ Settle these before a public launch, and get the university's view before the be
 - What a picture shows can still identify someone. The app says so before an anonymous photo is published.
 - Photos are not scanned for harmful content. Reporting works on the post or comment they belong to.
 - Photos in a chat can be opened only by its two students. Whoever ends an alias chat can no longer open its photos; the other student still can, as with its messages. A chat photo cannot be reported by itself, only the student or alias who sent it. Chat photos count towards the same daily limit and storage as other photos.
+
+## Voice messages
+
+- Nothing is uploaded until the student has recorded, could listen, and sends. The microphone is off again as soon as recording stops, and recording stops when the chat or the app goes out of sight.
+- The browser turns every recording into bare sound (16 kHz, one voice). The format has no place for a device, date or location, and the server refuses anything else.
+- Only the two students of a chat can open its recordings, under the same rules as chat photos. File names are random, and no readable row says who recorded one.
+- **A voice can identify someone.** An alias chat says so while recording and before sending. The voice is not changed.
+- Recordings are not listened to, transcribed, translated or scanned. Reporting works on the student or alias who sent them.

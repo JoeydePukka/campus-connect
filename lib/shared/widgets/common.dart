@@ -279,11 +279,16 @@ Future<bool> runAction(
 }
 
 /// Something written, in one line, where only its words are shown. Without any
-/// it is a sticker or a photo.
+/// it is a sticker, a voice message or a photo.
 String contentPreview(
   AppLocalizations l,
   String text, {
   bool hasSticker = false,
+  bool hasVoice = false,
 }) => text.isEmpty
-    ? '[${hasSticker ? l.sticker : l.photo}]'
+    ? '[${hasSticker
+          ? l.sticker
+          : hasVoice
+          ? l.voiceMessage
+          : l.photo}]'
     : text.replaceAll(RegExp(r'\s+'), ' ');

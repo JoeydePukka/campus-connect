@@ -16,6 +16,7 @@ import '../features/push/domain/push.dart';
 import '../features/safety/domain/safety_repository.dart';
 import '../features/stickers/domain/stickers.dart';
 import '../features/translation/domain/translation_provider.dart';
+import '../features/voice/domain/voice.dart';
 import '../features/voting/domain/votes.dart';
 import '../shared/live/live_updates.dart';
 import '../shared/models/person.dart';
@@ -30,6 +31,7 @@ class Backend {
     required this.votes,
     required this.authoring,
     required this.photos,
+    required this.voice,
     required this.stickers,
     required this.aliasChats,
     required this.messaging,
@@ -49,6 +51,7 @@ class Backend {
   final VotesRepository votes;
   final AuthoringRepository authoring;
   final PhotosRepository photos;
+  final VoiceRepository voice;
   final StickersRepository stickers;
   final AliasChatsRepository aliasChats;
   final MessagingRepository messaging;

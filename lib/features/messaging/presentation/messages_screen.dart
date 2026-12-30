@@ -272,14 +272,21 @@ class _Chat extends ConsumerWidget {
           mine: m.senderId == me,
           replyTo: m.replyTo,
           photos: m.photos,
+          voice: m.voice,
         ),
       ),
       onRetry: () => ref.invalidate(messagesProvider(conversation.id)),
       statusOf: summary?.statusOf,
       onRead: ref.read(backendProvider).receipts.markRead,
-      onSend: (text, photos, replyTo) => ref
+      onSend: (text, photos, voice, replyTo) => ref
           .read(messagingRepositoryProvider)
-          .sendMessage(conversation.id, text, photos: photos, replyTo: replyTo),
+          .sendMessage(
+            conversation.id,
+            text,
+            photos: photos,
+            voice: voice,
+            replyTo: replyTo,
+          ),
     );
   }
 

@@ -12,6 +12,8 @@ import '../../features/photos/presentation/photo_providers.dart';
 import '../../features/stickers/domain/stickers.dart';
 import '../../features/stickers/presentation/sticker_tray.dart';
 import '../../features/stickers/presentation/sticker_view.dart';
+import '../../features/voice/presentation/voice_player.dart';
+import '../../features/voice/presentation/voice_recorder.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'common.dart';
 
@@ -64,6 +66,8 @@ class Composer extends ConsumerStatefulWidget {
     this.onCancelReply,
     this.mentions = const [],
     this.notice,
+    this.onVoice,
+    this.voiceNotice,
   });
 
   final String hint;
@@ -96,6 +100,12 @@ class Composer extends ConsumerStatefulWidget {
   /// Something the writer should know about the draft before sending.
   final String? Function(String text)? notice;
 
+  /// Offers voice messages, on devices that can record. Gets the uploaded id.
+  final Future<void> Function(String voice)? onVoice;
+
+  /// Shown while recording and before sending.
+  final String? voiceNotice;
+
   @override
   ConsumerState<Composer> createState() => _ComposerState();
 }
@@ -117,6 +127,7 @@ class _ComposerState extends ConsumerState<Composer> {
   bool _sending = false;
   Sticker? _sticker;
   bool _trayOpen = false;
+  bool _recording = false;
   final _fallbackFocus = FocusNode();
   FocusNode get _focus => widget.focusNode ?? _fallbackFocus;
 
@@ -303,6 +314,8 @@ class _ComposerState extends ConsumerState<Composer> {
     final photos =
         widget.photos != ComposerPhotos.none &&
         ref.watch(photoDeviceProvider).isSupported;
+    final voice =
+        widget.onVoice != null && ref.watch(voiceDeviceProvider).isSupported;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -366,113 +379,135 @@ class _ComposerState extends ConsumerState<Composer> {
             anonymous: widget.stickers == ComposerStickers.anonymous,
             onRemove: _sending ? null : () => setState(() => _sticker = null),
           ),
-        ValueListenableBuilder(
-          valueListenable: _text,
-          builder: (context, value, _) => Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (_suggestions(value) case final options
-                  when options.isNotEmpty)
-                _Suggestions(
-                  options,
-                  chosen: _choice.clamp(0, options.length - 1),
-                  onChosen: _mention,
-                ),
-              if (widget.notice?.call(value.text) case final notice?)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      notice,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+        if (_recording)
+          VoiceRecorder(
+            onSend: widget.onVoice!,
+            onClose: () => setState(() => _recording = false),
+            notice: widget.voiceNotice,
+          )
+        else
+          ValueListenableBuilder(
+            valueListenable: _text,
+            builder: (context, value, _) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_suggestions(value) case final options
+                    when options.isNotEmpty)
+                  _Suggestions(
+                    options,
+                    chosen: _choice.clamp(0, options.length - 1),
+                    onChosen: _mention,
                   ),
-                ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (photos)
-                    _AddPhotos(
-                      onAdd: _sending || _attachments.length >= maxPhotos
-                          ? null
-                          : _add,
-                    ),
-                  Expanded(
-                    child: Focus(
-                      canRequestFocus: false,
-                      skipTraversal: true,
-                      onKeyEvent: (_, event) => _onKey(event),
-                      child: TextField(
-                        controller: _text,
-                        focusNode: _focus,
-                        minLines: 1,
-                        maxLines: 5,
-                        maxLength: widget.maxLength,
-                        // Follows the text being typed; empty follows the interface.
-                        textDirection: value.text.trim().isEmpty
-                            ? null
-                            : contentDirection(value.text),
-                        decoration: InputDecoration(
-                          hintText: widget.hint,
-                          // Large letters must not make an empty field huge.
-                          hintMaxLines: 2,
-                          counterText: '',
-                          isDense: widget.pill,
-                          suffixIcon: widget.stickers == ComposerStickers.none
-                              ? null
-                              : IconButton(
-                                  tooltip: l.stickers,
-                                  isSelected: _trayOpen,
-                                  onPressed: _sending ? null : _toggleTray,
-                                  icon: const Icon(
-                                    Icons.emoji_emotions_outlined,
-                                  ),
-                                  selectedIcon: const Icon(
-                                    Icons.keyboard_outlined,
-                                  ),
-                                ),
-                          contentPadding: widget.pill
-                              ? const EdgeInsets.symmetric(
-                                  horizontal: 18,
-                                  vertical: 14,
-                                )
-                              : null,
-                          border: widget.pill
-                              ? OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(24),
-                                  borderSide: BorderSide.none,
-                                )
-                              : null,
-                        ),
+                if (widget.notice?.call(value.text) case final notice?)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        notice,
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  IconButton.filled(
-                    tooltip: widget.sendLabel,
-                    style: widget.pill
-                        ? IconButton.styleFrom(
-                            minimumSize: const Size.square(48),
-                            backgroundColor: AppColors.myBubble,
-                            foregroundColor: AppColors.onMyBubble,
-                          )
-                        : null,
-                    onPressed: _isEmpty || !_isReady ? null : _send,
-                    icon: _sending
-                        ? const SizedBox.square(
-                            dimension: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        // Mirrors automatically in right-to-left layouts.
-                        : const Icon(Icons.send),
-                  ),
-                ],
-              ),
-            ],
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (photos)
+                      _AddPhotos(
+                        onAdd: _sending || _attachments.length >= maxPhotos
+                            ? null
+                            : _add,
+                      ),
+                    Expanded(
+                      child: Focus(
+                        canRequestFocus: false,
+                        skipTraversal: true,
+                        onKeyEvent: (_, event) => _onKey(event),
+                        child: TextField(
+                          controller: _text,
+                          focusNode: _focus,
+                          minLines: 1,
+                          maxLines: 5,
+                          maxLength: widget.maxLength,
+                          // Follows the text being typed; empty follows the interface.
+                          textDirection: value.text.trim().isEmpty
+                              ? null
+                              : contentDirection(value.text),
+                          decoration: InputDecoration(
+                            hintText: widget.hint,
+                            // Large letters must not make an empty field huge.
+                            hintMaxLines: 2,
+                            counterText: '',
+                            isDense: widget.pill,
+                            suffixIcon: widget.stickers == ComposerStickers.none
+                                ? null
+                                : IconButton(
+                                    tooltip: l.stickers,
+                                    isSelected: _trayOpen,
+                                    onPressed: _sending ? null : _toggleTray,
+                                    icon: const Icon(
+                                      Icons.emoji_emotions_outlined,
+                                    ),
+                                    selectedIcon: const Icon(
+                                      Icons.keyboard_outlined,
+                                    ),
+                                  ),
+                            contentPadding: widget.pill
+                                ? const EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                    vertical: 14,
+                                  )
+                                : null,
+                            border: widget.pill
+                                ? OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(24),
+                                    borderSide: BorderSide.none,
+                                  )
+                                : null,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    // Takes the place of a send button with nothing to send.
+                    if (voice && _isEmpty && !_sending)
+                      IconButton.filled(
+                        tooltip: l.voiceRecord,
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size.square(48),
+                          backgroundColor: AppColors.myBubble,
+                          foregroundColor: AppColors.onMyBubble,
+                        ),
+                        onPressed: () => setState(() => _recording = true),
+                        icon: const Icon(Icons.mic_none),
+                      )
+                    else
+                      IconButton.filled(
+                        tooltip: widget.sendLabel,
+                        style: widget.pill
+                            ? IconButton.styleFrom(
+                                minimumSize: const Size.square(48),
+                                backgroundColor: AppColors.myBubble,
+                                foregroundColor: AppColors.onMyBubble,
+                              )
+                            : null,
+                        onPressed: _isEmpty || !_isReady ? null : _send,
+                        icon: _sending
+                            ? const SizedBox.square(
+                                dimension: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            // Mirrors automatically in right-to-left layouts.
+                            : const Icon(Icons.send),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
         if (_trayOpen)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.sm),

@@ -664,6 +664,45 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorPhotoUnreadable => '有照片无法打开。请尝试 JPEG 或 PNG 格式。';
 
   @override
+  String get voiceMessage => '语音消息';
+
+  @override
+  String get voiceRecord => '录制语音消息';
+
+  @override
+  String get voiceRecording => '正在录音…';
+
+  @override
+  String get voiceStop => '停止录音';
+
+  @override
+  String get voiceDelete => '删除录音';
+
+  @override
+  String get voicePlay => '播放';
+
+  @override
+  String get voicePause => '暂停';
+
+  @override
+  String get voiceNoticeAnonymous => '你的声音可能暴露你的身份。';
+
+  @override
+  String get errorMicrophone => 'Campus Connect 无法使用麦克风。请在浏览器设置中允许后重试。';
+
+  @override
+  String get errorVoiceEmpty => '没有录到声音。请重试。';
+
+  @override
+  String get errorVoiceGone => '这段录音已不可用。请重新发送。';
+
+  @override
+  String get errorVoiceUnplayable => '无法在这里播放这条语音消息。';
+
+  @override
+  String get errorVoiceFull => '目前没有空间存放语音消息。你仍然可以发送文字。';
+
+  @override
   String get errorPhotoFull => '目前没有空间存放更多照片。你仍然可以发布文字。';
 
   @override
