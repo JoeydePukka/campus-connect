@@ -20,6 +20,7 @@ class ChatTile extends StatelessWidget {
     this.status,
     this.waitingForMe = false,
     this.selected = false,
+    this.typing = false,
   });
 
   final Widget avatar;
@@ -39,6 +40,9 @@ class ChatTile extends StatelessWidget {
 
   /// Open beside the list, on wide screens.
   final bool selected;
+
+  /// The other student is writing: shown in place of the last message.
+  final bool typing;
 
   @override
   Widget build(BuildContext context) {
@@ -101,8 +105,8 @@ class ChatTile extends StatelessWidget {
                         ),
                         ...details,
                         if (summary case final summary?
-                            when summary.lastText != null)
-                          _LastMessage(summary, colors),
+                            when typing || summary.lastText != null)
+                          _LastMessage(summary, colors, typing: typing),
                         if (status case final status?)
                           Text(
                             status,
@@ -133,9 +137,10 @@ class ChatTile extends StatelessWidget {
 }
 
 class _LastMessage extends StatelessWidget {
-  const _LastMessage(this.summary, this.colors);
+  const _LastMessage(this.summary, this.colors, {required this.typing});
   final ChatSummary summary;
   final Accent colors;
+  final bool typing;
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +151,7 @@ class _LastMessage extends StatelessWidget {
     return Row(
       spacing: 6,
       children: [
-        if (summary.lastMine)
+        if (summary.lastMine && !typing)
           MessageTicks(
             summary.statusOf(summary.lastAt!),
             color: theme.colorScheme.onSurfaceVariant,
@@ -155,13 +160,20 @@ class _LastMessage extends StatelessWidget {
           ),
         Expanded(
           child: Text(
-            contentPreview(l, summary.lastText!, hasVoice: summary.lastVoice),
+            typing
+                ? l.typing
+                : contentPreview(
+                    l,
+                    summary.lastText!,
+                    hasVoice: summary.lastVoice,
+                  ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            textDirection: contentDirection(summary.lastText!),
+            textDirection: typing ? null : contentDirection(summary.lastText!),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: ink,
               fontWeight: unread ? FontWeight.w700 : null,
+              fontStyle: typing ? FontStyle.italic : null,
             ),
           ),
         ),

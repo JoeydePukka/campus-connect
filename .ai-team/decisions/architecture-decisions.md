@@ -56,6 +56,7 @@
 | AD-47 | Chat photos reuse the private photo storage. Both kinds of chat are recorded alike, and an alias chat warns that a photo can show who someone is. Photos download only when the reader scrolls near them | Asked for by the owner (30 December 2026); awaits review |
 | AD-48 | Voice messages are converted on the device to one simple format of our own (IMA ADPCM), because browsers record in different formats and older iPhones cannot play some of them. It needs no server conversion, no library and no paid service, and carries no details about the device | Asked for by the owner (30 December 2026); awaits review |
 | AD-49 | A chat theme is personal: only the student who chose it sees it, so it needs no agreement and tells the other side nothing. Drawn by the app from names, without pictures to download | Asked for by the owner (30 December 2026); awaits review |
+| AD-50 | "Typing" is one time on the other student's own chat row, so the access rules that already protect that row protect it too. No separate live channel to secure | Plan approved in issue 64; the code awaits review |
 | AD-16 | Task state travels on the task branch, one task at a time | Infrastructure review |
 | AD-17 | Claude gets read-only access; a job without AI publishes its output | Infrastructure review |
 | AD-18 | ~~A dedicated GitHub App for publishing~~ | Superseded by AD-22 |

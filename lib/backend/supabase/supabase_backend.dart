@@ -929,6 +929,7 @@ class _SupabaseReceipts implements ChatReceiptsRepository {
                     toConfirm: r['incoming_id'] as String?,
                     otherDeliveredUntil: _time(s['other_delivered_until']),
                     otherReadUntil: _time(s['other_read_until']),
+                    otherTyping: _time(s['other_typing']),
                     theme: ChatTheme.named(s['theme'] as String?),
                   ),
             ];
@@ -938,6 +939,14 @@ class _SupabaseReceipts implements ChatReceiptsRepository {
 
   static String _chatId(_Row r) =>
       (r['conversation_id'] ?? r['alias_chat_id']) as String;
+
+  @override
+  Future<void> setTyping(String chatId, {required bool typing}) => _guard(
+    () => _db.rpc<void>(
+      'chat_typing',
+      params: {'p_chat': chatId, 'p_typing': typing},
+    ),
+  );
 
   @override
   Future<void> setTheme(String chatId, ChatTheme theme) => _guard(

@@ -193,6 +193,7 @@
   "photoNotice": "照片中的位置和相机信息会被移除。",
   "photoNoticeAnonymous": "位置和相机信息会被移除，但照片内容仍可能暴露你的身份。",
   "errorPhotoUnreadable": "有照片无法打开。请尝试 JPEG 或 PNG 格式。",
+  "typing": "正在输入…",
   "chatTheme": "聊天主题",
   "chatThemeInfo": "只有你能看到。",
   "chatThemeCampus": "校园",

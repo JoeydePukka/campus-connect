@@ -691,6 +691,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível abrir uma foto. Tente JPEG ou PNG.';
 
   @override
+  String get typing => 'Digitando…';
+
+  @override
   String get chatTheme => 'Tema da conversa';
 
   @override

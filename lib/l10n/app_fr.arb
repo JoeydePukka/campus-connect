@@ -193,6 +193,7 @@
   "photoNotice": "La position et les données de l’appareil sont retirées des photos.",
   "photoNoticeAnonymous": "La position et les données de l’appareil sont retirées, mais ce que montre la photo peut encore révéler qui vous êtes.",
   "errorPhotoUnreadable": "Une photo n’a pas pu être ouverte. Essayez un fichier JPEG ou PNG.",
+  "typing": "En train d’écrire…",
   "chatTheme": "Thème de la discussion",
   "chatThemeInfo": "Vous seul(e) le voyez.",
   "chatThemeCampus": "Campus",

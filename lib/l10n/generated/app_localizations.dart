@@ -1261,6 +1261,12 @@ abstract class AppLocalizations {
   /// **'A photo couldn’t be opened. Try a JPEG or PNG.'**
   String get errorPhotoUnreadable;
 
+  /// No description provided for @typing.
+  ///
+  /// In en, this message translates to:
+  /// **'Typing…'**
+  String get typing;
+
   /// No description provided for @chatTheme.
   ///
   /// In en, this message translates to:

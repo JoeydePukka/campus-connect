@@ -16,6 +16,7 @@ class ChatSummary {
     this.toConfirm,
     this.otherDeliveredUntil,
     this.otherReadUntil,
+    this.otherTyping,
     this.theme = ChatTheme.campus,
   });
 
@@ -38,6 +39,10 @@ class ChatSummary {
   /// aliases changing together would show that they are one student.
   final DateTime? otherDeliveredUntil;
   final DateTime? otherReadUntil;
+
+  /// When the other student last said that they are typing, by the server's
+  /// clock. Only a change means anything: see `typingProvider`.
+  final DateTime? otherTyping;
 
   /// How the reader wants this chat to look. The other student is not told.
   final ChatTheme theme;
@@ -64,6 +69,9 @@ abstract interface class ChatReceiptsRepository {
 
   /// The chat was open in front of the reader, down to this message.
   Future<void> markRead(String messageId);
+
+  /// The reader is writing in this chat, or has stopped. Never what.
+  Future<void> setTyping(String chatId, {required bool typing});
 
   /// Kept with the reader's account, for all their devices.
   Future<void> setTheme(String chatId, ChatTheme theme);

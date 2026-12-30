@@ -179,7 +179,7 @@ test("rows: own only, not writable, and without a word about the other student",
   assert.deepEqual(rows.map((r) => r.conversation_id ?? r.alias_chat_id).sort(), [c, a].sort());
   assert.ok(!JSON.stringify([rows, await as(pam, "select * from my_chat_summaries()")]).includes(quin));
   assert.deepEqual(Object.keys(rows[0]).sort(), ["alias_chat_id", "changed_at", "conversation_id", "id",
-    "other_delivered_until", "other_read_until", "read_until", "theme", "user_id"]);
+    "other_delivered_until", "other_read_until", "other_typing", "read_until", "theme", "user_id"]);
   await denied(as(pam, "update chat_states set other_read_until = now()"));
   await denied(as(pam, "delete from chat_states"));
   await denied(as(pam, "insert into chat_states (user_id, conversation_id) values ($1, $2)", [pam, c]));
@@ -190,6 +190,45 @@ test("rows: own only, not writable, and without a word about the other student",
   assert.ok((await changed()).every((t) => !old.includes(t)));
   await db.query("delete from auth.users where id = $1", [quin]);
   assert.equal((await as(pam, "select * from chat_states")).length, 0);
+});
+
+test("typing: only the other student of that chat hears it, and nothing is kept", async () => {
+  const [vic, wes, xia] = await people("Vic", "Wes", "Xia");
+  const c = await namedChat(vic, wes), a = await aliasChat(vic, wes);
+  const type = (u: string | null, chat: string, typing = true, role = "authenticated") =>
+    as(u, "select chat_typing($1, $2)", [chat, typing], role);
+  const hears = async (u: string) => (await as(u, "select * from chat_states where other_typing is not null"))
+    .map((r) => r.conversation_id ?? r.alias_chat_id);
+  const later = () => db.query("update chat_states set other_typing = other_typing - interval '5 seconds'");
+  await type(vic, a);
+  assert.deepEqual([await hears(vic), await hears(wes), await hears(xia)], [[], [a], []]);
+  // A flood changes nothing; the next signal of a normal app does.
+  const at = async () => (await db.query<Row>("select other_typing::text t from chat_states where user_id = $1 and alias_chat_id = $2", [wes, a])).rows[0].t;
+  const first = await at();
+  await type(vic, a);
+  assert.equal(await at(), first);
+  await later();
+  await type(vic, a);
+  assert.notEqual(await at(), first);
+  await type(vic, a, false);
+  assert.deepEqual(await hears(wes), []);
+  // Strangers and visitors change nothing.
+  const before = await all();
+  await type(xia, c);
+  await type(xia, a);
+  await type(null, c);
+  assert.equal(await all(), before);
+  await denied(type(null, c, true, "anon"));
+  // Blocked by name: silent there, unchanged between the aliases.
+  await as(wes, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [wes, vic]);
+  await type(vic, c);
+  assert.deepEqual(await hears(wes), []);
+  await type(vic, a);
+  assert.deepEqual((await db.query<Row>("select alias_chat_id id from chat_states where other_typing is not null")).rows, [{ id: a }]);
+  await type(vic, a, false);
+  await as(wes, "select end_alias_chat($1)", [a]);
+  await type(vic, a);
+  assert.equal((await db.query("select 1 from chat_states where other_typing is not null")).rows.length, 0);
 });
 
 test("a look belongs to one student and one chat, and nobody else sees it", async () => {

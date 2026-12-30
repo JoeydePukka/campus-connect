@@ -6,6 +6,7 @@
 // drawn sample photos, or ?stickers for comments with stickers,
 // or ?photoonly for photos without words, or ?avatar for a drawn profile picture, ?new to start signed out, or ?claim without a username. Appearance and language are
 // changed in Settings, as in the app.
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:campus_connect/features/messaging/domain/chat_theme.dart';
@@ -81,6 +82,12 @@ Future<void> main() async {
       final voice = await backend.voice.uploadVoice(Uint8List(4 + 8000 * 14));
       store.receiveMessage('', voice: voice);
       await backend.messaging.sendMessage('dev-chat-1', '', voice: voice);
+    }
+    if (Uri.base.queryParameters.containsKey('typing')) {
+      Timer.periodic(
+        const Duration(seconds: 3),
+        (_) => store.otherTypes('dev-chat-1'),
+      );
     }
     final look = Uri.base.queryParameters['look'];
     if (look != null) store.themes['dev-chat-1'] = ChatTheme.named(look);

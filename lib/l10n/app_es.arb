@@ -193,6 +193,7 @@
   "photoNotice": "Se eliminan la ubicación y los datos de la cámara de las fotos.",
   "photoNoticeAnonymous": "Se eliminan la ubicación y los datos de la cámara, pero lo que muestra la foto aún puede revelar quién eres.",
   "errorPhotoUnreadable": "No se pudo abrir una foto. Prueba con JPEG o PNG.",
+  "typing": "Escribiendo…",
   "chatTheme": "Tema del chat",
   "chatThemeInfo": "Solo lo ves tú.",
   "chatThemeCampus": "Campus",
