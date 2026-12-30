@@ -372,6 +372,7 @@ class _SupabaseFeed implements FeedRepository {
           votes: _votes(r),
           photos: _photos(r),
           sticker: _sticker(ContentType.comment, r),
+          mentions: {...?(r['mentions'] as List?)?.cast<String>()},
         ),
     ];
   });

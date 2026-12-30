@@ -848,6 +848,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dayYesterday => 'Ayer';
 
   @override
+  String notifyNamedMention(String name) {
+    return '$name te mencionó en un comentario.';
+  }
+
+  @override
   String notifyMention(String name) {
     return '$name te mencionó en una conversación anónima.';
   }

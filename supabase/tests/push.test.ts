@@ -33,13 +33,14 @@ test("the sender signature verifies and names the service", async () => {
 test("texts exist in every language and never mention anonymity", () => {
   const kinds = ["comment", "reply", "friend_request", "friend_accepted", "chat_request", "chat_accepted", "message",
     "friend_post", "alias_request", "alias_accepted", "alias_message", "alias_close", "anonymous_comment", "anonymous_reply",
-    "anonymous_mention"];
+    "anonymous_mention", "mention"];
   for (const lang of ["en", "fr", "ar", "zh-Hans", "es", "pt"]) {
     for (const kind of kinds) assert.ok(notice(kind, lang)!.body.length > 1, `${lang} ${kind}`);
     assert.deepEqual(notice("alias_message", lang), notice("message", lang));
     assert.deepEqual(notice("alias_request", lang), notice("chat_request", lang));
     assert.deepEqual(notice("anonymous_comment", lang), notice("comment", lang));
     assert.deepEqual(notice("anonymous_reply", lang), notice("reply", lang));
+    assert.deepEqual(notice("anonymous_mention", lang), notice("mention", lang));
   }
   assert.equal(notice("message", "xx")!.body, "New message");
   assert.equal(notice("like", "en"), null);

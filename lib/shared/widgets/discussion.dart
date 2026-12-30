@@ -25,6 +25,38 @@ import 'common.dart';
 import 'composer.dart';
 import 'hold_menu.dart';
 
+/// [text] with the mentions that [pattern] finds in bold and in the colour of
+/// whom they name. Its second group is the mention. Those for which [colorOf]
+/// returns null stay ordinary text. Each is kept in its own direction, so "@"
+/// stays in front within Arabic text.
+TextSpan markMentions(
+  String text,
+  RegExp pattern,
+  Color? Function(RegExpMatch match) colorOf,
+) {
+  final parts = <InlineSpan>[];
+  var end = 0;
+  for (final match in pattern.allMatches(text)) {
+    final color = colorOf(match);
+    if (color == null) continue;
+    parts
+      ..add(TextSpan(text: text.substring(end, match.start + match[1]!.length)))
+      ..add(
+        TextSpan(
+          text: '\u2066${match[2]}\u2069',
+          style: TextStyle(color: color, fontWeight: FontWeight.w700),
+        ),
+      );
+    end = match.end;
+  }
+  return TextSpan(
+    children: [
+      ...parts,
+      TextSpan(text: text.substring(end)),
+    ],
+  );
+}
+
 typedef SendComment = Future<void> Function(
   String text, {
   required String? parentId,

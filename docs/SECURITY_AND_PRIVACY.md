@@ -12,7 +12,7 @@ Two aliases can chat privately without learning each other's name. Names appear 
 
 Answers in an anonymous discussion notify its author and the person answered, by alias only. Someone looking at an unlocked phone's notification list can therefore see which discussions its owner takes part in, as in My activity.
 
-Mentions (`@USX2`) work the same way. The server finds them in the text and never tells the writer whether anyone was reached. On a lock screen a mention says only "Someone mentioned you". Mentions exist only in anonymous discussions, so that sentence does tell someone who knows the app that its owner took part in one, though not which.
+Mentions (`@USX2`) work the same way. The server finds them in the text and never tells the writer whether anyone was reached. On a lock screen a mention says only "Someone mentioned you". Mentions by username in comments on posts say the same, so the sentence does not tell which of the two it was.
 
 Each alias has a colour worked out from the discussion's id and the alias number. It carries no information about the account, and changes from one discussion to the next.
 
