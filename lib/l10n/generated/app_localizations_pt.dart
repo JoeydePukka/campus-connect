@@ -719,4 +719,16 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get errorEditConflict =>
       'Este texto foi alterado em outro dispositivo. Feche esta janela para ver a versão mais recente.';
+
+  @override
+  String get updateReady => 'Uma nova versão está pronta.';
+
+  @override
+  String get updateNow => 'Atualizar';
+
+  @override
+  String get dayToday => 'Hoje';
+
+  @override
+  String get dayYesterday => 'Ontem';
 }

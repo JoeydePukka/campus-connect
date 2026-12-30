@@ -410,5 +410,9 @@
   "deletedComment": "This comment was deleted.",
   "discussionDeleted": "The discussion was deleted.",
   "errorEditExpired": "The 5 minutes for editing are over.",
-  "errorEditConflict": "This was changed on another device. Close this window to see the latest version."
+  "errorEditConflict": "This was changed on another device. Close this window to see the latest version.",
+  "updateReady": "A new version is ready.",
+  "updateNow": "Update",
+  "dayToday": "Today",
+  "dayYesterday": "Yesterday"
 }

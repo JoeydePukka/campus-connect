@@ -201,5 +201,9 @@
   "deletedComment": "حُذف هذا التعليق.",
   "discussionDeleted": "حُذف النقاش.",
   "errorEditExpired": "انتهت الدقائق الخمس المتاحة للتعديل.",
-  "errorEditConflict": "جرى تغيير هذا النص على جهاز آخر. أغلق هذه النافذة لرؤية أحدث نسخة."
+  "errorEditConflict": "جرى تغيير هذا النص على جهاز آخر. أغلق هذه النافذة لرؤية أحدث نسخة.",
+  "updateReady": "يتوفر إصدار جديد.",
+  "updateNow": "تحديث",
+  "dayToday": "اليوم",
+  "dayYesterday": "أمس"
 }

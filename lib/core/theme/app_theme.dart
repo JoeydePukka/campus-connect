@@ -8,6 +8,10 @@ abstract final class AppColors {
   static const violet = Color(0xFF9B7BFF);
   static const violetDeep = Color(0xFF6340E0);
   static const cyan = Color(0xFF4FD8EB);
+
+  /// The reader's own chat messages, in both themes.
+  static const myBubble = violetDeep;
+  static const onMyBubble = Colors.white;
   static const cyanDeep = Color(0xFF00687A);
   static const green = Color(0xFF7FDDA4);
   static const greenDeep = Color(0xFF1B6B3F);

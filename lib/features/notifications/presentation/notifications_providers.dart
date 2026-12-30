@@ -25,6 +25,8 @@ final latestContactNoticeProvider = Provider<DateTime?>((ref) {
       NotificationKind.comment ||
       NotificationKind.reply ||
       NotificationKind.like ||
+      NotificationKind.anonymousComment ||
+      NotificationKind.anonymousReply ||
       NotificationKind.friendPost => false,
       _ => true,
     };

@@ -201,5 +201,9 @@
   "deletedComment": "Este comentario se eliminó.",
   "discussionDeleted": "La conversación se eliminó.",
   "errorEditExpired": "Los 5 minutos para editar han terminado.",
-  "errorEditConflict": "Este texto se cambió en otro dispositivo. Cierra esta ventana para ver la última versión."
+  "errorEditConflict": "Este texto se cambió en otro dispositivo. Cierra esta ventana para ver la última versión.",
+  "updateReady": "Hay una nueva versión.",
+  "updateNow": "Actualizar",
+  "dayToday": "Hoy",
+  "dayYesterday": "Ayer"
 }

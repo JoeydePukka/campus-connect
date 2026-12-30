@@ -24,6 +24,7 @@ class Composer extends ConsumerStatefulWidget {
     required this.sendLabel,
     this.photos = ComposerPhotos.none,
     this.maxLength = 1000,
+    this.pill = false,
     this.focusNode,
     this.replyingTo,
     this.replyingToText,
@@ -34,6 +35,9 @@ class Composer extends ConsumerStatefulWidget {
   final String sendLabel;
   final int maxLength;
   final ComposerPhotos photos;
+
+  /// The rounded look used in chats.
+  final bool pill;
 
   /// Gets the text and the ids of uploaded photos.
   final Future<void> Function(String text, List<String> photos) onSend;
@@ -202,12 +206,32 @@ class _ComposerState extends ConsumerState<Composer> {
                   decoration: InputDecoration(
                     hintText: widget.hint,
                     counterText: '',
+                    isDense: widget.pill,
+                    contentPadding: widget.pill
+                        ? const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 14,
+                          )
+                        : null,
+                    border: widget.pill
+                        ? OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide.none,
+                          )
+                        : null,
                   ),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               IconButton.filled(
                 tooltip: widget.sendLabel,
+                style: widget.pill
+                    ? IconButton.styleFrom(
+                        minimumSize: const Size.square(48),
+                        backgroundColor: AppColors.myBubble,
+                        foregroundColor: AppColors.onMyBubble,
+                      )
+                    : null,
                 onPressed: value.text.trim().isEmpty || !ready ? null : _send,
                 icon: _sending
                     ? const SizedBox.square(

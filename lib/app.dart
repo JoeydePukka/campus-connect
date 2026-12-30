@@ -7,7 +7,9 @@ import 'core/localization/app_language.dart';
 import 'core/localization/preferences_controller.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/push/presentation/push_controller.dart';
 import 'l10n/generated/app_localizations.dart';
+import 'shared/live/app_update.dart';
 import 'shared/widgets/common.dart';
 
 final _supportedLocales = [for (final l in AppLanguage.values) l.locale];
@@ -21,6 +23,8 @@ class CampusConnectApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Kept running on every page, so that it notices a session ending.
+    ref.listen(pushProvider, (_, _) {});
     final fixtures = ref.watch(appConfigProvider).mode == BackendMode.fixtures;
     return MaterialApp.router(
       title: AppConfig.appName,
@@ -32,8 +36,66 @@ class CampusConnectApp extends ConsumerWidget {
       supportedLocales: _supportedLocales,
       localizationsDelegates: _delegates,
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) =>
-          fixtures ? _DevelopmentBanner(child: child!) : child!,
+      builder: (context, child) {
+        final app = _UpdateNotice(child: child!);
+        return fixtures ? _DevelopmentBanner(child: app) : app;
+      },
+    );
+  }
+}
+
+/// Offers a newer version above the app. The app below keeps its place in the
+/// tree, so nothing the reader is typing is lost when this appears.
+class _UpdateNotice extends ConsumerWidget {
+  const _UpdateNotice({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ready = ref.watch(appUpdateProvider);
+    final l = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      children: [
+        if (ready)
+          Material(
+            color: scheme.primaryContainer,
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: AppSpacing.md,
+                  end: AppSpacing.sm,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l.updateReady,
+                        style: TextStyle(color: scheme.onPrimaryContainer),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: ref.read(appUpdateSourceProvider).restart,
+                      style: TextButton.styleFrom(
+                        foregroundColor: scheme.onPrimaryContainer,
+                      ),
+                      child: Text(l.updateNow),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        Expanded(
+          key: const ValueKey('app'),
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: ready,
+            child: child,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -14,7 +14,9 @@ enum NotificationKind {
   aliasRequest('alias_request'),
   aliasAccepted('alias_accepted'),
   aliasMessage('alias_message'),
-  aliasClose('alias_close');
+  aliasClose('alias_close'),
+  anonymousComment('anonymous_comment'),
+  anonymousReply('anonymous_reply');
 
   const NotificationKind(this.wireName);
   final String wireName;
@@ -24,8 +26,8 @@ enum NotificationKind {
       values.where((kind) => kind.wireName == name).firstOrNull;
 }
 
-/// Something another student did that concerns the reader. The alias kinds have
-/// no [actor], only an [aliasNumber]: a name would reveal who is behind it.
+/// Something another student did that concerns the reader. The alias and
+/// anonymous kinds have no [actor], only an [aliasNumber]: a name would reveal who is behind it.
 class AppNotification {
   const AppNotification({
     required this.id,
@@ -37,6 +39,7 @@ class AppNotification {
     this.postId,
     this.conversationId,
     this.aliasChatId,
+    this.threadId,
   });
 
   final String id;
@@ -48,6 +51,7 @@ class AppNotification {
   final String? postId;
   final String? conversationId;
   final String? aliasChatId;
+  final String? threadId;
 
   String get name => actor?.name ?? aliasName(aliasNumber!);
 }

@@ -717,4 +717,16 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errorEditConflict =>
       'جرى تغيير هذا النص على جهاز آخر. أغلق هذه النافذة لرؤية أحدث نسخة.';
+
+  @override
+  String get updateReady => 'يتوفر إصدار جديد.';
+
+  @override
+  String get updateNow => 'تحديث';
+
+  @override
+  String get dayToday => 'اليوم';
+
+  @override
+  String get dayYesterday => 'أمس';
 }

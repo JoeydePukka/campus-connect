@@ -692,4 +692,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorEditConflict => '此内容已在其他设备上更改。请关闭此窗口查看最新版本。';
+
+  @override
+  String get updateReady => '新版本已准备好。';
+
+  @override
+  String get updateNow => '更新';
+
+  @override
+  String get dayToday => '今天';
+
+  @override
+  String get dayYesterday => '昨天';
 }

@@ -70,13 +70,17 @@ If the Android build stops with "did not install NDK", install it once from Andr
 
 ## The public web app
 
-<https://joeydepukka.github.io/campus-connect/>, served by GitHub Pages from the `gh-pages` branch, which holds only build output. To publish by hand:
+<https://joeydepukka.github.io/campus-connect/>, served by GitHub Pages from the `gh-pages` branch, which holds only build output. Always publish with this command, never by copying `build/web`:
 
 ```
-flutter build web --release --no-web-resources-cdn --base-href /campus-connect/ --dart-define-from-file=config/supabase.local.json
+node tool/publish_web.mjs <folder with a checkout of gh-pages>
 ```
 
-Then replace the contents of `gh-pages` with `build/web` and an empty `.nojekyll` file. It opens in mainland China without a VPN, but the first visit is slow there: 25 to 60 KB/s when measured on 29 December 2026.
+It builds from the current commit, gives the build its own addresses and version, removes source maps, refuses anything incomplete, and commits to that checkout. Pushing the commit publishes it. Open apps then offer the new version. A build published any other way has no version, and open apps would not notice it.
+
+**First time only:** the version students had before this feature cannot show the notice. They may have to close and reopen the app, or wait ten minutes and refresh.
+
+It opens in mainland China without a VPN, but the first visit is slow there: 25 to 60 KB/s when measured on 29 December 2026.
 
 ## Email
 
@@ -100,7 +104,8 @@ Links use the implicit flow, so they also work in another browser or on another 
 | Chat screen: messages in order, your own on the right, hold or click a message to reply, translate or copy | Working | Tried in a browser with sample data at phone width; reply rules checked on the live database; not yet tried on two phones |
 | Alias chats (tap USX0 in a discussion, chat without names, later become close friends) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | Close friend requests (tap a name on a post, accept, decline, cancel, list) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
-| Notifications (comments, replies, upvotes, friends, chats, close friends' posts; never anonymous posts) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
+| Notifications (comments, replies, upvotes, friends, chats, close friends' posts) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
+| Notifications from anonymous discussions (a comment for the author, a reply for whoever was answered; alias only) | Covered by automated tests | **Not live yet:** migration 12 and the `push` function wait for review (issue #33) |
 | Live updates: posts, comments, anonymous discussions, chats and the bell change without a refresh | Working in automated tests | Live database announces the changes; not yet watched on two devices. Scores are announced too. |
 | Notifications while the app is closed (web) | Sending checked end to end on 29 December 2026 with a test client on Mozilla's live service | Not yet tried on a real phone. iPhone and iPad: only after Add to Home Screen. Chrome uses Google's service, which did not answer from Shaoxing without a VPN; Apple's, Mozilla's and Microsoft's did. Not in the Android and iOS apps |
 | Profile dashboard and private "My activity" (own posts, comments, anonymous threads and comments; never shown to others) | Built, covered by automated tests | Migration applied live on 29 December 2026 and checked there with temporary students; app screens not yet tried live |

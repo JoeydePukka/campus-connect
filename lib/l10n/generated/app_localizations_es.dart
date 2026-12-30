@@ -721,4 +721,16 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get errorEditConflict =>
       'Este texto se cambió en otro dispositivo. Cierra esta ventana para ver la última versión.';
+
+  @override
+  String get updateReady => 'Hay una nueva versión.';
+
+  @override
+  String get updateNow => 'Actualizar';
+
+  @override
+  String get dayToday => 'Hoy';
+
+  @override
+  String get dayYesterday => 'Ayer';
 }

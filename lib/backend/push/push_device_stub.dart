@@ -8,6 +8,8 @@ class _NoPush implements PushDevice {
   @override
   Future<PushStatus> status() async => PushStatus.unsupported;
   @override
+  Future<bool> allowed() async => false;
+  @override
   Future<bool> ask() async => false;
   @override
   Future<PushSubscription> subscribe(String publicKey) =>

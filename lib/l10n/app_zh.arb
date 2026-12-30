@@ -201,5 +201,9 @@
   "deletedComment": "此评论已删除。",
   "discussionDeleted": "该讨论已删除。",
   "errorEditExpired": "5 分钟的编辑时间已过。",
-  "errorEditConflict": "此内容已在其他设备上更改。请关闭此窗口查看最新版本。"
+  "errorEditConflict": "此内容已在其他设备上更改。请关闭此窗口查看最新版本。",
+  "updateReady": "新版本已准备好。",
+  "updateNow": "更新",
+  "dayToday": "今天",
+  "dayYesterday": "昨天"
 }

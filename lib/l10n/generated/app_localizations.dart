@@ -1314,6 +1314,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This was changed on another device. Close this window to see the latest version.'**
   String get errorEditConflict;
+
+  /// No description provided for @updateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is ready.'**
+  String get updateReady;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateNow;
+
+  /// No description provided for @dayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dayToday;
+
+  /// No description provided for @dayYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get dayYesterday;
 }
 
 class _AppLocalizationsDelegate

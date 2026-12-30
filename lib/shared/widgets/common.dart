@@ -182,6 +182,31 @@ String formatTimestamp(BuildContext context, DateTime time) {
   return format.format(time);
 }
 
+String formatClock(BuildContext context, DateTime time) => (DateFormat.jm(
+  Localizations.localeOf(context).toString(),
+)..useNativeDigits = false).format(time);
+
+/// "Today", "Yesterday" or the date.
+String formatDay(BuildContext context, DateTime time) {
+  final l = AppLocalizations.of(context);
+  final now = DateTime.now();
+  // Built from the date, because days are not always 24 hours long.
+  bool isDay(int ago) {
+    final day = DateTime(now.year, now.month, now.day - ago);
+    return time.year == day.year &&
+        time.month == day.month &&
+        time.day == day.day;
+  }
+
+  if (isDay(0)) return l.dayToday;
+  if (isDay(1)) return l.dayYesterday;
+  final locale = Localizations.localeOf(context).toString();
+  final format = time.year == now.year
+      ? DateFormat.MMMEd(locale)
+      : DateFormat.yMMMd(locale);
+  return (format..useNativeDigits = false).format(time);
+}
+
 String formatNumber(BuildContext context, int value) =>
     NumberFormat.compact(locale: Localizations.localeOf(context).toString())
         .format(value);
