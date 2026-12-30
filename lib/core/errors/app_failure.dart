@@ -15,10 +15,14 @@ enum FailureCode {
   photoUnreadable,
   photoFull,
   photoGone,
+  stickersFull,
+  stickerGone,
   editExpired,
   editConflict,
   tooManyMentions,
   underReview,
+  usernameTaken,
+  usernameNotAllowed,
   unknown,
 }
 
@@ -49,10 +53,14 @@ class AppFailure implements Exception {
     FailureCode.photoUnreadable => l.errorPhotoUnreadable,
     FailureCode.photoFull => l.errorPhotoFull,
     FailureCode.photoGone => l.errorPhotoGone,
+    FailureCode.stickersFull => l.errorStickersFull,
+    FailureCode.stickerGone => l.errorStickerGone,
     FailureCode.editExpired => l.errorEditExpired,
     FailureCode.editConflict => l.errorEditConflict,
     FailureCode.tooManyMentions => l.errorTooManyMentions,
     FailureCode.underReview => l.errorUnderReview,
+    FailureCode.usernameTaken => l.usernameTaken,
+    FailureCode.usernameNotAllowed => l.usernameNotAllowed,
     FailureCode.unknown => l.errorUnknown,
   };
 

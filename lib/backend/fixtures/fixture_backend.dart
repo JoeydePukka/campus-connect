@@ -17,6 +17,7 @@ import '../../features/photos/domain/photos.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/push/domain/push.dart';
 import '../../features/safety/domain/safety_repository.dart';
+import '../../features/stickers/domain/stickers.dart';
 import '../../features/translation/domain/translation_provider.dart';
 import '../../features/translation/models/translation.dart';
 import '../../features/voting/domain/votes.dart';
@@ -55,6 +56,12 @@ class FixtureBackend
 
   @override
   Stream<LiveArea> watchChanges() => _live.stream;
+
+  /// Any notification, as the server's triggers would write it.
+  void receiveNotification(AppNotification item) {
+    _notifications.insert(0, item);
+    _notificationChanges.add(null);
+  }
 
   /// Something changed, as the live server would say.
   void announce(LiveArea area) => _live.add(area);
@@ -161,6 +168,7 @@ class FixtureBackend
           kind: NotificationKind.anonymousComment,
           aliasNumber: alias,
           threadId: threadId,
+          anonymousCommentId: content.ref.id,
           createdAt: DateTime.now(),
           read: false,
         ),
@@ -251,17 +259,21 @@ class FixtureBackend
   void endAliasChatFromOtherSide() =>
       _aliasChats.first.opened = AliasChatStatus.ended;
 
-  Backend asBackend({AnonymousRepository? anonymous}) => Backend(
+  Backend asBackend({
+    AnonymousRepository? anonymous,
+    NotificationsRepository? notifications,
+  }) => Backend(
     auth: this,
     feed: this,
     anonymous: anonymous ?? _FixtureAnonymous(this),
     votes: this,
     authoring: this,
     photos: this,
+    stickers: stickers,
     aliasChats: _FixtureAliasChats(this),
     messaging: this,
     friends: _FixtureFriends(this),
-    notifications: _FixtureNotifications(this),
+    notifications: notifications ?? _FixtureNotifications(this),
     live: this,
     push: _FixturePush(this),
     profiles: this,
@@ -269,10 +281,26 @@ class FixtureBackend
     translation: this,
   );
 
-  static const me = SessionUser(id: 'dev-me', name: 'Dev Student');
-  static const _lin = Person(id: 'dev-lin', name: 'Lin (fixture)');
-  static const _amina = Person(id: 'dev-amina', name: 'Amina (fixture)');
-  static const _joao = Person(id: 'dev-joao', name: 'João (fixture)');
+  static const me = SessionUser(
+    id: 'dev-me',
+    name: 'Dev Student',
+    username: 'dev_student',
+  );
+  static const _lin = Person(
+    id: 'dev-lin',
+    name: 'Lin (fixture)',
+    username: 'lin_92',
+  );
+  static const _amina = Person(
+    id: 'dev-amina',
+    name: 'Amina (fixture)',
+    username: 'amina',
+  );
+  static const _joao = Person(
+    id: 'dev-joao',
+    name: 'João (fixture)',
+    username: 'joao_photos',
+  );
   static const _people = [_lin, _amina, _joao];
 
   final Duration latency;
@@ -294,6 +322,8 @@ class FixtureBackend
   final _deleted = <String>{};
   final _commentKeys = <String>{};
   final _photoFiles = <String, Uint8List>{};
+
+  late final stickers = FixtureStickers(this);
 
   /// Photos by the id of the item they belong to.
   final _photosOf = <String, List<Photo>>{};
@@ -454,6 +484,7 @@ class FixtureBackend
         createdAt: now.subtract(const Duration(days: 1)),
         read: true,
         postId: first,
+        commentId: comment.id,
       ),
     ]);
   }
@@ -482,14 +513,78 @@ class FixtureBackend
     required String email,
     required String password,
     required String displayName,
+    required String username,
     required AppLanguage language,
   }) async {
     await _wait();
+    _claim(username);
     if (requiresEmailConfirmation) {
       throw const AppFailure(FailureCode.confirmEmail);
     }
     _setUser(
-      SessionUser(id: me.id, name: displayName, preferredLanguage: language),
+      SessionUser(
+        id: me.id,
+        name: displayName,
+        username: username,
+        preferredLanguage: language,
+      ),
+    );
+  }
+
+  /// Usernames someone else took, besides those of the sample people.
+  final takenUsernames = <String>{};
+
+  /// As if the server could not be reached for the check alone.
+  bool usernameCheckFails = false;
+
+  void _claim(String username) {
+    if (takenUsernames.contains(username) ||
+        _people.any((p) => p.username == username)) {
+      throw const AppFailure(FailureCode.usernameTaken);
+    }
+  }
+
+  @override
+  Future<UsernameStatus> checkUsername(String username) async {
+    await _wait();
+    if (usernameCheckFails) throw const AppFailure(FailureCode.network);
+    if (!usernamePattern.hasMatch(username) ||
+        RegExp(r'^(usx_*[0-9]*|admin)$').hasMatch(username)) {
+      return UsernameStatus.invalid;
+    }
+    try {
+      _claim(username);
+      return UsernameStatus.available;
+    } on AppFailure {
+      return UsernameStatus.taken;
+    }
+  }
+
+  @override
+  Future<void> chooseUsername(String username) async {
+    await _wait();
+    if (profileFailure case final failure?) {
+      profileFailure = null;
+      throw failure;
+    }
+    _claim(username);
+    _setUser(_changed(username: username));
+  }
+
+  SessionUser _changed({
+    String? name,
+    String? username,
+    (String?,)? avatar,
+    AppLanguage? language,
+  }) {
+    final user = _user!;
+    return SessionUser(
+      id: user.id,
+      name: name ?? user.name,
+      username: username ?? user.username,
+      avatar: avatar == null ? user.avatar : avatar.$1,
+      preferredLanguage: language ?? user.preferredLanguage,
+      mustChooseUsername: user.mustChooseUsername && username == null,
     );
   }
 
@@ -516,6 +611,7 @@ class FixtureBackend
     SessionUser(
       id: me.id,
       name: me.name,
+      username: me.username,
       preferredLanguage: me.preferredLanguage,
       mustSetPassword: true,
     ),
@@ -534,11 +630,7 @@ class FixtureBackend
   Future<void> savePreferredLanguage(AppLanguage language) async {
     final user = _user;
     if (user == null) return;
-    _user = SessionUser(
-      id: user.id,
-      name: user.name,
-      preferredLanguage: language,
-    );
+    _user = _changed(language: language);
   }
 
   // Feed -------------------------------------------------------------------
@@ -553,6 +645,13 @@ class FixtureBackend
 
   @override
   Future<Uint8List> download(String id) async => _photoFiles[id]!;
+
+  /// Refuses what has neither words nor anything attached.
+  void _checkComplete(String body, List<String> photos, [String? sticker]) {
+    if (body.trim().isEmpty && photos.isEmpty && sticker == null) {
+      throw const AppFailure(FailureCode.tooLong);
+    }
+  }
 
   void _attach(UserContent content, List<String> photos) =>
       _photosOf[content.ref.id] = [
@@ -644,6 +743,7 @@ class FixtureBackend
         _anonymousComments.remove(item.id);
       default:
         _photosOf.remove(item.id);
+        stickers._sent.remove(item.id);
         _votes.remove(item.id);
         _deleted.add(item.id);
         for (final list in _comments.values) {
@@ -716,6 +816,7 @@ class FixtureBackend
   @override
   Future<void> createPost(String body, {List<String> photos = const []}) async {
     await _wait();
+    _checkComplete(body, photos);
     final content = _add(ContentType.post, body);
     _attach(content, photos);
     _posts.insert(
@@ -745,6 +846,7 @@ class FixtureBackend
             createdAt: c.createdAt,
             votes: _votesOn(c.content),
             photos: _photosOf[c.content.ref.id] ?? const [],
+            sticker: stickers._sent[c.content.ref.id]?.$1,
           ),
     ];
   }
@@ -755,10 +857,14 @@ class FixtureBackend
     String body, {
     String? parentId,
     List<String> photos = const [],
+    String? sticker,
   }) async {
     await _wait();
+    _checkComplete(body, photos, sticker);
+    stickers._check(sticker);
     final content = _add(ContentType.comment, body);
     _attach(content, photos);
+    stickers._send(content.ref, sticker);
     (_comments[postId] ??= []).add(
       PostComment(
         id: content.ref.id,
@@ -856,6 +962,36 @@ class FixtureBackend
     );
   }
 
+  /// Makes the next change of the profile picture or name fail.
+  AppFailure? profileFailure;
+
+  Future<void> _changeProfile(SessionUser Function() change) async {
+    await _wait();
+    if (profileFailure case final failure?) {
+      profileFailure = null;
+      throw failure;
+    }
+    _user = change();
+  }
+
+  @override
+  Future<void> updateDisplayName(String name) =>
+      _changeProfile(() => _changed(name: name));
+
+  @override
+  Future<void> uploadAvatar(Uint8List jpeg) => _changeProfile(() {
+    final id = 'dev-avatar-${_photoFiles.length}';
+    _photoFiles[id] = jpeg;
+    return _changed(avatar: (id,));
+  });
+
+  @override
+  Future<void> removeAvatar() =>
+      _changeProfile(() => _changed(avatar: (null,)));
+
+  @override
+  Future<Uint8List> downloadAvatar(String avatar) async => _photoFiles[avatar]!;
+
   @override
   Future<void> updateBiography(String text) async {
     await _wait();
@@ -897,6 +1033,7 @@ class FixtureBackend
             content: _shown(c.content, c.createdAt),
             createdAt: c.createdAt,
             postPreview: _shown(post.content, post.createdAt).text,
+            hasSticker: stickers._sent.containsKey(c.content.ref.id),
           ),
         );
       }
@@ -939,6 +1076,7 @@ class FixtureBackend
             content: _shown(c.content, c.createdAt),
             createdAt: c.createdAt,
             threadPreview: _shown(thread.content, thread.createdAt).text,
+            hasSticker: stickers._sent.containsKey(c.content.ref.id),
           ),
         );
       }
@@ -1140,6 +1278,7 @@ class _FixtureAliasChats implements AliasChatsRepository {
                   ?.content
                   .text ??
               '',
+          threadDeleted: !_store._threads.any((t) => t.id == c.threadId),
           close: c.askedByMe && c.askedByThem
               ? CloseFriendState.friends
               : c.askedByMe
@@ -1269,22 +1408,100 @@ class _FixtureNotifications implements NotificationsRepository {
     await _store._wait();
     final items = _store._notifications;
     for (final (i, n) in items.indexed) {
-      items[i] = AppNotification(
-        id: n.id,
-        kind: n.kind,
-        actor: n.actor,
-        aliasNumber: n.aliasNumber,
-        aliasChatId: n.aliasChatId,
-        threadId: n.threadId,
-        anonymousCommentId: n.anonymousCommentId,
-        createdAt: n.createdAt,
-        read: true,
-        postId: n.postId,
-        conversationId: n.conversationId,
-      );
+      items[i] = n.asRead();
     }
     _store._notificationChanges.add(null);
   }
+
+  @override
+  Future<AppNotification?> open(String id) async {
+    await _store._wait();
+    final items = _store._notifications;
+    final i = items.indexWhere(
+      (n) => n.id == id && !_store._blocked.contains(n.actor?.id),
+    );
+    if (i < 0) return null;
+    items[i] = items[i].asRead();
+    _store._notificationChanges.add(null);
+    return items[i];
+  }
+}
+
+/// Follows the same rules as the server.
+class FixtureStickers implements StickersRepository {
+  FixtureStickers(this._store);
+  final FixtureBackend _store;
+
+  /// The last used one last.
+  final _mine = <String, Uint8List>{};
+
+  /// What comments show, by their id, and the picture of someone's own.
+  final _sent = <String, (Sticker, Uint8List?)>{};
+
+  /// Width and height given to stickers that are listed or sent from now on.
+  (int, int) shape = (1, 1);
+  int _added = 0;
+
+  /// Why the server does not accept a picture, for tests.
+  AppFailure? refuses;
+
+  void _check(String? sticker) {
+    if (sticker != null &&
+        !packStickers.contains(sticker) &&
+        !_mine.containsKey(sticker)) {
+      throw const AppFailure(FailureCode.stickerGone);
+    }
+  }
+
+  void _send(ContentRef comment, String? sticker) {
+    if (sticker == null) return;
+    if (packStickers.contains(sticker)) {
+      _sent[comment.id] = (Sticker.pack(sticker), null);
+      return;
+    }
+    final picture = _mine.remove(sticker)!;
+    _mine[sticker] = picture;
+    _sent[comment.id] = (
+      Sticker.picture(
+        (comment: comment.type, id: comment.id),
+        width: shape.$1,
+        height: shape.$2,
+      ),
+      picture,
+    );
+  }
+
+  @override
+  Future<List<Sticker>> fetchMine() async {
+    await _store._wait();
+    return [
+      for (final id in _mine.keys.toList().reversed)
+        Sticker.picture(
+          (comment: null, id: id),
+          width: shape.$1,
+          height: shape.$2,
+        ),
+    ];
+  }
+
+  @override
+  Future<void> add(Uint8List picture) async {
+    await _store._wait();
+    if (refuses case final failure?) throw failure;
+    if (_mine.length >= 60) throw const AppFailure(FailureCode.stickersFull);
+    _mine['dev-sticker-${_added++}'] = picture;
+  }
+
+  @override
+  Future<void> remove(String id) async {
+    await _store._wait();
+    _mine.remove(id);
+  }
+
+  @override
+  Future<Uint8List> open(StickerFile file) async =>
+      (file.comment == null ? _mine[file.id] : _sent[file.id]?.$2) ??
+      (throw const AppFailure(FailureCode.gone));
 }
 
 class _FixtureAnonymous implements AnonymousRepository {
@@ -1326,6 +1543,7 @@ class _FixtureAnonymous implements AnonymousRepository {
     List<String> photos = const [],
   }) async {
     await _store._wait();
+    _store._checkComplete(body, photos);
     final content = _store._add(ContentType.anonymousThread, body);
     _store._attach(content, photos);
     _store._aliases[content.ref.id] = {_store._user!.id: 0};
@@ -1360,6 +1578,7 @@ class _FixtureAnonymous implements AnonymousRepository {
           createdAt: c.createdAt,
           votes: _store._votesOn(c.content),
           photos: _store._photosOf[c.content.ref.id] ?? const [],
+          sticker: _store.stickers._sent[c.content.ref.id]?.$1,
         ),
     ];
   }
@@ -1374,9 +1593,12 @@ class _FixtureAnonymous implements AnonymousRepository {
     String body, {
     String? parentId,
     List<String> photos = const [],
+    String? sticker,
     String? key,
   }) async {
     await _store._wait();
+    _store._checkComplete(body, photos, sticker);
+    _store.stickers._check(sticker);
     if (key != null && !_store._commentKeys.add(key)) return;
     final aliases = _store._aliases[threadId]!;
     final alias = aliases[_store._user!.id] ??=
@@ -1393,6 +1615,7 @@ class _FixtureAnonymous implements AnonymousRepository {
     }
     final content = _store._add(ContentType.anonymousComment, body);
     _store._attach(content, photos);
+    _store.stickers._send(content.ref, sticker);
     (_store._anonymousComments[threadId] ??= []).add(
       AnonymousComment(
         id: content.ref.id,

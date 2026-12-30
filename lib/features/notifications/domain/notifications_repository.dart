@@ -38,6 +38,7 @@ class AppNotification {
     this.actor,
     this.aliasNumber,
     this.postId,
+    this.commentId,
     this.conversationId,
     this.aliasChatId,
     this.threadId,
@@ -51,14 +52,32 @@ class AppNotification {
   final DateTime createdAt;
   final bool read;
   final String? postId;
+
+  /// The named comment or reply it is about.
+  final String? commentId;
   final String? conversationId;
   final String? aliasChatId;
   final String? threadId;
 
-  /// The comment with the mention.
+  /// The mention, or the latest answer. Null once that is deleted.
   final String? anonymousCommentId;
 
   String get name => actor?.name ?? aliasName(aliasNumber!);
+
+  AppNotification asRead() => AppNotification(
+    id: id,
+    kind: kind,
+    actor: actor,
+    aliasNumber: aliasNumber,
+    createdAt: createdAt,
+    read: true,
+    postId: postId,
+    commentId: commentId,
+    conversationId: conversationId,
+    aliasChatId: aliasChatId,
+    threadId: threadId,
+    anonymousCommentId: anonymousCommentId,
+  );
 }
 
 abstract interface class NotificationsRepository {
@@ -66,4 +85,8 @@ abstract interface class NotificationsRepository {
   Stream<List<AppNotification>> watchNotifications();
 
   Future<void> markAllRead();
+
+  /// The reader's own notification with this id, which is then marked read. Null
+  /// when it no longer exists or is not theirs.
+  Future<AppNotification?> open(String id);
 }

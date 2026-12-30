@@ -5,9 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../backend/backend_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/models/person.dart';
 import '../../../shared/widgets/common.dart';
+import '../../campus_feed/presentation/feed_providers.dart';
 import '../../translation/presentation/translatable_text.dart';
 import '../domain/profile_repository.dart';
+import 'edit_profile.dart';
+import 'person_picture.dart';
 import '../../../shared/widgets/app_header.dart';
 
 final myProfileProvider = FutureProvider<Profile>((ref) async {
@@ -46,11 +50,23 @@ class ProfileScreen extends ConsumerWidget {
               Row(
                 spacing: AppSpacing.md,
                 children: [
-                  PersonAvatar(profile.person.name, radius: 32),
+                  PersonPicture(profile.person, radius: 36),
                   Expanded(
-                    child: Text(
-                      profile.person.name,
-                      style: theme.textTheme.headlineSmall,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          profile.person.name,
+                          style: theme.textTheme.headlineSmall,
+                        ),
+                        if (profile.person.username case final username?)
+                          Text(
+                            atUsername(username),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ],
@@ -62,6 +78,11 @@ class ProfileScreen extends ConsumerWidget {
                 spacing: AppSpacing.sm,
                 runSpacing: AppSpacing.sm,
                 children: [
+                  FilledButton.icon(
+                    onPressed: () => _editProfile(context, ref, profile.person),
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    label: Text(l.editProfile),
+                  ),
                   FilledButton.tonalIcon(
                     onPressed: () => context.go('/profile/activity'),
                     icon: const Icon(Icons.history, size: 18),
@@ -107,6 +128,18 @@ class ProfileScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _editProfile(
+    BuildContext context,
+    WidgetRef ref,
+    Person person,
+  ) async {
+    if (!await showEditProfile(context, person) || !context.mounted) return;
+    ref
+      ..invalidate(myProfileProvider)
+      // Posts show the name and the picture.
+      ..invalidate(postsProvider);
   }
 
   Future<void> _edit(BuildContext context, WidgetRef ref, String text) async {

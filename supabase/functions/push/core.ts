@@ -3,7 +3,7 @@
 
 export type Subscription = { id: string; endpoint: string; p256dh: string; auth: string };
 export type Job = {
-  setup?: boolean; kind: string; lang: string;
+  setup?: boolean; id?: string; kind: string; lang: string;
   public_key: string; private_key: string; subscriptions: Subscription[];
 };
 
@@ -119,6 +119,13 @@ export function notice(kind: string, lang: string): { body: string; tag: Topic; 
   return topic ? { body: TEXTS[known][topic], tag: topic, lang: known } : null;
 }
 
+/** All that a device receives. The id is the notification's own and random: it
+ * means nothing without its owner's sign-in. */
+export function payload(job: Pick<Job, "id" | "kind" | "lang">): string | null {
+  const shown = notice(job.kind, job.lang);
+  return shown && JSON.stringify({ ...shown, id: job.id });
+}
+
 const HOSTS = /^(fcm\.googleapis\.com|([a-z0-9-]+\.)+push\.apple\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)+notify\.windows\.com)$/;
 export function allowed(endpoint: string): boolean {
   try {
@@ -133,7 +140,7 @@ export function allowed(endpoint: string): boolean {
 export async function send(job: Job, contact: string, drop: (id: string) => Promise<void>,
   post: typeof fetch = fetch): Promise<{ sent: number; gone: number; failed: number }> {
   const result = { sent: 0, gone: 0, failed: 0 };
-  const message = notice(job.kind, job.lang);
+  const message = payload(job);
   if (!message || !job.public_key) return result;
   await Promise.all(job.subscriptions.filter((s) => allowed(s.endpoint)).map(async (s) => {
     try {
@@ -146,7 +153,7 @@ export async function send(job: Job, contact: string, drop: (id: string) => Prom
           "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream",
           "TTL": "86400", "Urgency": "high",
         },
-        body: await encrypt(JSON.stringify(message), s),
+        body: await encrypt(message, s),
       });
       await response.body?.cancel();
       if (response.ok) result.sent++;

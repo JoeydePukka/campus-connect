@@ -6,7 +6,6 @@ import '../../../backend/backend_providers.dart';
 import '../../../core/responsive/breakpoints.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../../shared/models/person.dart';
 import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/chat_tile.dart';
 import '../../../shared/widgets/chat_view.dart';
@@ -14,6 +13,7 @@ import '../../../shared/widgets/warm.dart';
 import '../../alias_chats/domain/alias_chats_repository.dart';
 import '../../alias_chats/presentation/alias_chat_view.dart';
 import '../../alias_chats/presentation/alias_chats_providers.dart';
+import '../../profile/presentation/person_picture.dart';
 import '../domain/messaging_repository.dart';
 import 'messaging_providers.dart';
 import '../../../shared/widgets/app_header.dart';
@@ -23,6 +23,8 @@ class MessagesScreen extends ConsumerWidget {
   const MessagesScreen({super.key, this.conversationId, this.aliasChatId});
   final String? conversationId;
   final String? aliasChatId;
+
+  static const _lowScreen = 300.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,8 +73,16 @@ class MessagesScreen extends ConsumerWidget {
                     accent: CampusColors.of(context)
                         .section(AppSection.messages)
                         .accent,
-                    avatar: _Avatar(c.other),
+                    avatar: PersonPicture(c.other),
                     title: c.other.name,
+                    details: [
+                      if (c.other.username case final username?)
+                        Text(
+                          atUsername(username),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                    ],
                     waitingForMe:
                         c.status == ConversationStatus.pending &&
                         !c.requestedByMe,
@@ -108,20 +118,25 @@ class MessagesScreen extends ConsumerWidget {
     };
 
     if (wide) {
-      return Scaffold(
-        appBar: AppHeader(
-          section: AppSection.messages,
-          title: l.messagesTitle,
-          fullWidth: true,
-        ),
-        body: WarmGround(
-          AppSection.messages,
-          child: Row(
-            children: [
-              SizedBox(width: 300, child: list),
-              const VerticalDivider(width: 1),
-              Expanded(child: chat),
-            ],
+      return LayoutBuilder(
+        builder: (context, space) => Scaffold(
+          // A phone held sideways has no room for it above the keyboard.
+          appBar: space.maxHeight < _lowScreen
+              ? null
+              : AppHeader(
+                  section: AppSection.messages,
+                  title: l.messagesTitle,
+                  fullWidth: true,
+                ),
+          body: WarmGround(
+            AppSection.messages,
+            child: Row(
+              children: [
+                SizedBox(width: 300, child: list),
+                const VerticalDivider(width: 1),
+                Expanded(child: chat),
+              ],
+            ),
           ),
         ),
       );
@@ -145,24 +160,6 @@ class MessagesScreen extends ConsumerWidget {
   }
 }
 
-/// In one of the eight post colours. Only for named students, never an alias.
-class _Avatar extends StatelessWidget {
-  const _Avatar(this.person);
-  final Person person;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = CampusColors.of(context).forPost(person.id);
-    return ExcludeSemantics(
-      child: CircleAvatar(
-        backgroundColor: colors.background,
-        foregroundColor: colors.foreground,
-        child: Text(person.name.characters.first.toUpperCase()),
-      ),
-    );
-  }
-}
-
 class _Chat extends ConsumerWidget {
   const _Chat(this.conversation, {super.key, this.onBack});
   final Conversation conversation;
@@ -174,8 +171,12 @@ class _Chat extends ConsumerWidget {
     return Column(
       children: [
         ChatHeader(
-          avatar: _Avatar(conversation.other),
+          avatar: PersonPicture(conversation.other),
           title: name,
+          subtitle: switch (conversation.other.username) {
+            final username? => atUsername(username),
+            null => null,
+          },
           onBack: onBack,
         ),
         Expanded(child: _body(context, ref)),

@@ -16,6 +16,7 @@ import '../../alias_chats/presentation/alias_sheet.dart';
 import '../../authoring/presentation/own_content_menu.dart';
 import '../../photos/presentation/photo_grid.dart';
 import '../../safety/presentation/safety_menu.dart';
+import '../../stickers/presentation/sticker_view.dart';
 import '../../translation/presentation/translatable_text.dart';
 import '../../translation/presentation/translate_action.dart';
 import '../../voting/presentation/vote_bar.dart';
@@ -26,6 +27,7 @@ typedef SendComment = Future<void> Function(
   String text, {
   required String? parentId,
   required List<String> photos,
+  required String? sticker,
   required String key,
 });
 
@@ -227,11 +229,17 @@ class _ThreadViewState extends State<ThreadView> {
     _replyToOpening = false;
   });
 
-  Future<void> _send(String text, List<String> photos) async {
-    final what = [_replyTo?.id, text, ...photos].join('\n');
+  Future<void> _send(String text, List<String> photos, String? sticker) async {
+    final what = [_replyTo?.id, sticker, text, ...photos].join('\n');
     final key = _unsent?.$1 == what ? _unsent!.$2 : _randomId();
     _unsent = (what, key);
-    await widget.onSend(text, parentId: _replyTo?.id, photos: photos, key: key);
+    await widget.onSend(
+      text,
+      parentId: _replyTo?.id,
+      photos: photos,
+      sticker: sticker,
+      key: key,
+    );
     _unsent = null;
     if (mounted) _cancelReply();
   }
@@ -265,57 +273,58 @@ class _ThreadViewState extends State<ThreadView> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Column(
-      children: [
-        Expanded(
-          child: Stack(
-            children: [
-              NotificationListener<ScrollMetricsNotification>(
-                onNotification: (n) {
-                  if (n.depth == 0) _noteEnd();
-                  return false;
-                },
-                child: NotificationListener<ScrollUpdateNotification>(
-                  onNotification: (n) {
-                    if (n.depth == 0) _noteEnd();
-                    return false;
-                  },
-                  child: _timeline(l),
-                ),
-              ),
-              if (_awayFromEnd)
-                PositionedDirectional(
-                  end: AppSpacing.md,
-                  bottom: AppSpacing.sm,
-                  child: IconButton.filledTonal(
-                    tooltip: l.newestMessages,
-                    onPressed: _toEnd,
-                    icon: const Icon(Icons.arrow_downward),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-            child: Composer(
-              pill: true,
-              focusNode: _composer,
-              hint: l.commentHint,
-              sendLabel: l.send,
-              photos: ComposerPhotos.anonymous,
-              mentions: _mentionable(),
-              notice: _notice,
-              replyingTo: _replyToOpening ? aliasName(0) : _replyTo?.alias,
-              replyingToText: _replyTo?.content.text,
-              onCancelReply: _cancelReply,
-              onSend: _send,
+    return WithComposer(
+      body: Stack(
+        children: [
+          NotificationListener<ScrollMetricsNotification>(
+            onNotification: (n) {
+              if (n.depth == 0) _noteEnd();
+              return false;
+            },
+            child: NotificationListener<ScrollUpdateNotification>(
+              onNotification: (n) {
+                if (n.depth == 0) _noteEnd();
+                return false;
+              },
+              child: _timeline(l),
             ),
           ),
+          if (_awayFromEnd)
+            PositionedDirectional(
+              end: AppSpacing.md,
+              bottom: AppSpacing.sm,
+              child: IconButton.filledTonal(
+                tooltip: l.newestMessages,
+                onPressed: _toEnd,
+                icon: const Icon(Icons.arrow_downward),
+              ),
+            ),
+        ],
+      ),
+      composer: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+        child: Composer(
+          pill: true,
+          focusNode: _composer,
+          hint: l.commentHint,
+          sendLabel: l.send,
+          photos: ComposerPhotos.anonymous,
+          stickers: ComposerStickers.anonymous,
+          mentions: _mentionable(),
+          notice: _notice,
+          replyingTo: _replyToOpening ? aliasName(0) : _replyTo?.alias,
+          replyingToText: switch (_replyTo) {
+            null => null,
+            final c => contentPreview(
+              l,
+              c.content.text,
+              hasSticker: c.sticker != null,
+            ),
+          },
+          onCancelReply: _cancelReply,
+          onSend: _send,
         ),
-      ],
+      ),
     );
   }
 
@@ -393,7 +402,11 @@ class _ThreadViewState extends State<ThreadView> {
     }
     return QuotedMessage(
       name: parent.alias,
-      text: parent.content.text,
+      text: contentPreview(
+        l,
+        parent.content.text,
+        hasSticker: parent.sticker != null,
+      ),
       maxLines: 2,
       ink: scheme.onSurface,
       accent: AliasColors.of(context, widget.threadId, parent.aliasNumber).name,
@@ -477,19 +490,21 @@ class _Bubble extends ConsumerWidget {
       MenuAction(Icons.reply, l.reply, onReply),
       if (translateAction(ref, l, content) case final translate?)
         MenuAction(Icons.translate, translate.label, translate.run),
-      MenuAction(Icons.copy, l.copyText, () async {
-        await Clipboard.setData(ClipboardData(text: content.text));
-        messenger.showSnackBar(SnackBar(content: Text(l.textCopied)));
-      }),
+      if (content.text.isNotEmpty)
+        MenuAction(Icons.copy, l.copyText, () async {
+          await Clipboard.setData(ClipboardData(text: content.text));
+          messenger.showSnackBar(SnackBar(content: Text(l.textCopied)));
+        }),
       if (mine) ...[
-        MenuAction(
-          Icons.edit_outlined,
-          l.edit,
-          content.canEdit
-              ? () => editContent(context, content, onChanged)
-              : null,
-          note: content.canEdit ? null : l.editWindow,
-        ),
+        if (content.text.isNotEmpty)
+          MenuAction(
+            Icons.edit_outlined,
+            l.edit,
+            content.canEdit
+                ? () => editContent(context, content, onChanged)
+                : null,
+            note: content.canEdit ? null : l.editWindow,
+          ),
         MenuAction(
           Icons.delete_outline,
           l.delete,
@@ -608,15 +623,21 @@ class _Bubble extends ConsumerWidget {
           ],
         ),
         ?quote,
-        TranslatableText(
-          comment.content,
-          style: theme.textTheme.bodyMedium,
-          selectable: !HoldMenu.replacesSelection,
-          offer: false,
-          format: comment.mentions.isEmpty
-              ? null
-              : (text) => _format(context, text),
-        ),
+        if (comment.content.text.isNotEmpty)
+          TranslatableText(
+            comment.content,
+            style: theme.textTheme.bodyMedium,
+            selectable: !HoldMenu.replacesSelection,
+            offer: false,
+            format: comment.mentions.isEmpty
+                ? null
+                : (text) => _format(context, text),
+          ),
+        if (comment.sticker case final sticker?)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: StickerView(sticker),
+          ),
         PhotoGrid(comment.photos),
         Row(
           mainAxisSize: MainAxisSize.min,

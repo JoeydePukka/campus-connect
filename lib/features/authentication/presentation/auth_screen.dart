@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../settings/presentation/settings_screen.dart';
 import 'check_email.dart';
+import 'username_field.dart';
 
 /// Name, campus and tagline above a single column of content.
 class BrandedPage extends StatelessWidget {
@@ -72,6 +73,8 @@ class AuthScreen extends ConsumerStatefulWidget {
 class _AuthScreenState extends ConsumerState<AuthScreen> {
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
+  final _username = TextEditingController();
+  final _usernameField = GlobalKey<UsernameFieldState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
   var _mode = _Mode.signIn;
@@ -100,6 +103,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   @override
   void dispose() {
     _name.dispose();
+    _username.dispose();
     _email.dispose();
     _password.dispose();
     super.dispose();
@@ -121,6 +125,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             email: _email.text.trim(),
             password: _password.text,
             displayName: _name.text.trim(),
+            username: _username.text,
             language: ref.read(languageProvider),
           );
         case _Mode.signIn:
@@ -148,6 +153,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         return;
       }
       setState(() => _failure = failure);
+      if (failure.code == FailureCode.usernameTaken) {
+        _usernameField.currentState?.check();
+      }
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -187,6 +195,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     validator: (v) =>
                         (v ?? '').trim().isEmpty ? l.fieldRequired : null,
                   ),
+                if (creating)
+                  UsernameField(key: _usernameField, controller: _username),
                 TextFormField(
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,

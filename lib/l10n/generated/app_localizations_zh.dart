@@ -647,6 +647,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get photoUploading => '正在上传照片';
 
   @override
+  String get photo => '照片';
+
+  @override
   String photoNumber(int number, int total) {
     return '第 $number 张，共 $total 张';
   }
@@ -744,4 +747,145 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mentionSuggestions => '可以提到的人';
+
+  @override
+  String get stickers => '表情贴纸';
+
+  @override
+  String get sticker => '贴纸';
+
+  @override
+  String get stickersPack => '校园';
+
+  @override
+  String get stickersMine => '我的贴纸';
+
+  @override
+  String get stickersEdit => '编辑';
+
+  @override
+  String get stickersDone => '完成';
+
+  @override
+  String get stickersEmpty => '把你的图片做成贴纸。只有你能看到这里的贴纸。';
+
+  @override
+  String get stickersEmptyHere => '你还没有自己的贴纸。可以在网站上添加。';
+
+  @override
+  String get stickerAdd => '添加贴纸';
+
+  @override
+  String get stickerAdding => '正在添加贴纸';
+
+  @override
+  String get stickerAddTitle => '添加这张贴纸？';
+
+  @override
+  String get stickerAddNote => '只有你能看到自己的贴纸。发送后，别人才能看到那一张。动图会变成静态图片。';
+
+  @override
+  String get stickerRemove => '移除贴纸';
+
+  @override
+  String get stickerRemoveTitle => '移除这张贴纸？';
+
+  @override
+  String get stickerRemoveNote => '它会从“我的贴纸”中消失，已经发出的评论不受影响。';
+
+  @override
+  String get stickerTakeOff => '不发送这张贴纸';
+
+  @override
+  String get stickerNoticeAnonymous => '如果有人见过你发这张贴纸，可能会猜到你是谁。';
+
+  @override
+  String get errorStickersFull => '贴纸已满。请先移除一张再添加。';
+
+  @override
+  String get errorStickerGone => '这张贴纸已不在“我的贴纸”中，请选择另一张。';
+
+  @override
+  String get stickerHello => '你好';
+
+  @override
+  String get stickerThanks => '谢谢';
+
+  @override
+  String get stickerHaha => '大笑';
+
+  @override
+  String get stickerLove => '喜欢';
+
+  @override
+  String get stickerCry => '大哭';
+
+  @override
+  String get stickerWow => '惊讶';
+
+  @override
+  String get stickerCheer => '加油';
+
+  @override
+  String get stickerShy => '害羞';
+
+  @override
+  String get stickerSleepy => '困了';
+
+  @override
+  String get stickerStudy => '学习中';
+
+  @override
+  String get stickerNoodles => '吃面';
+
+  @override
+  String get stickerTea => '奶茶';
+
+  @override
+  String get username => '用户名';
+
+  @override
+  String get usernameHelp => '3–20 个字符：a–z、0–9 和 _，以字母开头。之后无法更改。';
+
+  @override
+  String get usernameAvailable => '这个用户名可以使用。';
+
+  @override
+  String get usernameTaken => '这个用户名已被使用，请换一个。';
+
+  @override
+  String get usernameNotAllowed => '不能使用这个用户名，请换一个。';
+
+  @override
+  String get usernameChecking => '正在检查…';
+
+  @override
+  String get usernameUnchecked => '暂时无法检查，继续时会再次检查。';
+
+  @override
+  String get chooseUsername => '选择你的用户名';
+
+  @override
+  String get chooseUsernameHelp => '它会以 @用户名 的形式显示在你的名字下方，避免与同名的人混淆。只能选择一次。';
+
+  @override
+  String get editProfile => '编辑个人资料';
+
+  @override
+  String get avatarChoose => '选择图片';
+
+  @override
+  String get avatarRemove => '移除图片';
+
+  @override
+  String get avatar => '头像';
+
+  @override
+  String get avatarNotice => '你所在校区的学生可以看到你的头像。它绝不会出现在匿名讨论中。';
+
+  @override
+  String get usernameLocked => '用户名永久有效，无法更改。';
+
+  @override
+  String get avatarNotSaved => '名字已保存，但图片没有保存。请重试。';
 }

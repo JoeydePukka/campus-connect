@@ -31,8 +31,9 @@ void main() {
     await tap(l.needAccount);
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Dee');
-    await tester.enterText(fields.at(1), 'dee@example.invalid');
-    await tester.enterText(fields.at(2), 'long enough 1');
+    await tester.enterText(fields.at(1), 'dee_01');
+    await tester.enterText(fields.at(2), 'dee@example.invalid');
+    await tester.enterText(fields.at(3), 'long enough 1');
     await tap(l.signUp);
 
     final popup = find.byType(AlertDialog);
@@ -71,8 +72,9 @@ void main() {
     await tester.pumpAndSettle();
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'Dee');
-    await tester.enterText(fields.at(1), 'dee@example.invalid');
-    await tester.enterText(fields.at(2), 'long enough 1');
+    await tester.enterText(fields.at(1), 'dee_01');
+    await tester.enterText(fields.at(2), 'dee@example.invalid');
+    await tester.enterText(fields.at(3), 'long enough 1');
     await tester.ensureVisible(find.text(l.signUp));
     await tester.tap(find.text(l.signUp));
     await tester.pumpAndSettle();

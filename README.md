@@ -95,7 +95,9 @@ Links use the implicit flow, so they also work in another browser or on another 
 | Six-language interface, Arabic right-to-left | Working | Same code |
 | Sign-up, sign-in, language saved to account | Simulated | Sign-up, email confirmation and sign-in used live by the owner; language saving not checked |
 | Feed, comments, replies, upvotes and downvotes | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
-| Photos in posts, comments and anonymous discussions | Working on the web | Location and camera data removed on the device and again on the server. The installed Android and iOS apps show photos but cannot add them yet. No signed-in upload tried live yet |
+| Photos in posts, comments and anonymous discussions | Working on the web | With or without words. Location and camera data removed on the device and again on the server. The installed Android and iOS apps show photos but cannot add them yet. No signed-in upload tried live yet |
+| Stickers in comments and replies | Working on the web | Named and anonymous, alone or with text; not in posts, new discussions or messages. Twelve of our own, plus up to 60 from the student's pictures. The installed Android and iOS apps show and send stickers but cannot add new ones yet |
+| Permanent @usernames, editable names and profile pictures | Live on the web | No real sign-up with a username, nor picture upload, tried yet. Pictures can be added on the web only, like photos |
 | Edit and delete own posts, comments and anonymous entries | Working | Editing for five minutes after posting, enforced by the server. Not tried by two signed-in students yet |
 | Anonymous discussions, per-thread aliases | Working | Database rules checked live; starting a discussion used in the app, comments not yet |
 | Conversation requests and messages | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
@@ -106,8 +108,9 @@ Links use the implicit flow, so they also work in another browser or on another 
 | Close friend requests (tap a name on a post, accept, decline, cancel, list) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | Notifications (comments, replies, upvotes, friends, chats, close friends' posts) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | Notifications from anonymous discussions (a comment for the author, a reply for whoever was answered; alias only) | Working | Live since 29 December 2026 and checked there with a stand-in device; not yet seen on a real phone |
-| `@USX2` mentions in anonymous discussions, with suggestions and a notification that leads to the comment | Covered by automated tests | **Not live yet:** migration 17 and the updated `push` function wait for review (issue #41). They must go live before the app that uses them |
+| `@USX2` mentions in anonymous discussions, with suggestions and a notification that leads to the comment | Working | Live on the web since 30 December 2026 |
 | Live updates: posts, comments, anonymous discussions, chats and the bell change without a refresh | Working in automated tests | Live database announces the changes; not yet watched on two devices. Scores are announced too. |
+| A tapped notification opens the exact post, comment, discussion or chat | Covered by automated tests | Live on the web since 30 December 2026. Not yet tried on a real phone |
 | Notifications while the app is closed (web) | Sending checked end to end on 29 December 2026 with a test client on Mozilla's live service | Not yet tried on a real phone. iPhone and iPad: only after Add to Home Screen. Chrome uses Google's service, which did not answer from Shaoxing without a VPN; Apple's, Mozilla's and Microsoft's did. Not in the Android and iOS apps |
 | Profile dashboard and private "My activity" (own posts, comments, anonymous threads and comments; never shown to others) | Built, covered by automated tests | Migration applied live on 29 December 2026 and checked there with temporary students; app screens not yet tried live |
 | Password reset by emailed link | Simulated | Built; not yet tried with a real email |

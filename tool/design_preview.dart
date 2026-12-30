@@ -3,7 +3,8 @@
 //   flutter run -d chrome -t tool/design_preview.dart
 //
 // Add ?board to the address for the colour board, or ?photos for posts with
-// drawn sample photos. Appearance and language are
+// drawn sample photos, or ?stickers for comments with stickers,
+// or ?photoonly for photos without words, or ?avatar for a drawn profile picture, ?new to start signed out, or ?claim without a username. Appearance and language are
 // changed in Settings, as in the app.
 import 'dart:ui' as ui;
 
@@ -24,9 +25,15 @@ Future<void> main() async {
   if (Uri.base.queryParameters.containsKey('board')) {
     return runApp(const _Board());
   }
+  final claim = Uri.base.queryParameters.containsKey('claim');
   // Discussions by someone else, so that they show the flag.
   final store = FixtureBackend(
-    signedInAs: const SessionUser(id: 'dev-lin', name: 'Lin'),
+    signedInAs: SessionUser(
+      id: 'dev-lin',
+      name: 'Lin',
+      username: claim ? null : 'lin_92',
+      mustChooseUsername: claim,
+    ),
   );
   final backend = store.asBackend();
   for (final text in [
@@ -36,7 +43,13 @@ Future<void> main() async {
   ]) {
     await backend.anonymous.createThread(text);
   }
-  await backend.auth.signIn(email: '', password: '');
+  if (!claim) await backend.auth.signIn(email: '', password: '');
+  if (Uri.base.queryParameters.containsKey('new')) {
+    await backend.auth.signOut();
+  }
+  if (Uri.base.queryParameters.containsKey('avatar')) {
+    await backend.profiles.uploadAvatar(await _samplePhoto((1, 1)));
+  }
   if (Uri.base.queryParameters.containsKey('chats')) {
     store
       ..receiveAliasRequest()
@@ -62,6 +75,39 @@ Future<void> main() async {
     await post('Short post');
     await post('A wide photo', [(16, 9)]);
     await post('A poster', [(4, 5)]);
+  }
+  if (Uri.base.queryParameters.containsKey('photoonly')) {
+    Future<List<String>> photo((int, int) shape) async {
+      store.photoShape = shape;
+      return [await backend.photos.upload(await _samplePhoto(shape))];
+    }
+
+    await backend.feed.createPost('', photos: await photo((4, 3)));
+    await backend.anonymous.createThread('', photos: await photo((4, 3)));
+    final post = (await backend.feed.fetchPosts()).first.id;
+    final thread = (await backend.anonymous.fetchThreads()).first.id;
+    for (final text in ['', 'With words']) {
+      final [p] = await photo((3, 2));
+      await backend.feed.addComment(post, text, photos: [p]);
+      final [a] = await photo((3, 2));
+      await backend.anonymous.addComment(thread, text, photos: [a]);
+    }
+  }
+  if (Uri.base.queryParameters.containsKey('stickers')) {
+    for (final shape in [(1, 1), (4, 3)]) {
+      await backend.stickers.add(await _samplePhoto(shape));
+    }
+    final own = (await backend.stickers.fetchMine()).last.sendAs;
+    final post = (await backend.feed.fetchPosts()).first.id;
+    final thread = (await backend.anonymous.fetchThreads()).first.id;
+    for (final (text, sticker) in [
+      ('Good luck everyone!', 'study'),
+      ('', 'cheer'),
+      ('', own),
+    ]) {
+      await backend.feed.addComment(post, text, sticker: sticker);
+      await backend.anonymous.addComment(thread, text, sticker: sticker);
+    }
   }
   runApp(
     ProviderScope(

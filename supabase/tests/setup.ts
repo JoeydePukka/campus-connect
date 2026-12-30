@@ -49,4 +49,8 @@ export const migrations = [
   "20261229000015_vote_limit.sql",
   "20261230000016_report_lock.sql",
   "20261230000017_mentions.sql",
+  "20261230000018_stickers.sql",
+  "20261230000019_usernames_and_avatars.sql",
+  "20261230000020_photo_only.sql",
+  "20261230000021_notification_taps.sql",
 ].map((file) => readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));

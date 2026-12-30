@@ -666,6 +666,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get photoUploading => 'جارٍ رفع الصورة';
 
   @override
+  String get photo => 'صورة';
+
+  @override
   String photoNumber(int number, int total) {
     return 'الصورة $number من $total';
   }
@@ -773,4 +776,156 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mentionSuggestions => 'أشخاص يمكنك الإشارة إليهم';
+
+  @override
+  String get stickers => 'الملصقات';
+
+  @override
+  String get sticker => 'ملصق';
+
+  @override
+  String get stickersPack => 'الحرم الجامعي';
+
+  @override
+  String get stickersMine => 'ملصقاتي';
+
+  @override
+  String get stickersEdit => 'تعديل';
+
+  @override
+  String get stickersDone => 'تم';
+
+  @override
+  String get stickersEmpty =>
+      'حوّل صورك إلى ملصقات. لا يرى هذه المجموعة أحد غيرك.';
+
+  @override
+  String get stickersEmptyHere =>
+      'ليست لديك ملصقات خاصة بعد. يمكنك إضافتها من الموقع.';
+
+  @override
+  String get stickerAdd => 'إضافة ملصق';
+
+  @override
+  String get stickerAdding => 'جارٍ إضافة الملصق';
+
+  @override
+  String get stickerAddTitle => 'هل تريد إضافة هذا الملصق؟';
+
+  @override
+  String get stickerAddNote =>
+      'لا يرى مجموعتك أحد غيرك. يرى الآخرون الملصق عندما ترسله. تصبح الصور المتحركة ثابتة.';
+
+  @override
+  String get stickerRemove => 'إزالة الملصق';
+
+  @override
+  String get stickerRemoveTitle => 'هل تريد إزالة هذا الملصق؟';
+
+  @override
+  String get stickerRemoveNote =>
+      'سيختفي من مجموعتك، وسيبقى في التعليقات التي تعرضه من قبل.';
+
+  @override
+  String get stickerTakeOff => 'عدم إرسال هذا الملصق';
+
+  @override
+  String get stickerNoticeAnonymous =>
+      'قد يعرف هويتك من رأى هذا الملصق منك من قبل.';
+
+  @override
+  String get errorStickersFull => 'مجموعتك ممتلئة. أزل ملصقًا لإضافة آخر.';
+
+  @override
+  String get errorStickerGone =>
+      'لم يعد هذا الملصق في مجموعتك. اختر ملصقًا آخر.';
+
+  @override
+  String get stickerHello => 'مرحبًا';
+
+  @override
+  String get stickerThanks => 'شكرًا';
+
+  @override
+  String get stickerHaha => 'ضحك';
+
+  @override
+  String get stickerLove => 'إعجاب شديد';
+
+  @override
+  String get stickerCry => 'بكاء';
+
+  @override
+  String get stickerWow => 'دهشة';
+
+  @override
+  String get stickerCheer => 'تشجيع';
+
+  @override
+  String get stickerShy => 'خجل';
+
+  @override
+  String get stickerSleepy => 'نعاس';
+
+  @override
+  String get stickerStudy => 'مذاكرة';
+
+  @override
+  String get stickerNoodles => 'أكل النودلز';
+
+  @override
+  String get stickerTea => 'شاي الفقاعات';
+
+  @override
+  String get username => 'اسم المستخدم';
+
+  @override
+  String get usernameHelp =>
+      'من 3 إلى 20 حرفًا: a–z و0–9 و_، ويبدأ بحرف. لا يمكنك تغييره لاحقًا.';
+
+  @override
+  String get usernameAvailable => 'اسم المستخدم هذا متاح.';
+
+  @override
+  String get usernameTaken => 'اسم المستخدم هذا محجوز. جرّب اسمًا آخر.';
+
+  @override
+  String get usernameNotAllowed => 'لا يمكن استخدام هذا الاسم. جرّب اسمًا آخر.';
+
+  @override
+  String get usernameChecking => 'جارٍ التحقق…';
+
+  @override
+  String get usernameUnchecked =>
+      'تعذّر التحقق الآن. سيُعاد التحقق عند المتابعة.';
+
+  @override
+  String get chooseUsername => 'اختر اسم المستخدم';
+
+  @override
+  String get chooseUsernameHelp =>
+      'يظهر تحت اسمك مسبوقًا بعلامة @ حتى لا يخلط أحد بينك وبين شخص يحمل الاسم نفسه. تختاره مرة واحدة فقط.';
+
+  @override
+  String get editProfile => 'تعديل الملف الشخصي';
+
+  @override
+  String get avatarChoose => 'اختيار صورة';
+
+  @override
+  String get avatarRemove => 'إزالة الصورة';
+
+  @override
+  String get avatar => 'صورة الملف الشخصي';
+
+  @override
+  String get avatarNotice =>
+      'يمكن لطلاب حرمك الجامعي رؤية صورتك. ولا تظهر أبدًا في النقاشات المجهولة.';
+
+  @override
+  String get usernameLocked => 'اسم المستخدم دائم ولا يمكن تغييره.';
+
+  @override
+  String get avatarNotSaved =>
+      'تم حفظ اسمك، لكن لم تُحفظ الصورة. حاول مرة أخرى.';
 }

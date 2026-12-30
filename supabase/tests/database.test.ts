@@ -345,6 +345,15 @@ test("notifications: anonymous discussions tell the author and whoever was answe
   await say(tom, own);
   assert.deepEqual(await mine(sue), entry("anonymous_reply", 1), "an answer to the author counts once");
 
+  // It leads to the latest answer, and stays when that is deleted.
+  const leads = async (u: string) => (await as(u, "select answer_id a, anonymous_comment_id m from notifications"))[0];
+  const last = await say(tom, own);
+  assert.deepEqual(await leads(sue), { a: last, m: null });
+  await as(tom, "select delete_content('anonymous_comment', $1)", [last]);
+  assert.deepEqual(await mine(sue), entry("anonymous_reply", 1), "the entry stays");
+  await server("delete from anonymous_comments where id = $1", [last]);
+  assert.deepEqual(await leads(sue), { a: null, m: null });
+
   // Nothing in a row points to the person who wrote.
   const rows = await as(sue, "select * from notifications");
   assert.equal(rows[0].actor_id, null);
@@ -384,7 +393,7 @@ test("my anonymous activity: the caller's own history only, no identity data", a
 
   // Only the minimum fields: no account id, alias number or email.
   assert.deepEqual(Object.keys(benRow).sort(),
-    ["body", "created_at", "id", "kind", "lang", "thread_body", "thread_id", "version"]);
+    ["body", "created_at", "id", "kind", "lang", "sticker", "thread_body", "thread_id", "version"]);
   assert.ok(!JSON.stringify(eveRows).includes(ben) && !JSON.stringify(eveRows).includes(ana));
 
   // No way to ask about someone else: the function has no parameters at all.
@@ -694,6 +703,18 @@ test("phone notifications: one job per event, without names or content", async (
   const data = await claim(job);
   assert.equal(data.kind, "comment");
   assert.equal(data.lang, "ar");
+  // The id leads its owner, and nobody else, to the comment.
+  const find = (u: string) => as(u, "select kind, post_id from notifications where id = $1", [data.id]);
+  assert.deepEqual(await find(pia), [{ kind: "comment", post_id: p }]);
+  assert.deepEqual(await find(pol), []);
+  const unread = async () => (await as(pia, "select id from notifications where read_at is null")).map((r) => r.id);
+  const before = await unread();
+  await as(pol, "select mark_notification_read($1)", [data.id]);
+  assert.deepEqual(await unread(), before, "not by someone else");
+  await as(pia, "select mark_notification_read($1)", [data.id]);
+  assert.deepEqual(await unread(), before.filter((x) => x !== data.id), "only the one tapped");
+  assert.ok(before.length > 1);
+  await denied(as(null, "select mark_notification_read($1)", [data.id], "anon"));
   assert.deepEqual(data.subscriptions.map((s: Row) => s.endpoint), [endpoint("pia-1")]);
   assert.ok(!/secret words|Pol|Pia/.test(JSON.stringify(data)) && !JSON.stringify(data).includes(pol));
   assert.equal(await claim(job), null, "a job works once");
@@ -992,6 +1013,58 @@ test("photos follow their item and never say who uploaded them", async () => {
   await db.query("delete from auth.users where id = $1", [lee]);
   assert.equal(await opens(kim, a1), true);
   assert.equal((await db.query("select 1 from private.photo_uploads where user_id = $1", [lee])).rows.length, 0);
+});
+
+test("photos need no words, and nothing at all is refused", async () => {
+  const [gil, hana] = ["00000000-0000-4000-8000-000000000036", "00000000-0000-4000-8000-000000000037"];
+  for (const u of [gil, hana]) {
+    await db.query("insert into auth.users values ($1, $2)", [u, { display_name: "Photo only", preferred_language: "en" }]);
+  }
+  const upload = async (user: string) =>
+    (await server("select claim_photo_upload($1, 800, 600) id", [user]))[0].id as string;
+  const box = (await as(hana, "select create_post('box') id"))[0].id;
+  const room = (await as(hana, "select create_anonymous_thread('room') id"))[0].id;
+  const ways = [
+    ["post", "post_feed", (b: string | null, p: string[]) => as(gil, "select create_post($1, $2) id", [b, p])],
+    ["comment", "comment_feed", (b: string | null, p: string[]) => as(gil, "select add_comment($1, $2, null, $3) id", [box, b, p])],
+    ["anonymous_thread", "anonymous_feed", (b: string | null, p: string[]) => as(gil, "select create_anonymous_thread($1, $2) id", [b, p])],
+    ["anonymous_comment", "anonymous_comment_feed", (b: string | null, p: string[]) => as(gil, "select add_anonymous_comment($1, $2, null, $3) id", [room, b, p])],
+  ] as const;
+  for (const [type, view, write] of ways) {
+    for (const [given, stored] of [["", ""], ["  \n ", ""], ["look", "look"]]) {
+      const photo = await upload(gil);
+      const item = (await write(given, [photo]))[0].id;
+      const [row] = await as(hana, `select body, photos from ${view} where id = $1`, [item]);
+      assert.deepEqual([row.body, row.photos.map((x: Row) => x.id)], [stored, [photo]], `${type}: ${JSON.stringify(given)}`);
+      if (stored) continue;
+      // Words can be added, never replaced by nothing, and it can be deleted.
+      await denied(as(gil, "select edit_content($1, $2, 1, '  ')", [type, item]), "23514");
+      await as(gil, "select edit_content($1, $2, 1, 'words')", [type, item]);
+      await as(gil, "select delete_content($1, $2)", [type, item]);
+    }
+    // Refused photos and missing words leave nothing behind, and free the photo.
+    const count = async () => (await as(hana, `select count(*)::int n from ${view}`))[0].n;
+    const [before, spare, theirs] = [await count(), await upload(gil), await upload(hana)];
+    for (const blank of ["", "  ", "\n"]) await denied(write(blank, []), "23514");
+    await denied(write(null, []), "23502");
+    await denied(write("", [theirs]), "P0410");
+    await denied(write("", [spare, spare]), "P0410");
+    assert.equal(await count(), before, type);
+    const last = (await write("", [spare]))[0].id;
+    await as(hana, "insert into reports (content_type, content_id, reason) values ($1, $2, 'spam')", [type, last]);
+  }
+  // Two in one request: the first must not change how the second is checked.
+  const [one, two] = [await upload(gil), await upload(gil)];
+  await as(gil, "select create_post('', $1), create_post('', $2)", [[one], [two]]);
+  // Nor directly, past the functions.
+  await denied(as(gil, "insert into posts (body) values ('')"), "23514");
+  await denied(as(gil, "insert into post_comments (post_id, body) values ($1, '')", [box]), "23514");
+
+  // Lists of words say what an entry without words is.
+  await as(gil, "select add_anonymous_comment(p_thread => $1, p_body => '', p_sticker => 'hello')", [room]);
+  const mine = await as(gil, "select kind, sticker from my_anonymous_activity() where body = ''");
+  assert.deepEqual([...new Set(mine.map((r) => `${r.kind} ${r.sticker}`))].sort(), ["comment false", "comment true", "thread false"]);
+  for (const call of ["private.check_complete()", "private.caption('x', '{}')"]) await denied(as(gil, `select ${call}`));
 });
 
 test("photo limits: per student and for the whole app", async () => {

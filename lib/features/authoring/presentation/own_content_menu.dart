@@ -42,20 +42,22 @@ class OwnContentMenu extends ConsumerWidget {
       onSelected: (action) => action(),
       // Runs on opening, so the time left is up to date.
       itemBuilder: (_) => [
-        PopupMenuItem(
-          value: () => editContent(context, content, onEdited),
-          enabled: content.canEdit,
-          child: content.canEdit
-              ? Text(l.edit)
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l.edit),
-                    Text(l.editWindow, style: theme.textTheme.bodySmall),
-                  ],
-                ),
-        ),
+        // A photo or sticker on its own has no words to change.
+        if (content.text.isNotEmpty)
+          PopupMenuItem(
+            value: () => editContent(context, content, onEdited),
+            enabled: content.canEdit,
+            child: content.canEdit
+                ? Text(l.edit)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(l.edit),
+                      Text(l.editWindow, style: theme.textTheme.bodySmall),
+                    ],
+                  ),
+          ),
         PopupMenuItem(
           value: () => deleteContent(context, ref, content, onDeleted),
           child: Text(

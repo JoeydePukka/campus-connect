@@ -668,6 +668,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get photoUploading => 'Enviando foto';
 
   @override
+  String get photo => 'Foto';
+
+  @override
   String photoNumber(int number, int total) {
     return 'Foto $number de $total';
   }
@@ -776,4 +779,159 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mentionSuggestions => 'Pessoas que você pode mencionar';
+
+  @override
+  String get stickers => 'Figurinhas';
+
+  @override
+  String get sticker => 'Figurinha';
+
+  @override
+  String get stickersPack => 'Campus';
+
+  @override
+  String get stickersMine => 'Minhas figurinhas';
+
+  @override
+  String get stickersEdit => 'Editar';
+
+  @override
+  String get stickersDone => 'Concluir';
+
+  @override
+  String get stickersEmpty =>
+      'Transforme suas imagens em figurinhas. Só você pode ver esta coleção.';
+
+  @override
+  String get stickersEmptyHere =>
+      'Você ainda não tem figurinhas próprias. Pode adicioná-las no site.';
+
+  @override
+  String get stickerAdd => 'Adicionar figurinha';
+
+  @override
+  String get stickerAdding => 'Adicionando figurinha';
+
+  @override
+  String get stickerAddTitle => 'Adicionar esta figurinha?';
+
+  @override
+  String get stickerAddNote =>
+      'Só você vê sua coleção. Os outros veem uma figurinha quando você a envia. Imagens animadas ficam paradas.';
+
+  @override
+  String get stickerRemove => 'Remover figurinha';
+
+  @override
+  String get stickerRemoveTitle => 'Remover esta figurinha?';
+
+  @override
+  String get stickerRemoveNote =>
+      'Ela sai da sua coleção. Os comentários que já a mostram continuam com ela.';
+
+  @override
+  String get stickerTakeOff => 'Não enviar esta figurinha';
+
+  @override
+  String get stickerNoticeAnonymous =>
+      'Quem já viu você usar esta figurinha pode adivinhar quem você é.';
+
+  @override
+  String get errorStickersFull =>
+      'Sua coleção está cheia. Remova uma figurinha para adicionar outra.';
+
+  @override
+  String get errorStickerGone =>
+      'Esta figurinha não está mais na sua coleção. Escolha outra.';
+
+  @override
+  String get stickerHello => 'Olá';
+
+  @override
+  String get stickerThanks => 'Obrigado';
+
+  @override
+  String get stickerHaha => 'Rindo muito';
+
+  @override
+  String get stickerLove => 'Apaixonado';
+
+  @override
+  String get stickerCry => 'Chorando';
+
+  @override
+  String get stickerWow => 'Surpresa';
+
+  @override
+  String get stickerCheer => 'Força!';
+
+  @override
+  String get stickerShy => 'Com vergonha';
+
+  @override
+  String get stickerSleepy => 'Com sono';
+
+  @override
+  String get stickerStudy => 'Estudando';
+
+  @override
+  String get stickerNoodles => 'Comendo macarrão';
+
+  @override
+  String get stickerTea => 'Chá de bolhas';
+
+  @override
+  String get username => 'Nome de usuário';
+
+  @override
+  String get usernameHelp =>
+      'De 3 a 20 caracteres: a–z, 0–9 e _. Começa com uma letra. Não é possível mudar depois.';
+
+  @override
+  String get usernameAvailable => 'Este nome de usuário está disponível.';
+
+  @override
+  String get usernameTaken =>
+      'Este nome de usuário já está em uso. Tente outro.';
+
+  @override
+  String get usernameNotAllowed =>
+      'Este nome de usuário não pode ser usado. Tente outro.';
+
+  @override
+  String get usernameChecking => 'Verificando…';
+
+  @override
+  String get usernameUnchecked =>
+      'Não foi possível verificar agora. Será verificado de novo ao continuar.';
+
+  @override
+  String get chooseUsername => 'Escolha seu nome de usuário';
+
+  @override
+  String get chooseUsernameHelp =>
+      'Ele aparece abaixo do seu nome, como @usuario, para ninguém confundir você com outra pessoa de mesmo nome. Você escolhe uma única vez.';
+
+  @override
+  String get editProfile => 'Editar perfil';
+
+  @override
+  String get avatarChoose => 'Escolher uma foto';
+
+  @override
+  String get avatarRemove => 'Remover foto';
+
+  @override
+  String get avatar => 'Foto do perfil';
+
+  @override
+  String get avatarNotice =>
+      'Estudantes do seu campus podem ver sua foto. Ela nunca aparece nas discussões anônimas.';
+
+  @override
+  String get usernameLocked => 'Seu nome de usuário é permanente.';
+
+  @override
+  String get avatarNotSaved =>
+      'Seu nome foi salvo, mas a foto não. Tente de novo.';
 }

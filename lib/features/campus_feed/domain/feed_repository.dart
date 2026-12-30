@@ -1,6 +1,7 @@
 import '../../../shared/models/content.dart';
 import '../../../shared/models/person.dart';
 import '../../photos/domain/photos.dart';
+import '../../stickers/domain/stickers.dart';
 import '../../voting/domain/votes.dart';
 
 class Post {
@@ -33,6 +34,7 @@ class PostComment {
     this.deleted = false,
     this.votes = const Votes(),
     this.photos = const [],
+    this.sticker,
   });
 
   final String id;
@@ -45,6 +47,7 @@ class PostComment {
   final DateTime createdAt;
   final Votes votes;
   final List<Photo> photos;
+  final Sticker? sticker;
 }
 
 abstract interface class FeedRepository {
@@ -57,5 +60,6 @@ abstract interface class FeedRepository {
     String body, {
     String? parentId,
     List<String> photos = const [],
+    String? sticker,
   });
 }

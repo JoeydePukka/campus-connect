@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/errors/app_failure.dart';
@@ -17,6 +18,7 @@ import '../../features/photos/domain/photos.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/push/domain/push.dart';
 import '../../features/safety/domain/safety_repository.dart';
+import '../../features/stickers/domain/stickers.dart';
 import '../../features/translation/domain/translation_provider.dart';
 import '../../features/translation/models/translation.dart';
 import '../../features/voting/domain/votes.dart';
@@ -51,6 +53,7 @@ Future<Backend> connectSupabase({
     votes: _SupabaseVotes(client),
     authoring: _SupabaseAuthoring(client),
     photos: _SupabasePhotos(client),
+    stickers: SupabaseStickers(client),
     aliasChats: _SupabaseAliasChats(client),
     messaging: _SupabaseMessaging(client),
     friends: _SupabaseFriends(client),
@@ -91,6 +94,7 @@ Future<T> _guard<T>(Future<T> Function() run) async {
       '42501' || 'PGRST116' => FailureCode.permission,
       'P0429' => FailureCode.rateLimited,
       'P0410' => FailureCode.photoGone,
+      'P0411' => FailureCode.stickerGone,
       'P0408' => FailureCode.editExpired,
       'P0409' => FailureCode.editConflict,
       'P0413' => FailureCode.tooManyMentions,
@@ -122,6 +126,24 @@ UserContent _content(ContentType type, _Row row) => UserContent(
   },
 );
 
+const _personColumns = 'id, display_name, username, avatar';
+
+/// From a row of profiles.
+Person _person(_Row r) => Person(
+  id: r['id'] as String,
+  name: r['display_name'] as String,
+  username: r['username'] as String?,
+  avatar: r['avatar'] as String?,
+);
+
+/// From a post or a comment that is not anonymous.
+Person _author(_Row r) => Person(
+  id: r['author_id'] as String,
+  name: r['author_name'] as String,
+  username: r['author_username'] as String?,
+  avatar: r['author_avatar'] as String?,
+);
+
 /// Deleted, or hidden from this reader.
 _Row _found(_Row? row) => row ?? (throw const AppFailure(FailureCode.gone));
 
@@ -135,28 +157,37 @@ class _SupabaseAuth implements AuthRepository {
   @override
   final bool openedExpiredLink;
 
+  /// The username was chosen, so the account must be loaded again.
+  final _chosen = StreamController<void>.broadcast();
+
   @override
   Stream<SessionUser?> watchSession() {
     var resetting = false;
-    return _db.auth.onAuthStateChange
-        .map((state) {
-          resetting = switch (state.event) {
-            AuthChangeEvent.passwordRecovery => true,
-            AuthChangeEvent.userUpdated || AuthChangeEvent.signedOut => false,
-            _ => resetting,
-          };
-          return (state.session?.user.id, resetting);
-        })
-        .distinct()
-        .asyncMap(_load);
+    var choices = 0;
+    String? id;
+    final states = StreamController<(String?, bool, int)>();
+    final signIn = _db.auth.onAuthStateChange.listen((state) {
+      resetting = switch (state.event) {
+        AuthChangeEvent.passwordRecovery => true,
+        AuthChangeEvent.userUpdated || AuthChangeEvent.signedOut => false,
+        _ => resetting,
+      };
+      id = state.session?.user.id;
+      states.add((id, resetting, choices));
+    }, onError: states.addError);
+    final chosen = _chosen.stream.listen(
+      (_) => states.add((id, resetting, ++choices)),
+    );
+    states.onCancel = () => (signIn.cancel(), chosen.cancel()).wait;
+    return states.stream.distinct().asyncMap(_load);
   }
 
-  Future<SessionUser?> _load((String?, bool) state) async {
-    final (id, resetting) = state;
+  Future<SessionUser?> _load((String?, bool, int) state) async {
+    final (id, resetting, _) = state;
     if (id == null) return null;
     return _guard(() async {
       final (profile, settings) = await (
-        _db.from('profiles').select('display_name').eq('id', id).single(),
+        _db.from('profiles').select(_personColumns).eq('id', id).single(),
         _db
             .from('user_settings')
             .select('preferred_language')
@@ -166,6 +197,9 @@ class _SupabaseAuth implements AuthRepository {
       return SessionUser(
         id: id,
         name: profile['display_name'] as String,
+        username: profile['username'] as String?,
+        avatar: profile['avatar'] as String?,
+        mustChooseUsername: profile['username'] == null,
         preferredLanguage: AppLanguage.tryParse(
           settings?['preferred_language'] as String?,
         ),
@@ -185,16 +219,32 @@ class _SupabaseAuth implements AuthRepository {
     required String email,
     required String password,
     required String displayName,
+    required String username,
     required AppLanguage language,
   }) => _guard(() async {
     try {
       final result = await _db.auth.signUp(
         email: email,
         password: password,
-        data: {'display_name': displayName, 'preferred_language': language.tag},
+        data: {
+          'display_name': displayName,
+          'username': username,
+          'preferred_language': language.tag,
+        },
       );
       if (result.session != null) return;
     } on AuthException catch (e) {
+      // When the database refuses an account, this is all the sign-in service
+      // says, so ask whether the username was the reason.
+      if (e.statusCode == '500') {
+        switch (await checkUsername(username)) {
+          case UsernameStatus.taken:
+            throw const AppFailure(FailureCode.usernameTaken);
+          case UsernameStatus.invalid:
+            throw const AppFailure(FailureCode.usernameNotAllowed);
+          case UsernameStatus.available || UsernameStatus.busy:
+        }
+      }
       // This wording means this address was sent an email less than a minute
       // ago. The limit for the whole project is worded differently.
       if (e.code != 'over_email_send_rate_limit' ||
@@ -203,6 +253,32 @@ class _SupabaseAuth implements AuthRepository {
       }
     }
     throw const AppFailure(FailureCode.confirmEmail);
+  });
+
+  @override
+  Future<UsernameStatus> checkUsername(String username) => _guard(
+    () async => UsernameStatus.values.byName(
+      await _db
+          .rpc<String>('username_status', params: {'p_username': username})
+          .timeout(const Duration(seconds: 10)),
+    ),
+  );
+
+  @override
+  Future<void> chooseUsername(String username) => _guard(() async {
+    try {
+      await _db.rpc<void>('choose_username', params: {'p_username': username});
+    } on PostgrestException catch (e) {
+      final failure = switch (e.code) {
+        '23505' => const AppFailure(FailureCode.usernameTaken),
+        '22023' => const AppFailure(FailureCode.usernameNotAllowed),
+        // Already chosen, on another device perhaps. Loading again shows it.
+        '42501' => null,
+        _ => e,
+      };
+      if (failure != null) throw failure;
+    }
+    _chosen.add(null);
   });
 
   @override
@@ -235,10 +311,7 @@ class _SupabaseFeed implements FeedRepository {
 
   Post _post(_Row r) => Post(
     id: r['id'] as String,
-    author: Person(
-      id: r['author_id'] as String,
-      name: r['author_name'] as String,
-    ),
+    author: _author(r),
     content: _content(ContentType.post, r),
     createdAt: _date(r),
     commentCount: r['comment_count'] as int,
@@ -286,15 +359,13 @@ class _SupabaseFeed implements FeedRepository {
         PostComment(
           id: r['id'] as String,
           parentId: r['parent_id'] as String?,
-          author: Person(
-            id: r['author_id'] as String,
-            name: r['author_name'] as String,
-          ),
+          author: _author(r),
           content: _content(ContentType.comment, r),
           deleted: r['deleted'] as bool,
           createdAt: _date(r),
           votes: _votes(r),
           photos: _photos(r),
+          sticker: _sticker(ContentType.comment, r),
         ),
     ];
   });
@@ -305,6 +376,7 @@ class _SupabaseFeed implements FeedRepository {
     String body, {
     String? parentId,
     List<String> photos = const [],
+    String? sticker,
   }) => _guard(
     () => _db.rpc<void>(
       'add_comment',
@@ -313,6 +385,7 @@ class _SupabaseFeed implements FeedRepository {
         'p_body': body,
         'p_parent': parentId,
         'p_photos': photos,
+        'p_sticker': ?sticker,
       },
     ),
   );
@@ -358,26 +431,105 @@ class _SupabasePhotos implements PhotosRepository {
   final SupabaseClient _db;
 
   @override
-  Future<String> upload(Uint8List jpeg) => _guard(() async {
-    try {
-      final response = await _db.functions
-          .invoke('photos', body: jpeg, headers: {'Content-Type': 'image/jpeg'})
-          .timeout(const Duration(minutes: 2));
-      return (response.data as _Row)['id'] as String;
-    } on FunctionException catch (e) {
-      throw AppFailure(switch (e.status) {
-        401 || 403 => FailureCode.permission,
-        413 || 415 => FailureCode.photoUnreadable,
-        429 => FailureCode.rateLimited,
-        507 => FailureCode.photoFull,
-        _ => FailureCode.unknown,
-      }, 'photos: ${e.status}');
-    }
-  });
+  Future<String> upload(Uint8List jpeg) => _uploadPicture(_db, jpeg);
 
   @override
   Future<Uint8List> download(String id) =>
       _guard(() => _db.storage.from('photos').download('$id.jpg'));
+}
+
+Future<String> _uploadPicture(
+  SupabaseClient db,
+  Uint8List jpeg, {
+  bool avatar = false,
+}) => _guard(() async {
+  try {
+    final response = await db.functions
+        .invoke(
+          'photos',
+          body: jpeg,
+          headers: {'Content-Type': 'image/jpeg'},
+          queryParameters: avatar ? {'avatar': '1'} : null,
+        )
+        .timeout(const Duration(minutes: 2));
+    return (response.data as _Row)['id'] as String;
+  } on FunctionException catch (e) {
+    throw AppFailure(switch (e.status) {
+      401 || 403 => FailureCode.permission,
+      413 || 415 => FailureCode.photoUnreadable,
+      429 => FailureCode.rateLimited,
+      507 => FailureCode.photoFull,
+      _ => FailureCode.unknown,
+    }, 'photos: ${e.status}');
+  }
+});
+
+Sticker? _sticker(ContentType type, _Row r) => switch (r['sticker'] as _Row?) {
+  null => null,
+  {'pack': final String key} => Sticker.pack(key),
+  final own => Sticker.picture(
+    (comment: type, id: r['id'] as String),
+    width: own['width'] as int,
+    height: own['height'] as int,
+  ),
+};
+
+class SupabaseStickers implements StickersRepository {
+  SupabaseStickers(this._db);
+  final SupabaseClient _db;
+
+  Future<T> _call<T>(Future<FunctionResponse> Function() send) =>
+      _guard(() async {
+        try {
+          final response = await send().timeout(const Duration(minutes: 1));
+          return response.data as T;
+        } on FunctionException catch (e) {
+          throw AppFailure(switch (e.status) {
+            401 || 403 => FailureCode.permission,
+            404 => FailureCode.gone,
+            409 => FailureCode.stickersFull,
+            413 || 415 => FailureCode.photoUnreadable,
+            429 => FailureCode.rateLimited,
+            507 => FailureCode.photoFull,
+            _ => FailureCode.unknown,
+          }, 'stickers: ${e.status}');
+        }
+      });
+
+  @override
+  Future<List<Sticker>> fetchMine() => _guard(() async {
+    final rows = await _db.rpc<List<dynamic>>('my_stickers');
+    return [
+      for (final r in rows.cast<_Row>())
+        Sticker.picture(
+          (comment: null, id: r['id'] as String),
+          width: r['width'] as int,
+          height: r['height'] as int,
+        ),
+    ];
+  });
+
+  @override
+  Future<void> add(Uint8List picture) => _call<Object?>(
+    () => _db.functions.invoke(
+      'stickers',
+      body: picture,
+      headers: {'Content-Type': 'application/octet-stream'},
+    ),
+  );
+
+  @override
+  Future<void> remove(String id) =>
+      _guard(() => _db.rpc<void>('remove_sticker', params: {'p_id': id}));
+
+  @override
+  Future<Uint8List> open(StickerFile file) => _call(
+    () => _db.functions.invoke(
+      'stickers',
+      method: HttpMethod.get,
+      queryParameters: {'type': file.comment?.wireName ?? 'own', 'id': file.id},
+    ),
+  );
 }
 
 Votes _votes(_Row r) =>
@@ -466,6 +618,7 @@ class _SupabaseAnonymous implements AnonymousRepository {
               createdAt: _date(r),
               votes: _votes(r),
               photos: _photos(r),
+              sticker: _sticker(ContentType.anonymousComment, r),
             ),
         ];
       });
@@ -481,6 +634,7 @@ class _SupabaseAnonymous implements AnonymousRepository {
     String body, {
     String? parentId,
     List<String> photos = const [],
+    String? sticker,
     String? key,
   }) => _guard(
     () => _db.rpc<void>(
@@ -491,6 +645,7 @@ class _SupabaseAnonymous implements AnonymousRepository {
         'p_parent': parentId,
         'p_photos': photos,
         'p_key': key,
+        'p_sticker': ?sticker,
       },
     ),
   );
@@ -515,6 +670,7 @@ class _SupabaseAliasChats implements AliasChatsRepository {
           myAliasNumber: r['my_alias_no'] as int,
           threadId: r['thread_id'] as String,
           threadStart: r['thread_start'] as String,
+          threadDeleted: r['thread_deleted'] as bool,
           close: CloseFriendState.values.firstWhere(
             (s) => s.wireName == r['close'],
           ),
@@ -595,8 +751,8 @@ class _SupabaseMessaging implements MessagingRepository {
     final rows = await _db
         .from('conversations')
         .select(
-          'id, accepted_at, requester:profiles!requester_id(id, display_name), '
-          'recipient:profiles!recipient_id(id, display_name)',
+          'id, accepted_at, requester:profiles!requester_id($_personColumns), '
+          'recipient:profiles!recipient_id($_personColumns)',
         )
         .order('created_at', ascending: false);
     return [
@@ -607,10 +763,7 @@ class _SupabaseMessaging implements MessagingRepository {
           final other = mine ? r['recipient'] as _Row : requester;
           return Conversation(
             id: r['id'] as String,
-            other: Person(
-              id: other['id'] as String,
-              name: other['display_name'] as String,
-            ),
+            other: _person(other),
             status: r['accepted_at'] == null
                 ? ConversationStatus.pending
                 : ConversationStatus.accepted,
@@ -679,8 +832,8 @@ class _SupabaseFriends implements FriendsRepository {
         .from('friend_requests')
         .select(
           'id, status, created_at, '
-          'requester:profiles!requester_id(id, display_name), '
-          'recipient:profiles!recipient_id(id, display_name)',
+          'requester:profiles!requester_id($_personColumns), '
+          'recipient:profiles!recipient_id($_personColumns)',
         )
         .order('created_at', ascending: false);
     final incoming = <FriendRequest>[];
@@ -690,10 +843,7 @@ class _SupabaseFriends implements FriendsRepository {
       final requester = r['requester'] as _Row;
       final sentByMe = requester['id'] == _me;
       final other = sentByMe ? r['recipient'] as _Row : requester;
-      final person = Person(
-        id: other['id'] as String,
-        name: other['display_name'] as String,
-      );
+      final person = _person(other);
       final id = r['id'] as String;
       if (r['status'] == 'accepted') {
         friends.add(Friend(id: id, person: person));
@@ -838,44 +988,64 @@ class _SupabaseNotifications implements NotificationsRepository {
       .limit(_limit)
       .asyncMap((_) => _fetch());
 
+  static const _columns =
+      'id, kind, post_id, comment_id, conversation_id, alias_chat_id, alias_no, '
+      'thread_id, anonymous_comment_id, answer_id, created_at, read_at, '
+      'actor:profiles!actor_id($_personColumns)';
+
   Future<List<AppNotification>> _fetch() => _guard(() async {
     final rows = await _db
         .from('notifications')
-        .select(
-          'id, kind, post_id, conversation_id, alias_chat_id, alias_no, thread_id, '
-          'anonymous_comment_id, created_at, read_at, '
-          'actor:profiles!actor_id(id, display_name)',
-        )
+        .select(_columns)
         .order('created_at', ascending: false)
         .limit(_limit);
-    return [
-      for (final r in rows)
-        if (NotificationKind.tryParse(r['kind'] as String) case final kind?)
-          AppNotification(
-            id: r['id'] as String,
-            kind: kind,
-            actor: switch (r['actor']) {
-              final _Row a => Person(
-                id: a['id'] as String,
-                name: a['display_name'] as String,
-              ),
-              _ => null,
-            },
-            aliasNumber: r['alias_no'] as int?,
-            aliasChatId: r['alias_chat_id'] as String?,
-            threadId: r['thread_id'] as String?,
-            anonymousCommentId: r['anonymous_comment_id'] as String?,
-            createdAt: _date(r),
-            read: r['read_at'] != null,
-            postId: r['post_id'] as String?,
-            conversationId: r['conversation_id'] as String?,
-          ),
-    ];
+    return [for (final r in rows) ?_notification(r)];
   });
+
+  /// Null for a kind this version of the app does not know.
+  AppNotification? _notification(_Row r) {
+    final kind = NotificationKind.tryParse(r['kind'] as String);
+    if (kind == null) return null;
+    return AppNotification(
+      id: r['id'] as String,
+      kind: kind,
+      actor: switch (r['actor']) {
+        final _Row a => _person(a),
+        _ => null,
+      },
+      aliasNumber: r['alias_no'] as int?,
+      aliasChatId: r['alias_chat_id'] as String?,
+      threadId: r['thread_id'] as String?,
+      anonymousCommentId:
+          (r['anonymous_comment_id'] ?? r['answer_id']) as String?,
+      createdAt: _date(r),
+      read: r['read_at'] != null,
+      postId: r['post_id'] as String?,
+      commentId: r['comment_id'] as String?,
+      conversationId: r['conversation_id'] as String?,
+    );
+  }
 
   @override
   Future<void> markAllRead() =>
       _guard(() => _db.rpc<void>('mark_notifications_read'));
+
+  @override
+  Future<AppNotification?> open(String id) => _guard(() async {
+    final row = await _db
+        .from('notifications')
+        .select(_columns)
+        .eq('id', id)
+        .maybeSingle();
+    if (row == null) return null;
+    // Where it leads matters more than whether it still counts as new.
+    unawaited(
+      _guard(
+        () => _db.rpc<void>('mark_notification_read', params: {'p_id': id}),
+      ).catchError((Object e) => debugPrint('mark read: ${e.runtimeType}')),
+    );
+    return _notification(row);
+  });
 }
 
 class _SupabaseProfiles implements ProfileRepository {
@@ -886,11 +1056,11 @@ class _SupabaseProfiles implements ProfileRepository {
   Future<Profile> fetchProfile(String userId) => _guard(() async {
     final r = await _db
         .from('profiles')
-        .select('id, display_name, body, version, lang')
+        .select('$_personColumns, body, version, lang')
         .eq('id', userId)
         .single();
     return Profile(
-      person: Person(id: userId, name: r['display_name'] as String),
+      person: _person(r),
       biography: _content(ContentType.biography, r),
     );
   });
@@ -907,10 +1077,7 @@ class _SupabaseProfiles implements ProfileRepository {
       for (final r in rows)
         Post(
           id: r['id'] as String,
-          author: Person(
-            id: r['author_id'] as String,
-            name: r['author_name'] as String,
-          ),
+          author: _author(r),
           content: _content(ContentType.post, r),
           createdAt: _date(r),
           commentCount: r['comment_count'] as int,
@@ -926,7 +1093,7 @@ class _SupabaseProfiles implements ProfileRepository {
     final rows = await _db
         .from('post_comments')
         .select(
-          'id, post_id, body, version, lang, created_at, '
+          'id, post_id, body, version, lang, created_at, sticker, '
           'post:posts!post_id(body)',
         )
         .isFilter('deleted_at', null)
@@ -941,6 +1108,7 @@ class _SupabaseProfiles implements ProfileRepository {
           content: _content(ContentType.comment, r),
           createdAt: _date(r),
           postPreview: (r['post'] as _Row?)?['body'] as String?,
+          hasSticker: r['sticker'] != null,
         ),
     ];
   });
@@ -969,6 +1137,7 @@ class _SupabaseProfiles implements ProfileRepository {
                 ),
                 createdAt: _date(r),
                 threadPreview: r['thread_body'] as String,
+                hasSticker: r['sticker'] as bool,
               );
             }(),
         ];
@@ -981,6 +1150,25 @@ class _SupabaseProfiles implements ProfileRepository {
         .update({'body': text})
         .eq('id', _db.auth.currentUser!.id),
   );
+
+  @override
+  Future<void> updateDisplayName(String name) => _guard(
+    () => _db
+        .from('profiles')
+        .update({'display_name': name})
+        .eq('id', _db.auth.currentUser!.id),
+  );
+
+  @override
+  Future<void> uploadAvatar(Uint8List jpeg) =>
+      _uploadPicture(_db, jpeg, avatar: true);
+
+  @override
+  Future<void> removeAvatar() => _guard(() => _db.rpc<void>('remove_avatar'));
+
+  @override
+  Future<Uint8List> downloadAvatar(String avatar) =>
+      _guard(() => _db.storage.from('avatars').download('$avatar.jpg'));
 }
 
 class _SupabaseSafety implements SafetyRepository {

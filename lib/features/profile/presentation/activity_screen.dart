@@ -57,7 +57,7 @@ class ActivityScreen extends ConsumerWidget {
               onRetry: () => ref.invalidate(myPostsProvider),
               emptyText: l.activityPostsEmpty,
               itemBuilder: (context, p) => _ActivityTile(
-                text: p.content.text,
+                text: contentPreview(l, p.content.text),
                 subtitle: [
                   formatTimestamp(context, p.createdAt),
                   l.voteScore(formatNumber(context, p.votes.score)),
@@ -73,13 +73,17 @@ class ActivityScreen extends ConsumerWidget {
               onRetry: () => ref.invalidate(myCommentsProvider),
               emptyText: l.activityCommentsEmpty,
               itemBuilder: (context, c) => _ActivityTile(
-                text: c.content.text,
+                text: contentPreview(
+                  l,
+                  c.content.text,
+                  hasSticker: c.hasSticker,
+                ),
                 subtitle: [
                   formatTimestamp(context, c.createdAt),
                   l.activityOnPost(
                     c.postPreview == null
                         ? l.activityContextUnavailable
-                        : _preview(c.postPreview!, 60),
+                        : _preview(contentPreview(l, c.postPreview!), 60),
                   ),
                 ].join(' · '),
                 onTap: () => context.go('/home/post/${c.postId}'),
@@ -96,11 +100,17 @@ class ActivityScreen extends ConsumerWidget {
                 label: a.kind == AnonymousActivityKind.thread
                     ? l.activityAnonymousThread
                     : l.activityAnonymousComment,
-                text: a.content.text,
+                text: contentPreview(
+                  l,
+                  a.content.text,
+                  hasSticker: a.hasSticker,
+                ),
                 subtitle: [
                   formatTimestamp(context, a.createdAt),
                   if (a.kind == AnonymousActivityKind.comment)
-                    l.activityInDiscussion(_preview(a.threadPreview, 60)),
+                    l.activityInDiscussion(
+                      _preview(contentPreview(l, a.threadPreview), 60),
+                    ),
                 ].join(' · '),
                 onTap: () => context.go('/anonymous/${a.threadId}'),
               ),

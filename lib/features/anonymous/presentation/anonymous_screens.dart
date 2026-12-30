@@ -221,14 +221,15 @@ class _ThreadCard extends ConsumerWidget {
           ],
         ),
         content: [
-          TranslatableText(
-            thread.content,
-            offer: false,
-            ink: colors.foreground,
-            style: Theme.of(context).textTheme.bodyLarge
-                ?.copyWith(fontWeight: FontWeight.w500),
-            selectable: !HoldMenu.replacesSelection,
-          ),
+          if (thread.content.text.isNotEmpty)
+            TranslatableText(
+              thread.content,
+              offer: false,
+              ink: colors.foreground,
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(fontWeight: FontWeight.w500),
+              selectable: !HoldMenu.replacesSelection,
+            ),
           PhotoGrid(thread.photos, inPost: true),
         ],
         actions: [
@@ -322,6 +323,7 @@ class AnonymousThreadScreen extends ConsumerWidget {
                   text, {
                   required parentId,
                   required photos,
+                  required sticker,
                   required key,
                 }) async {
                   await ref
@@ -331,6 +333,7 @@ class AnonymousThreadScreen extends ConsumerWidget {
                         text,
                         parentId: parentId,
                         photos: photos,
+                        sticker: sticker,
                         key: key,
                       );
                   refresh();

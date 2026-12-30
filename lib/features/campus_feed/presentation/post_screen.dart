@@ -14,9 +14,17 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_header.dart';
 
 class PostScreen extends ConsumerWidget {
-  const PostScreen(this.postId, {super.key, this.startWithReply = false});
+  const PostScreen(
+    this.postId, {
+    super.key,
+    this.startWithReply = false,
+    this.showComment,
+  });
   final String postId;
   final bool startWithReply;
+
+  /// The comment a notification was about.
+  final String? showComment;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,9 +49,11 @@ class PostScreen extends ConsumerWidget {
             value: comments,
             onRetry: refresh,
             builder: (comments) => DiscussionView(
+              key: ValueKey(postId),
               header: (reply) => PostCard(post, onReply: reply),
               author: post.author.name,
               startWithReply: startWithReply,
+              showComment: showComment,
               entries: [
                 for (final c in comments)
                   DiscussionEntry(
@@ -51,6 +61,7 @@ class PostScreen extends ConsumerWidget {
                     parentId: c.parentId,
                     deleted: c.deleted,
                     name: c.author.name,
+                    username: c.author.username,
                     onNameTap: c.author.id == me
                         ? null
                         : () => showPersonSheet(
@@ -63,6 +74,7 @@ class PostScreen extends ConsumerWidget {
                     createdAt: c.createdAt,
                     votes: c.votes,
                     photos: c.photos,
+                    sticker: c.sticker,
                     onVoted: refresh,
                     menu: c.author.id == me
                         ? OwnContentMenu(
@@ -77,7 +89,7 @@ class PostScreen extends ConsumerWidget {
                           ),
                   ),
               ],
-              onSend: (text, parentId, photos) async {
+              onSend: (text, parentId, photos, sticker) async {
                 await ref
                     .read(feedRepositoryProvider)
                     .addComment(
@@ -85,6 +97,7 @@ class PostScreen extends ConsumerWidget {
                       text,
                       parentId: parentId,
                       photos: photos,
+                      sticker: sticker,
                     );
                 refresh();
               },

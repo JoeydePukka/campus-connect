@@ -26,6 +26,7 @@ class AliasChat {
     required this.myAliasNumber,
     required this.threadId,
     required this.threadStart,
+    this.threadDeleted = false,
     this.close = CloseFriendState.none,
     this.friend,
   });
@@ -37,7 +38,9 @@ class AliasChat {
   final String threadId;
 
   /// Beginning of the discussion, as a reminder of where the two met.
+  /// Empty when it began with only a photo, or was deleted.
   final String threadStart;
+  final bool threadDeleted;
   final CloseFriendState close;
   final Person? friend;
 

@@ -665,6 +665,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoUploading => 'Uploading photo';
 
   @override
+  String get photo => 'Photo';
+
+  @override
   String photoNumber(int number, int total) {
     return 'Photo $number of $total';
   }
@@ -773,4 +776,158 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mentionSuggestions => 'People you can mention';
+
+  @override
+  String get stickers => 'Stickers';
+
+  @override
+  String get sticker => 'Sticker';
+
+  @override
+  String get stickersPack => 'Campus';
+
+  @override
+  String get stickersMine => 'My stickers';
+
+  @override
+  String get stickersEdit => 'Edit';
+
+  @override
+  String get stickersDone => 'Done';
+
+  @override
+  String get stickersEmpty =>
+      'Turn your own pictures into stickers. Only you can see this collection.';
+
+  @override
+  String get stickersEmptyHere =>
+      'You have no stickers of your own yet. You can add some on the website.';
+
+  @override
+  String get stickerAdd => 'Add sticker';
+
+  @override
+  String get stickerAdding => 'Adding sticker';
+
+  @override
+  String get stickerAddTitle => 'Add this sticker?';
+
+  @override
+  String get stickerAddNote =>
+      'Only you can see your collection. Others see a sticker when you send it. Moving pictures become still.';
+
+  @override
+  String get stickerRemove => 'Remove sticker';
+
+  @override
+  String get stickerRemoveTitle => 'Remove this sticker?';
+
+  @override
+  String get stickerRemoveNote =>
+      'It disappears from your collection. Comments that already show it keep it.';
+
+  @override
+  String get stickerTakeOff => 'Don’t send this sticker';
+
+  @override
+  String get stickerNoticeAnonymous =>
+      'Anyone who has seen this sticker from you before may guess who you are.';
+
+  @override
+  String get errorStickersFull =>
+      'Your collection is full. Remove a sticker to add another.';
+
+  @override
+  String get errorStickerGone =>
+      'This sticker is no longer in your collection. Choose another one.';
+
+  @override
+  String get stickerHello => 'Hello';
+
+  @override
+  String get stickerThanks => 'Thank you';
+
+  @override
+  String get stickerHaha => 'Laughing';
+
+  @override
+  String get stickerLove => 'In love';
+
+  @override
+  String get stickerCry => 'Crying';
+
+  @override
+  String get stickerWow => 'Surprised';
+
+  @override
+  String get stickerCheer => 'Cheering';
+
+  @override
+  String get stickerShy => 'Shy';
+
+  @override
+  String get stickerSleepy => 'Sleepy';
+
+  @override
+  String get stickerStudy => 'Studying';
+
+  @override
+  String get stickerNoodles => 'Eating noodles';
+
+  @override
+  String get stickerTea => 'Bubble tea';
+
+  @override
+  String get username => 'Username';
+
+  @override
+  String get usernameHelp =>
+      '3–20 characters: a–z, 0–9 and _. Starts with a letter. You can’t change it later.';
+
+  @override
+  String get usernameAvailable => 'This username is available.';
+
+  @override
+  String get usernameTaken => 'This username is taken. Try another one.';
+
+  @override
+  String get usernameNotAllowed =>
+      'This username can’t be used. Try another one.';
+
+  @override
+  String get usernameChecking => 'Checking…';
+
+  @override
+  String get usernameUnchecked =>
+      'Couldn’t check it now. It’s checked again when you continue.';
+
+  @override
+  String get chooseUsername => 'Choose your username';
+
+  @override
+  String get chooseUsernameHelp =>
+      'It’s shown as @username under your name, so nobody mixes you up with someone else of the same name. You choose it once.';
+
+  @override
+  String get editProfile => 'Edit profile';
+
+  @override
+  String get avatarChoose => 'Choose a picture';
+
+  @override
+  String get avatarRemove => 'Remove picture';
+
+  @override
+  String get avatar => 'Profile picture';
+
+  @override
+  String get avatarNotice =>
+      'Students on your campus can see your picture. It never appears in anonymous discussions.';
+
+  @override
+  String get usernameLocked => 'Your username is permanent.';
+
+  @override
+  String get avatarNotSaved =>
+      'Your name was saved, but the picture wasn’t. Try again.';
 }

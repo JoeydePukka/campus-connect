@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The logo, small enough that no launcher shape cuts it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:scaleX="0.58" android:scaleY="0.58" android:translateX="25" android:translateY="25">
+        <path android:fillColor="#FFC93C" android:pathData="M30,17H44A18,18 0,0 1,62 35V56A3,3 0,0 1,59 59H30A18,18 0,0 1,12 41V35A18,18 0,0 1,30 17Z"/>
+        <path android:fillColor="#FFFFFF" android:pathData="M41,41H70A18,18 0,0 1,88 59V65A18,18 0,0 1,70 83H56A18,18 0,0 1,38 65V44A3,3 0,0 1,41 41Z"/>
+        <path android:fillColor="#1B1530" android:pathData="M41,41H62V56A3,3 0,0 1,59 59H38V44A3,3 0,0 1,41 41Z"/>
+    </group>
+</vector>
