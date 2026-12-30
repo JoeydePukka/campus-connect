@@ -210,6 +210,10 @@ class _SupabaseAuth implements AuthRepository {
       _guard(() => _db.auth.resetPasswordForEmail(email));
 
   @override
+  Future<void> resendConfirmation(String email) =>
+      _guard(() => _db.auth.resend(email: email, type: OtpType.signup));
+
+  @override
   Future<void> setNewPassword(String password) =>
       _guard(() => _db.auth.updateUser(UserAttributes(password: password)));
 

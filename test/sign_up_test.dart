@@ -1,4 +1,5 @@
 import 'package:campus_connect/core/localization/app_language.dart';
+import 'package:campus_connect/features/authentication/presentation/check_email.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,10 +25,53 @@ void main() {
     await tester.enterText(fields.at(2), 'long enough 1');
     await tap(l.signUp);
 
-    expect(find.text(l.confirmEmail), findsOneWidget);
+    final popup = find.byType(AlertDialog);
+    Finder inPopup(String text) =>
+        find.descendant(of: popup, matching: find.text(text));
+    expect(inPopup(l.checkEmailTitle), findsOneWidget);
+    expect(inPopup(l.checkEmailSpam), findsOneWidget);
+    expect(inPopup('dee@example.invalid'), findsOneWidget);
+    await tester.ensureVisible(inPopup(l.checkEmailAgain));
+    await tester.tap(inPopup(l.checkEmailAgain));
+    await tester.pumpAndSettle();
+    expect(backend.confirmationsResent, ['dee@example.invalid']);
+    expect(inPopup(l.checkEmailSent), findsOneWidget);
+    await tester.tap(inPopup(l.checkEmailDone));
+    await tester.pumpAndSettle();
+
+    // It stays on the sign-in page after the pop-up is closed.
+    expect(popup, findsNothing);
+    expect(find.byType(CheckEmail), findsOneWidget);
     // Nothing left to tap a second time, and the address is kept.
     expect(find.text(l.signUp), findsNothing);
     expect(find.text(l.signIn), findsOneWidget);
-    expect(find.text('dee@example.invalid'), findsOneWidget);
+    expect(
+      find.widgetWithText(TextFormField, 'dee@example.invalid'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the pop-up fits a small phone in every language', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final language in AppLanguage.values) {
+      await pumpCampusConnect(
+        tester,
+        user: null,
+        language: language,
+        size: const Size(320, 568),
+      );
+      showCheckEmail(
+        tester.element(find.byType(Scaffold).first),
+        'a.rather.long.address@example.invalid',
+      );
+      await tester.pumpAndSettle();
+      final l = strings(language);
+      expect(find.text(l.checkEmailTitle), findsOneWidget);
+      await tester.tap(find.text(l.checkEmailDone));
+      await tester.pumpAndSettle();
+    }
   });
 }

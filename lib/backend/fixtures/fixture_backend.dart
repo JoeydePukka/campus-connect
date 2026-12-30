@@ -493,6 +493,15 @@ class FixtureBackend
   /// As on the live server. Off, so that trying the app needs no email.
   bool requiresEmailConfirmation = false;
 
+  /// Addresses that were sent another confirmation link.
+  final List<String> confirmationsResent = [];
+
+  @override
+  Future<void> resendConfirmation(String email) async {
+    await _wait();
+    confirmationsResent.add(email);
+  }
+
   @override
   bool openedExpiredLink = false;
 

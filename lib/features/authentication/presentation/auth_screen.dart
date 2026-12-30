@@ -8,6 +8,7 @@ import '../../../core/localization/preferences_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../settings/presentation/settings_screen.dart';
+import 'check_email.dart';
 
 /// Name, campus and tagline above a single column of content.
 class BrandedPage extends StatelessWidget {
@@ -78,6 +79,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   bool _linkSent = false;
   AppFailure? _failure;
 
+  /// The address of an account that still has to be confirmed.
+  String? _toConfirm;
+
   @override
   void initState() {
     super.initState();
@@ -90,6 +94,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     _mode = mode;
     _failure = null;
     _linkSent = false;
+    _toConfirm = null;
   });
 
   @override
@@ -106,6 +111,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       _busy = true;
       _failure = null;
       _linkSent = false;
+      _toConfirm = null;
     });
     final auth = ref.read(authRepositoryProvider);
     try {
@@ -128,12 +134,20 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       }
     } catch (error) {
       if (!mounted) return;
-      setState(() {
-        _failure = AppFailure.from(error);
-        // The account exists now. Leaving "Create account" on screen invited
-        // more taps, and their error hid the message about the email.
-        if (_failure!.code == FailureCode.confirmEmail) _mode = _Mode.signIn;
-      });
+      final failure = AppFailure.from(error);
+      if (failure.code == FailureCode.confirmEmail) {
+        // The account exists now, so go on to the sign-in page. The same
+        // happens when someone signs in before opening the link.
+        final email = _email.text.trim();
+        setState(() {
+          _busy = false;
+          _mode = _Mode.signIn;
+          _toConfirm = email;
+        });
+        await showCheckEmail(context, email);
+        return;
+      }
+      setState(() => _failure = failure);
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -148,6 +162,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       children: [
         const LanguagePicker(),
         const SizedBox(height: AppSpacing.lg),
+        if (_toConfirm case final email?) ...[
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: CheckEmail(email),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         Form(
           key: _form,
           child: AutofillGroup(
@@ -206,11 +229,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     liveRegion: true,
                     child: Text(
                       failure.message(l),
-                      style: TextStyle(
-                        color: failure.code == FailureCode.confirmEmail
-                            ? scheme.tertiary
-                            : scheme.error,
-                      ),
+                      style: TextStyle(color: scheme.error),
                     ),
                   ),
                 FilledButton(

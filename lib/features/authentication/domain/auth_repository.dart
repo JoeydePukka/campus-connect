@@ -15,6 +15,9 @@ abstract interface class AuthRepository {
     required AppLanguage language,
   });
 
+  /// Emails the link that confirms a new account once more.
+  Future<void> resendConfirmation(String email);
+
   /// True when the app was opened with an emailed link that no longer works.
   bool get openedExpiredLink;
 
