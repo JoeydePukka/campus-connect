@@ -145,6 +145,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get composerHint => '校园里有什么新鲜事?';
 
   @override
+  String get newPost => '发新帖';
+
+  @override
   String get publish => '发布';
 
   @override

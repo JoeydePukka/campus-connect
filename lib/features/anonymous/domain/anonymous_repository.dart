@@ -77,14 +77,6 @@ Set<int> mentionsIn(String text) => {
 /// The server refuses more in one comment.
 const maxMentions = 5;
 
-/// Oldest first by the server's time, each comment once. Equal times are
-/// settled by id, so the order never depends on how comments arrived.
-List<AnonymousComment> arrangeComments(Iterable<AnonymousComment> comments) =>
-    {for (final c in comments) c.id: c}.values.toList()..sort((a, b) {
-      final byTime = a.createdAt.compareTo(b.createdAt);
-      return byTime != 0 ? byTime : a.id.compareTo(b.id);
-    });
-
 abstract interface class AnonymousRepository {
   Future<List<AnonymousThread>> fetchThreads();
   Future<AnonymousThread> fetchThread(String threadId);

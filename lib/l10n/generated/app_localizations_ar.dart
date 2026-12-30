@@ -154,6 +154,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get composerHint => 'ماذا يحدث في الحرم الجامعي؟';
 
   @override
+  String get newPost => 'منشور جديد';
+
+  @override
   String get publish => 'نشر';
 
   @override

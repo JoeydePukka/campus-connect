@@ -19,7 +19,8 @@ void main() {
 
   testWidgets('a draft survives new posts', (tester) async {
     final store = await pumpCampusConnect(tester);
-    await tester.enterText(find.byType(EditableText).first, 'my draft');
+    await openWriteSheet(tester);
+    await tester.enterText(find.byType(EditableText), 'my draft');
     store.receivePost('Interrupting');
     await tester.pump(const Duration(milliseconds: 600));
     await tester.pumpAndSettle();

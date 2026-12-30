@@ -135,12 +135,13 @@ void main() {
     }
     expect(find.text('Filler 25').hitTestable(), findsOneWidget);
     expect(find.text('Filler 0').hitTestable(), findsNothing);
-    Card card() => tester.widget<Card>(
-      find.ancestor(of: find.text('Filler 25'), matching: find.byType(Card)),
-    );
-    expect(card().shape, isNotNull);
+    BorderSide edge() =>
+        (tester.widget<Material>(bubbleOf('Filler 25')).shape!
+                as RoundedRectangleBorder)
+            .side;
+    expect(edge(), isNot(BorderSide.none));
     await tester.pump(const Duration(seconds: 3));
-    expect(card().shape, isNull);
+    expect(edge(), BorderSide.none);
   });
 
   testWidgets('an answer in a discussion is scrolled to, by alias only', (

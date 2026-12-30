@@ -27,7 +27,8 @@ void main() {
   ) async {
     final updates = _Updates();
     await pumpCampusConnect(tester, updates: updates);
-    await tester.enterText(find.byType(TextField).first, 'half a thought');
+    await openWriteSheet(tester);
+    await tester.enterText(find.byType(TextField), 'half a thought');
     expect(find.text(l.updateReady), findsNothing);
 
     updates.ready = true;
@@ -35,6 +36,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(l.updateReady), findsOneWidget);
     expect(find.text('half a thought'), findsOneWidget);
+    Navigator.of(tester.element(find.byType(TextField))).pop();
+    await tester.pumpAndSettle();
     expect(updates.restarts, 0, reason: 'only after a tap');
     await tester.tap(find.text(l.updateNow));
     expect(updates.restarts, 1);
