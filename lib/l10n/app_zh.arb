@@ -265,5 +265,9 @@
   "avatar": "头像",
   "avatarNotice": "你所在校区的学生可以看到你的头像。它绝不会出现在匿名讨论中。",
   "usernameLocked": "用户名永久有效，无法更改。",
-  "avatarNotSaved": "名字已保存，但图片没有保存。请重试。"
+  "avatarNotSaved": "名字已保存，但图片没有保存。请重试。",
+  "messageSent": "已发送",
+  "messageDelivered": "已送达",
+  "messageRead": "已读",
+  "unreadMessages": "{count, plural, other{{count} 条未读消息}}"
 }

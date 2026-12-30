@@ -930,4 +930,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get avatarNotSaved =>
       'Your name was saved, but the picture wasn’t. Try again.';
+
+  @override
+  String get messageSent => 'Sent';
+
+  @override
+  String get messageDelivered => 'Delivered';
+
+  @override
+  String get messageRead => 'Read';
+
+  @override
+  String unreadMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread messages',
+      one: '$count unread message',
+    );
+    return '$_temp0';
+  }
 }
