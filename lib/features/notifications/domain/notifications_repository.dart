@@ -17,7 +17,8 @@ enum NotificationKind {
   aliasClose('alias_close'),
   anonymousComment('anonymous_comment'),
   anonymousReply('anonymous_reply'),
-  anonymousMention('anonymous_mention');
+  anonymousMention('anonymous_mention'),
+  mention('mention');
 
   const NotificationKind(this.wireName);
   final String wireName;

@@ -1,5 +1,6 @@
 import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
+import 'package:campus_connect/features/campus_feed/domain/feed_repository.dart';
 import 'package:campus_connect/shared/widgets/common.dart';
 import 'package:campus_connect/shared/widgets/discussion.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -134,6 +135,86 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(l.report), findsOneWidget);
     expect(find.byIcon(Icons.block), findsNothing);
+  });
+
+  test('mentions are whole words, also next to Chinese and Arabic', () {
+    expect(usernamesIn('@lin_92 @Amina, @amina'), {'lin_92', 'amina'});
+    expect(usernamesIn('你好@amina你好'), {'amina'});
+    expect(usernamesIn('شكرا @amina!'), {'amina'});
+    expect(usernamesIn('a@amina @ab @9lin @ amina'), isEmpty);
+    expect(usernamesIn('@abcdefghijklmnopqrstu'), isEmpty);
+  });
+
+  testWidgets('mentions are suggested, sent and marked', (tester) async {
+    final store = await open(tester);
+    final post = (await store.fetchPosts()).first;
+    Future<void> type(String text) async {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pump();
+    }
+
+    TextEditingController field() =>
+        tester.widget<TextField>(find.byType(TextField)).controller!;
+
+    await type('mail me a@');
+    expect(find.byIcon(Icons.alternate_email), findsNothing);
+    // Lin and Amina are under this post, João is not. Nor is oneself listed.
+    await send(tester, 'Here too');
+    await type('Hello @');
+    expect(find.byIcon(Icons.alternate_email), findsNWidgets(2));
+    expect(find.widgetWithText(ListTile, 'João (fixture)'), findsNothing);
+    // By name and by username, which can have an underscore.
+    await type('Hello @lin_');
+    expect(find.byIcon(Icons.alternate_email), findsOneWidget);
+    await tester.tap(find.widgetWithText(ListTile, atUsername('lin_92')));
+    await tester.pump();
+    expect(field().text, 'Hello @lin_92 ');
+
+    await type('Hi @joao_photos ');
+    expect(
+      find.text(l.mentionUnknown(atUsername('joao_photos'))),
+      findsOneWidget,
+    );
+    await type('Hi @dev_student and @LIN_92 ');
+    expect(find.textContaining('no one will be notified'), findsNothing);
+
+    await send(tester, 'See @lin_92 and @joao_photos');
+    final sent = (await store.fetchComments(post.id)).last;
+    expect(sent.mentions, {'lin_92'});
+    final marked = <String>[];
+    tester
+        .widget<Text>(find.textContaining('See ').last)
+        .textSpan!
+        .visitChildren((s) {
+          if (s is TextSpan && s.style?.fontWeight == FontWeight.w700) {
+            marked.add(s.text!);
+          }
+          return true;
+        });
+    expect(marked, [atUsername('lin_92')]);
+  });
+
+  testWidgets('a mention notifies, and leads to the comment', (tester) async {
+    final store = FixtureBackend(
+      latency: Duration.zero,
+      signedInAs: FixtureBackend.me,
+    );
+    final post = (await store.fetchPosts()).first;
+    store.receiveComment(post.id, 'Not here yet @dev_student');
+    await store.addComment(post.id, 'I am here');
+    for (var i = 0; i < 20; i++) {
+      store.receiveComment(post.id, 'Filler $i');
+    }
+    store.receiveComment(post.id, 'Look, @dev_student');
+    for (var i = 20; i < 40; i++) {
+      store.receiveComment(post.id, 'Filler $i');
+    }
+    await pumpCampusConnect(tester, backend: store);
+    await tester.tap(find.byTooltip(l.notificationsTitle));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.notifyNamedMention('Lin (fixture)')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Look, ').hitTestable(), findsOneWidget);
   });
 
   testWidgets('long names fit a small phone in every language', (tester) async {

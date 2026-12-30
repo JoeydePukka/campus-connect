@@ -78,6 +78,7 @@ void main() {
       NotificationKind.anonymousComment: '/anonymous/t?comment=c',
       NotificationKind.anonymousReply: '/anonymous/t?comment=c',
       NotificationKind.anonymousMention: '/anonymous/t?comment=c',
+      NotificationKind.mention: '/home/post/p?comment=c',
     };
     expect(expected.keys, unorderedEquals(NotificationKind.values));
     for (final MapEntry(key: kind, value: path) in expected.entries) {

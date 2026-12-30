@@ -841,6 +841,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dayYesterday => 'أمس';
 
   @override
+  String notifyNamedMention(String name) {
+    return 'أشار إليك $name في تعليق.';
+  }
+
+  @override
   String notifyMention(String name) {
     return 'أشار إليك $name في نقاش مجهول.';
   }

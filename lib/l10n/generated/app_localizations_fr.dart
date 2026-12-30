@@ -848,6 +848,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dayYesterday => 'Hier';
 
   @override
+  String notifyNamedMention(String name) {
+    return '$name vous a mentionné dans un commentaire.';
+  }
+
+  @override
   String notifyMention(String name) {
     return '$name vous a mentionné dans une discussion anonyme.';
   }

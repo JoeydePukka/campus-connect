@@ -24,8 +24,9 @@ enum ComposerPhotos { none, named, anonymous }
 /// Whether a sticker can be added. Only comments and replies have them.
 enum ComposerStickers { none, named, anonymous }
 
-/// Someone who can be mentioned with "@", and their colour.
-typedef MentionOption = ({String name, Color color});
+/// Someone who can be mentioned with "@" and [name], and their colour. The
+/// [label] is what they are called, if that is something else.
+typedef MentionOption = ({String name, String? label, Color color});
 
 /// What has been typed and attached so far. Whoever holds it can close the
 /// composer and open it again without losing anything.
@@ -139,7 +140,7 @@ class _ComposerState extends ConsumerState<Composer> {
   String? _dismissed;
 
   // An "@" that starts a word, and what is typed of the name so far.
-  static final _typing = RegExp(r'(^|[^A-Za-z0-9_])@([A-Za-z0-9]*)$');
+  static final _typing = RegExp(r'(^|[^A-Za-z0-9_])@([A-Za-z0-9_]*)$');
 
   List<MentionOption> _suggestions(TextEditingValue value) {
     final selection = value.selection;
@@ -157,9 +158,15 @@ class _ComposerState extends ConsumerState<Composer> {
       for (final m in widget.mentions)
         // "@2" finds USX2 as well as "@usx2" does.
         if (m.name.toLowerCase().startsWith(typed) ||
-            m.name.replaceAll(RegExp('[^0-9]'), '').startsWith(typed))
+            m.name.replaceAll(RegExp('[^0-9]'), '').startsWith(typed) ||
+            (m.label?.toLowerCase().split(' ') ?? const []).any(
+              (word) => word.startsWith(typed),
+            ))
           m,
     ];
+    // Enter must never turn a name typed in full into a longer one.
+    final exact = found.indexWhere((m) => m.name.toLowerCase() == typed);
+    if (exact > 0) found.insert(0, found.removeAt(exact));
     // Nothing left to complete.
     final complete = found.length == 1 && found[0].name.toLowerCase() == typed;
     return complete ? const [] : found;
@@ -173,7 +180,7 @@ class _ComposerState extends ConsumerState<Composer> {
     // Replaces the rest of a name in which the cursor stood.
     final after = value.text
         .substring(cursor)
-        .replaceFirst(RegExp('^[A-Za-z0-9]+'), '');
+        .replaceFirst(RegExp('^[A-Za-z0-9_]+'), '');
     final direction = '$before$after'.trim().isEmpty
         ? Directionality.of(context)
         : contentDirection('$before$after');
@@ -630,12 +637,17 @@ class _Suggestions extends StatelessWidget {
                         color: option.color,
                       ),
                       title: Text(
-                        option.name,
+                        option.label ?? option.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: option.color,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
+                      subtitle: option.label == null
+                          ? null
+                          : Text(atUsername(option.name)),
                       onTap: () => onChosen(option),
                     ),
                 ],

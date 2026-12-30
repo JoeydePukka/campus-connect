@@ -811,6 +811,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dayYesterday => '昨天';
 
   @override
+  String notifyNamedMention(String name) {
+    return '$name 在评论中提到了你。';
+  }
+
+  @override
   String notifyMention(String name) {
     return '$name 在匿名讨论中提到了你。';
   }

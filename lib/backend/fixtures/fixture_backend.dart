@@ -134,6 +134,47 @@ class FixtureBackend
           if (!_deleted.contains(c.id)) c.aliasNumber,
       })..remove(writer);
 
+  /// Lin comments under a post while the app is open. Returns the comment's id.
+  String receiveComment(String postId, String text) {
+    final content = _add(ContentType.comment, text);
+    (_comments[postId] ??= []).add(
+      PostComment(
+        id: content.ref.id,
+        author: _lin,
+        content: content,
+        createdAt: DateTime.now(),
+      ),
+    );
+    if (_namedMentions(postId, text, _lin.id).contains(_user?.username)) {
+      receiveNotification(
+        AppNotification(
+          id: 'dev-n-${_nextId++}',
+          kind: NotificationKind.mention,
+          actor: _lin,
+          postId: postId,
+          commentId: content.ref.id,
+          createdAt: DateTime.now(),
+          read: false,
+        ),
+      );
+    }
+    _live.add(LiveArea.feed);
+    return content.ref.id;
+  }
+
+  /// As on the server: only those who can be seen under the post.
+  Set<String> _namedMentions(String postId, String text, String writerId) =>
+      usernamesIn(text).intersection({
+        for (final person in [
+          for (final p in _posts)
+            if (p.id == postId) p.author,
+          for (final c in _comments[postId] ?? const <PostComment>[])
+            if (!_deleted.contains(c.id)) c.author,
+        ])
+          if (person.id != writerId && !_blocked.contains(person.id))
+            ?person.username,
+      });
+
   /// João writes in the open named chat. [sentAt] lets it arrive out of order.
   void receiveMessage(
     String text, {
@@ -945,6 +986,11 @@ class FixtureBackend
             votes: _votesOn(c.content),
             photos: _photosOf[c.content.ref.id] ?? const [],
             sticker: stickers._sent[c.content.ref.id]?.$1,
+            mentions: _namedMentions(
+              postId,
+              _shown(c.content, c.createdAt).text,
+              c.author.id,
+            ),
           ),
     ];
   }
@@ -960,6 +1006,9 @@ class FixtureBackend
     await _wait();
     _checkComplete(body, photos, sticker);
     stickers._check(sticker);
+    if (_namedMentions(postId, body, _user!.id).length > maxMentions) {
+      throw const AppFailure(FailureCode.tooManyMentions);
+    }
     final content = _add(ContentType.comment, body);
     _attach(content, photos);
     stickers._send(content.ref, sticker);

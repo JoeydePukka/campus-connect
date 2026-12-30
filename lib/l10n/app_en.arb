@@ -453,6 +453,14 @@
   "updateNow": "Update",
   "dayToday": "Today",
   "dayYesterday": "Yesterday",
+  "notifyNamedMention": "{name} mentioned you in a comment.",
+  "@notifyNamedMention": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifyMention": "{name} mentioned you in an anonymous discussion.",
   "@notifyMention": {
     "placeholders": {

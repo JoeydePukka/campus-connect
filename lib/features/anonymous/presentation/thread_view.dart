@@ -48,40 +48,6 @@ class ThreadView extends ConsumerWidget {
         .mentionUnknown(unknown.map((n) => '@${aliasName(n)}').join(', '));
   }
 
-  /// The comment with its mentions in the colours of whom they name. Each is
-  /// kept in its own direction, so "@" stays in front within Arabic text.
-  TextSpan _format(
-    BuildContext context,
-    AnonymousComment comment,
-    String text,
-  ) {
-    final parts = <InlineSpan>[];
-    var end = 0;
-    for (final match in mentionPattern.allMatches(text)) {
-      final alias = int.parse(match[3]!);
-      if (!comment.mentions.contains(alias)) continue;
-      final start = match.start + match[1]!.length;
-      parts
-        ..add(TextSpan(text: text.substring(end, start)))
-        ..add(
-          TextSpan(
-            text: '\u2066${match[2]}\u2069',
-            style: TextStyle(
-              color: AliasColors.of(context, threadId, alias).name,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        );
-      end = match.end;
-    }
-    return TextSpan(
-      children: [
-        ...parts,
-        TextSpan(text: text.substring(end)),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) => DiscussionView(
     id: threadId,
@@ -98,6 +64,7 @@ class ThreadView extends ConsumerWidget {
         if (alias != myAlias)
           (
             name: aliasName(alias),
+            label: null,
             color: AliasColors.of(context, threadId, alias).name,
           ),
     ],
@@ -127,7 +94,12 @@ class ThreadView extends ConsumerWidget {
           sticker: c.sticker,
           format: c.mentions.isEmpty
               ? null
-              : (text) => _format(context, c, text),
+              : (text) => markMentions(text, mentionPattern, (match) {
+                  final alias = int.parse(match[3]!);
+                  return c.mentions.contains(alias)
+                      ? AliasColors.of(context, threadId, alias).name
+                      : null;
+                }),
         ),
     ],
   );

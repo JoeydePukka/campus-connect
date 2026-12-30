@@ -1549,6 +1549,12 @@ abstract class AppLocalizations {
   /// **'Yesterday'**
   String get dayYesterday;
 
+  /// No description provided for @notifyNamedMention.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} mentioned you in a comment.'**
+  String notifyNamedMention(String name);
+
   /// No description provided for @notifyMention.
   ///
   /// In en, this message translates to:

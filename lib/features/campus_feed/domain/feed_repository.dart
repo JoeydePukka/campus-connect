@@ -35,6 +35,7 @@ class PostComment {
     this.votes = const Votes(),
     this.photos = const [],
     this.sticker,
+    this.mentions = const {},
   });
 
   final String id;
@@ -48,7 +49,22 @@ class PostComment {
   final Votes votes;
   final List<Photo> photos;
   final Sticker? sticker;
+
+  /// The usernames in the text that the server took as mentions.
+  final Set<String> mentions;
 }
+
+/// "@lin_92" as a word of its own; the second group is the token. Keep in step
+/// with private.find_named_mentions, which decides whom it reaches. Written
+/// without lookbehind, which older iPhones cannot read.
+final usernameMention = RegExp(
+  r'(^|[^A-Za-z0-9_])(@([a-z][a-z0-9_]{2,19}))(?![A-Za-z0-9_])',
+  caseSensitive: false,
+);
+
+Set<String> usernamesIn(String text) => {
+  for (final match in usernameMention.allMatches(text)) match[3]!.toLowerCase(),
+};
 
 abstract interface class FeedRepository {
   Future<List<Post>> fetchPosts();

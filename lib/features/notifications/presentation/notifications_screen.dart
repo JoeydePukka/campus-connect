@@ -176,6 +176,10 @@ class _NotificationTile extends StatelessWidget {
         Icons.alternate_email,
         l.notifyMention(name),
       ),
+      NotificationKind.mention => (
+        Icons.alternate_email,
+        l.notifyNamedMention(name),
+      ),
     };
     return Card(
       clipBehavior: Clip.antiAlias,

@@ -241,6 +241,7 @@
   "updateNow": "Mettre à jour",
   "dayToday": "Aujourd’hui",
   "dayYesterday": "Hier",
+  "notifyNamedMention": "{name} vous a mentionné dans un commentaire.",
   "notifyMention": "{name} vous a mentionné dans une discussion anonyme.",
   "errorTooManyMentions": "Vous pouvez mentionner 5 personnes au maximum par commentaire.",
   "mentionUnknown": "{names} : personne ici ne porte ce nom, donc personne ne sera prévenu.",

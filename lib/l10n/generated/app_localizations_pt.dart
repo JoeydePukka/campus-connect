@@ -846,6 +846,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dayYesterday => 'Ontem';
 
   @override
+  String notifyNamedMention(String name) {
+    return '$name mencionou você em um comentário.';
+  }
+
+  @override
   String notifyMention(String name) {
     return '$name mencionou você em uma discussão anônima.';
   }

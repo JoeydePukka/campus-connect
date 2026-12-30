@@ -12,7 +12,8 @@ String notificationPath(AppNotification item) {
       comment == null ? path : '$path?comment=${Uri.encodeComponent(comment)}';
   return switch (item.kind) {
     NotificationKind.comment ||
-    NotificationKind.reply => at('/home/post/${item.postId}', item.commentId),
+    NotificationKind.reply ||
+    NotificationKind.mention => at('/home/post/${item.postId}', item.commentId),
     NotificationKind.like ||
     NotificationKind.friendPost => '/home/post/${item.postId}',
     NotificationKind.friendRequest ||
