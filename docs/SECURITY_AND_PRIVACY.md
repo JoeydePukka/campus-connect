@@ -22,7 +22,7 @@ Students see only an alias that differs in every discussion. The server can link
 
 **What is recorded:** every suspension by alias, in a log that can only grow. The moderator's name in it is what the caller typed, not proven. **Reading the link directly as the database owner is not recorded**, and the owner could remove the log's protection.
 
-**What can still give someone away:** what they write, their voice or photo, posting under both names at the same moment, an alias going silent when an account is suspended or deleted, and the date on which someone they know acted. The app cannot prevent these.
+**What can still give someone away:** what they write, their voice or photo, posting under both names at the same moment, or an alias going silent when an account is suspended or deleted. The app cannot prevent these.
 
 If a block stands and both sides of an alias chat ask to be close friends, no names appear. Someone who agrees and sees nothing happen can conclude that a block stands between the two. That is kept on purpose: showing the name of a student to someone they have blocked would be worse, and the other side had asked to be known.
 
