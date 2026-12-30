@@ -221,6 +221,12 @@ String formatClock(BuildContext context, DateTime time) => (DateFormat.jm(
   Localizations.localeOf(context).toString(),
 )..useNativeDigits = false).format(time);
 
+/// The time today, otherwise the day.
+String formatRecent(BuildContext context, DateTime time) =>
+    DateUtils.isSameDay(time, DateTime.now())
+    ? formatClock(context, time)
+    : formatDay(context, time);
+
 /// "Today", "Yesterday" or the date.
 String formatDay(BuildContext context, DateTime time) {
   final l = AppLocalizations.of(context);

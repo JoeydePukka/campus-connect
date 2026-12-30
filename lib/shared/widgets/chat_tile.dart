@@ -1,6 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/text/text_language.dart';
 import '../../core/theme/app_theme.dart';
+import '../../features/messaging/domain/chat_receipts.dart';
+import '../../l10n/generated/app_localizations.dart';
+import 'common.dart';
+import 'message_ticks.dart';
 
 /// One chat in the list of chats, as a softly coloured card.
 class ChatTile extends StatelessWidget {
@@ -11,6 +16,7 @@ class ChatTile extends StatelessWidget {
     required this.accent,
     required this.onTap,
     this.details = const [],
+    this.summary,
     this.status,
     this.waitingForMe = false,
     this.selected = false,
@@ -23,6 +29,9 @@ class ChatTile extends StatelessWidget {
 
   /// Between the name and [status].
   final List<Widget> details;
+
+  /// The last message, its time and what is unread, once there are messages.
+  final ChatSummary? summary;
   final String? status;
 
   /// A request to answer: the one thing in the list that asks for something.
@@ -62,16 +71,38 @@ class ChatTile extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 2,
                       children: [
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: ink,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        Row(
+                          spacing: AppSpacing.sm,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: ink,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            if (summary?.lastAt case final at?)
+                              // Gives way to the name in very large text.
+                              Flexible(
+                                flex: 0,
+                                child: Text(
+                                  formatRecent(context, at),
+                                  maxLines: 1,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: ink,
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                         ...details,
+                        if (summary case final summary?
+                            when summary.lastText != null)
+                          _LastMessage(summary, colors),
                         if (status case final status?)
                           Text(
                             status,
@@ -83,19 +114,70 @@ class ChatTile extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Icon(
-                    waitingForMe
-                        ? Icons.mark_chat_unread_outlined
-                        : Icons.chevron_right,
-                    size: 22,
-                    color: colors.color,
-                  ),
+                  if (waitingForMe || summary?.lastAt == null)
+                    Icon(
+                      waitingForMe
+                          ? Icons.mark_chat_unread_outlined
+                          : Icons.chevron_right,
+                      size: 22,
+                      color: colors.color,
+                    ),
                 ],
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _LastMessage extends StatelessWidget {
+  const _LastMessage(this.summary, this.colors);
+  final ChatSummary summary;
+  final Accent colors;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final ink = theme.colorScheme.onSurface;
+    final unread = summary.unread > 0;
+    return Row(
+      spacing: 6,
+      children: [
+        if (summary.lastMine)
+          MessageTicks(
+            summary.statusOf(summary.lastAt!),
+            color: theme.colorScheme.onSurfaceVariant,
+            readColor: ink,
+            onRead: colors.tint,
+          ),
+        Expanded(
+          child: Text(
+            contentPreview(l, summary.lastText!),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textDirection: contentDirection(summary.lastText!),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: ink,
+              fontWeight: unread ? FontWeight.w700 : null,
+            ),
+          ),
+        ),
+        if (unread)
+          Badge(
+            backgroundColor: ink,
+            textColor: colors.tint,
+            label: Text(
+              // The server stops counting there.
+              summary.unread > 99
+                  ? '${formatNumber(context, 99)}+'
+                  : formatNumber(context, summary.unread),
+              semanticsLabel: l.unreadMessages(summary.unread),
+            ),
+          ),
+      ],
     );
   }
 }

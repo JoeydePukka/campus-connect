@@ -1698,6 +1698,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your name was saved, but the picture wasn’t. Try again.'**
   String get avatarNotSaved;
+
+  /// No description provided for @messageSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get messageSent;
+
+  /// No description provided for @messageDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get messageDelivered;
+
+  /// No description provided for @messageRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get messageRead;
+
+  /// No description provided for @unreadMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} unread message} other{{count} unread messages}}'**
+  String unreadMessages(int count);
 }
 
 class _AppLocalizationsDelegate

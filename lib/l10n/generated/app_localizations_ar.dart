@@ -928,4 +928,28 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get avatarNotSaved =>
       'تم حفظ اسمك، لكن لم تُحفظ الصورة. حاول مرة أخرى.';
+
+  @override
+  String get messageSent => 'أُرسلت';
+
+  @override
+  String get messageDelivered => 'تم التسليم';
+
+  @override
+  String get messageRead => 'تمت القراءة';
+
+  @override
+  String unreadMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رسالة غير مقروءة',
+      many: '$count رسالة غير مقروءة',
+      few: '$count رسائل غير مقروءة',
+      two: 'رسالتان غير مقروءتين',
+      one: 'رسالة واحدة غير مقروءة',
+      zero: 'لا رسائل غير مقروءة',
+    );
+    return '$_temp0';
+  }
 }

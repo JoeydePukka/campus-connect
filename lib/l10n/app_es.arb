@@ -265,5 +265,9 @@
   "avatar": "Foto de perfil",
   "avatarNotice": "Los estudiantes de tu campus pueden ver tu foto. Nunca aparece en las conversaciones anónimas.",
   "usernameLocked": "Tu nombre de usuario es permanente.",
-  "avatarNotSaved": "Se guardó tu nombre, pero no la foto. Inténtalo de nuevo."
+  "avatarNotSaved": "Se guardó tu nombre, pero no la foto. Inténtalo de nuevo.",
+  "messageSent": "Enviado",
+  "messageDelivered": "Entregado",
+  "messageRead": "Leído",
+  "unreadMessages": "{count, plural, one{{count} mensaje sin leer} other{{count} mensajes sin leer}}"
 }

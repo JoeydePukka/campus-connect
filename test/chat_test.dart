@@ -37,9 +37,13 @@ Future<void> _send(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
+/// A message in the open chat, not its preview in the list beside it.
+Finder _said(String text) =>
+    find.descendant(of: find.byType(ChatView), matching: find.text(text));
+
 /// The coloured shape around a message.
 Rect _bubble(WidgetTester tester, String text) => tester.getRect(
-  find.ancestor(of: find.text(text), matching: find.byType(Material)).first,
+  find.ancestor(of: _said(text), matching: find.byType(Material)).first,
 );
 
 void main() {
@@ -193,7 +197,7 @@ void main() {
   testWidgets('a click opens the menu on a computer', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     await _open(tester, size: const Size(1280, 800));
-    await tester.tap(find.text(study));
+    await tester.tap(_said(study));
     await tester.pumpAndSettle();
     expect(find.text(l.reply), findsOneWidget);
     expect(find.text(l.copyText), findsOneWidget);

@@ -11,6 +11,7 @@ import '../../features/authentication/domain/auth_repository.dart';
 import '../../features/authoring/domain/authoring_repository.dart';
 import '../../features/campus_feed/domain/feed_repository.dart';
 import '../../features/friends/domain/friends_repository.dart';
+import '../../features/messaging/domain/chat_receipts.dart';
 import '../../features/messaging/domain/messaging_repository.dart';
 import '../../features/notifications/domain/notifications_repository.dart';
 import '../../features/photos/domain/photos.dart';
@@ -208,6 +209,7 @@ class FixtureBackend
         replyTo: replyTo,
       ),
     );
+    _messageChanges.add(null);
   }
 
   void _befriendIfAgreed(_AliasRecord c) {
@@ -250,6 +252,33 @@ class FixtureBackend
     _aliasNotice(_aliasChats.first, NotificationKind.aliasMessage);
   }
 
+  /// The other student's app loads a named chat, or they open and read a chat.
+  void otherReceives(String chatId) => _reach(_otherDelivered, chatId);
+  void otherReads(String chatId) => _reach(_otherRead, chatId);
+
+  void _reach(Map<String, DateTime> positions, String chatId) {
+    final mine = _written(chatId).where((m) => m.mine);
+    if (mine.isNotEmpty) positions[chatId] = mine.last.at;
+    _messageChanges.add(null);
+  }
+
+  /// A chat of either kind, oldest first.
+  List<({String id, bool mine, String text, DateTime at})> _written(
+    String chatId,
+  ) => [
+    for (final m in _messages[chatId] ?? const <ChatMessage>[])
+      (
+        id: m.id,
+        mine: m.senderId == _user!.id,
+        text: m.content.text,
+        at: m.sentAt,
+      ),
+    for (final c in _aliasChats)
+      if (c.id == chatId)
+        for (final m in c.messages)
+          (id: m.id, mine: m.mine, text: m.content.text, at: m.sentAt),
+  ]..sort((a, b) => a.at.compareTo(b.at));
+
   void receiveCloseFriendAsk() {
     final c = _aliasChats.first..askedByThem = true;
     _befriendIfAgreed(c);
@@ -272,6 +301,7 @@ class FixtureBackend
     stickers: stickers,
     aliasChats: _FixtureAliasChats(this),
     messaging: this,
+    receipts: _FixtureReceipts(this),
     friends: _FixtureFriends(this),
     notifications: notifications ?? _FixtureNotifications(this),
     live: this,
@@ -332,10 +362,20 @@ class FixtureBackend
   (int, int) photoShape = (4, 3);
   final _conversations = <Conversation>[];
   final _messages = <String, List<ChatMessage>>{};
+
+  /// By chat. What is older than the app's start counts as read.
+  final _readUntil = <String, DateTime>{};
+  final _otherDelivered = <String, DateTime>{};
+  final _otherRead = <String, DateTime>{};
+  // A little earlier, as the clock may not move on before the first message.
+  final _started = DateTime.now().subtract(const Duration(seconds: 1));
   final _blocked = <String>{};
   final _friendRecords = <_FriendRecord>[];
   final _notifications = <AppNotification>[];
   final _aliasChats = <_AliasRecord>[];
+
+  /// Messages this app has reported as delivered.
+  final confirmed = <String>[];
 
   /// Devices the server would notify.
   final pushDevices = <String>{};
@@ -1372,6 +1412,61 @@ class _FixtureAliasChats implements AliasChatsRepository {
   Future<void> dismissCloseFriend(String chatId) async {
     await _store._wait();
     _open(chatId).askedByThem = false;
+  }
+}
+
+class _FixtureReceipts implements ChatReceiptsRepository {
+  _FixtureReceipts(this._store);
+  final FixtureBackend _store;
+
+  @override
+  Stream<List<ChatSummary>> watchChats() async* {
+    yield _current();
+    yield* _store._messageChanges.stream.map((_) => _current());
+  }
+
+  List<ChatSummary> _current() => [
+    for (final c in _store._conversations)
+      if (c.status == ConversationStatus.accepted &&
+          !_store._blocked.contains(c.other.id))
+        _summary(c.id, named: true),
+    for (final c in _store._aliasChats)
+      if (c.opened != null) _summary(c.id, named: false),
+  ];
+
+  ChatSummary _summary(String chatId, {required bool named}) {
+    final all = _store._written(chatId);
+    final read = _store._readUntil[chatId] ?? _store._started;
+    final received = all.where((m) => !m.mine);
+    return ChatSummary(
+      chatId: chatId,
+      lastText: all.lastOrNull?.text,
+      lastAt: all.lastOrNull?.at,
+      lastMine: all.lastOrNull?.mine ?? false,
+      unread: received.where((m) => m.at.isAfter(read)).length,
+      toConfirm: named ? received.lastOrNull?.id : null,
+      otherDeliveredUntil: named ? _store._otherDelivered[chatId] : null,
+      otherReadUntil: _store._otherRead[chatId],
+    );
+  }
+
+  @override
+  Future<void> confirmDelivery(List<String> messageIds) async =>
+      _store.confirmed.addAll(messageIds);
+
+  @override
+  Future<void> markRead(String messageId) async {
+    for (final chatId in [
+      ..._store._messages.keys,
+      for (final c in _store._aliasChats) c.id,
+    ]) {
+      for (final m in _store._written(chatId)) {
+        if (m.id != messageId || m.mine) continue;
+        final before = _store._readUntil[chatId] ?? _store._started;
+        if (m.at.isAfter(before)) _store._readUntil[chatId] = m.at;
+        _store._messageChanges.add(null);
+      }
+    }
   }
 }
 

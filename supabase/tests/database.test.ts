@@ -663,6 +663,7 @@ test("only what is meant to be live is announced", async () => {
   const rows = await db.query<Row>(
     "select schemaname || '.' || tablename t from pg_publication_tables where pubname = 'supabase_realtime' order by 1");
   assert.deepEqual(rows.rows.map((r) => r.t), ["public.anonymous_comments", "public.anonymous_threads",
+    "public.chat_states",
     "public.messages", "public.notifications", "public.post_comments", "public.posts"]);
   // The announced anonymous rows must never carry an account.
   const columns = await db.query<Row>(

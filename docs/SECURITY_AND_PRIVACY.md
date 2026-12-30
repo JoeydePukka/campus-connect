@@ -21,6 +21,7 @@ Alias messages are private: like other messages, only the two students can read 
 ## In place
 
 - Row-level access rules on every table, tested, including attempts to read across campuses, forge authors and read other people's messages.
+- Senders see whether a message was delivered and read, but no times, no "online" and no "last seen". Alias chats never show "delivered": an app confirms all chats at once, so two aliases changing together would reveal one student. Opening a chat still tells its sender that it was read; there is no switch to turn that off.
 - Messages only after the other person accepts; blocking stops messages and hides posts in both directions.
 - Reports, write limits against spam, suspension.
 - No keys in the app beyond Supabase's publishable one. Translation keys stay on the server.

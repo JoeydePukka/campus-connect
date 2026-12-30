@@ -284,7 +284,12 @@ void main() {
       find.byTooltip(const DefaultMaterialLocalizations().closeButtonTooltip),
     );
     await tap(tester, tab(l.navMessages));
-    await tap(tester, find.byType(ChatTile).first);
+    await tap(
+      tester,
+      find.byWidgetPredicate(
+        (w) => w is ChatTile && w.title == 'João (fixture)',
+      ),
+    );
     expect(find.byType(ChatView), findsOneWidget);
     expect(find.byTooltip(l.stickers), findsNothing);
   });
