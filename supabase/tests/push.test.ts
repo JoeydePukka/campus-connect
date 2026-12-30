@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { allowed, authorization, decode, encode, encrypt, type Job, newKeys, notice, send } from "../functions/push/core.ts";
+import { allowed, authorization, decode, encode, encrypt, type Job, newKeys, notice, payload, send } from "../functions/push/core.ts";
 
 const phone = {
   p256dh: "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4",
@@ -43,6 +43,13 @@ test("texts exist in every language and never mention anonymity", () => {
   }
   assert.equal(notice("message", "xx")!.body, "New message");
   assert.equal(notice("like", "en"), null);
+});
+
+test("a device receives the kind of event and the notification's own id, nothing else", () => {
+  const id = "00000000-0000-4000-8000-0000000000aa";
+  const job = { id, kind: "anonymous_mention", lang: "en", thread_id: "t", alias_no: 3, subscriptions: [], public_key: "k", private_key: "secret" };
+  assert.deepEqual(JSON.parse(payload(job)!), { body: "Someone mentioned you", tag: "mention", lang: "en", id });
+  assert.equal(payload({ ...job, kind: "like" }), null);
 });
 
 test("only browsers' own services are contacted", () => {

@@ -12,6 +12,7 @@ import '../../features/campus_feed/presentation/post_screen.dart';
 import '../../features/friends/presentation/friends_screen.dart';
 import '../../features/home/presentation/app_shell.dart';
 import '../../features/messaging/presentation/messages_screen.dart';
+import '../../features/notifications/presentation/notification_tap.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/profile/presentation/activity_screen.dart';
@@ -65,12 +66,17 @@ final routerProvider = Provider<GoRouter>((ref) {
               : {'from': state.uri.toString()},
         ).toString();
       }
-      if (session.value!.mustSetPassword) {
-        return path == '/new-password' ? null : '/new-password';
-      }
-      if (session.value!.mustChooseUsername) {
-        return path == '/choose-username' ? null : '/choose-username';
-      }
+      // These steps come first, and then the page that was asked for.
+      String? step(String page) => path == page
+          ? null
+          : Uri(
+              path: page,
+              queryParameters: public
+                  ? (from == null ? null : {'from': from})
+                  : {'from': state.uri.toString()},
+            ).toString();
+      if (session.value!.mustSetPassword) return step('/new-password');
+      if (session.value!.mustChooseUsername) return step('/choose-username');
       if (!public) return null;
       // Only ever return to a page inside the app.
       return from != null && from.startsWith('/') && !from.startsWith('//')
@@ -111,14 +117,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'notifications',
-                    builder: (_, s) => NotificationsScreen(
-                      openMention: s.uri.queryParameters['open'] == 'mention',
-                    ),
+                    builder: (_, s) => switch (s.uri.queryParameters['open']) {
+                      null || '' => const NotificationsScreen(),
+                      final id => NotificationTap(id, key: ValueKey(id)),
+                    },
                   ),
                   GoRoute(
                     path: 'post/:id',
                     builder: (_, s) => PostScreen(
                       s.pathParameters['id']!,
+                      showComment: s.uri.queryParameters['comment'],
                       startWithReply: s.uri.queryParameters['reply'] == '1',
                     ),
                   ),

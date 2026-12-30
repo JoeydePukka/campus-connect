@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/errors/app_failure.dart';
@@ -987,41 +988,64 @@ class _SupabaseNotifications implements NotificationsRepository {
       .limit(_limit)
       .asyncMap((_) => _fetch());
 
+  static const _columns =
+      'id, kind, post_id, comment_id, conversation_id, alias_chat_id, alias_no, '
+      'thread_id, anonymous_comment_id, answer_id, created_at, read_at, '
+      'actor:profiles!actor_id($_personColumns)';
+
   Future<List<AppNotification>> _fetch() => _guard(() async {
     final rows = await _db
         .from('notifications')
-        .select(
-          'id, kind, post_id, conversation_id, alias_chat_id, alias_no, thread_id, '
-          'anonymous_comment_id, created_at, read_at, '
-          'actor:profiles!actor_id($_personColumns)',
-        )
+        .select(_columns)
         .order('created_at', ascending: false)
         .limit(_limit);
-    return [
-      for (final r in rows)
-        if (NotificationKind.tryParse(r['kind'] as String) case final kind?)
-          AppNotification(
-            id: r['id'] as String,
-            kind: kind,
-            actor: switch (r['actor']) {
-              final _Row a => _person(a),
-              _ => null,
-            },
-            aliasNumber: r['alias_no'] as int?,
-            aliasChatId: r['alias_chat_id'] as String?,
-            threadId: r['thread_id'] as String?,
-            anonymousCommentId: r['anonymous_comment_id'] as String?,
-            createdAt: _date(r),
-            read: r['read_at'] != null,
-            postId: r['post_id'] as String?,
-            conversationId: r['conversation_id'] as String?,
-          ),
-    ];
+    return [for (final r in rows) ?_notification(r)];
   });
+
+  /// Null for a kind this version of the app does not know.
+  AppNotification? _notification(_Row r) {
+    final kind = NotificationKind.tryParse(r['kind'] as String);
+    if (kind == null) return null;
+    return AppNotification(
+      id: r['id'] as String,
+      kind: kind,
+      actor: switch (r['actor']) {
+        final _Row a => _person(a),
+        _ => null,
+      },
+      aliasNumber: r['alias_no'] as int?,
+      aliasChatId: r['alias_chat_id'] as String?,
+      threadId: r['thread_id'] as String?,
+      anonymousCommentId:
+          (r['anonymous_comment_id'] ?? r['answer_id']) as String?,
+      createdAt: _date(r),
+      read: r['read_at'] != null,
+      postId: r['post_id'] as String?,
+      commentId: r['comment_id'] as String?,
+      conversationId: r['conversation_id'] as String?,
+    );
+  }
 
   @override
   Future<void> markAllRead() =>
       _guard(() => _db.rpc<void>('mark_notifications_read'));
+
+  @override
+  Future<AppNotification?> open(String id) => _guard(() async {
+    final row = await _db
+        .from('notifications')
+        .select(_columns)
+        .eq('id', id)
+        .maybeSingle();
+    if (row == null) return null;
+    // Where it leads matters more than whether it still counts as new.
+    unawaited(
+      _guard(
+        () => _db.rpc<void>('mark_notification_read', params: {'p_id': id}),
+      ).catchError((Object e) => debugPrint('mark read: ${e.runtimeType}')),
+    );
+    return _notification(row);
+  });
 }
 
 class _SupabaseProfiles implements ProfileRepository {
