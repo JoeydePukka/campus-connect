@@ -1,5 +1,6 @@
 import '../../../shared/models/content.dart';
 import '../../../shared/models/person.dart';
+import '../../photos/domain/photos.dart';
 
 enum ConversationStatus { pending, accepted }
 
@@ -24,6 +25,7 @@ class ChatMessage {
     required this.content,
     required this.sentAt,
     this.replyTo,
+    this.photos = const [],
   });
 
   final String id;
@@ -33,6 +35,7 @@ class ChatMessage {
 
   /// The message this one answers.
   final String? replyTo;
+  final List<Photo> photos;
 }
 
 abstract interface class MessagingRepository {
@@ -44,9 +47,12 @@ abstract interface class MessagingRepository {
 
   /// The latest messages, in no particular order.
   Stream<List<ChatMessage>> watchMessages(String conversationId);
+
+  /// [body] may be empty when there are [photos], given by upload id.
   Future<void> sendMessage(
     String conversationId,
     String body, {
     String? replyTo,
+    List<String> photos = const [],
   });
 }

@@ -132,14 +132,20 @@ class FixtureBackend
       })..remove(writer);
 
   /// João writes in the open named chat. [sentAt] lets it arrive out of order.
-  void receiveMessage(String text, {DateTime? sentAt}) {
+  void receiveMessage(
+    String text, {
+    DateTime? sentAt,
+    List<String> photos = const [],
+  }) {
     final content = _add(ContentType.message, text);
+    _attach(content, photos);
     _messages['dev-chat-1']!.add(
       ChatMessage(
         id: content.ref.id,
         senderId: _joao.id,
         content: content,
         sentAt: sentAt ?? DateTime.now(),
+        photos: _photosOf[content.ref.id]!,
       ),
     );
     _messageChanges.add(null);
@@ -198,8 +204,11 @@ class FixtureBackend
     String text, {
     required bool mine,
     String? replyTo,
+    List<String> photos = const [],
   }) {
+    _checkComplete(text, photos);
     final content = _add(ContentType.anonymousMessage, text);
+    _attach(content, photos);
     c.messages.add(
       AliasMessage(
         id: content.ref.id,
@@ -207,6 +216,7 @@ class FixtureBackend
         content: content,
         sentAt: DateTime.now(),
         replyTo: replyTo,
+        photos: _photosOf[content.ref.id]!,
       ),
     );
     _messageChanges.add(null);
@@ -970,8 +980,11 @@ class FixtureBackend
     String conversationId,
     String body, {
     String? replyTo,
+    List<String> photos = const [],
   }) async {
+    _checkComplete(body, photos);
     final content = _add(ContentType.message, body);
+    _attach(content, photos);
     (_messages[conversationId] ??= []).add(
       ChatMessage(
         id: content.ref.id,
@@ -979,6 +992,7 @@ class FixtureBackend
         content: content,
         sentAt: DateTime.now(),
         replyTo: replyTo,
+        photos: _photosOf[content.ref.id]!,
       ),
     );
     _messageChanges.add(null);
@@ -1390,9 +1404,16 @@ class _FixtureAliasChats implements AliasChatsRepository {
     String chatId,
     String body, {
     String? replyTo,
+    List<String> photos = const [],
   }) async {
     await _store._wait();
-    _store._addAliasMessage(_open(chatId), body, mine: true, replyTo: replyTo);
+    _store._addAliasMessage(
+      _open(chatId),
+      body,
+      mine: true,
+      replyTo: replyTo,
+      photos: photos,
+    );
   }
 
   @override

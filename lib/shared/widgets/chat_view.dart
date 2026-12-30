@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/text/text_language.dart';
 import '../../core/theme/app_theme.dart';
 import '../../features/messaging/domain/chat_receipts.dart';
+import '../../features/photos/domain/photos.dart';
+import '../../features/photos/presentation/photo_grid.dart';
 import '../../features/translation/presentation/translatable_text.dart';
 import '../../features/translation/presentation/translate_action.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -16,6 +18,7 @@ import 'common.dart';
 import 'composer.dart';
 import 'hold_menu.dart';
 import 'message_ticks.dart';
+import 'text_and_time.dart';
 import 'warm.dart';
 
 /// One message as shown on screen, whether from a named or an alias chat.
@@ -25,6 +28,7 @@ typedef ChatLine = ({
   DateTime sentAt,
   bool mine,
   String? replyTo,
+  List<Photo> photos,
 });
 
 /// Oldest first by the server's time, each message once. Equal times are
@@ -138,6 +142,7 @@ class ChatView extends StatefulWidget {
     required this.onSend,
     this.statusOf,
     this.onRead,
+    this.anonymous = false,
   });
 
   final AsyncValue<List<ChatLine>> messages;
@@ -145,7 +150,15 @@ class ChatView extends StatefulWidget {
   /// The other student's name or alias.
   final String otherName;
   final VoidCallback onRetry;
-  final Future<void> Function(String text, String? replyTo)? onSend;
+  final Future<void> Function(
+    String text,
+    List<String> photos,
+    String? replyTo,
+  )?
+  onSend;
+
+  /// Between aliases: warns that a photo can show who someone is.
+  final bool anonymous;
 
   /// How far a message of the reader's own, sent at this time, has come.
   final MessageStatus Function(DateTime sentAt)? statusOf;
@@ -242,8 +255,8 @@ class _ChatViewState extends State<ChatView> {
     _composer.requestFocus();
   }
 
-  Future<void> _send(String text) async {
-    await widget.onSend!(text, _replyTo?.id);
+  Future<void> _send(String text, List<String> photos) async {
+    await widget.onSend!(text, photos, _replyTo?.id);
     if (!mounted) return;
     setState(() => _replyTo = null);
     _toNewest();
@@ -316,13 +329,19 @@ class _ChatViewState extends State<ChatView> {
           hint: l.messageHint,
           sendLabel: l.send,
           maxLength: 2000,
+          photos: widget.anonymous
+              ? ComposerPhotos.anonymous
+              : ComposerPhotos.named,
           replyingTo: switch (_replyTo) {
             final line? => _nameOf(line),
             null => null,
           },
-          replyingToText: _replyTo?.content.text,
+          replyingToText: switch (_replyTo) {
+            final line? => contentPreview(l, line.content.text),
+            null => null,
+          },
           onCancelReply: () => setState(() => _replyTo = null),
-          onSend: (text, _, _) => _send(text),
+          onSend: (text, photos, _) => _send(text, photos),
         ),
       ),
     );
@@ -394,7 +413,10 @@ class _ChatViewState extends State<ChatView> {
                       final original? => _quote(
                         line,
                         name: _nameOf(original),
-                        text: original.content.text,
+                        text: contentPreview(
+                          AppLocalizations.of(context),
+                          original.content.text,
+                        ),
                         onTap: () => _show(original.id),
                       ),
                       null when line.replyTo != null => _quote(
@@ -506,6 +528,9 @@ class _Bubble extends ConsumerWidget {
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final words = line.content.text.isNotEmpty;
+    // Nothing to offer for a photo in a chat that has ended.
+    if (!words && onReply == null) return;
     final box = context.findRenderObject()! as RenderBox;
     final overlay =
         Navigator.of(
@@ -540,13 +565,14 @@ class _Bubble extends ConsumerWidget {
       items: [
         if (onReply case final reply?) item(Icons.reply, l.reply, reply),
         // Your own words need no translating.
-        if (!line.mine)
+        if (!line.mine && words)
           if (translateAction(ref, l, line.content) case final translate?)
             item(Icons.translate, translate.label, translate.run),
-        item(Icons.copy, l.copyText, () async {
-          await Clipboard.setData(ClipboardData(text: line.content.text));
-          messenger.showSnackBar(SnackBar(content: Text(l.textCopied)));
-        }),
+        if (words)
+          item(Icons.copy, l.copyText, () async {
+            await Clipboard.setData(ClipboardData(text: line.content.text));
+            messenger.showSnackBar(SnackBar(content: Text(l.textCopied)));
+          }),
       ],
     );
     if (context.mounted) action?.call();
@@ -620,28 +646,30 @@ class _Bubble extends ConsumerWidget {
                   : () => _open(context, ref),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-                child: IntrinsicWidth(
-                  child: quote == null
-                      // The time sits beside a short message.
-                      ? Wrap(
-                          alignment: WrapAlignment.end,
-                          crossAxisAlignment: WrapCrossAlignment.end,
-                          children: [
-                            text,
-                            // Not `spacing`, which IntrinsicWidth leaves out.
-                            Padding(
-                              padding: const EdgeInsetsDirectional.only(
-                                start: AppSpacing.sm,
-                              ),
-                              child: time,
-                            ),
-                          ],
-                        )
-                      : Column(
+                child: line.photos.isNotEmpty
+                    ? SizedBox(
+                        width: 280,
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [quote!, text, time],
+                          children: [
+                            ?quote,
+                            _NearbyPhotos(line.photos),
+                            const SizedBox(height: AppSpacing.xs),
+                            if (line.content.text.isEmpty)
+                              time
+                            else
+                              TextAndTime(text: text, time: time),
+                          ],
                         ),
-                ),
+                      )
+                    : IntrinsicWidth(
+                        child: quote == null
+                            ? TextAndTime(text: text, time: time)
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [quote!, text, time],
+                              ),
+                      ),
               ),
             ),
           ),
@@ -649,6 +677,53 @@ class _Bubble extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Downloads photos once they are about a screen away. All messages of a chat are
+/// built at once, and nobody should pay for photos they never scroll to.
+class _NearbyPhotos extends StatefulWidget {
+  const _NearbyPhotos(this.photos);
+  final List<Photo> photos;
+
+  @override
+  State<_NearbyPhotos> createState() => _NearbyPhotosState();
+}
+
+class _NearbyPhotosState extends State<_NearbyPhotos> {
+  ScrollPosition? _position;
+  bool _near = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_near) return;
+    _position?.removeListener(_check);
+    _position = Scrollable.of(context).position..addListener(_check);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  void _check() {
+    if (!mounted || _near) return;
+    final box = context.findRenderObject()! as RenderBox;
+    final view =
+        Scrollable.of(context).context.findRenderObject()! as RenderBox;
+    if (!box.hasSize || !view.hasSize) return;
+    final top = box.localToGlobal(Offset.zero, ancestor: view).dy;
+    final screen = view.size.height;
+    if (top + box.size.height < -screen || top > screen * 2) return;
+    _position?.removeListener(_check);
+    setState(() => _near = true);
+  }
+
+  @override
+  void dispose() {
+    _position?.removeListener(_check);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      PhotoGrid(widget.photos, inPost: true, load: _near);
 }
 
 /// The message being answered. Tapping it shows the original.

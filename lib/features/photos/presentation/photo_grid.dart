@@ -10,12 +10,20 @@ import 'photo_providers.dart';
 
 /// The photos of one item. Tapping one opens it full screen.
 class PhotoGrid extends StatelessWidget {
-  const PhotoGrid(this.photos, {super.key, this.inPost = false});
+  const PhotoGrid(
+    this.photos, {
+    super.key,
+    this.inPost = false,
+    this.load = true,
+  });
   final List<Photo> photos;
 
   /// Posts give a photo the whole width beside the votes. Comments keep theirs
   /// small.
   final bool inPost;
+
+  /// Whether to download them yet. The space they take is the same.
+  final bool load;
 
   void _open(BuildContext context, int at) =>
       showDialog<void>(context: context, builder: (_) => _Viewer(photos, at));
@@ -39,7 +47,12 @@ class PhotoGrid extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: () => _open(context, i),
-          child: _PhotoImage(photos[i], fit: BoxFit.cover),
+          child: load
+              ? _PhotoImage(photos[i], fit: BoxFit.cover)
+              : ColoredBox(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  child: const SizedBox.expand(),
+                ),
         ),
       ),
     );

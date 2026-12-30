@@ -1,6 +1,7 @@
 import '../../../shared/models/content.dart';
 import '../../../shared/models/person.dart';
 import '../../anonymous/domain/anonymous_repository.dart';
+import '../../photos/domain/photos.dart';
 
 enum AliasChatStatus { incoming, outgoing, open, ended }
 
@@ -55,6 +56,7 @@ class AliasMessage {
     required this.content,
     required this.sentAt,
     this.replyTo,
+    this.photos = const [],
   });
 
   final String id;
@@ -62,6 +64,7 @@ class AliasMessage {
   final UserContent content;
   final DateTime sentAt;
   final String? replyTo;
+  final List<Photo> photos;
 }
 
 /// Methods throw a permission failure when the action is not allowed. A request
@@ -77,7 +80,12 @@ abstract interface class AliasChatsRepository {
   Future<void> cancelRequest(String chatId);
 
   Future<List<AliasMessage>> fetchMessages(String chatId);
-  Future<void> sendMessage(String chatId, String body, {String? replyTo});
+  Future<void> sendMessage(
+    String chatId,
+    String body, {
+    String? replyTo,
+    List<String> photos = const [],
+  });
 
   /// For good: neither can start another chat from the same discussion.
   Future<void> endChat(String chatId);

@@ -95,3 +95,4 @@ Settle these before a public launch, and get the university's view before the be
 - Nothing is public. Each download is checked against the student's right to read the post, so campus and blocking rules apply. A copy may stay in the browser cache of someone who already saw it.
 - What a picture shows can still identify someone. The app says so before an anonymous photo is published.
 - Photos are not scanned for harmful content. Reporting works on the post or comment they belong to.
+- Photos in a chat can be opened only by its two students. Whoever ends an alias chat can no longer open its photos; the other student still can, as with its messages. A chat photo cannot be reported by itself, only the student or alias who sent it. Chat photos count towards the same daily limit and storage as other photos.
