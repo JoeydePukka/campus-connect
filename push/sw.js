@@ -8,7 +8,7 @@ self.addEventListener('push', (event) => {
     lang: data.lang || 'en',
     dir: 'auto',
     tag: data.tag || 'campus-connect',
-    data: data.tag,
+    data: data.id,
     renotify: true,
     icon: '../icons/Icon-192.png',
   }));
@@ -20,12 +20,13 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil((async () => {
     const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const open = pages.find((page) => page.url.startsWith(app));
-    // A mention leads to its comment. The app finds out which one by itself.
-    const mention = event.notification.data === 'mention';
+    // Only the notification's own id. The app finds out where it leads, once the
+    // student is signed in. Without one, the list of notifications opens.
+    const id = /^[0-9a-f-]{36}$/.test(event.notification.data) ? event.notification.data : '';
     if (open) {
-      if (mention) open.postMessage('open-mention');
+      open.postMessage({ opened: id });
       return open.focus();
     }
-    return self.clients.openWindow(`${app}#/home/notifications${mention ? '?open=mention' : ''}`);
+    return self.clients.openWindow(`${app}#/home/notifications${id && `?open=${id}`}`);
   })());
 });

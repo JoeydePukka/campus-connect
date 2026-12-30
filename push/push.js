@@ -12,11 +12,19 @@
   const decode = (key) => Uint8Array.from(
     atob(key.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
-  // Sent by sw.js when a notification is tapped while the app is open.
+  // Sent by sw.js when a notification is tapped while the app is open, or still
+  // starting. The same tap is followed once.
+  let last = { id: null, at: 0 };
   navigator.serviceWorker?.addEventListener('message', (event) => {
-    if (event.data === 'open-mention') location.hash = '/home/notifications?open=mention';
+    const id = event.data?.opened;
+    if (id !== '' && !/^[0-9a-f-]{36}$/.test(id)) return;
+    if (id === last.id && Date.now() - last.at < 3000) return;
+    last = { id, at: Date.now() };
+    location.hash = `/home/notifications${id && `?open=${id}`}`;
   });
   navigator.serviceWorker?.startMessages();
+  // Browsers look for a new sw.js by themselves only now and then.
+  navigator.serviceWorker?.getRegistration(FOLDER).then((w) => w?.update()).catch(() => {});
 
   window.campusConnectPush = {
     // unsupported, install (iPhone: add to the home screen first), blocked, off or on
