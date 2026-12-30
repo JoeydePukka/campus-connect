@@ -13,6 +13,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tagline => 'Una plataforma. Todos los campus.';
 
   @override
+  String get welcomeHeadline => 'Tu campus. Tu gente. Tu espacio.';
+
+  @override
   String get navHome => 'Inicio';
 
   @override

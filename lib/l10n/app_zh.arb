@@ -1,6 +1,7 @@
 {
   "@@locale": "zh",
   "tagline": "一个平台,连接每个校园。",
+  "welcomeHeadline": "你的校园。你的伙伴。你的空间。",
   "navHome": "首页",
   "navAnonymous": "匿名",
   "navMessages": "消息",

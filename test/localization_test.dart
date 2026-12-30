@@ -95,6 +95,8 @@ void main() {
     await tester.pumpAndSettle();
     final fr = strings(AppLanguage.fr);
     expect(find.text(fr.chooseLanguage), findsOneWidget);
+    await tester.ensureVisible(find.text(fr.continueLabel));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(fr.continueLabel));
     await tester.pumpAndSettle();
     expect(find.text(fr.email), findsOneWidget);

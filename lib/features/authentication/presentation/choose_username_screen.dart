@@ -6,7 +6,7 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../push/presentation/push_controller.dart';
-import 'auth_screen.dart';
+import 'branded_page.dart';
 import 'username_field.dart';
 
 /// Once, for accounts from before usernames. The router keeps the person here

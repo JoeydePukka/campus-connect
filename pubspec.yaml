@@ -28,6 +28,7 @@ flutter:
   generate: true
   assets:
     - assets/stickers/
+    - assets/welcome/
   fonts:
     # Titles only. Cut down to Latin letters; licence beside it.
     - family: Bricolage Grotesque
