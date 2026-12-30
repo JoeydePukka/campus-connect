@@ -1,10 +1,11 @@
 // Receives a photo, removes everything but the picture and stores it privately
-// under a random name; with ?avatar, as the sender's profile picture. Also clears
-// out files that belong to nothing any more.
+// under a random name; with ?avatar, as the sender's profile picture;
+// with ?voice, a voice message instead. Also clears out files that belong to nothing any more.
 // Deployed without JWT checking because the hourly clean-up has no user; every
 // upload is checked here.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { clean, MAX_BYTES, PhotoError, readUpTo } from "./core.ts";
+import { secondsOf } from "./voice.ts";
 
 const env = (name: string, fallback = "") => Deno.env.get(name) ?? fallback;
 const CORS = {
@@ -14,6 +15,14 @@ const CORS = {
 };
 const answer = (status: number, body: unknown) => Response.json(body, { status, headers: CORS });
 
+function refused(code: string) {
+  if (code === "P0429") return answer(429, { error: "rate_limited" });
+  if (code === "P0507") return answer(507, { error: "full" });
+  if (code === "42501") return answer(403, { error: "not_allowed" });
+  if (code === "22023") return answer(415, { error: "unreadable" });
+  throw new Error(code);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return answer(405, { error: "method" });
@@ -22,7 +31,7 @@ Deno.serve(async (req) => {
   try {
     if (query.has("sweep")) {
       // Harmless for anyone to call: the database alone decides what is left over.
-      for (const bucket of ["photos", "avatars"]) {
+      for (const bucket of ["photos", "avatars", "voice"]) {
         const { data, error } = await db.rpc(`leftover_${bucket}`);
         if (error) throw new Error(error.code);
         const names = data as string[];
@@ -39,18 +48,24 @@ Deno.serve(async (req) => {
     if (!user) return answer(401, { error: "unauthorized" });
     const body = await readUpTo(req, MAX_BYTES);
     if (!body) return answer(413, { error: "too_large" });
+
+    if (query.has("voice")) {
+      const seconds = secondsOf(body);
+      if (!seconds) return answer(415, { error: "unreadable" });
+      const { data: id, error } = await db.rpc("claim_voice_upload", { p_user: user.id, p_seconds: seconds });
+      if (error) return refused(error.code);
+      const { error: failed } = await db.storage.from("voice").upload(`${id}.bin`, body,
+        { contentType: "application/octet-stream", cacheControl: "604800" });
+      if (failed) throw new Error("upload");
+      return answer(200, { id });
+    }
+
     const photo = clean(body);
 
     const avatar = query.has("avatar");
     const { data: id, error } = await db.rpc(avatar ? "claim_avatar_upload" : "claim_photo_upload",
       { p_user: user.id, p_width: photo.width, p_height: photo.height });
-    if (error) {
-      if (error.code === "P0429") return answer(429, { error: "rate_limited" });
-      if (error.code === "P0507") return answer(507, { error: "full" });
-      if (error.code === "42501") return answer(403, { error: "not_allowed" });
-      if (error.code === "22023") return answer(415, { error: "unreadable" });
-      throw new Error(error.code);
-    }
+    if (error) return refused(error.code);
     const { error: failed } = await db.storage.from(avatar ? "avatars" : "photos").upload(`${id}.jpg`, photo.bytes,
       { contentType: "image/jpeg", cacheControl: "604800" });
     if (failed) throw new Error("upload");

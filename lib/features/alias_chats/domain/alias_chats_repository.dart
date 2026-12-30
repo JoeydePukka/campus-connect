@@ -2,6 +2,7 @@ import '../../../shared/models/content.dart';
 import '../../../shared/models/person.dart';
 import '../../anonymous/domain/anonymous_repository.dart';
 import '../../photos/domain/photos.dart';
+import '../../voice/domain/voice.dart';
 
 enum AliasChatStatus { incoming, outgoing, open, ended }
 
@@ -57,6 +58,7 @@ class AliasMessage {
     required this.sentAt,
     this.replyTo,
     this.photos = const [],
+    this.voice,
   });
 
   final String id;
@@ -65,6 +67,9 @@ class AliasMessage {
   final DateTime sentAt;
   final String? replyTo;
   final List<Photo> photos;
+
+  /// Instead of words and photos.
+  final VoiceNote? voice;
 }
 
 /// Methods throw a permission failure when the action is not allowed. A request
@@ -85,6 +90,7 @@ abstract interface class AliasChatsRepository {
     String body, {
     String? replyTo,
     List<String> photos = const [],
+    String? voice,
   });
 
   /// For good: neither can start another chat from the same discussion.

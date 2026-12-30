@@ -9,6 +9,7 @@ class ChatSummary {
     this.lastText,
     this.lastAt,
     this.lastMine = false,
+    this.lastVoice = false,
     this.unread = 0,
     this.toConfirm,
     this.otherDeliveredUntil,
@@ -21,6 +22,9 @@ class ChatSummary {
   final String? lastText;
   final DateTime? lastAt;
   final bool lastMine;
+
+  /// The last message is a voice message, without words.
+  final bool lastVoice;
   final int unread;
 
   /// The newest message to report as delivered. Always null for alias chats:

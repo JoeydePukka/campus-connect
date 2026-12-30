@@ -691,6 +691,49 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível abrir uma foto. Tente JPEG ou PNG.';
 
   @override
+  String get voiceMessage => 'Mensagem de voz';
+
+  @override
+  String get voiceRecord => 'Gravar uma mensagem de voz';
+
+  @override
+  String get voiceRecording => 'Gravando…';
+
+  @override
+  String get voiceStop => 'Parar a gravação';
+
+  @override
+  String get voiceDelete => 'Excluir a gravação';
+
+  @override
+  String get voicePlay => 'Reproduzir';
+
+  @override
+  String get voicePause => 'Pausar';
+
+  @override
+  String get voiceNoticeAnonymous => 'Sua voz pode revelar quem você é.';
+
+  @override
+  String get errorMicrophone =>
+      'O Campus Connect não pode usar o microfone. Permita o acesso nas configurações do navegador e tente de novo.';
+
+  @override
+  String get errorVoiceEmpty => 'Nada foi gravado. Tente de novo.';
+
+  @override
+  String get errorVoiceGone =>
+      'Esta gravação não está mais disponível. Envie-a de novo.';
+
+  @override
+  String get errorVoiceUnplayable =>
+      'Esta mensagem de voz não pode ser reproduzida aqui.';
+
+  @override
+  String get errorVoiceFull =>
+      'Não há espaço para mensagens de voz no momento. Você ainda pode enviar texto.';
+
+  @override
   String get errorPhotoFull =>
       'Não há espaço para mais fotos no momento. Você ainda pode publicar texto.';
 

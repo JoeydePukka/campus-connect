@@ -22,6 +22,7 @@ import '../../features/safety/domain/safety_repository.dart';
 import '../../features/stickers/domain/stickers.dart';
 import '../../features/translation/domain/translation_provider.dart';
 import '../../features/translation/models/translation.dart';
+import '../../features/voice/domain/voice.dart';
 import '../../features/voting/domain/votes.dart';
 import '../../shared/live/live_updates.dart';
 import '../../shared/models/content.dart';
@@ -54,6 +55,7 @@ Future<Backend> connectSupabase({
     votes: _SupabaseVotes(client),
     authoring: _SupabaseAuthoring(client),
     photos: _SupabasePhotos(client),
+    voice: _SupabaseVoice(client),
     stickers: SupabaseStickers(client),
     aliasChats: _SupabaseAliasChats(client),
     messaging: _SupabaseMessaging(client),
@@ -96,6 +98,7 @@ Future<T> _guard<T>(Future<T> Function() run) async {
       '42501' || 'PGRST116' => FailureCode.permission,
       'P0429' => FailureCode.rateLimited,
       'P0410' => FailureCode.photoGone,
+      'P0412' => FailureCode.voiceGone,
       'P0411' => FailureCode.stickerGone,
       'P0408' => FailureCode.editExpired,
       'P0409' => FailureCode.editConflict,
@@ -403,6 +406,11 @@ List<Photo> _photos(_Row r) => [
     ),
 ];
 
+VoiceNote? _voice(_Row r) => switch (r['voice'] as _Row?) {
+  null => null,
+  final v => VoiceNote(id: v['id'] as String, seconds: v['seconds'] as int),
+};
+
 class _SupabaseAuthoring implements AuthoringRepository {
   _SupabaseAuthoring(this._db);
   final SupabaseClient _db;
@@ -466,6 +474,38 @@ Future<String> _uploadPicture(
     }, 'photos: ${e.status}');
   }
 });
+
+class _SupabaseVoice implements VoiceRepository {
+  _SupabaseVoice(this._db);
+  final SupabaseClient _db;
+
+  @override
+  Future<String> uploadVoice(Uint8List recording) => _guard(() async {
+    try {
+      final response = await _db.functions
+          .invoke(
+            'photos',
+            body: recording,
+            headers: {'Content-Type': 'application/octet-stream'},
+            queryParameters: {'voice': '1'},
+          )
+          .timeout(const Duration(minutes: 2));
+      return (response.data as _Row)['id'] as String;
+    } on FunctionException catch (e) {
+      throw AppFailure(switch (e.status) {
+        401 || 403 => FailureCode.permission,
+        413 || 415 => FailureCode.voiceEmpty,
+        429 => FailureCode.rateLimited,
+        507 => FailureCode.voiceFull,
+        _ => FailureCode.unknown,
+      }, 'voice: ${e.status}');
+    }
+  });
+
+  @override
+  Future<Uint8List> downloadVoice(String id) =>
+      _guard(() => _db.storage.from('voice').download('$id.bin'));
+}
 
 Sticker? _sticker(ContentType type, _Row r) => switch (r['sticker'] as _Row?) {
   null => null,
@@ -719,6 +759,7 @@ class _SupabaseAliasChats implements AliasChatsRepository {
           sentAt: _date(r),
           replyTo: r['reply_to'] as String?,
           photos: _photos(r),
+          voice: _voice(r),
         ),
     ];
   });
@@ -729,11 +770,13 @@ class _SupabaseAliasChats implements AliasChatsRepository {
     String body, {
     String? replyTo,
     List<String> photos = const [],
+    String? voice,
   }) => _call('send_alias_message', {
     'p_chat': chatId,
     'p_body': body,
     'p_reply_to': replyTo,
     if (photos.isNotEmpty) 'p_photos': photos,
+    'p_voice': ?voice,
   });
 
   @override
@@ -812,6 +855,7 @@ class _SupabaseMessaging implements MessagingRepository {
               sentAt: _date(r),
               replyTo: r['reply_to'] as String?,
               photos: _photos(r),
+              voice: _voice(r),
             ),
         ],
       );
@@ -822,8 +866,9 @@ class _SupabaseMessaging implements MessagingRepository {
     String body, {
     String? replyTo,
     List<String> photos = const [],
+    String? voice,
   }) => _guard(
-    () => photos.isEmpty
+    () => photos.isEmpty && voice == null
         ? _db.from('messages').insert({
             'conversation_id': conversationId,
             'body': body,
@@ -836,6 +881,7 @@ class _SupabaseMessaging implements MessagingRepository {
               'p_body': body,
               'p_photos': photos,
               'p_reply_to': replyTo,
+              'p_voice': ?voice,
             },
           ),
   );
@@ -877,6 +923,7 @@ class _SupabaseReceipts implements ChatReceiptsRepository {
                     lastText: r['last_body'] as String?,
                     lastAt: _time(r['last_at']),
                     lastMine: r['last_mine'] == true,
+                    lastVoice: r['last_voice'] == true,
                     unread: r['unread'] as int,
                     toConfirm: r['incoming_id'] as String?,
                     otherDeliveredUntil: _time(s['other_delivered_until']),

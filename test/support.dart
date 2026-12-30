@@ -13,6 +13,8 @@ import 'package:campus_connect/features/push/domain/push.dart';
 import 'package:campus_connect/features/stickers/domain/stickers.dart';
 import 'package:campus_connect/features/stickers/presentation/sticker_view.dart';
 import 'package:campus_connect/features/push/presentation/push_controller.dart';
+import 'package:campus_connect/features/voice/domain/voice.dart';
+import 'package:campus_connect/features/voice/presentation/voice_player.dart';
 import 'package:campus_connect/l10n/generated/app_localizations.dart';
 import 'package:campus_connect/shared/live/app_update.dart';
 import 'package:campus_connect/shared/models/person.dart';
@@ -36,6 +38,7 @@ Future<FixtureBackend> pumpCampusConnect(
   NotificationsRepository? notifications,
   PhotoDevice? camera,
   StickerDevice? stickerDevice,
+  VoiceDevice? microphone,
   AppUpdateSource? updates,
   PushDevice? pushDevice,
   bool developmentBanner = true,
@@ -64,6 +67,8 @@ Future<FixtureBackend> pumpCampusConnect(
         ),
         if (updates != null) appUpdateSourceProvider.overrideWithValue(updates),
         if (camera != null) photoDeviceProvider.overrideWithValue(camera),
+        if (microphone != null)
+          voiceDeviceProvider.overrideWithValue(microphone),
         if (stickerDevice != null)
           stickerDeviceProvider.overrideWithValue(stickerDevice),
         if (pushDevice != null)

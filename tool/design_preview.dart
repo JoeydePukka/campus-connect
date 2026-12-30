@@ -76,6 +76,11 @@ Future<void> main() async {
         store.receiveMessage(text, photos: [photo]);
       }
     }
+    if (Uri.base.queryParameters.containsKey('voice')) {
+      final voice = await backend.voice.uploadVoice(Uint8List(4 + 8000 * 14));
+      store.receiveMessage('', voice: voice);
+      await backend.messaging.sendMessage('dev-chat-1', '', voice: voice);
+    }
     // A second chat, open, with something new in it.
     final thread = (await backend.anonymous.fetchThreads()).last;
     await backend.anonymous.addComment(thread.id, 'Me too!');

@@ -688,6 +688,48 @@ class AppLocalizationsEn extends AppLocalizations {
       'A photo couldn’t be opened. Try a JPEG or PNG.';
 
   @override
+  String get voiceMessage => 'Voice message';
+
+  @override
+  String get voiceRecord => 'Record a voice message';
+
+  @override
+  String get voiceRecording => 'Recording…';
+
+  @override
+  String get voiceStop => 'Stop recording';
+
+  @override
+  String get voiceDelete => 'Delete recording';
+
+  @override
+  String get voicePlay => 'Play';
+
+  @override
+  String get voicePause => 'Pause';
+
+  @override
+  String get voiceNoticeAnonymous => 'Your voice can reveal who you are.';
+
+  @override
+  String get errorMicrophone =>
+      'Campus Connect can’t use the microphone. Allow it in your browser’s settings and try again.';
+
+  @override
+  String get errorVoiceEmpty => 'Nothing was recorded. Try again.';
+
+  @override
+  String get errorVoiceGone =>
+      'This recording is no longer available. Send it again.';
+
+  @override
+  String get errorVoiceUnplayable => 'This voice message can’t be played here.';
+
+  @override
+  String get errorVoiceFull =>
+      'No space for voice messages right now. You can still send text.';
+
+  @override
   String get errorPhotoFull =>
       'No space for more photos right now. You can still post text.';
 

@@ -1261,6 +1261,84 @@ abstract class AppLocalizations {
   /// **'A photo couldn’t be opened. Try a JPEG or PNG.'**
   String get errorPhotoUnreadable;
 
+  /// No description provided for @voiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice message'**
+  String get voiceMessage;
+
+  /// No description provided for @voiceRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a voice message'**
+  String get voiceRecord;
+
+  /// No description provided for @voiceRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording…'**
+  String get voiceRecording;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get voiceStop;
+
+  /// No description provided for @voiceDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete recording'**
+  String get voiceDelete;
+
+  /// No description provided for @voicePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get voicePlay;
+
+  /// No description provided for @voicePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get voicePause;
+
+  /// No description provided for @voiceNoticeAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Your voice can reveal who you are.'**
+  String get voiceNoticeAnonymous;
+
+  /// No description provided for @errorMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Campus Connect can’t use the microphone. Allow it in your browser’s settings and try again.'**
+  String get errorMicrophone;
+
+  /// No description provided for @errorVoiceEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was recorded. Try again.'**
+  String get errorVoiceEmpty;
+
+  /// No description provided for @errorVoiceGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This recording is no longer available. Send it again.'**
+  String get errorVoiceGone;
+
+  /// No description provided for @errorVoiceUnplayable.
+  ///
+  /// In en, this message translates to:
+  /// **'This voice message can’t be played here.'**
+  String get errorVoiceUnplayable;
+
+  /// No description provided for @errorVoiceFull.
+  ///
+  /// In en, this message translates to:
+  /// **'No space for voice messages right now. You can still send text.'**
+  String get errorVoiceFull;
+
   /// No description provided for @errorPhotoFull.
   ///
   /// In en, this message translates to:

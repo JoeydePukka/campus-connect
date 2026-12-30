@@ -692,6 +692,49 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une photo n’a pas pu être ouverte. Essayez un fichier JPEG ou PNG.';
 
   @override
+  String get voiceMessage => 'Message vocal';
+
+  @override
+  String get voiceRecord => 'Enregistrer un message vocal';
+
+  @override
+  String get voiceRecording => 'Enregistrement…';
+
+  @override
+  String get voiceStop => 'Arrêter l’enregistrement';
+
+  @override
+  String get voiceDelete => 'Supprimer l’enregistrement';
+
+  @override
+  String get voicePlay => 'Écouter';
+
+  @override
+  String get voicePause => 'Pause';
+
+  @override
+  String get voiceNoticeAnonymous => 'Votre voix peut révéler qui vous êtes.';
+
+  @override
+  String get errorMicrophone =>
+      'Campus Connect ne peut pas utiliser le micro. Autorisez-le dans les réglages du navigateur, puis réessayez.';
+
+  @override
+  String get errorVoiceEmpty => 'Rien n’a été enregistré. Réessayez.';
+
+  @override
+  String get errorVoiceGone =>
+      'Cet enregistrement n’est plus disponible. Envoyez-le de nouveau.';
+
+  @override
+  String get errorVoiceUnplayable =>
+      'Ce message vocal ne peut pas être lu ici.';
+
+  @override
+  String get errorVoiceFull =>
+      'Plus de place pour des messages vocaux pour le moment. Vous pouvez toujours envoyer du texte.';
+
+  @override
   String get errorPhotoFull =>
       'Plus de place pour des photos pour le moment. Vous pouvez toujours publier du texte.';
 
