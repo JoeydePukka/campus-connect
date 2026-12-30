@@ -197,7 +197,12 @@ class PersonAvatar extends StatelessWidget {
         radius: radius,
         backgroundColor: on?.foreground ?? scheme.primaryContainer,
         foregroundColor: on?.background ?? scheme.onPrimaryContainer,
-        child: Text(name.characters.first.toUpperCase()),
+        child: Text(
+          name.characters.first.toUpperCase(),
+          // Beside a name the usual size fits; larger circles need a larger one.
+          style: radius > 24 ? TextStyle(fontSize: radius * 0.8) : null,
+          textScaler: radius > 24 ? TextScaler.noScaling : null,
+        ),
       ),
     );
   }
