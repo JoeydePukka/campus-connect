@@ -21,6 +21,8 @@ class MessagesScreen extends ConsumerWidget {
   final String? conversationId;
   final String? aliasChatId;
 
+  static const _lowScreen = 300.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
@@ -95,18 +97,23 @@ class MessagesScreen extends ConsumerWidget {
     };
 
     if (wide) {
-      return Scaffold(
-        appBar: AppHeader(
-          section: AppSection.messages,
-          title: l.messagesTitle,
-          fullWidth: true,
-        ),
-        body: Row(
-          children: [
-            SizedBox(width: 280, child: list),
-            const VerticalDivider(width: 1),
-            Expanded(child: chat),
-          ],
+      return LayoutBuilder(
+        builder: (context, space) => Scaffold(
+          // A phone held sideways has no room for it above the keyboard.
+          appBar: space.maxHeight < _lowScreen
+              ? null
+              : AppHeader(
+                  section: AppSection.messages,
+                  title: l.messagesTitle,
+                  fullWidth: true,
+                ),
+          body: Row(
+            children: [
+              SizedBox(width: 280, child: list),
+              const VerticalDivider(width: 1),
+              Expanded(child: chat),
+            ],
+          ),
         ),
       );
     }

@@ -48,7 +48,7 @@ test("every build gets its own addresses, and source maps are not published", ()
     assert.equal(one.build, same.build);
     assert.equal(new Set([one.build, two.build, icons.build]).size, 3);
     assert.ok(one.index.includes(`name="campus-build" content="${one.build}"`));
-    for (const script of ["flutter_bootstrap.js", "update/update.js", "push/push.js", "photos/photos.js"]) {
+    for (const script of ["flutter_bootstrap.js", "update/update.js", "push/push.js", "photos/photos.js", "keyboard/keyboard.js"]) {
       assert.ok(one.index.includes(`src="${script}?v=${one.build}"`), script);
     }
     assert.ok(one.boot.includes(`"mainJsPath":"main.dart.js?v=${one.build}"`));
