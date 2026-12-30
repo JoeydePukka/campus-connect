@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/text/text_language.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/widgets/chat_tile.dart';
 import '../../../shared/widgets/chat_view.dart';
+import '../../../shared/widgets/warm.dart';
 import '../../../shared/widgets/common.dart';
 import '../../friends/presentation/friends_providers.dart';
 import '../../friends/presentation/person_sheet.dart';
@@ -28,17 +30,14 @@ class AliasChatTile extends StatelessWidget {
       AliasChatStatus.ended => l.chatEnded,
       AliasChatStatus.open => null,
     };
-    return ListTile(
+    return ChatTile(
       selected: selected,
-      leading: const _AliasAvatar(),
-      title: Text(
-        [chat.alias, ?chat.friend?.name].join(' · '),
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [_ThreadStart(chat), if (status != null) Text(status)],
-      ),
+      accent: CampusColors.of(context).section(AppSection.anonymous).accent,
+      avatar: const _AliasAvatar(),
+      title: [chat.alias, ?chat.friend?.name].join(' · '),
+      details: [_ThreadStart(chat)],
+      status: status,
+      waitingForMe: chat.status == AliasChatStatus.incoming,
       onTap: () => context.go('/messages/alias/${chat.id}'),
     );
   }
@@ -360,7 +359,7 @@ class _Notice extends StatelessWidget {
     child: SingleChildScrollView(
       child: Column(
         children: [
-          EmptyState(icon: icon, text: text),
+          WarmEmpty(AppSection.anonymous, icon: icon, text: text),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,

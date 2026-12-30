@@ -10,6 +10,7 @@ import 'package:campus_connect/features/anonymous/presentation/write_sheet.dart'
 import 'package:campus_connect/features/stickers/domain/stickers.dart';
 import 'package:campus_connect/features/stickers/presentation/sticker_tray.dart';
 import 'package:campus_connect/features/stickers/presentation/sticker_view.dart';
+import 'package:campus_connect/shared/widgets/chat_tile.dart';
 import 'package:campus_connect/shared/models/content.dart';
 import 'package:campus_connect/shared/widgets/chat_view.dart';
 import 'package:campus_connect/shared/widgets/discussion.dart';
@@ -283,7 +284,7 @@ void main() {
       find.byTooltip(const DefaultMaterialLocalizations().closeButtonTooltip),
     );
     await tap(tester, tab(l.navMessages));
-    await tap(tester, find.byType(ListTile).first);
+    await tap(tester, find.byType(ChatTile).first);
     expect(find.byType(ChatView), findsOneWidget);
     expect(find.byTooltip(l.stickers), findsNothing);
   });

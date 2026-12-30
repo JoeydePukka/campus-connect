@@ -34,6 +34,10 @@ Sample data only. Add `?board` to the address for the colour board, which is dra
 
 `write-button/` shows sample discussions before and after issue #48: before, at the top, scrolled down, writing, dark, and Arabic on a 320-pixel phone; then tablet and desktop.
 
+## Messages
+
+`messages/` shows the coloured Messages screens with sample chats (issue #49, part A). To see them, open the design preview with `?chats#/messages`.
+
 ## Stickers
 
 `stickers/` shows comments with stickers (issue #52), from sample data. To see them live, open the design preview with `?stickers`. The pack is drawn by `tool/stickers/draw.py`; all artwork is original.

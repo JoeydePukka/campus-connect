@@ -14,6 +14,7 @@ import '../models/content.dart';
 import 'common.dart';
 import 'composer.dart';
 import 'hold_menu.dart';
+import 'warm.dart';
 
 /// One message as shown on screen, whether from a named or an alias chat.
 typedef ChatLine = ({
@@ -241,11 +242,10 @@ class _ChatViewState extends State<ChatView> {
       value: widget.messages,
       onRetry: widget.onRetry,
       builder: (_) => _lines.isEmpty
-          ? SingleChildScrollView(
-              child: EmptyState(
-                icon: Icons.waving_hand_outlined,
-                text: l.emptyMessages,
-              ),
+          ? WarmEmpty(
+              AppSection.messages,
+              icon: Icons.waving_hand_outlined,
+              text: l.emptyMessages,
             )
           : Stack(
               children: [

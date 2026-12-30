@@ -7,7 +7,9 @@ import '../../../core/responsive/breakpoints.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
+import '../../../shared/widgets/chat_tile.dart';
 import '../../../shared/widgets/chat_view.dart';
+import '../../../shared/widgets/warm.dart';
 import '../../alias_chats/domain/alias_chats_repository.dart';
 import '../../alias_chats/presentation/alias_chat_view.dart';
 import '../../alias_chats/presentation/alias_chats_providers.dart';
@@ -55,29 +57,40 @@ class MessagesScreen extends ConsumerWidget {
       value: everything,
       onRetry: retry,
       builder: (items) => items.$1.isEmpty && items.$2.isEmpty
-          ? EmptyState(icon: Icons.chat_outlined, text: l.emptyConversations)
+          ? WarmEmpty(
+              AppSection.messages,
+              icon: Icons.forum_outlined,
+              text: l.emptyConversations,
+            )
           : ListView(
+              padding: pagePadding(context),
               children: [
                 for (final c in items.$2)
                   AliasChatTile(c, selected: wide && c.id == aliasChatId),
                 for (final c in items.$1)
-                  ListTile(
+                  ChatTile(
                     selected: wide && c.id == conversationId,
-                    leading: PersonPicture(c.other),
-                    title: Text(c.other.name, overflow: TextOverflow.ellipsis),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (c.other.username case final username?)
-                          Text(atUsername(username)),
-                        if (c.status == ConversationStatus.pending)
-                          Text(
-                            c.requestedByMe
-                                ? l.requestPending(c.other.name)
-                                : l.conversationRequest(c.other.name),
-                          ),
-                      ],
-                    ),
+                    accent: CampusColors.of(context)
+                        .section(AppSection.messages)
+                        .accent,
+                    avatar: PersonPicture(c.other),
+                    title: c.other.name,
+                    details: [
+                      if (c.other.username case final username?)
+                        Text(
+                          atUsername(username),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                    ],
+                    waitingForMe:
+                        c.status == ConversationStatus.pending &&
+                        !c.requestedByMe,
+                    status: c.status == ConversationStatus.pending
+                        ? c.requestedByMe
+                              ? l.requestPending(c.other.name)
+                              : l.conversationRequest(c.other.name)
+                        : null,
                     onTap: () => context.go('/messages/${c.id}'),
                   ),
               ],
@@ -92,8 +105,9 @@ class MessagesScreen extends ConsumerWidget {
         onBack: back,
       ),
       (final c?, _) => _Chat(c, key: ValueKey(c.id), onBack: back),
-      (null, null) => EmptyState(
-        icon: Icons.chat_outlined,
+      (null, null) => WarmEmpty(
+        AppSection.messages,
+        icon: Icons.forum_outlined,
         text: l.selectConversation,
       ),
       _ => AsyncBody(
@@ -114,17 +128,22 @@ class MessagesScreen extends ConsumerWidget {
                   title: l.messagesTitle,
                   fullWidth: true,
                 ),
-          body: Row(
-            children: [
-              SizedBox(width: 280, child: list),
-              const VerticalDivider(width: 1),
-              Expanded(child: chat),
-            ],
+          body: WarmGround(
+            AppSection.messages,
+            child: Row(
+              children: [
+                SizedBox(width: 300, child: list),
+                const VerticalDivider(width: 1),
+                Expanded(child: chat),
+              ],
+            ),
           ),
         ),
       );
     }
-    if (selected != null || selectedAlias != null) return Scaffold(body: chat);
+    if (selected != null || selectedAlias != null) {
+      return Scaffold(body: WarmGround(AppSection.messages, child: chat));
+    }
     return Scaffold(
       appBar: AppHeader(
         section: AppSection.messages,
@@ -133,7 +152,10 @@ class MessagesScreen extends ConsumerWidget {
             ? null
             : BackButton(onPressed: () => context.go('/messages')),
       ),
-      body: conversationId == null && aliasChatId == null ? list : chat,
+      body: WarmGround(
+        AppSection.messages,
+        child: conversationId == null && aliasChatId == null ? list : chat,
+      ),
     );
   }
 }
@@ -167,18 +189,27 @@ class _Chat extends ConsumerWidget {
     final name = conversation.other.name;
     if (conversation.status == ConversationStatus.pending) {
       return conversation.requestedByMe
-          ? EmptyState(
+          ? WarmEmpty(
+              AppSection.messages,
               icon: Icons.hourglass_empty,
               text: l.requestPending(name),
             )
           : Center(
-              child: SafeArea(
-                top: false,
-                minimum: const EdgeInsets.all(AppSpacing.xl),
+              child: SingleChildScrollView(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: AppSpacing.xl) +
+                    EdgeInsets.only(
+                      bottom:
+                          AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
+                    ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   spacing: AppSpacing.md,
                   children: [
+                    const WarmEmpty(
+                      AppSection.messages,
+                      icon: Icons.waving_hand_outlined,
+                    ),
                     Text(
                       l.conversationRequest(name),
                       textAlign: TextAlign.center,
