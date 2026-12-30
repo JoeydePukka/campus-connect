@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/localization/preferences_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
-import '../../authentication/presentation/auth_screen.dart';
+import '../../authentication/presentation/branded_page.dart';
 import '../../settings/presentation/settings_screen.dart';
 
 /// First launch: pick a language before anything else.

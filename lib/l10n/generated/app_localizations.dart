@@ -109,6 +109,12 @@ abstract class AppLocalizations {
   /// **'One platform. Every campus.'**
   String get tagline;
 
+  /// No description provided for @welcomeHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your campus. Your people. Your space.'**
+  String get welcomeHeadline;
+
   /// No description provided for @navHome.
   ///
   /// In en, this message translates to:

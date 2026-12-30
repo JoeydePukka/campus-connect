@@ -13,6 +13,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tagline => '一个平台,连接每个校园。';
 
   @override
+  String get welcomeHeadline => '你的校园。你的伙伴。你的空间。';
+
+  @override
   String get navHome => '首页';
 
   @override
