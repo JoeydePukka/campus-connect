@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
 import '../../push/presentation/push_card.dart';
+import '../../profile/presentation/person_picture.dart';
 import '../domain/notifications_repository.dart';
 import 'notifications_providers.dart';
 import '../../../shared/widgets/app_header.dart';
@@ -239,12 +240,20 @@ class _NotificationTile extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: ListTile(
-        leading: PersonAvatar(name),
+        leading: switch (item.actor) {
+          final actor? => PersonPicture(actor),
+          null => PersonAvatar(name),
+        },
         title: Text(
           text,
           style: isNew ? const TextStyle(fontWeight: FontWeight.bold) : null,
         ),
-        subtitle: Text(formatTimestamp(context, item.createdAt)),
+        subtitle: Text(
+          [
+            if (item.actor?.username case final username?) atUsername(username),
+            formatTimestamp(context, item.createdAt),
+          ].join(' · '),
+        ),
         trailing: Icon(
           icon,
           color: isNew ? Theme.of(context).colorScheme.primary : null,

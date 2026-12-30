@@ -248,5 +248,21 @@
   "stickerSleepy": "Endormi",
   "stickerStudy": "En pleine étude",
   "stickerNoodles": "Mange des nouilles",
-  "stickerTea": "Thé aux perles"
+  "stickerTea": "Thé aux perles",
+  "username": "Nom d’utilisateur",
+  "usernameHelp": "3 à 20 caractères : a–z, 0–9 et _. Commence par une lettre. Vous ne pourrez pas le changer.",
+  "usernameAvailable": "Ce nom d’utilisateur est disponible.",
+  "usernameTaken": "Ce nom d’utilisateur est déjà pris. Essayez-en un autre.",
+  "usernameNotAllowed": "Ce nom d’utilisateur n’est pas autorisé. Essayez-en un autre.",
+  "usernameChecking": "Vérification…",
+  "usernameUnchecked": "Vérification impossible pour l’instant. Elle sera refaite quand vous continuerez.",
+  "chooseUsername": "Choisissez votre nom d’utilisateur",
+  "chooseUsernameHelp": "Il s’affiche sous votre nom, comme @nom, pour qu’on ne vous confonde pas avec une personne du même nom. Vous le choisissez une seule fois.",
+  "editProfile": "Modifier le profil",
+  "avatarChoose": "Choisir une photo",
+  "avatarRemove": "Supprimer la photo",
+  "avatar": "Photo de profil",
+  "avatarNotice": "Les étudiants de votre campus peuvent voir votre photo. Elle n’apparaît jamais dans les discussions anonymes.",
+  "usernameLocked": "Votre nom d’utilisateur est définitif.",
+  "avatarNotSaved": "Votre nom a été enregistré, mais pas la photo. Réessayez."
 }

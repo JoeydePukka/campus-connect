@@ -21,6 +21,9 @@ abstract interface class PhotoDevice {
   /// stands for a picture this device cannot open. Call it first thing after a
   /// tap: browsers ignore it otherwise.
   Future<List<Uint8List?>> pick({required bool camera, required int max});
+
+  /// As [pick], but one picture, cut to its middle square for a profile.
+  Future<List<Uint8List?>> pickAvatar();
 }
 
 abstract interface class PhotosRepository {

@@ -24,6 +24,8 @@ class _Gallery implements PhotoDevice {
   @override
   bool get isSupported => true;
   @override
+  Future<List<Uint8List?>> pickAvatar() async => const [];
+  @override
   Future<List<Uint8List?>> pick({
     required bool camera,
     required int max,

@@ -1596,6 +1596,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bubble tea'**
   String get stickerTea;
+
+  /// No description provided for @username.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get username;
+
+  /// No description provided for @usernameHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'3–20 characters: a–z, 0–9 and _. Starts with a letter. You can’t change it later.'**
+  String get usernameHelp;
+
+  /// No description provided for @usernameAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This username is available.'**
+  String get usernameAvailable;
+
+  /// No description provided for @usernameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This username is taken. Try another one.'**
+  String get usernameTaken;
+
+  /// No description provided for @usernameNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'This username can’t be used. Try another one.'**
+  String get usernameNotAllowed;
+
+  /// No description provided for @usernameChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get usernameChecking;
+
+  /// No description provided for @usernameUnchecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t check it now. It’s checked again when you continue.'**
+  String get usernameUnchecked;
+
+  /// No description provided for @chooseUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your username'**
+  String get chooseUsername;
+
+  /// No description provided for @chooseUsernameHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'It’s shown as @username under your name, so nobody mixes you up with someone else of the same name. You choose it once.'**
+  String get chooseUsernameHelp;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfile;
+
+  /// No description provided for @avatarChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a picture'**
+  String get avatarChoose;
+
+  /// No description provided for @avatarRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove picture'**
+  String get avatarRemove;
+
+  /// No description provided for @avatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile picture'**
+  String get avatar;
+
+  /// No description provided for @avatarNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Students on your campus can see your picture. It never appears in anonymous discussions.'**
+  String get avatarNotice;
+
+  /// No description provided for @usernameLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your username is permanent.'**
+  String get usernameLocked;
+
+  /// No description provided for @avatarNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name was saved, but the picture wasn’t. Try again.'**
+  String get avatarNotSaved;
 }
 
 class _AppLocalizationsDelegate

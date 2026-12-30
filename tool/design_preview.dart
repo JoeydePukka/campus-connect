@@ -3,7 +3,8 @@
 //   flutter run -d chrome -t tool/design_preview.dart
 //
 // Add ?board to the address for the colour board, or ?photos for posts with
-// drawn sample photos, or ?stickers for comments with stickers. Appearance and language are
+// drawn sample photos, or ?stickers for comments with stickers,
+// or ?avatar for a drawn profile picture, ?new to start signed out, or ?claim without a username. Appearance and language are
 // changed in Settings, as in the app.
 import 'dart:ui' as ui;
 
@@ -24,9 +25,15 @@ Future<void> main() async {
   if (Uri.base.queryParameters.containsKey('board')) {
     return runApp(const _Board());
   }
+  final claim = Uri.base.queryParameters.containsKey('claim');
   // Discussions by someone else, so that they show the flag.
   final store = FixtureBackend(
-    signedInAs: const SessionUser(id: 'dev-lin', name: 'Lin'),
+    signedInAs: SessionUser(
+      id: 'dev-lin',
+      name: 'Lin',
+      username: claim ? null : 'lin_92',
+      mustChooseUsername: claim,
+    ),
   );
   final backend = store.asBackend();
   for (final text in [
@@ -36,7 +43,13 @@ Future<void> main() async {
   ]) {
     await backend.anonymous.createThread(text);
   }
-  await backend.auth.signIn(email: '', password: '');
+  if (!claim) await backend.auth.signIn(email: '', password: '');
+  if (Uri.base.queryParameters.containsKey('new')) {
+    await backend.auth.signOut();
+  }
+  if (Uri.base.queryParameters.containsKey('avatar')) {
+    await backend.profiles.uploadAvatar(await _samplePhoto((1, 1)));
+  }
   if (Uri.base.queryParameters.containsKey('photos')) {
     Future<void> post(String text, [List<(int, int)> shapes = const []]) async {
       final ids = <String>[];

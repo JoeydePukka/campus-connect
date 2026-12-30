@@ -119,6 +119,9 @@ EdgeInsets pagePadding(BuildContext context) =>
     const EdgeInsets.all(AppSpacing.md) +
     EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom);
 
+/// Kept left to right, so that the @ stays in front in Arabic too.
+String atUsername(String username) => '\u2066@$username\u2069';
+
 /// A student's name or alias. With [onTap] it looks and behaves like a link.
 class NameLink extends StatelessWidget {
   const NameLink(

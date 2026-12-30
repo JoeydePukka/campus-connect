@@ -872,4 +872,57 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stickerTea => 'شاي الفقاعات';
+
+  @override
+  String get username => 'اسم المستخدم';
+
+  @override
+  String get usernameHelp =>
+      'من 3 إلى 20 حرفًا: a–z و0–9 و_، ويبدأ بحرف. لا يمكنك تغييره لاحقًا.';
+
+  @override
+  String get usernameAvailable => 'اسم المستخدم هذا متاح.';
+
+  @override
+  String get usernameTaken => 'اسم المستخدم هذا محجوز. جرّب اسمًا آخر.';
+
+  @override
+  String get usernameNotAllowed => 'لا يمكن استخدام هذا الاسم. جرّب اسمًا آخر.';
+
+  @override
+  String get usernameChecking => 'جارٍ التحقق…';
+
+  @override
+  String get usernameUnchecked =>
+      'تعذّر التحقق الآن. سيُعاد التحقق عند المتابعة.';
+
+  @override
+  String get chooseUsername => 'اختر اسم المستخدم';
+
+  @override
+  String get chooseUsernameHelp =>
+      'يظهر تحت اسمك مسبوقًا بعلامة @ حتى لا يخلط أحد بينك وبين شخص يحمل الاسم نفسه. تختاره مرة واحدة فقط.';
+
+  @override
+  String get editProfile => 'تعديل الملف الشخصي';
+
+  @override
+  String get avatarChoose => 'اختيار صورة';
+
+  @override
+  String get avatarRemove => 'إزالة الصورة';
+
+  @override
+  String get avatar => 'صورة الملف الشخصي';
+
+  @override
+  String get avatarNotice =>
+      'يمكن لطلاب حرمك الجامعي رؤية صورتك. ولا تظهر أبدًا في النقاشات المجهولة.';
+
+  @override
+  String get usernameLocked => 'اسم المستخدم دائم ولا يمكن تغييره.';
+
+  @override
+  String get avatarNotSaved =>
+      'تم حفظ اسمك، لكن لم تُحفظ الصورة. حاول مرة أخرى.';
 }

@@ -271,10 +271,26 @@ class FixtureBackend
     translation: this,
   );
 
-  static const me = SessionUser(id: 'dev-me', name: 'Dev Student');
-  static const _lin = Person(id: 'dev-lin', name: 'Lin (fixture)');
-  static const _amina = Person(id: 'dev-amina', name: 'Amina (fixture)');
-  static const _joao = Person(id: 'dev-joao', name: 'João (fixture)');
+  static const me = SessionUser(
+    id: 'dev-me',
+    name: 'Dev Student',
+    username: 'dev_student',
+  );
+  static const _lin = Person(
+    id: 'dev-lin',
+    name: 'Lin (fixture)',
+    username: 'lin_92',
+  );
+  static const _amina = Person(
+    id: 'dev-amina',
+    name: 'Amina (fixture)',
+    username: 'amina',
+  );
+  static const _joao = Person(
+    id: 'dev-joao',
+    name: 'João (fixture)',
+    username: 'joao_photos',
+  );
   static const _people = [_lin, _amina, _joao];
 
   final Duration latency;
@@ -486,14 +502,78 @@ class FixtureBackend
     required String email,
     required String password,
     required String displayName,
+    required String username,
     required AppLanguage language,
   }) async {
     await _wait();
+    _claim(username);
     if (requiresEmailConfirmation) {
       throw const AppFailure(FailureCode.confirmEmail);
     }
     _setUser(
-      SessionUser(id: me.id, name: displayName, preferredLanguage: language),
+      SessionUser(
+        id: me.id,
+        name: displayName,
+        username: username,
+        preferredLanguage: language,
+      ),
+    );
+  }
+
+  /// Usernames someone else took, besides those of the sample people.
+  final takenUsernames = <String>{};
+
+  /// As if the server could not be reached for the check alone.
+  bool usernameCheckFails = false;
+
+  void _claim(String username) {
+    if (takenUsernames.contains(username) ||
+        _people.any((p) => p.username == username)) {
+      throw const AppFailure(FailureCode.usernameTaken);
+    }
+  }
+
+  @override
+  Future<UsernameStatus> checkUsername(String username) async {
+    await _wait();
+    if (usernameCheckFails) throw const AppFailure(FailureCode.network);
+    if (!usernamePattern.hasMatch(username) ||
+        RegExp(r'^(usx_*[0-9]*|admin)$').hasMatch(username)) {
+      return UsernameStatus.invalid;
+    }
+    try {
+      _claim(username);
+      return UsernameStatus.available;
+    } on AppFailure {
+      return UsernameStatus.taken;
+    }
+  }
+
+  @override
+  Future<void> chooseUsername(String username) async {
+    await _wait();
+    if (profileFailure case final failure?) {
+      profileFailure = null;
+      throw failure;
+    }
+    _claim(username);
+    _setUser(_changed(username: username));
+  }
+
+  SessionUser _changed({
+    String? name,
+    String? username,
+    (String?,)? avatar,
+    AppLanguage? language,
+  }) {
+    final user = _user!;
+    return SessionUser(
+      id: user.id,
+      name: name ?? user.name,
+      username: username ?? user.username,
+      avatar: avatar == null ? user.avatar : avatar.$1,
+      preferredLanguage: language ?? user.preferredLanguage,
+      mustChooseUsername: user.mustChooseUsername && username == null,
     );
   }
 
@@ -520,6 +600,7 @@ class FixtureBackend
     SessionUser(
       id: me.id,
       name: me.name,
+      username: me.username,
       preferredLanguage: me.preferredLanguage,
       mustSetPassword: true,
     ),
@@ -538,11 +619,7 @@ class FixtureBackend
   Future<void> savePreferredLanguage(AppLanguage language) async {
     final user = _user;
     if (user == null) return;
-    _user = SessionUser(
-      id: user.id,
-      name: user.name,
-      preferredLanguage: language,
-    );
+    _user = _changed(language: language);
   }
 
   // Feed -------------------------------------------------------------------
@@ -864,6 +941,36 @@ class FixtureBackend
       ),
     );
   }
+
+  /// Makes the next change of the profile picture or name fail.
+  AppFailure? profileFailure;
+
+  Future<void> _changeProfile(SessionUser Function() change) async {
+    await _wait();
+    if (profileFailure case final failure?) {
+      profileFailure = null;
+      throw failure;
+    }
+    _user = change();
+  }
+
+  @override
+  Future<void> updateDisplayName(String name) =>
+      _changeProfile(() => _changed(name: name));
+
+  @override
+  Future<void> uploadAvatar(Uint8List jpeg) => _changeProfile(() {
+    final id = 'dev-avatar-${_photoFiles.length}';
+    _photoFiles[id] = jpeg;
+    return _changed(avatar: (id,));
+  });
+
+  @override
+  Future<void> removeAvatar() =>
+      _changeProfile(() => _changed(avatar: (null,)));
+
+  @override
+  Future<Uint8List> downloadAvatar(String avatar) async => _photoFiles[avatar]!;
 
   @override
   Future<void> updateBiography(String text) async {

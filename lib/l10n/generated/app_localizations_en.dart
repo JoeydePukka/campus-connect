@@ -873,4 +873,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stickerTea => 'Bubble tea';
+
+  @override
+  String get username => 'Username';
+
+  @override
+  String get usernameHelp =>
+      '3–20 characters: a–z, 0–9 and _. Starts with a letter. You can’t change it later.';
+
+  @override
+  String get usernameAvailable => 'This username is available.';
+
+  @override
+  String get usernameTaken => 'This username is taken. Try another one.';
+
+  @override
+  String get usernameNotAllowed =>
+      'This username can’t be used. Try another one.';
+
+  @override
+  String get usernameChecking => 'Checking…';
+
+  @override
+  String get usernameUnchecked =>
+      'Couldn’t check it now. It’s checked again when you continue.';
+
+  @override
+  String get chooseUsername => 'Choose your username';
+
+  @override
+  String get chooseUsernameHelp =>
+      'It’s shown as @username under your name, so nobody mixes you up with someone else of the same name. You choose it once.';
+
+  @override
+  String get editProfile => 'Edit profile';
+
+  @override
+  String get avatarChoose => 'Choose a picture';
+
+  @override
+  String get avatarRemove => 'Remove picture';
+
+  @override
+  String get avatar => 'Profile picture';
+
+  @override
+  String get avatarNotice =>
+      'Students on your campus can see your picture. It never appears in anonymous discussions.';
+
+  @override
+  String get usernameLocked => 'Your username is permanent.';
+
+  @override
+  String get avatarNotSaved =>
+      'Your name was saved, but the picture wasn’t. Try again.';
 }

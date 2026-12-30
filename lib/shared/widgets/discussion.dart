@@ -31,12 +31,16 @@ class DiscussionEntry {
     this.badge,
     this.onNameTap,
     this.deleted = false,
+    this.username,
   });
 
   final String id;
   final String? parentId;
   final String name;
   final String? badge;
+
+  /// Null for aliases.
+  final String? username;
 
   /// Shown only as a placeholder above its replies.
   final bool deleted;
@@ -242,7 +246,11 @@ class _EntryCard extends StatelessWidget {
                             ),
                           ),
                         Text(
-                          writtenAt(context, entry.createdAt, entry.content),
+                          [
+                            if (entry.username case final username?)
+                              atUsername(username),
+                            writtenAt(context, entry.createdAt, entry.content),
+                          ].join(' · '),
                           style: quiet,
                         ),
                       ],

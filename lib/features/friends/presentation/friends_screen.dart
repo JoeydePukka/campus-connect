@@ -8,6 +8,7 @@ import '../../../shared/models/person.dart';
 import '../../../shared/widgets/common.dart';
 import 'friends_providers.dart';
 import '../../../shared/widgets/app_header.dart';
+import '../../profile/presentation/person_picture.dart';
 
 /// Incoming requests, sent requests and friends, in three separate sections.
 class FriendsScreen extends ConsumerWidget {
@@ -122,9 +123,16 @@ class _PersonRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ListTile(
-            leading: PersonAvatar(person.name),
+            leading: PersonPicture(person),
             title: Text(person.name, overflow: TextOverflow.ellipsis),
-            subtitle: subtitle == null ? null : Text(subtitle!),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (person.username case final username?)
+                  Text(atUsername(username)),
+                if (subtitle case final subtitle?) Text(subtitle),
+              ],
+            ),
           ),
           if (actions.isNotEmpty)
             Padding(

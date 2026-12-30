@@ -1,19 +1,34 @@
 import '../../../core/localization/app_language.dart';
 import '../../../shared/models/person.dart';
 
+/// What the server says about a username. [busy] means it did not look; the
+/// server decides when the account is created in any case.
+enum UsernameStatus { available, taken, invalid, busy }
+
+/// Lowercase letters, digits and _, starting with a letter. The database checks
+/// the same, and refuses a few more that look official or like an alias.
+final usernamePattern = RegExp(r'^[a-z][a-z0-9_]{2,19}$');
+
 abstract interface class AuthRepository {
   /// Emits the current user straight away, then on every change.
   Stream<SessionUser?> watchSession();
 
   Future<void> signIn({required String email, required String password});
 
-  /// Throws `FailureCode.confirmEmail` when the address must be confirmed.
+  Future<UsernameStatus> checkUsername(String username);
+
+  /// Throws `FailureCode.confirmEmail` when the address must be confirmed, and
+  /// `usernameTaken` when someone else was faster; no account exists then.
   Future<void> signUp({
     required String email,
     required String password,
     required String displayName,
+    required String username,
     required AppLanguage language,
   });
+
+  /// For accounts with `mustChooseUsername`. Works once.
+  Future<void> chooseUsername(String username);
 
   /// Emails the link that confirms a new account once more.
   Future<void> resendConfirmation(String email);

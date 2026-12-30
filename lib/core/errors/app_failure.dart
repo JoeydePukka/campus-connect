@@ -21,6 +21,8 @@ enum FailureCode {
   editConflict,
   tooManyMentions,
   underReview,
+  usernameTaken,
+  usernameNotAllowed,
   unknown,
 }
 
@@ -57,6 +59,8 @@ class AppFailure implements Exception {
     FailureCode.editConflict => l.errorEditConflict,
     FailureCode.tooManyMentions => l.errorTooManyMentions,
     FailureCode.underReview => l.errorUnderReview,
+    FailureCode.usernameTaken => l.usernameTaken,
+    FailureCode.usernameNotAllowed => l.usernameNotAllowed,
     FailureCode.unknown => l.errorUnknown,
   };
 

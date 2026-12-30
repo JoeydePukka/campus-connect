@@ -17,5 +17,7 @@ class _NoPhotos implements PhotoDevice, StickerDevice {
     required int max,
   }) async => const [];
   @override
+  Future<List<Uint8List?>> pickAvatar() async => const [];
+  @override
   Future<List<Uint8List?>> pickSticker() async => const [];
 }
