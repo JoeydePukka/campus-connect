@@ -1206,15 +1206,19 @@ class _SupabaseProfiles implements ProfileRepository {
 
   @override
   Future<Profile> fetchProfile(String userId) => _guard(() async {
-    final r = await _db
-        .from('profiles')
-        .select('$_personColumns, body, version, lang, interests')
-        .eq('id', userId)
-        .single();
+    final (r, interests) = await (
+      _db
+          .from('profiles')
+          .select('$_personColumns, body, version, lang')
+          .eq('id', userId)
+          .single(),
+      // Empty unless this is the reader or a close friend.
+      _db.rpc<List<dynamic>>('profile_interests', params: {'p_user': userId}),
+    ).wait;
     return Profile(
       person: _person(r),
       biography: _content(ContentType.biography, r),
-      interests: Interest.fromKeys(r['interests'] as List<dynamic>),
+      interests: Interest.fromKeys(interests),
     );
   });
 

@@ -19,7 +19,7 @@ const denied = (p: Promise<unknown>, code = "42501") => assert.rejects(p, { code
 const choose = (as_: string | null, whose: string, keys: string, role?: string) =>
   as(as_, "update profiles set interests = $1::text[] where id = $2", [keys, whose], role);
 const seen = async (by: string, whose: string) =>
-  (await as(by, "select body, interests from profiles where id = $1", [whose]))[0]?.interests;
+  (await as(by, "select profile_interests($1) i", [whose]))[0].i;
 
 before(async () => {
   await db.exec(supabase);
@@ -57,16 +57,40 @@ test("at most six, all from the list, none twice", async () => {
   assert.equal((await seen(ana, ana)).length, 6);
 });
 
-test("the same people read them as read the biography", async () => {
+test("only the owner and accepted close friends read them", async () => {
+  assert.equal((await seen(ana, ana)).length, 6);
+  // The column itself is closed, whoever asks and however.
+  for (const u of [ana, ben]) {
+    await denied(as(u, "select interests from profiles where id = $1", [ana]));
+    await denied(as(u, "select * from profiles where id = $1", [ana]));
+    await denied(as(u, "select id from profiles where 'music' = any (interests)"));
+    await denied(as(u, "update profiles set interests = '{}' where id = $1 returning interests", [u]));
+  }
+  await denied(as(null, "select profile_interests($1)", [ana], "anon"));
+  assert.deepEqual(await as(null, "select profile_interests($1) i", [ana]), [{ i: [] }]);
+
+  assert.deepEqual(await seen(ben, ana), [], "same campus, no friend");
+  const ask = (await as(ben, "select send_friend_request($1) id", [ana]))[0].id;
+  assert.deepEqual([await seen(ben, ana), await seen(ana, ben)], [[], []], "asked is not accepted");
+  await as(ana, "select accept_friend_request($1)", [ask]);
+  await choose(ben, ben, "{art}");
   assert.equal((await seen(ben, ana)).length, 6);
-  assert.equal(await seen(far, ana), undefined, "another campus");
-  await denied(as(null, "select interests from profiles", [], "anon"));
-  // As the biography today: a block does not hide a profile in the database.
-  await as(ana, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [ana, ben]);
-  const [r] = await as(ben, "select body, interests from profiles where id = $1", [ana]);
-  assert.deepEqual([typeof r.body, r.interests.length], ["string", 6]);
-  const policies = (await db.query<Row>("select policyname p, cmd c, qual q from pg_policies where tablename = 'profiles' order by 1")).rows;
-  assert.deepEqual(policies.map((p) => [p.p, p.c]), [["edit_own", "UPDATE"], ["read", "SELECT"]]);
+  assert.deepEqual(await seen(ana, ben), ["art"], "whoever asked");
+  assert.deepEqual(await seen(old, ana), [], "a friend of nobody");
+
+  // A block by either side closes both ways, and lifting it opens again.
+  for (const [by, whom] of [[ana, ben], [ben, ana]]) {
+    await as(by, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [by, whom]);
+    assert.deepEqual([await seen(ben, ana), await seen(ana, ben)], [[], []]);
+    await as(by, "delete from blocks where blocker_id = $1", [by]);
+  }
+  assert.equal((await seen(ben, ana)).length, 6);
+  await db.query("update profiles set suspended_at = now() where id = $1", [ben]);
+  assert.deepEqual(await seen(ben, ana), [], "suspended");
+  await db.query("update profiles set suspended_at = null where id = $1", [ben]);
+  // Another campus, even with a friendship from before.
+  await db.query("insert into friend_requests (requester_id, recipient_id, status, responded_at) values ($1, $2, 'accepted', now())", [far, ana]);
+  assert.deepEqual(await seen(far, ana), []);
 });
 
 test("a choice does not touch the biography or its translations", async () => {
@@ -82,7 +106,7 @@ test("nothing else in the database returns them", async () => {
     where column_name = 'interests' or column_name like '%interest%'`)).rows;
   assert.deepEqual(columns, [{ t: "profiles" }]);
   const functions = (await db.query<Row>("select proname n from pg_proc p join pg_namespace s on s.oid = pronamespace where nspname in ('public', 'private') and prosrc ilike '%interest%'")).rows;
-  assert.deepEqual(functions, []);
+  assert.deepEqual(functions, [{ n: "profile_interests" }]);
 });
 
 test("the app and the database have the same list", () => {

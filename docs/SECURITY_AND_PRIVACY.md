@@ -113,5 +113,6 @@ Settle these before a public launch, and get the university's view before the be
 ## Interests
 
 - Empty until the student chooses. Nothing is guessed from what someone writes.
-- The app shows them where it shows the biography: to the student and to close friends. The database is wider: any signed-in student of the same campus can read a profile's biography and interests, also after a block. This is the policy from the first migration, unchanged.
+- Only the student and their accepted close friends can read them. The database enforces it: the column is granted to nobody, and `profile_interests` checks the friendship, blocks, the campus and suspension. Everyone else gets the same empty answer as for someone who has chosen none.
+- The biography is wider: the app shows it to close friends, but any signed-in student of the same campus can read it through the database, also after a block. That is the policy from the first migration, unchanged.
 - No view or function for anonymous discussions or alias chats returns them: a rare mix could show who someone is.

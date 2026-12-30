@@ -14,7 +14,8 @@ class Profile {
   final Person person;
   final UserContent biography;
 
-  /// In the order in which they were chosen.
+  /// In the order in which they were chosen. Empty unless the reader is this
+  /// person or a close friend.
   final List<Interest> interests;
 }
 
