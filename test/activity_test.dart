@@ -187,6 +187,8 @@ void main() {
     Future<void> openActivity(WidgetTester tester, AppLocalizations l) async {
       await tester.tap(tab(l.navProfile));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(l.activityTitle));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(l.activityTitle));
       await tester.pumpAndSettle();
     }
@@ -201,7 +203,7 @@ void main() {
       expect(find.text(l.activityTitle), findsOneWidget);
       expect(find.text(l.friendsTitle), findsOneWidget);
 
-      await tester.tap(find.text(l.settingsTitle));
+      await tester.tap(find.byTooltip(l.settingsTitle));
       await tester.pumpAndSettle();
       expect(find.text(l.chooseLanguageHint), findsOneWidget);
     });
