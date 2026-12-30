@@ -187,6 +187,7 @@
   "takePhoto": "拍照",
   "removePhoto": "移除照片",
   "photoUploading": "正在上传照片",
+  "photo": "照片",
   "photoNumber": "第 {number} 张，共 {total} 张",
   "photoNotice": "照片中的位置和相机信息会被移除。",
   "photoNoticeAnonymous": "位置和相机信息会被移除，但照片内容仍可能暴露你的身份。",

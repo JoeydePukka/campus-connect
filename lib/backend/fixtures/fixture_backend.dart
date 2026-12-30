@@ -635,6 +635,13 @@ class FixtureBackend
   @override
   Future<Uint8List> download(String id) async => _photoFiles[id]!;
 
+  /// Refuses what has neither words nor anything attached.
+  void _checkComplete(String body, List<String> photos, [String? sticker]) {
+    if (body.trim().isEmpty && photos.isEmpty && sticker == null) {
+      throw const AppFailure(FailureCode.tooLong);
+    }
+  }
+
   void _attach(UserContent content, List<String> photos) =>
       _photosOf[content.ref.id] = [
         for (final id in photos)
@@ -798,6 +805,7 @@ class FixtureBackend
   @override
   Future<void> createPost(String body, {List<String> photos = const []}) async {
     await _wait();
+    _checkComplete(body, photos);
     final content = _add(ContentType.post, body);
     _attach(content, photos);
     _posts.insert(
@@ -841,7 +849,8 @@ class FixtureBackend
     String? sticker,
   }) async {
     await _wait();
-    stickers._check(body, sticker);
+    _checkComplete(body, photos, sticker);
+    stickers._check(sticker);
     final content = _add(ContentType.comment, body);
     _attach(content, photos);
     stickers._send(content.ref, sticker);
@@ -1013,6 +1022,7 @@ class FixtureBackend
             content: _shown(c.content, c.createdAt),
             createdAt: c.createdAt,
             postPreview: _shown(post.content, post.createdAt).text,
+            hasSticker: stickers._sent.containsKey(c.content.ref.id),
           ),
         );
       }
@@ -1055,6 +1065,7 @@ class FixtureBackend
             content: _shown(c.content, c.createdAt),
             createdAt: c.createdAt,
             threadPreview: _shown(thread.content, thread.createdAt).text,
+            hasSticker: stickers._sent.containsKey(c.content.ref.id),
           ),
         );
       }
@@ -1256,6 +1267,7 @@ class _FixtureAliasChats implements AliasChatsRepository {
                   ?.content
                   .text ??
               '',
+          threadDeleted: !_store._threads.any((t) => t.id == c.threadId),
           close: c.askedByMe && c.askedByThem
               ? CloseFriendState.friends
               : c.askedByMe
@@ -1421,10 +1433,10 @@ class FixtureStickers implements StickersRepository {
   /// Why the server does not accept a picture, for tests.
   AppFailure? refuses;
 
-  void _check(String body, String? sticker) {
-    if (sticker == null) {
-      if (body.trim().isEmpty) throw const AppFailure(FailureCode.tooLong);
-    } else if (!packStickers.contains(sticker) && !_mine.containsKey(sticker)) {
+  void _check(String? sticker) {
+    if (sticker != null &&
+        !packStickers.contains(sticker) &&
+        !_mine.containsKey(sticker)) {
       throw const AppFailure(FailureCode.stickerGone);
     }
   }
@@ -1519,6 +1531,7 @@ class _FixtureAnonymous implements AnonymousRepository {
     List<String> photos = const [],
   }) async {
     await _store._wait();
+    _store._checkComplete(body, photos);
     final content = _store._add(ContentType.anonymousThread, body);
     _store._attach(content, photos);
     _store._aliases[content.ref.id] = {_store._user!.id: 0};
@@ -1572,7 +1585,8 @@ class _FixtureAnonymous implements AnonymousRepository {
     String? key,
   }) async {
     await _store._wait();
-    _store.stickers._check(body, sticker);
+    _store._checkComplete(body, photos, sticker);
+    _store.stickers._check(sticker);
     if (key != null && !_store._commentKeys.add(key)) return;
     final aliases = _store._aliases[threadId]!;
     final alias = aliases[_store._user!.id] ??=

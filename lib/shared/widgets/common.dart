@@ -267,6 +267,12 @@ Future<bool> runAction(
   }
 }
 
-/// A comment in one line, where only its words are shown.
-String commentPreview(AppLocalizations l, String text) =>
-    text.isEmpty ? '[${l.sticker}]' : text.replaceAll(RegExp(r'\s+'), ' ');
+/// Something written, in one line, where only its words are shown. Without any
+/// it is a sticker or a photo.
+String contentPreview(
+  AppLocalizations l,
+  String text, {
+  bool hasSticker = false,
+}) => text.isEmpty
+    ? '[${hasSticker ? l.sticker : l.photo}]'
+    : text.replaceAll(RegExp(r'\s+'), ' ');

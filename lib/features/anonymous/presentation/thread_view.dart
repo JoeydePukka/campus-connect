@@ -315,7 +315,11 @@ class _ThreadViewState extends State<ThreadView> {
           replyingTo: _replyToOpening ? aliasName(0) : _replyTo?.alias,
           replyingToText: switch (_replyTo) {
             null => null,
-            final c => commentPreview(l, c.content.text),
+            final c => contentPreview(
+              l,
+              c.content.text,
+              hasSticker: c.sticker != null,
+            ),
           },
           onCancelReply: _cancelReply,
           onSend: _send,
@@ -398,7 +402,11 @@ class _ThreadViewState extends State<ThreadView> {
     }
     return QuotedMessage(
       name: parent.alias,
-      text: commentPreview(l, parent.content.text),
+      text: contentPreview(
+        l,
+        parent.content.text,
+        hasSticker: parent.sticker != null,
+      ),
       maxLines: 2,
       ink: scheme.onSurface,
       accent: AliasColors.of(context, widget.threadId, parent.aliasNumber).name,

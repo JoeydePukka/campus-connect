@@ -265,7 +265,7 @@ class _EntryCard extends StatelessWidget {
                   padding: const EdgeInsetsDirectional.only(end: 8, bottom: 4),
                   child: Text(
                     '${l.replyingTo(parent.name)}: '
-                    '\u2068${commentPreview(l, parent.content.text)}\u2069',
+                    '\u2068${contentPreview(l, parent.content.text, hasSticker: parent.sticker != null)}\u2069',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: quiet,

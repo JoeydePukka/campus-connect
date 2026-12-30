@@ -398,6 +398,7 @@
   "takePhoto": "Take a photo",
   "removePhoto": "Remove photo",
   "photoUploading": "Uploading photo",
+  "photo": "Photo",
   "photoNumber": "Photo {number} of {total}",
   "@photoNumber": {"placeholders": {"number": {"type": "int"}, "total": {"type": "int"}}},
   "photoNotice": "Location and camera details are removed from photos.",

@@ -187,6 +187,7 @@
   "takePhoto": "التقاط صورة",
   "removePhoto": "إزالة الصورة",
   "photoUploading": "جارٍ رفع الصورة",
+  "photo": "صورة",
   "photoNumber": "الصورة {number} من {total}",
   "photoNotice": "تُزال بيانات الموقع والكاميرا من الصور.",
   "photoNoticeAnonymous": "تُزال بيانات الموقع والكاميرا، لكن محتوى الصورة قد يكشف هويتك.",

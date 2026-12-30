@@ -187,6 +187,7 @@
   "takePhoto": "Hacer una foto",
   "removePhoto": "Quitar foto",
   "photoUploading": "Subiendo foto",
+  "photo": "Foto",
   "photoNumber": "Foto {number} de {total}",
   "photoNotice": "Se eliminan la ubicación y los datos de la cámara de las fotos.",
   "photoNoticeAnonymous": "Se eliminan la ubicación y los datos de la cámara, pero lo que muestra la foto aún puede revelar quién eres.",

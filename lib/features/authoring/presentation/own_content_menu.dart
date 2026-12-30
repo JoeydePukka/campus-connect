@@ -42,7 +42,7 @@ class OwnContentMenu extends ConsumerWidget {
       onSelected: (action) => action(),
       // Runs on opening, so the time left is up to date.
       itemBuilder: (_) => [
-        // A sticker on its own has no words to change.
+        // A photo or sticker on its own has no words to change.
         if (content.text.isNotEmpty)
           PopupMenuItem(
             value: () => editContent(context, content, onEdited),
