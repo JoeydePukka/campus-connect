@@ -23,6 +23,8 @@
       if (Notification.permission === 'denied') return 'blocked';
       return Notification.permission === 'granted' && await current() ? 'on' : 'off';
     },
+    // Whether subscribing would ask nothing.
+    async allowed() { return 'Notification' in window && Notification.permission === 'granted'; },
     // Must run directly after a tap, before anything else is awaited.
     async ask() { return (await Notification.requestPermission()) === 'granted'; },
     async subscribe(key) {

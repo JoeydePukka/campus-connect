@@ -398,5 +398,7 @@
   "newestMessages": "Newest messages",
   "earlierMessage": "Earlier message",
   "updateReady": "A new version is ready.",
-  "updateNow": "Update"
+  "updateNow": "Update",
+  "dayToday": "Today",
+  "dayYesterday": "Yesterday"
 }

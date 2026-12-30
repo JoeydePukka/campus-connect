@@ -73,12 +73,15 @@ class MessagesScreen extends ConsumerWidget {
               ],
             ),
     );
+    // On phones the open chat has its own header with a way back.
+    final back = wide ? null : () => context.go('/messages');
     final chat = switch ((selected, conversationId ?? aliasChatId)) {
       _ when selectedAlias != null => AliasChatView(
         selectedAlias,
         key: ValueKey(selectedAlias.id),
+        onBack: back,
       ),
-      (final c?, _) => _Chat(c, key: ValueKey(c.id)),
+      (final c?, _) => _Chat(c, key: ValueKey(c.id), onBack: back),
       (null, null) => EmptyState(
         icon: Icons.chat_outlined,
         text: l.selectConversation,
@@ -102,14 +105,10 @@ class MessagesScreen extends ConsumerWidget {
         ),
       );
     }
+    if (selected != null || selectedAlias != null) return Scaffold(body: chat);
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          selectedAlias?.friend?.name ??
-              selectedAlias?.alias ??
-              selected?.other.name ??
-              l.messagesTitle,
-        ),
+        title: Text(l.messagesTitle),
         leading: conversationId == null && aliasChatId == null
             ? null
             : BackButton(onPressed: () => context.go('/messages')),
@@ -120,11 +119,22 @@ class MessagesScreen extends ConsumerWidget {
 }
 
 class _Chat extends ConsumerWidget {
-  const _Chat(this.conversation, {super.key});
+  const _Chat(this.conversation, {super.key, this.onBack});
   final Conversation conversation;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final name = conversation.other.name;
+    return Column(
+      children: [
+        ChatHeader(avatar: PersonAvatar(name), title: name, onBack: onBack),
+        Expanded(child: _body(context, ref)),
+      ],
+    );
+  }
+
+  Widget _body(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final name = conversation.other.name;
     if (conversation.status == ConversationStatus.pending) {

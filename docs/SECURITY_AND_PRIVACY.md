@@ -59,6 +59,7 @@ Settle these before a public launch, and get the university's view before the be
 - **Who carries them:** the browser maker's service (Google, Apple, Mozilla or Microsoft). The text is encrypted for the device, so the service sees only that something was sent to it, and when.
 - **Stored:** each device's address and encryption keys, in the private schema, at most ten per student. Removed when the student turns notifications off, signs out, deletes the account, or the browser reports the address gone.
 - **Signing out:** a device belongs to the sign-in that registered it (`20261229000014_devices_follow_sessions.sql`). The server checks that this session still exists before every send, and removes the device if not. So signing out anywhere, or a session ending while the app is closed, stops notifications even if the app never says so. The app also switches the browser off whenever it finds itself signed out.
+- **Signing in again:** the browser remembers which student turned notifications on (`push_wanted_by`, an account id kept only on that device). The same student gets them back after signing in, if the browser still allows it. Another student does not, nor someone who turned them off.
 - **The sender's private key** was created by the function and is stored unencrypted in `private.push_config`, readable only by the database owner and, through a claimed job, the function.
 
 ## Photos

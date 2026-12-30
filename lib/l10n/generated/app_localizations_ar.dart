@@ -677,4 +677,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateNow => 'تحديث';
+
+  @override
+  String get dayToday => 'اليوم';
+
+  @override
+  String get dayYesterday => 'أمس';
 }

@@ -656,4 +656,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get updateNow => '更新';
+
+  @override
+  String get dayToday => '今天';
+
+  @override
+  String get dayYesterday => '昨天';
 }

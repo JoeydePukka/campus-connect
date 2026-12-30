@@ -189,5 +189,7 @@
   "newestMessages": "Mensagens mais recentes",
   "earlierMessage": "Mensagem anterior",
   "updateReady": "Uma nova versão está pronta.",
-  "updateNow": "Atualizar"
+  "updateNow": "Atualizar",
+  "dayToday": "Hoje",
+  "dayYesterday": "Ontem"
 }

@@ -189,5 +189,7 @@
   "newestMessages": "最新消息",
   "earlierMessage": "较早的消息",
   "updateReady": "新版本已准备好。",
-  "updateNow": "更新"
+  "updateNow": "更新",
+  "dayToday": "今天",
+  "dayYesterday": "昨天"
 }

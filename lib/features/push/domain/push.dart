@@ -19,6 +19,9 @@ typedef PushSubscription = ({String endpoint, String p256dh, String auth});
 abstract interface class PushDevice {
   Future<PushStatus> status();
 
+  /// Whether the reader has already said yes, so that nothing will be asked.
+  Future<bool> allowed();
+
   /// Shows the permission question. Call it first thing after a tap: browsers
   /// ignore it otherwise.
   Future<bool> ask();

@@ -48,9 +48,10 @@ class _AliasAvatar extends StatelessWidget {
   const _AliasAvatar();
 
   @override
-  Widget build(BuildContext context) => CircleAvatar(
-    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-    child: const Icon(Icons.theater_comedy_outlined, size: 20),
+  Widget build(BuildContext context) => const CircleAvatar(
+    backgroundColor: AppColors.violetDeep,
+    foregroundColor: Colors.white,
+    child: Icon(Icons.theater_comedy_outlined, size: 20),
   );
 }
 
@@ -68,8 +69,9 @@ class _ThreadStart extends StatelessWidget {
 }
 
 class AliasChatView extends ConsumerWidget {
-  const AliasChatView(this.chat, {super.key});
+  const AliasChatView(this.chat, {super.key, this.onBack});
   final AliasChat chat;
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -83,24 +85,35 @@ class AliasChatView extends ConsumerWidget {
       return worked;
     }
 
-    final header = Card(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ListTile(
-            leading: const _AliasAvatar(),
-            title: Text('${chat.alias} · ${l.youAreAlias(chat.myAlias)}'),
-            subtitle: _ThreadStart(chat),
-            onTap: () => context.go('/anonymous/${chat.threadId}'),
-            trailing: chat.status == AliasChatStatus.open
-                ? _Menu(chat, act)
-                : null,
+    final open = chat.status == AliasChatStatus.open;
+    final scheme = Theme.of(context).colorScheme;
+    final header = ChatHeader(
+      avatar: const _AliasAvatar(),
+      title: [chat.alias, ?chat.friend?.name].join(' · '),
+      subtitle: l.youAreAlias(chat.myAlias),
+      onBack: onBack,
+      trailing: open ? _Menu(chat, act) : null,
+      children: [
+        // Where the two met.
+        InkWell(
+          onTap: () => context.go('/anonymous/${chat.threadId}'),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            child: Row(
+              spacing: AppSpacing.sm,
+              children: [
+                Icon(Icons.forum_outlined, size: 18, color: scheme.secondary),
+                Expanded(child: _ThreadStart(chat)),
+                const Icon(Icons.chevron_right, size: 18),
+              ],
+            ),
           ),
-          if (chat.status == AliasChatStatus.open) _CloseFriendBar(chat, act),
-        ],
-      ),
+        ),
+        if (open) _CloseFriendBar(chat, act),
+      ],
     );
 
     final body = switch (chat.status) {

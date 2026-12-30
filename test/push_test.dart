@@ -1,6 +1,8 @@
+import 'package:campus_connect/app.dart';
 import 'package:campus_connect/backend/backend_providers.dart';
 import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
+import 'package:campus_connect/core/localization/preferences_controller.dart';
 import 'package:campus_connect/features/authentication/presentation/auth_screen.dart';
 import 'package:campus_connect/features/authentication/presentation/new_password_screen.dart';
 import 'package:campus_connect/features/push/domain/push.dart';
@@ -11,6 +13,7 @@ import 'package:campus_connect/shared/models/person.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support.dart';
 
@@ -25,6 +28,8 @@ class _Phone implements PushDevice {
 
   @override
   Future<PushStatus> status() async => current;
+  @override
+  Future<bool> allowed() async => allows;
   @override
   Future<bool> ask() async {
     calls.add('ask');
@@ -61,9 +66,12 @@ void main() {
       latency: Duration.zero,
       signedInAs: FixtureBackend.me,
     );
+    SharedPreferences.setMockInitialValues({});
+    final storage = await SharedPreferences.getInstance();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          sharedPreferencesProvider.overrideWithValue(storage),
           backendProvider.overrideWithValue(backend.asBackend()),
           pushDeviceProvider.overrideWithValue(phone),
         ],
@@ -140,6 +148,73 @@ void main() {
     await tester.pumpAndSettle();
     expect(phone.current, PushStatus.off);
     expect(backend.pushDevices, isEmpty);
+  });
+
+  group('after signing out and in again', () {
+    Future<(FixtureBackend, _Phone)> signOut(
+      WidgetTester tester, {
+      bool turnedOff = false,
+    }) async {
+      final phone = _Phone(current: PushStatus.on);
+      final backend = await pumpCampusConnect(tester, pushDevice: phone);
+      final push = ProviderScope.containerOf(
+        tester.element(find.byType(CampusConnectApp)),
+      ).read(pushProvider.notifier);
+      if (turnedOff) await push.turnOff();
+      await push.signOut();
+      await tester.pumpAndSettle();
+      expect(phone.current, PushStatus.off);
+      expect(backend.pushDevices, isEmpty);
+      return (backend, phone);
+    }
+
+    Future<void> signIn(WidgetTester tester, _Phone phone, SessionUser user) =>
+        pumpCampusConnect(
+          tester,
+          user: user,
+          pushDevice: phone,
+          keepStorage: true,
+        );
+
+    testWidgets('the same student gets them back without being asked', (
+      tester,
+    ) async {
+      final (_, phone) = await signOut(tester);
+      await signIn(tester, phone, FixtureBackend.me);
+      expect(phone.current, PushStatus.on);
+      expect(phone.calls, ['subscribe']);
+    });
+
+    testWidgets('another student does not', (tester) async {
+      final (_, phone) = await signOut(tester);
+      const other = SessionUser(id: 'someone-else', name: 'Other');
+      await signIn(tester, phone, other);
+      expect(phone.current, PushStatus.off);
+      expect(phone.calls, isEmpty);
+    });
+
+    testWidgets('nor someone who turned them off', (tester) async {
+      final (_, phone) = await signOut(tester, turnedOff: true);
+      await signIn(tester, phone, FixtureBackend.me);
+      expect(phone.calls, isEmpty);
+    });
+
+    testWidgets('nor where permission was taken away', (tester) async {
+      final (_, phone) = await signOut(tester);
+      phone.allows = false;
+      await signIn(tester, phone, FixtureBackend.me);
+      expect(phone.calls, isEmpty);
+    });
+
+    testWidgets('a blocked service leaves the button to try again', (
+      tester,
+    ) async {
+      final (_, phone) = await signOut(tester);
+      phone.serviceBlocked = true;
+      await signIn(tester, phone, FixtureBackend.me);
+      expect(phone.current, PushStatus.off);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('in the whole app, notifications stop when', () {

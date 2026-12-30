@@ -680,4 +680,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get updateNow => 'Actualizar';
+
+  @override
+  String get dayToday => 'Hoy';
+
+  @override
+  String get dayYesterday => 'Ayer';
 }
