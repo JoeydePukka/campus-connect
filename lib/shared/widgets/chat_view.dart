@@ -237,58 +237,52 @@ class _ChatViewState extends State<ChatView> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Column(
-      children: [
-        Expanded(
-          child: AsyncBody(
-            value: widget.messages,
-            onRetry: widget.onRetry,
-            builder: (_) => _lines.isEmpty
-                ? SingleChildScrollView(
-                    child: EmptyState(
-                      icon: Icons.waving_hand_outlined,
-                      text: l.emptyMessages,
-                    ),
-                  )
-                : Stack(
-                    children: [
-                      _list(),
-                      if (_awayFromNewest)
-                        PositionedDirectional(
-                          end: AppSpacing.md,
-                          bottom: AppSpacing.sm,
-                          child: IconButton.filledTonal(
-                            tooltip: l.newestMessages,
-                            onPressed: _toNewest,
-                            icon: const Icon(Icons.arrow_downward),
-                          ),
-                        ),
-                    ],
-                  ),
-          ),
-        ),
-        if (widget.onSend != null)
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-              child: Composer(
-                pill: true,
-                focusNode: _composer,
-                hint: l.messageHint,
-                sendLabel: l.send,
-                maxLength: 2000,
-                replyingTo: switch (_replyTo) {
-                  final line? => _nameOf(line),
-                  null => null,
-                },
-                replyingToText: _replyTo?.content.text,
-                onCancelReply: () => setState(() => _replyTo = null),
-                onSend: (text, _, _) => _send(text),
+    final messages = AsyncBody(
+      value: widget.messages,
+      onRetry: widget.onRetry,
+      builder: (_) => _lines.isEmpty
+          ? SingleChildScrollView(
+              child: EmptyState(
+                icon: Icons.waving_hand_outlined,
+                text: l.emptyMessages,
               ),
+            )
+          : Stack(
+              children: [
+                _list(),
+                if (_awayFromNewest)
+                  PositionedDirectional(
+                    end: AppSpacing.md,
+                    bottom: AppSpacing.sm,
+                    child: IconButton.filledTonal(
+                      tooltip: l.newestMessages,
+                      onPressed: _toNewest,
+                      icon: const Icon(Icons.arrow_downward),
+                    ),
+                  ),
+              ],
             ),
-          ),
-      ],
+    );
+    if (widget.onSend == null) return messages;
+    return WithComposer(
+      body: messages,
+      composer: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+        child: Composer(
+          pill: true,
+          focusNode: _composer,
+          hint: l.messageHint,
+          sendLabel: l.send,
+          maxLength: 2000,
+          replyingTo: switch (_replyTo) {
+            final line? => _nameOf(line),
+            null => null,
+          },
+          replyingToText: _replyTo?.content.text,
+          onCancelReply: () => setState(() => _replyTo = null),
+          onSend: (text, _, _) => _send(text),
+        ),
+      ),
     );
   }
 

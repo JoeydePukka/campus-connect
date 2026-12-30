@@ -36,6 +36,7 @@ Future<FixtureBackend> pumpCampusConnect(
   StickerDevice? stickerDevice,
   AppUpdateSource? updates,
   PushDevice? pushDevice,
+  bool developmentBanner = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -51,7 +52,11 @@ Future<FixtureBackend> pumpCampusConnect(
       key: UniqueKey(),
       retry: (_, _) => null,
       overrides: [
-        appConfigProvider.overrideWithValue(const AppConfig(useFixtures: true)),
+        appConfigProvider.overrideWithValue(
+          developmentBanner
+              ? const AppConfig(useFixtures: true)
+              : const AppConfig(supabaseUrl: 'test', supabaseKey: 'test'),
+        ),
         backendProvider.overrideWithValue(
           backend.asBackend(anonymous: anonymous),
         ),
