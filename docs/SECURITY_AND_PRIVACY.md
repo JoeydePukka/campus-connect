@@ -27,7 +27,7 @@ Alias messages are private: like other messages, only the two students can read 
 - On the web, translation happens on the reader's device and the text is not sent anywhere. Through the server, it follows the original's permissions and private messages stay on our own engine.
 - Deleting an account in the database removes its posts, comments, messages and alias links. **Anonymous threads and comments stay**, no longer linked to anyone: say this in the privacy notice, or change it.
 - Students delete their own posts, comments and anonymous entries at any time. The text, votes, photos and notifications go at once; photo files within about two hours. **While a report is open, its author cannot delete the item**, nor the post or discussion it belongs to (`20261230000016_report_lock.sql`, owner's decision). The refusal tells the author that something there was reported, never by whom. Everyone else gets the same answer as for any item that is not theirs. Otherwise the text of a deleted item is not kept. Still open: an edit within the first five minutes replaces reported text, deleting the whole account removes it, a report disappears with the account of whoever made it, and reports are resolved by hand on the server until there is a moderation screen.
-- Only an email and display name are collected. No student ID documents.
+- Only an email, display name and username are collected. No student ID documents.
 
 ## Emailed links
 
@@ -66,6 +66,17 @@ Settle these before a public launch, and get the university's view before the be
 - **Signing out:** a device belongs to the sign-in that registered it (`20261229000014_devices_follow_sessions.sql`). The server checks that this session still exists before every send, and removes the device if not. So signing out anywhere, or a session ending while the app is closed, stops notifications even if the app never says so. The app also switches the browser off whenever it finds itself signed out.
 - **Signing in again:** the browser remembers which student turned notifications on (`push_wanted_by`, an account id kept only on that device). The same student gets them back after signing in, if the browser still allows it. Another student does not, nor someone who turned them off.
 - **The sender's private key** was created by the function and is stored unencrypted in `private.push_config`, readable only by the database owner and, through a claimed job, the function.
+
+## Usernames and profile pictures
+
+- A username is claimed once and is permanent; the database refuses every later change. Those of deleted accounts are kept, without a link to the person, so that nobody can take over someone's name.
+- The app never makes a username up. For a student who has not claimed one, others see only the display name. The app lets them do nothing until the server confirms their claim.
+- Accounts whose email was never confirmed keep their username. There is no automatic release; a wrongly held one needs a person to look at it.
+- Anyone can ask whether a username is free, because sign-up needs it. The answer is only available, taken, not allowed or busy. Requests are counted per minute by a hash of the network address that changes every minute, and deleted after ten minutes.
+- Profile pictures are in their own private bucket. A file opens only for students who can read that profile. It has a random name, new with every picture, and nothing readable says who uploaded a file. A replaced or removed picture closes at once and is deleted within about two hours.
+- Metadata is removed on the device and again on the server.
+- Anonymous views, functions and notifications have no username or picture, and a test compares their exact columns.
+- Profile pictures are not scanned for harmful content, and there is no way to report one on its own yet.
 
 ## Stickers
 

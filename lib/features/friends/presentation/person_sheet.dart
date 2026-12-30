@@ -11,6 +11,7 @@ import '../../messaging/presentation/messaging_providers.dart';
 import '../../safety/presentation/safety_menu.dart';
 import '../../profile/domain/profile_repository.dart';
 import '../../translation/presentation/translatable_text.dart';
+import '../../profile/presentation/person_picture.dart';
 import '../domain/friends_repository.dart';
 import 'friends_providers.dart';
 
@@ -135,12 +136,14 @@ class _PersonSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.md,
           children: [
-            Center(child: PersonAvatar(person.name, radius: 28)),
+            Center(child: PersonPicture(person, radius: 28)),
             Text(
               person.name,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleLarge,
             ),
+            if (person.username case final username?)
+              Text(atUsername(username), textAlign: TextAlign.center),
             AsyncBody(
               value: ref.watch(friendsProvider),
               onRetry: () => ref.invalidate(friendsProvider),

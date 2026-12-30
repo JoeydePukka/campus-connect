@@ -50,6 +50,7 @@
 | AD-41 | Each section has one colour, defined in the theme and used by its header and tab. Phone pages scroll under a floating tab bar and leave room for it | Direction approved by owner and reviewer (issue #30); this build awaits review |
 | AD-42 | Own stickers are opened by comment, never by file, so a picture used under a name and under an alias cannot be matched by its id. Stickers belong to comments only; emoji stay on the keyboard | Technical review (issue #52) |
 | AD-43 | On iPhones and iPads a small script (`web/keyboard/keyboard.js`) undoes the browser's own push of the page when the keyboard opens, because the app already makes room for it. It acts only while a text field is in use. Every page is tested on 13 screen sizes with the keyboard open | Technical review; a check on a real iPhone |
+| AD-44 | Usernames are null until claimed, instead of a placeholder, so no made-up name can be shown. The app is locked until the claim is confirmed. Usernames of deleted accounts are never given out again. Profile pictures have their own bucket and upload log, apart from photos | Owner's rules of 30 December 2026 (issue #49); technical review |
 | AD-16 | Task state travels on the task branch, one task at a time | Infrastructure review |
 | AD-17 | Claude gets read-only access; a job without AI publishes its output | Infrastructure review |
 | AD-18 | ~~A dedicated GitHub App for publishing~~ | Superseded by AD-22 |

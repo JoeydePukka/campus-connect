@@ -11,6 +11,7 @@ import '../../../shared/widgets/post_surface.dart';
 import '../../authoring/presentation/own_content_menu.dart';
 import '../../friends/presentation/person_sheet.dart';
 import '../../photos/presentation/photo_grid.dart';
+import '../../profile/presentation/person_picture.dart';
 import '../../safety/presentation/safety_menu.dart';
 import '../../translation/presentation/translatable_text.dart';
 import '../../voting/presentation/vote_bar.dart';
@@ -39,7 +40,7 @@ class PostCard extends ConsumerWidget {
         header: Row(
           spacing: 10,
           children: [
-            PersonAvatar(post.author.name, radius: 18, on: colors),
+            PersonPicture(post.author, radius: 18, on: colors),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,7 +59,11 @@ class PostCard extends ConsumerWidget {
                           ),
                   ),
                   Text(
-                    writtenAt(context, post.createdAt, post.content),
+                    [
+                      if (post.author.username case final username?)
+                        atUsername(username),
+                      writtenAt(context, post.createdAt, post.content),
+                    ].join(' · '),
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: colors.foreground),
                   ),

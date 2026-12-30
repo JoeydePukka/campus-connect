@@ -878,4 +878,59 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get stickerTea => 'Té de burbujas';
+
+  @override
+  String get username => 'Nombre de usuario';
+
+  @override
+  String get usernameHelp =>
+      'De 3 a 20 caracteres: a–z, 0–9 y _. Empieza por una letra. No podrás cambiarlo después.';
+
+  @override
+  String get usernameAvailable => 'Este nombre de usuario está disponible.';
+
+  @override
+  String get usernameTaken =>
+      'Este nombre de usuario ya está en uso. Prueba con otro.';
+
+  @override
+  String get usernameNotAllowed =>
+      'No se puede usar este nombre de usuario. Prueba con otro.';
+
+  @override
+  String get usernameChecking => 'Comprobando…';
+
+  @override
+  String get usernameUnchecked =>
+      'No se pudo comprobar ahora. Se comprobará de nuevo al continuar.';
+
+  @override
+  String get chooseUsername => 'Elige tu nombre de usuario';
+
+  @override
+  String get chooseUsernameHelp =>
+      'Aparece debajo de tu nombre, como @usuario, para que nadie te confunda con otra persona del mismo nombre. Solo lo eliges una vez.';
+
+  @override
+  String get editProfile => 'Editar perfil';
+
+  @override
+  String get avatarChoose => 'Elegir una foto';
+
+  @override
+  String get avatarRemove => 'Quitar la foto';
+
+  @override
+  String get avatar => 'Foto de perfil';
+
+  @override
+  String get avatarNotice =>
+      'Los estudiantes de tu campus pueden ver tu foto. Nunca aparece en las conversaciones anónimas.';
+
+  @override
+  String get usernameLocked => 'Tu nombre de usuario es permanente.';
+
+  @override
+  String get avatarNotSaved =>
+      'Se guardó tu nombre, pero no la foto. Inténtalo de nuevo.';
 }

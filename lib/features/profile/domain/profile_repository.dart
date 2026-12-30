@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../shared/models/content.dart';
 import '../../../shared/models/person.dart';
 import '../../campus_feed/domain/feed_repository.dart';
@@ -58,6 +60,14 @@ class MyAnonymousActivity {
 abstract interface class ProfileRepository {
   Future<Profile> fetchProfile(String userId);
   Future<void> updateBiography(String text);
+  Future<void> updateDisplayName(String name);
+
+  /// A small square JPEG that replaces the caller's profile picture.
+  Future<void> uploadAvatar(Uint8List jpeg);
+  Future<void> removeAvatar();
+
+  /// Only works for people whose profile the caller can read.
+  Future<Uint8List> downloadAvatar(String avatar);
 
   /// Posts written by the caller, newest first. Takes no user id.
   Future<List<Post>> fetchMyPosts();

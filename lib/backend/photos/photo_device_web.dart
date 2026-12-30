@@ -10,6 +10,7 @@ external _Photos get _photos;
 
 extension type _Photos(JSObject _) implements JSObject {
   external JSPromise<JSArray<JSUint8Array?>> pick(bool camera, int max);
+  external JSPromise<JSArray<JSUint8Array?>> pickAvatar();
   external JSPromise<JSArray<JSUint8Array?>> pickSticker();
 }
 
@@ -25,6 +26,9 @@ class _BrowserPhotos implements PhotoDevice, StickerDevice {
   @override
   Future<List<Uint8List?>> pick({required bool camera, required int max}) =>
       _read(_photos.pick(camera, max));
+
+  @override
+  Future<List<Uint8List?>> pickAvatar() => _read(_photos.pickAvatar());
 
   @override
   Future<List<Uint8List?>> pickSticker() => _read(_photos.pickSticker());

@@ -837,4 +837,52 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get stickerTea => '奶茶';
+
+  @override
+  String get username => '用户名';
+
+  @override
+  String get usernameHelp => '3–20 个字符：a–z、0–9 和 _，以字母开头。之后无法更改。';
+
+  @override
+  String get usernameAvailable => '这个用户名可以使用。';
+
+  @override
+  String get usernameTaken => '这个用户名已被使用，请换一个。';
+
+  @override
+  String get usernameNotAllowed => '不能使用这个用户名，请换一个。';
+
+  @override
+  String get usernameChecking => '正在检查…';
+
+  @override
+  String get usernameUnchecked => '暂时无法检查，继续时会再次检查。';
+
+  @override
+  String get chooseUsername => '选择你的用户名';
+
+  @override
+  String get chooseUsernameHelp => '它会以 @用户名 的形式显示在你的名字下方，避免与同名的人混淆。只能选择一次。';
+
+  @override
+  String get editProfile => '编辑个人资料';
+
+  @override
+  String get avatarChoose => '选择图片';
+
+  @override
+  String get avatarRemove => '移除图片';
+
+  @override
+  String get avatar => '头像';
+
+  @override
+  String get avatarNotice => '你所在校区的学生可以看到你的头像。它绝不会出现在匿名讨论中。';
+
+  @override
+  String get usernameLocked => '用户名永久有效，无法更改。';
+
+  @override
+  String get avatarNotSaved => '名字已保存，但图片没有保存。请重试。';
 }

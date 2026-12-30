@@ -878,4 +878,59 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get stickerTea => 'Thé aux perles';
+
+  @override
+  String get username => 'Nom d’utilisateur';
+
+  @override
+  String get usernameHelp =>
+      '3 à 20 caractères : a–z, 0–9 et _. Commence par une lettre. Vous ne pourrez pas le changer.';
+
+  @override
+  String get usernameAvailable => 'Ce nom d’utilisateur est disponible.';
+
+  @override
+  String get usernameTaken =>
+      'Ce nom d’utilisateur est déjà pris. Essayez-en un autre.';
+
+  @override
+  String get usernameNotAllowed =>
+      'Ce nom d’utilisateur n’est pas autorisé. Essayez-en un autre.';
+
+  @override
+  String get usernameChecking => 'Vérification…';
+
+  @override
+  String get usernameUnchecked =>
+      'Vérification impossible pour l’instant. Elle sera refaite quand vous continuerez.';
+
+  @override
+  String get chooseUsername => 'Choisissez votre nom d’utilisateur';
+
+  @override
+  String get chooseUsernameHelp =>
+      'Il s’affiche sous votre nom, comme @nom, pour qu’on ne vous confonde pas avec une personne du même nom. Vous le choisissez une seule fois.';
+
+  @override
+  String get editProfile => 'Modifier le profil';
+
+  @override
+  String get avatarChoose => 'Choisir une photo';
+
+  @override
+  String get avatarRemove => 'Supprimer la photo';
+
+  @override
+  String get avatar => 'Photo de profil';
+
+  @override
+  String get avatarNotice =>
+      'Les étudiants de votre campus peuvent voir votre photo. Elle n’apparaît jamais dans les discussions anonymes.';
+
+  @override
+  String get usernameLocked => 'Votre nom d’utilisateur est définitif.';
+
+  @override
+  String get avatarNotSaved =>
+      'Votre nom a été enregistré, mais pas la photo. Réessayez.';
 }

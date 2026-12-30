@@ -11,6 +11,7 @@ import '../../../shared/widgets/chat_view.dart';
 import '../../alias_chats/domain/alias_chats_repository.dart';
 import '../../alias_chats/presentation/alias_chat_view.dart';
 import '../../alias_chats/presentation/alias_chats_providers.dart';
+import '../../profile/presentation/person_picture.dart';
 import '../domain/messaging_repository.dart';
 import 'messaging_providers.dart';
 import '../../../shared/widgets/app_header.dart';
@@ -62,15 +63,21 @@ class MessagesScreen extends ConsumerWidget {
                 for (final c in items.$1)
                   ListTile(
                     selected: wide && c.id == conversationId,
-                    leading: PersonAvatar(c.other.name),
+                    leading: PersonPicture(c.other),
                     title: Text(c.other.name, overflow: TextOverflow.ellipsis),
-                    subtitle: c.status == ConversationStatus.pending
-                        ? Text(
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (c.other.username case final username?)
+                          Text(atUsername(username)),
+                        if (c.status == ConversationStatus.pending)
+                          Text(
                             c.requestedByMe
                                 ? l.requestPending(c.other.name)
                                 : l.conversationRequest(c.other.name),
-                          )
-                        : null,
+                          ),
+                      ],
+                    ),
                     onTap: () => context.go('/messages/${c.id}'),
                   ),
               ],
@@ -141,7 +148,15 @@ class _Chat extends ConsumerWidget {
     final name = conversation.other.name;
     return Column(
       children: [
-        ChatHeader(avatar: PersonAvatar(name), title: name, onBack: onBack),
+        ChatHeader(
+          avatar: PersonPicture(conversation.other),
+          title: name,
+          subtitle: switch (conversation.other.username) {
+            final username? => atUsername(username),
+            null => null,
+          },
+          onBack: onBack,
+        ),
         Expanded(child: _body(context, ref)),
       ],
     );

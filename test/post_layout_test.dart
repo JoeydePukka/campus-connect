@@ -116,7 +116,9 @@ void main() {
     expect(votes.bottom, lessThanOrEqualTo(card.bottom));
     expect(votes.top, greaterThan(card.top + 44), reason: 'below the menu');
     expect(menu.isEmpty, isFalse);
-    expect(card.height, lessThan(180));
+    // Test letters are as wide as they are high, so the username and the time
+    // take two lines here. In the real font they fit on one.
+    expect(card.height, lessThan(195));
   });
 
   testWidgets('a tall photo still fits on a low, wide screen', (tester) async {

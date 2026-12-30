@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../backend/backend_providers.dart';
 import '../../features/anonymous/presentation/anonymous_screens.dart';
 import '../../features/authentication/presentation/auth_screen.dart';
+import '../../features/authentication/presentation/choose_username_screen.dart';
 import '../../features/authentication/presentation/new_password_screen.dart';
 import '../../features/campus_feed/presentation/feed_screen.dart';
 import '../../features/campus_feed/presentation/post_screen.dart';
@@ -50,6 +51,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/welcome',
         '/sign-in',
         '/new-password',
+        '/choose-username',
       }.contains(path);
       if (session.value == null) {
         if (path == '/welcome' || path == '/sign-in') return null;
@@ -65,6 +67,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
       if (session.value!.mustSetPassword) {
         return path == '/new-password' ? null : '/new-password';
+      }
+      if (session.value!.mustChooseUsername) {
+        return path == '/choose-username' ? null : '/choose-username';
       }
       if (!public) return null;
       // Only ever return to a page inside the app.
@@ -90,6 +95,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/new-password',
         builder: (_, _) => const NewPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/choose-username',
+        builder: (_, _) => const ChooseUsernameScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell),
