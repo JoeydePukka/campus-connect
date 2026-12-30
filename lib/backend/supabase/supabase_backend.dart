@@ -394,7 +394,8 @@ class _SupabaseFeed implements FeedRepository {
 }
 
 List<Photo> _photos(_Row r) => [
-  for (final p in (r['photos'] as List).cast<_Row>())
+  // Absent from messages until the server has them.
+  for (final p in (r['photos'] as List? ?? const []).cast<_Row>())
     Photo(
       id: p['id'] as String,
       width: p['width'] as int,
@@ -717,17 +718,23 @@ class _SupabaseAliasChats implements AliasChatsRepository {
           ),
           sentAt: _date(r),
           replyTo: r['reply_to'] as String?,
+          photos: _photos(r),
         ),
     ];
   });
 
   @override
-  Future<void> sendMessage(String chatId, String body, {String? replyTo}) =>
-      _call('send_alias_message', {
-        'p_chat': chatId,
-        'p_body': body,
-        'p_reply_to': replyTo,
-      });
+  Future<void> sendMessage(
+    String chatId,
+    String body, {
+    String? replyTo,
+    List<String> photos = const [],
+  }) => _call('send_alias_message', {
+    'p_chat': chatId,
+    'p_body': body,
+    'p_reply_to': replyTo,
+    if (photos.isNotEmpty) 'p_photos': photos,
+  });
 
   @override
   Future<void> endChat(String chatId) =>
@@ -804,6 +811,7 @@ class _SupabaseMessaging implements MessagingRepository {
               content: _content(ContentType.message, r),
               sentAt: _date(r),
               replyTo: r['reply_to'] as String?,
+              photos: _photos(r),
             ),
         ],
       );
@@ -813,12 +821,23 @@ class _SupabaseMessaging implements MessagingRepository {
     String conversationId,
     String body, {
     String? replyTo,
+    List<String> photos = const [],
   }) => _guard(
-    () => _db.from('messages').insert({
-      'conversation_id': conversationId,
-      'body': body,
-      'reply_to': replyTo,
-    }),
+    () => photos.isEmpty
+        ? _db.from('messages').insert({
+            'conversation_id': conversationId,
+            'body': body,
+            'reply_to': replyTo,
+          })
+        : _db.rpc<void>(
+            'send_message',
+            params: {
+              'p_conversation': conversationId,
+              'p_body': body,
+              'p_photos': photos,
+              'p_reply_to': replyTo,
+            },
+          ),
   );
 }
 

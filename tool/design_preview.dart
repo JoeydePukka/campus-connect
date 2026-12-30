@@ -60,6 +60,22 @@ Future<void> main() async {
     await backend.messaging.sendMessage('dev-chat-1', 'I will bring coffee.');
     store.otherReceives('dev-chat-1');
     await backend.messaging.sendMessage('dev-chat-1', 'And cake.');
+    for (final (shape, text, mine) in [
+      ((4, 3), '', false),
+      ((3, 4), 'Our table is by the window', true),
+    ]) {
+      store.photoShape = shape;
+      final photo = await backend.photos.upload(await _samplePhoto(shape));
+      if (mine) {
+        await backend.messaging.sendMessage(
+          'dev-chat-1',
+          text,
+          photos: [photo],
+        );
+      } else {
+        store.receiveMessage(text, photos: [photo]);
+      }
+    }
     // A second chat, open, with something new in it.
     final thread = (await backend.anonymous.fetchThreads()).last;
     await backend.anonymous.addComment(thread.id, 'Me too!');

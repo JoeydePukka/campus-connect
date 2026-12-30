@@ -53,6 +53,7 @@
 | AD-44 | Usernames are null until claimed, instead of a placeholder, so no made-up name can be shown. The app is locked until the claim is confirmed. Usernames of deleted accounts are never given out again. Profile pictures have their own bucket and upload log, apart from photos | Owner's rules of 30 December 2026 (issue #49); technical review |
 | AD-45 | A phone notification carries only its own random id. The app resolves it after sign-in, under row-level security, and one function decides where each kind leads, for the phone and the list alike | Technical review (issue #61) |
 | AD-46 | Receipts are positions in a table only their owner can read, sent over the existing live updates. Alias chats show sent and read, never delivered, because delivery is confirmed for all chats at once. No presence and no times | Rules agreed with the reviewer (issue #64); this build awaits review |
+| AD-47 | Chat photos reuse the private photo storage. Both kinds of chat are recorded alike, and an alias chat warns that a photo can show who someone is. Photos download only when the reader scrolls near them | Asked for by the owner (30 December 2026); awaits review |
 | AD-16 | Task state travels on the task branch, one task at a time | Infrastructure review |
 | AD-17 | Claude gets read-only access; a job without AI publishes its output | Infrastructure review |
 | AD-18 | ~~A dedicated GitHub App for publishing~~ | Superseded by AD-22 |
