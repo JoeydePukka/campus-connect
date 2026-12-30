@@ -14,6 +14,7 @@ import '../../friends/presentation/friends_providers.dart';
 import '../../friends/presentation/person_sheet.dart';
 import '../../messaging/domain/chat_receipts.dart';
 import '../../messaging/presentation/chat_receipts_providers.dart';
+import '../../messaging/presentation/chat_themes.dart';
 import '../../safety/presentation/safety_menu.dart';
 import '../domain/alias_chats_repository.dart';
 import 'alias_chats_providers.dart';
@@ -103,7 +104,12 @@ class AliasChatView extends ConsumerWidget {
       title: [chat.alias, ?chat.friend?.name].join(' · '),
       subtitle: l.youAreAlias(chat.myAlias),
       onBack: onBack,
-      trailing: open ? _Menu(chat, act) : null,
+      trailing: open
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [ChatThemeButton(chat.id), _Menu(chat, act)],
+            )
+          : null,
       children: [
         // Where the two met.
         InkWell(
@@ -218,7 +224,12 @@ class AliasChatView extends ConsumerWidget {
             ),
             child: SingleChildScrollView(child: header),
           ),
-          Expanded(child: body),
+          Expanded(
+            child: ChatThemeScope(
+              ref.watch(chatThemeProvider(chat.id)),
+              child: ChatGround(child: body),
+            ),
+          ),
           if (chat.status == AliasChatStatus.ended)
             SafeArea(
               top: false,

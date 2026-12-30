@@ -12,6 +12,7 @@ import '../../features/authoring/domain/authoring_repository.dart';
 import '../../features/campus_feed/domain/feed_repository.dart';
 import '../../features/friends/domain/friends_repository.dart';
 import '../../features/messaging/domain/chat_receipts.dart';
+import '../../features/messaging/domain/chat_theme.dart';
 import '../../features/messaging/domain/messaging_repository.dart';
 import '../../features/notifications/domain/notifications_repository.dart';
 import '../../features/photos/domain/photos.dart';
@@ -709,6 +710,9 @@ class FixtureBackend
 
   @override
   Future<Uint8List> download(String id) async => _photoFiles[id]!;
+
+  final themes = <String, ChatTheme>{};
+  bool refuseTheme = false;
 
   final _voiceFiles = <String, Uint8List>{};
 
@@ -1504,7 +1508,16 @@ class _FixtureReceipts implements ChatReceiptsRepository {
       toConfirm: named ? received.lastOrNull?.id : null,
       otherDeliveredUntil: named ? _store._otherDelivered[chatId] : null,
       otherReadUntil: _store._otherRead[chatId],
+      theme: _store.themes[chatId] ?? ChatTheme.campus,
     );
+  }
+
+  @override
+  Future<void> setTheme(String chatId, ChatTheme theme) async {
+    await _store._wait();
+    if (_store.refuseTheme) throw const AppFailure(FailureCode.network);
+    _store.themes[chatId] = theme;
+    _store._messageChanges.add(null);
   }
 
   @override

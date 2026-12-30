@@ -8,6 +8,7 @@
 // changed in Settings, as in the app.
 import 'dart:ui' as ui;
 
+import 'package:campus_connect/features/messaging/domain/chat_theme.dart';
 import 'package:campus_connect/app.dart';
 import 'package:campus_connect/backend/backend_providers.dart';
 import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
@@ -81,6 +82,8 @@ Future<void> main() async {
       store.receiveMessage('', voice: voice);
       await backend.messaging.sendMessage('dev-chat-1', '', voice: voice);
     }
+    final look = Uri.base.queryParameters['look'];
+    if (look != null) store.themes['dev-chat-1'] = ChatTheme.named(look);
     // A second chat, open, with something new in it.
     final thread = (await backend.anonymous.fetchThreads()).last;
     await backend.anonymous.addComment(thread.id, 'Me too!');

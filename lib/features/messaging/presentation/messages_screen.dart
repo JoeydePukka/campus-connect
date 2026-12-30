@@ -17,6 +17,7 @@ import '../../alias_chats/presentation/alias_chats_providers.dart';
 import '../../profile/presentation/person_picture.dart';
 import '../domain/messaging_repository.dart';
 import 'chat_receipts_providers.dart';
+import 'chat_themes.dart';
 import 'messaging_providers.dart';
 import '../../../shared/widgets/app_header.dart';
 
@@ -214,8 +215,16 @@ class _Chat extends ConsumerWidget {
             null => null,
           },
           onBack: onBack,
+          trailing: conversation.status == ConversationStatus.accepted
+              ? ChatThemeButton(conversation.id)
+              : null,
         ),
-        Expanded(child: _body(context, ref)),
+        Expanded(
+          child: ChatThemeScope(
+            ref.watch(chatThemeProvider(conversation.id)),
+            child: ChatGround(child: _body(context, ref)),
+          ),
+        ),
       ],
     );
   }

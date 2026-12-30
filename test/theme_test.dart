@@ -1,5 +1,6 @@
 import 'package:campus_connect/core/theme/app_theme.dart';
 import 'package:campus_connect/features/anonymous/presentation/alias_colors.dart';
+import 'package:campus_connect/features/messaging/domain/chat_theme.dart';
 import 'package:campus_connect/features/safety/presentation/safety_menu.dart';
 import 'package:campus_connect/features/voting/presentation/vote_bar.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
@@ -83,7 +84,20 @@ void main() {
       check('main button', s.onPrimary, s.primary);
       check('quiet button', s.onSecondaryContainer, s.secondaryContainer);
       check('avatar', s.onPrimaryContainer, s.primaryContainer);
-      check('own message', AppColors.onMyBubble, AppColors.myBubble);
+      for (final look in ChatTheme.values) {
+        final c = ChatColors.of(look, theme.brightness);
+        check('${look.name} own message', c.onBubble, c.bubble);
+        // The time and the ticks are a little see-through.
+        check(
+          '${look.name} time',
+          Color.alphaBlend(c.onBubble.withAlpha(215), c.bubble),
+          c.bubble,
+        );
+        for (final ground in [c.page, c.shade].nonNulls) {
+          check('words on ${look.name}', s.onSurface, ground);
+          check('quiet words on ${look.name}', s.onSurfaceVariant, ground);
+        }
+      }
     }
   });
 

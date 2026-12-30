@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/messaging/domain/chat_theme.dart';
+
 /// Every colour in the app comes from this file.
 abstract final class AppColors {
   // Dark theme.
@@ -18,7 +20,7 @@ abstract final class AppColors {
   static const ink = Color(0xFF1B1533);
   static const dayMuted = Color(0xFF5E587A);
 
-  /// The brand colour, and the reader's own chat messages in both themes.
+  /// The brand colour, and the reader's own chat messages in the usual look.
   static const violetDeep = Color(0xFF5B34E6);
   static const myBubble = violetDeep;
   static const onMyBubble = Colors.white;
@@ -279,6 +281,60 @@ class CampusColors extends ThemeExtension<CampusColors> {
   @override
   CampusColors lerp(CampusColors? other, double t) =>
       other == null || t < 0.5 ? this : other;
+}
+
+/// A chat's look: the reader's own messages, and the page behind the chat.
+@immutable
+class ChatColors {
+  const ChatColors._(
+    this.bubble, {
+    this.onBubble = Colors.white,
+    this.page,
+    this.shade,
+  });
+
+  /// The same in both themes.
+  final Color bubble;
+  final Color onBubble;
+
+  /// Null in the usual look, which has the background of its section.
+  final Color? page;
+
+  /// The shapes on [page].
+  final Color? shade;
+
+  static ChatColors of(ChatTheme theme, Brightness brightness) {
+    final (bubble, day, dayShade, night, nightShade) = switch (theme) {
+      ChatTheme.campus => (0, 0, 0, 0, 0),
+      ChatTheme.ocean => //
+      (0xFF1259CC, 0xFFE3EFFF, 0xFFD0E3FF, 0xFF0F1D36, 0xFF17294B),
+      ChatTheme.forest => //
+      (0xFF066E4F, 0xFFE4F6EE, 0xFFD0EEE2, 0xFF0D231D, 0xFF15342B),
+      ChatTheme.sunset => //
+      (0xFFAE2F15, 0xFFFFEDE4, 0xFFFFDFD0, 0xFF2B1611, 0xFF3D2019),
+      ChatTheme.candy => //
+      (0xFFB81C6E, 0xFFFFE9F4, 0xFFFFD8EA, 0xFF2B1221, 0xFF3F1B31),
+      ChatTheme.lemon => //
+      (0xFFFFC93C, 0xFFFFF7DF, 0xFFFFEDBC, 0xFF262010, 0xFF383018),
+      ChatTheme.lagoon => //
+      (0xFF086A7F, 0xFFE2F4F7, 0xFFCDEBF0, 0xFF0C2329, 0xFF13343D),
+      ChatTheme.night => //
+      (0xFF3D3670, 0xFFEAE8F4, 0xFFDBD7EC, 0xFF0B0817, 0xFF1D1838),
+    };
+    if (theme == ChatTheme.campus) {
+      return const ChatColors._(
+        AppColors.myBubble,
+        onBubble: AppColors.onMyBubble,
+      );
+    }
+    final light = brightness == Brightness.light;
+    return ChatColors._(
+      Color(bubble),
+      onBubble: theme == ChatTheme.lemon ? AppColors.ink : Colors.white,
+      page: Color(light ? day : night),
+      shade: Color(light ? dayShade : nightShade),
+    );
+  }
 }
 
 /// One tight corner, where the words start, makes a card a speech bubble. It

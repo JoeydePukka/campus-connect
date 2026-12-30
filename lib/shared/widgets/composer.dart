@@ -7,6 +7,7 @@ import '../../backend/backend_providers.dart';
 import '../../core/errors/app_failure.dart';
 import '../../core/text/text_language.dart';
 import '../../core/theme/app_theme.dart';
+import '../../features/messaging/presentation/chat_themes.dart';
 import '../../features/photos/domain/photos.dart';
 import '../../features/photos/presentation/photo_providers.dart';
 import '../../features/stickers/domain/stickers.dart';
@@ -314,6 +315,7 @@ class _ComposerState extends ConsumerState<Composer> {
     final photos =
         widget.photos != ComposerPhotos.none &&
         ref.watch(photoDeviceProvider).isSupported;
+    final look = ChatThemeScope.colorsOf(context);
     final voice =
         widget.onVoice != null && ref.watch(voiceDeviceProvider).isSupported;
     return Column(
@@ -476,8 +478,8 @@ class _ComposerState extends ConsumerState<Composer> {
                         tooltip: l.voiceRecord,
                         style: IconButton.styleFrom(
                           minimumSize: const Size.square(48),
-                          backgroundColor: AppColors.myBubble,
-                          foregroundColor: AppColors.onMyBubble,
+                          backgroundColor: look.bubble,
+                          foregroundColor: look.onBubble,
                         ),
                         onPressed: () => setState(() => _recording = true),
                         icon: const Icon(Icons.mic_none),
@@ -488,8 +490,8 @@ class _ComposerState extends ConsumerState<Composer> {
                         style: widget.pill
                             ? IconButton.styleFrom(
                                 minimumSize: const Size.square(48),
-                                backgroundColor: AppColors.myBubble,
-                                foregroundColor: AppColors.onMyBubble,
+                                backgroundColor: look.bubble,
+                                foregroundColor: look.onBubble,
                               )
                             : null,
                         onPressed: _isEmpty || !_isReady ? null : _send,

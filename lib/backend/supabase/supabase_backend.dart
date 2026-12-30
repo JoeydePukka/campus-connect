@@ -13,6 +13,7 @@ import '../../features/authoring/domain/authoring_repository.dart';
 import '../../features/campus_feed/domain/feed_repository.dart';
 import '../../features/friends/domain/friends_repository.dart';
 import '../../features/messaging/domain/chat_receipts.dart';
+import '../../features/messaging/domain/chat_theme.dart';
 import '../../features/messaging/domain/messaging_repository.dart';
 import '../../features/notifications/domain/notifications_repository.dart';
 import '../../features/photos/domain/photos.dart';
@@ -928,6 +929,7 @@ class _SupabaseReceipts implements ChatReceiptsRepository {
                     toConfirm: r['incoming_id'] as String?,
                     otherDeliveredUntil: _time(s['other_delivered_until']),
                     otherReadUntil: _time(s['other_read_until']),
+                    theme: ChatTheme.named(s['theme'] as String?),
                   ),
             ];
           }),
@@ -936,6 +938,14 @@ class _SupabaseReceipts implements ChatReceiptsRepository {
 
   static String _chatId(_Row r) =>
       (r['conversation_id'] ?? r['alias_chat_id']) as String;
+
+  @override
+  Future<void> setTheme(String chatId, ChatTheme theme) => _guard(
+    () => _db.rpc<void>(
+      'set_chat_theme',
+      params: {'p_chat': chatId, 'p_theme': theme.name},
+    ),
+  );
 
   @override
   Future<void> confirmDelivery(List<String> messageIds) => _guard(() async {

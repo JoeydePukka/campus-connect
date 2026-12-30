@@ -10,6 +10,7 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
+import '../../messaging/presentation/chat_themes.dart';
 import '../domain/voice.dart';
 import 'voice_player.dart';
 import 'voice_tile.dart';
@@ -140,6 +141,7 @@ class _VoiceRecorderState extends ConsumerState<VoiceRecorder> {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final look = ChatThemeScope.colorsOf(context);
     final busy = _step == _Step.preparing || _step == _Step.sending;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -190,8 +192,8 @@ class _VoiceRecorderState extends ConsumerState<VoiceRecorder> {
               tooltip: _recording == null ? l.voiceStop : l.send,
               style: IconButton.styleFrom(
                 minimumSize: const Size.square(48),
-                backgroundColor: AppColors.myBubble,
-                foregroundColor: AppColors.onMyBubble,
+                backgroundColor: look.bubble,
+                foregroundColor: look.onBubble,
               ),
               onPressed: switch (_step) {
                 _Step.recording => _stop,

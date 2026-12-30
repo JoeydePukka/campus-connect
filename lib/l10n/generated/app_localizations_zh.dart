@@ -667,6 +667,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorPhotoUnreadable => '有照片无法打开。请尝试 JPEG 或 PNG 格式。';
 
   @override
+  String get chatTheme => '聊天主题';
+
+  @override
+  String get chatThemeInfo => '只有你能看到。';
+
+  @override
+  String get chatThemeCampus => '校园';
+
+  @override
+  String get chatThemeOcean => '海洋';
+
+  @override
+  String get chatThemeForest => '森林';
+
+  @override
+  String get chatThemeSunset => '日落';
+
+  @override
+  String get chatThemeCandy => '糖果';
+
+  @override
+  String get chatThemeLemon => '柠檬';
+
+  @override
+  String get chatThemeLagoon => '潟湖';
+
+  @override
+  String get chatThemeNight => '夜晚';
+
+  @override
   String get voiceMessage => '语音消息';
 
   @override
