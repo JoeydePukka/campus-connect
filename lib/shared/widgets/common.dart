@@ -263,3 +263,7 @@ Future<bool> runAction(
     return false;
   }
 }
+
+/// A comment in one line, where only its words are shown.
+String commentPreview(AppLocalizations l, String text) =>
+    text.isEmpty ? '[${l.sticker}]' : text.replaceAll(RegExp(r'\s+'), ' ');

@@ -63,6 +63,7 @@ class PostScreen extends ConsumerWidget {
                     createdAt: c.createdAt,
                     votes: c.votes,
                     photos: c.photos,
+                    sticker: c.sticker,
                     onVoted: refresh,
                     menu: c.author.id == me
                         ? OwnContentMenu(
@@ -77,7 +78,7 @@ class PostScreen extends ConsumerWidget {
                           ),
                   ),
               ],
-              onSend: (text, parentId, photos) async {
+              onSend: (text, parentId, photos, sticker) async {
                 await ref
                     .read(feedRepositoryProvider)
                     .addComment(
@@ -85,6 +86,7 @@ class PostScreen extends ConsumerWidget {
                       text,
                       parentId: parentId,
                       photos: photos,
+                      sticker: sticker,
                     );
                 refresh();
               },

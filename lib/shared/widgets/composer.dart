@@ -9,11 +9,17 @@ import '../../core/text/text_language.dart';
 import '../../core/theme/app_theme.dart';
 import '../../features/photos/domain/photos.dart';
 import '../../features/photos/presentation/photo_providers.dart';
+import '../../features/stickers/domain/stickers.dart';
+import '../../features/stickers/presentation/sticker_tray.dart';
+import '../../features/stickers/presentation/sticker_view.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'common.dart';
 
 /// Whether photos can be added, and what to say about them.
 enum ComposerPhotos { none, named, anonymous }
+
+/// Whether a sticker can be added. Only comments and replies have them.
+enum ComposerStickers { none, named, anonymous }
 
 /// Someone who can be mentioned with "@", and their colour.
 typedef MentionOption = ({String name, Color color});
@@ -48,6 +54,7 @@ class Composer extends ConsumerStatefulWidget {
     required this.onSend,
     required this.sendLabel,
     this.photos = ComposerPhotos.none,
+    this.stickers = ComposerStickers.none,
     this.maxLength = 1000,
     this.pill = false,
     this.draft,
@@ -63,12 +70,15 @@ class Composer extends ConsumerStatefulWidget {
   final String sendLabel;
   final int maxLength;
   final ComposerPhotos photos;
+  final ComposerStickers stickers;
 
   /// The rounded look used in chats.
   final bool pill;
 
-  /// Gets the text and the ids of uploaded photos.
-  final Future<void> Function(String text, List<String> photos) onSend;
+  /// Gets the text, the ids of uploaded photos and what to send the sticker as.
+  /// The text is empty only when there is a sticker.
+  final Future<void> Function(String text, List<String> photos, String? sticker)
+  onSend;
 
   /// Kept by the caller, who must dispose it. Without one, the draft goes when
   /// the composer does.
@@ -105,6 +115,8 @@ class _ComposerState extends ConsumerState<Composer> {
   TextEditingController get _text => _draft.text;
   List<_Attachment> get _attachments => _draft._attachments;
   bool _sending = false;
+  Sticker? _sticker;
+  bool _trayOpen = false;
   final _fallbackFocus = FocusNode();
   FocusNode get _focus => widget.focusNode ?? _fallbackFocus;
 
@@ -192,12 +204,32 @@ class _ComposerState extends ConsumerState<Composer> {
   void initState() {
     super.initState();
     _draft.addListener(_redraw);
+    _focus.addListener(_onFocus);
+  }
+
+  @override
+  void didUpdateWidget(Composer old) {
+    super.didUpdateWidget(old);
+    if (old.focusNode == widget.focusNode) return;
+    (old.focusNode ?? _fallbackFocus).removeListener(_onFocus);
+    _focus.addListener(_onFocus);
   }
 
   void _redraw() => setState(() {});
 
+  // The keyboard and the tray take turns: a phone has no room for both.
+  void _onFocus() {
+    if (_focus.hasFocus && _trayOpen) setState(() => _trayOpen = false);
+  }
+
+  void _toggleTray() {
+    setState(() => _trayOpen = !_trayOpen);
+    _trayOpen ? _focus.unfocus() : _focus.requestFocus();
+  }
+
   @override
   void dispose() {
+    _focus.removeListener(_onFocus);
     _fallbackFocus.dispose();
     _draft.removeListener(_redraw);
     if (_ownsDraft) _draft.dispose();
@@ -206,15 +238,25 @@ class _ComposerState extends ConsumerState<Composer> {
 
   Future<void> _send() async {
     final text = _text.text.trim();
-    if (text.isEmpty || _sending) return;
+    final sticker = _sticker;
+    if (text.isEmpty && sticker == null || _sending) return;
     setState(() => _sending = true);
     final photos = [for (final a in _attachments) a.id!];
-    final sent = await runAction(context, () => widget.onSend(text, photos));
+    final sent = await runAction(
+      context,
+      () => widget.onSend(text, photos, sticker?.sendAs),
+    );
     if (!mounted) return;
     setState(() {
       _sending = false;
-      if (sent) _attachments.clear();
+      if (sent) {
+        _attachments.clear();
+        _sticker = null;
+        _trayOpen = false;
+      }
     });
+    // The one used last comes first.
+    if (sent && sticker?.file != null) ref.invalidate(myStickersProvider);
     // The draft survives a failure.
     if (sent) _text.clear();
   }
@@ -312,6 +354,13 @@ class _ComposerState extends ConsumerState<Composer> {
             ),
           ),
         ],
+        // Not above the open tray: small phones have no room for both.
+        if (_sticker case final sticker? when !_trayOpen)
+          _ChosenSticker(
+            sticker,
+            anonymous: widget.stickers == ComposerStickers.anonymous,
+            onRemove: _sending ? null : () => setState(() => _sticker = null),
+          ),
         ValueListenableBuilder(
           valueListenable: _text,
           builder: (context, value, _) => Column(
@@ -366,6 +415,19 @@ class _ComposerState extends ConsumerState<Composer> {
                           hintMaxLines: 2,
                           counterText: '',
                           isDense: widget.pill,
+                          suffixIcon: widget.stickers == ComposerStickers.none
+                              ? null
+                              : IconButton(
+                                  tooltip: l.stickers,
+                                  isSelected: _trayOpen,
+                                  onPressed: _sending ? null : _toggleTray,
+                                  icon: const Icon(
+                                    Icons.emoji_emotions_outlined,
+                                  ),
+                                  selectedIcon: const Icon(
+                                    Icons.keyboard_outlined,
+                                  ),
+                                ),
                           contentPadding: widget.pill
                               ? const EdgeInsets.symmetric(
                                   horizontal: 18,
@@ -392,7 +454,8 @@ class _ComposerState extends ConsumerState<Composer> {
                             foregroundColor: AppColors.onMyBubble,
                           )
                         : null,
-                    onPressed: value.text.trim().isEmpty || !ready
+                    onPressed:
+                        value.text.trim().isEmpty && _sticker == null || !ready
                         ? null
                         : _send,
                     icon: _sending
@@ -408,7 +471,80 @@ class _ComposerState extends ConsumerState<Composer> {
             ],
           ),
         ),
+        if (_trayOpen)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: StickerTray(
+              onChosen: (sticker) => setState(() {
+                _sticker = sticker;
+                _trayOpen = false;
+              }),
+            ),
+          ),
       ],
+    );
+  }
+}
+
+/// [composer] below [body]. Where the screen is too low for all of the
+/// composer, as with very large text, it scrolls.
+class WithComposer extends StatelessWidget {
+  const WithComposer({super.key, required this.body, required this.composer});
+  final Widget body;
+  final Widget composer;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, space) => Column(
+      children: [
+        Expanded(child: body),
+        ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: space.maxHeight),
+          // Outside what scrolls, which would slide behind the tab bar.
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(reverse: true, child: composer),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Ready to be sent, alone or with words.
+class _ChosenSticker extends StatelessWidget {
+  const _ChosenSticker(
+    this.sticker, {
+    required this.anonymous,
+    required this.onRemove,
+  });
+
+  final Sticker sticker;
+  final bool anonymous;
+  final VoidCallback? onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Row(
+        children: [
+          StickerView(sticker, size: 72),
+          IconButton(
+            tooltip: l.stickerTakeOff,
+            onPressed: onRemove,
+            icon: const Icon(Icons.close, size: 18),
+          ),
+          if (anonymous && sticker.pack == null)
+            Expanded(
+              child: Text(
+                l.stickerNoticeAnonymous,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

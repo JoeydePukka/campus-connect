@@ -2,7 +2,7 @@
 // redrawn smaller before they leave the device, which also drops the location
 // and camera details. The server removes those again.
 (() => {
-  const SIDE = 1280, BYTES = 900000;
+  const SIDE = 1280, BYTES = 900000, STICKER_SIDE = 320;
 
   const choose = (camera, several) => new Promise((done) => {
     const input = document.createElement('input');
@@ -17,6 +17,32 @@
     document.body.append(input); // Safari ignores inputs outside the page.
     input.click();
   });
+
+  // One frame, so moving pictures become still. Keeps transparency.
+  const shrinkSticker = async (file) => {
+    const address = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = address;
+      await image.decode();
+      const scale = Math.min(1, STICKER_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const draw = canvas.getContext('2d');
+      draw.imageSmoothingQuality = 'high';
+      draw.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const { data } = draw.getImageData(0, 0, canvas.width, canvas.height);
+      let clear = false;
+      for (let i = 3; i < data.length && !clear; i += 4) clear = data[i] < 255;
+      const blob = await new Promise((r) => canvas.toBlob(r, clear ? 'image/png' : 'image/jpeg', 0.85));
+      return blob && new Uint8Array(await blob.arrayBuffer());
+    } catch {
+      return null; // A format this browser cannot open.
+    } finally {
+      URL.revokeObjectURL(address);
+    }
+  };
 
   const shrink = async (file) => {
     const address = URL.createObjectURL(file);
@@ -46,6 +72,12 @@
 
   window.campusConnectPhotos = {
     shrink,
+    shrinkSticker,
+    // Must run directly after a tap, like pick.
+    async pickSticker() {
+      const [file] = await choose(false, false);
+      return file ? [await shrinkSticker(file)] : [];
+    },
     // Must run directly after a tap. Null stands for a photo that cannot be opened.
     async pick(camera, max) {
       const files = (await choose(camera, max > 1 && !camera)).slice(0, max);

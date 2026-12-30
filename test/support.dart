@@ -9,6 +9,8 @@ import 'package:campus_connect/features/home/presentation/section_tab.dart';
 import 'package:campus_connect/features/photos/domain/photos.dart';
 import 'package:campus_connect/features/photos/presentation/photo_providers.dart';
 import 'package:campus_connect/features/push/domain/push.dart';
+import 'package:campus_connect/features/stickers/domain/stickers.dart';
+import 'package:campus_connect/features/stickers/presentation/sticker_view.dart';
 import 'package:campus_connect/features/push/presentation/push_controller.dart';
 import 'package:campus_connect/l10n/generated/app_localizations.dart';
 import 'package:campus_connect/shared/live/app_update.dart';
@@ -31,6 +33,7 @@ Future<FixtureBackend> pumpCampusConnect(
   FixtureBackend? backend,
   AnonymousRepository? anonymous,
   PhotoDevice? camera,
+  StickerDevice? stickerDevice,
   AppUpdateSource? updates,
   PushDevice? pushDevice,
 }) async {
@@ -54,6 +57,8 @@ Future<FixtureBackend> pumpCampusConnect(
         ),
         if (updates != null) appUpdateSourceProvider.overrideWithValue(updates),
         if (camera != null) photoDeviceProvider.overrideWithValue(camera),
+        if (stickerDevice != null)
+          stickerDeviceProvider.overrideWithValue(stickerDevice),
         if (pushDevice != null)
           pushDeviceProvider.overrideWithValue(pushDevice),
         systemLocaleProvider.overrideWithValue(const Locale('en')),

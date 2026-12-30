@@ -73,7 +73,7 @@ class ActivityScreen extends ConsumerWidget {
               onRetry: () => ref.invalidate(myCommentsProvider),
               emptyText: l.activityCommentsEmpty,
               itemBuilder: (context, c) => _ActivityTile(
-                text: c.content.text,
+                text: commentPreview(l, c.content.text),
                 subtitle: [
                   formatTimestamp(context, c.createdAt),
                   l.activityOnPost(
@@ -96,7 +96,7 @@ class ActivityScreen extends ConsumerWidget {
                 label: a.kind == AnonymousActivityKind.thread
                     ? l.activityAnonymousThread
                     : l.activityAnonymousComment,
-                text: a.content.text,
+                text: commentPreview(l, a.content.text),
                 subtitle: [
                   formatTimestamp(context, a.createdAt),
                   if (a.kind == AnonymousActivityKind.comment)

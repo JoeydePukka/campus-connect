@@ -4,6 +4,8 @@ import '../../core/theme/app_theme.dart';
 import '../../features/authoring/presentation/own_content_menu.dart';
 import '../../features/photos/domain/photos.dart';
 import '../../features/photos/presentation/photo_grid.dart';
+import '../../features/stickers/domain/stickers.dart';
+import '../../features/stickers/presentation/sticker_view.dart';
 import '../../features/translation/presentation/translatable_text.dart';
 import '../../features/voting/domain/votes.dart';
 import '../../features/voting/presentation/vote_bar.dart';
@@ -24,6 +26,7 @@ class DiscussionEntry {
     required this.votes,
     required this.onVoted,
     this.photos = const [],
+    this.sticker,
     this.parentId,
     this.badge,
     this.onNameTap,
@@ -44,6 +47,7 @@ class DiscussionEntry {
   final Votes votes;
   final VoidCallback onVoted;
   final List<Photo> photos;
+  final Sticker? sticker;
 }
 
 /// Parents followed by their replies. Deeper replies stay at one indent so
@@ -103,6 +107,7 @@ class DiscussionView extends StatefulWidget {
     String text,
     String? parentId,
     List<String> photos,
+    String? sticker,
   )
   onSend;
 
@@ -143,54 +148,45 @@ class _DiscussionViewState extends State<DiscussionView> {
     final l = AppLocalizations.of(context);
     final rows = arrangeReplies(widget.entries);
     final byId = {for (final e in widget.entries) e.id: e};
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            children: [
-              widget.header(() => _reply(null, widget.author)),
-              const SizedBox(height: AppSpacing.md),
-              if (rows.isEmpty)
-                EmptyState(
-                  icon: Icons.chat_bubble_outline,
-                  text: l.emptyComments,
-                ),
-              for (final (entry, isReply) in rows)
-                Padding(
-                  key: ValueKey(entry.id),
-                  padding: EdgeInsetsDirectional.only(
-                    start: isReply ? AppSpacing.lg : 0,
-                    bottom: AppSpacing.sm,
-                  ),
-                  child: _EntryCard(
-                    entry,
-                    parent: byId[entry.parentId],
-                    onReply: () => _reply(entry.id, entry.name),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: Composer(
-              focusNode: _composer,
-              hint: l.commentHint,
-              sendLabel: l.send,
-              replyingTo: _replyTo?.name,
-              onCancelReply: () => setState(() => _replyTo = null),
-              photos: widget.photos,
-              onSend: (text, photos) async {
-                await widget.onSend(text, _replyTo?.id, photos);
-                if (mounted) setState(() => _replyTo = null);
-              },
+    return WithComposer(
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        children: [
+          widget.header(() => _reply(null, widget.author)),
+          const SizedBox(height: AppSpacing.md),
+          if (rows.isEmpty)
+            EmptyState(icon: Icons.chat_bubble_outline, text: l.emptyComments),
+          for (final (entry, isReply) in rows)
+            Padding(
+              key: ValueKey(entry.id),
+              padding: EdgeInsetsDirectional.only(
+                start: isReply ? AppSpacing.lg : 0,
+                bottom: AppSpacing.sm,
+              ),
+              child: _EntryCard(
+                entry,
+                parent: byId[entry.parentId],
+                onReply: () => _reply(entry.id, entry.name),
+              ),
             ),
-          ),
+        ],
+      ),
+      composer: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        child: Composer(
+          focusNode: _composer,
+          hint: l.commentHint,
+          sendLabel: l.send,
+          replyingTo: _replyTo?.name,
+          onCancelReply: () => setState(() => _replyTo = null),
+          photos: widget.photos,
+          stickers: ComposerStickers.named,
+          onSend: (text, photos, sticker) async {
+            await widget.onSend(text, _replyTo?.id, photos, sticker);
+            if (mounted) setState(() => _replyTo = null);
+          },
         ),
-      ],
+      ),
     );
   }
 }
@@ -261,20 +257,26 @@ class _EntryCard extends StatelessWidget {
                   padding: const EdgeInsetsDirectional.only(end: 8, bottom: 4),
                   child: Text(
                     '${l.replyingTo(parent.name)}: '
-                    '\u2068${parent.content.text.replaceAll('\n', ' ')}\u2069',
+                    '\u2068${commentPreview(l, parent.content.text)}\u2069',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: quiet,
                   ),
                 ),
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: 8),
-                child: TranslatableText(
-                  entry.content,
-                  style: theme.textTheme.bodyMedium,
-                  selectable: !HoldMenu.replacesSelection,
+              if (entry.content.text.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: TranslatableText(
+                    entry.content,
+                    style: theme.textTheme.bodyMedium,
+                    selectable: !HoldMenu.replacesSelection,
+                  ),
                 ),
-              ),
+              if (entry.sticker case final sticker?)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: StickerView(sticker),
+                ),
               PhotoGrid(entry.photos),
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,

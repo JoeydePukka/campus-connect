@@ -1,5 +1,6 @@
 import '../../../shared/models/content.dart';
 import '../../photos/domain/photos.dart';
+import '../../stickers/domain/stickers.dart';
 import '../../voting/domain/votes.dart';
 
 /// Deliberately has no user id: the server never sends one.
@@ -35,6 +36,7 @@ class AnonymousComment {
     this.deleted = false,
     this.votes = const Votes(),
     this.photos = const [],
+    this.sticker,
     this.mentions = const {},
   });
 
@@ -50,6 +52,7 @@ class AnonymousComment {
   final DateTime createdAt;
   final Votes votes;
   final List<Photo> photos;
+  final Sticker? sticker;
 
   /// Aliases the server recognised in the text and notified.
   final Set<int> mentions;
@@ -97,6 +100,7 @@ abstract interface class AnonymousRepository {
     String body, {
     String? parentId,
     List<String> photos = const [],
+    String? sticker,
     String? key,
   });
 }
