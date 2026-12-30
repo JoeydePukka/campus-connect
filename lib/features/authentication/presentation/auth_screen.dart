@@ -2,64 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../backend/backend_providers.dart';
-import '../../../core/config/app_config.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/localization/preferences_controller.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../settings/presentation/settings_screen.dart';
+import 'branded_page.dart';
 import 'check_email.dart';
 import 'username_field.dart';
-
-/// Name, campus and tagline above a single column of content.
-class BrandedPage extends StatelessWidget {
-  const BrandedPage({super.key, required this.children});
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    '${AppConfig.appName} · ${AppConfig.campusCode}',
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Text(
-                    l.tagline,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: theme.colorScheme.secondary,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  ...children,
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    l.unofficialNotice,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 enum _Mode { signIn, create, forgot }
 
@@ -168,8 +118,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final forgot = _mode == _Mode.forgot;
     return BrandedPage(
       children: [
-        const LanguagePicker(),
-        const SizedBox(height: AppSpacing.lg),
         if (_toConfirm case final email?) ...[
           Card(
             child: Padding(
@@ -269,6 +217,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             ),
           ),
         ),
+        const SizedBox(height: AppSpacing.md),
+        const LanguagePicker(),
       ],
     );
   }
