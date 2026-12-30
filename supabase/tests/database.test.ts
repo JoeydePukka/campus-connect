@@ -1,9 +1,9 @@
 // Runs the real migration on embedded Postgres, with a minimal stand-in for
 // what Supabase provides (roles, auth.users, auth.uid).
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { before, test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
+import { migrations, supabase } from "./setup.ts";
 
 const db = new PGlite();
 const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
@@ -32,37 +32,8 @@ const remove = (user: string | null, type: string, item: string, role = "authent
   as(user, "select delete_content($1, $2)", [type, item], role);
 
 before(async () => {
-  await db.exec(`
-    create role anon; create role authenticated; create role service_role bypassrls;
-    create publication supabase_realtime;
-    create schema net; -- stands in for pg_net
-    create table net.calls (url text, body jsonb);
-    create function net.http_post(url text, body jsonb) returns bigint language sql as
-      $$ insert into net.calls values (url, body); select 1::bigint $$;
-    create schema storage; -- stands in for Supabase Storage
-    create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
-    create table storage.objects (bucket_id text, name text, metadata jsonb, created_at timestamptz default now());
-    alter table storage.objects enable row level security;
-    grant usage on schema storage to authenticated, service_role;
-    grant select on storage.objects to authenticated;
-    grant all on storage.objects to service_role;
-    create schema auth;
-    create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
-    create function auth.uid() returns uuid language sql stable as
-      $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-    -- One session per user, with the user's id, unless a test says otherwise.
-    create table auth.sessions (id uuid primary key, user_id uuid, not_after timestamptz);
-    create function auth.first_session() returns trigger language plpgsql as
-      $$ begin insert into auth.sessions values (new.id, new.id); return new; end $$;
-    create trigger first_session after insert on auth.users
-      for each row execute function auth.first_session();
-    create function auth.jwt() returns jsonb language sql stable as
-      $$ select jsonb_build_object('session_id', auth.uid()) $$;
-    grant usage on schema auth to anon, authenticated, service_role;
-    grant usage on schema public to anon, authenticated, service_role;`);
-  for (const file of ["20261229000001_mvp.sql", "20261229000002_friend_requests.sql", "20261229000003_notifications.sql", "20261229000004_my_anonymous_activity.sql", "20261229000005_alias_chats.sql", "20261229000006_live_updates.sql", "20261229000007_phone_notifications.sql", "20261229000008_votes.sql", "20261229000009_photos.sql", "20261229000010_message_replies.sql", "20261229000011_edit_delete.sql", "20261229000012_anonymous_notifications.sql", "20261229000013_hide_blocked_requests.sql", "20261229000014_devices_follow_sessions.sql", "20261229000015_vote_limit.sql", "20261230000016_report_lock.sql"]) {
-    await db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));
-  }
+  await db.exec(supabase);
+  for (const sql of migrations) await db.exec(sql);
   for (const [u, name] of [[ana, "Ana"], [ben, "Ben"], [eve, "Eve"], [out, "Out"]]) {
     await db.query("insert into auth.users values ($1, $2)",
       [u, { display_name: name, preferred_language: "fr" }]);
@@ -927,15 +898,12 @@ test("votes: at most sixty changes in a minute, even on one item", async () => {
 
 test("likes from before the change become upvotes", async () => {
   const old = new PGlite();
-  const setup = readFileSync(new URL(import.meta.url), "utf8").match(/await db\.exec\(`([\s\S]*?)`\);/)![1];
-  await old.exec(setup);
-  const files = ["1_mvp", "2_friend_requests", "3_notifications", "4_my_anonymous_activity", "5_alias_chats", "6_live_updates", "7_phone_notifications", "8_votes"];
-  const load = (f: string) => old.exec(readFileSync(new URL(`../migrations/2026122900000${f}.sql`, import.meta.url), "utf8"));
-  for (const f of files.slice(0, 7)) await load(f);
+  await old.exec(supabase);
+  for (const sql of migrations.slice(0, 7)) await old.exec(sql);
   await old.query("insert into auth.users values ($1, '{\"display_name\":\"Ana\"}'), ($2, '{\"display_name\":\"Ben\"}')", [ana, ben]);
   await old.exec(`insert into posts (author_id, campus_id, body) select id, campus_id, 'old' from profiles where id = '${ana}';
     insert into post_likes (post_id, user_id) select posts.id, profiles.id from posts, profiles;`);
-  await load(files[7]);
+  await old.exec(migrations[7]);
   assert.equal((await old.query<Row>("select score from posts")).rows[0].score, 2);
   assert.equal((await old.query("select 1 from notifications")).rows.length, 0);
 });
@@ -1324,4 +1292,19 @@ test("students can neither resolve a report nor ask what was reported", async ()
     await denied(as(u, "select private.has_open_report('post', $1)", [p]));
   }
   await denied(as(gus, "insert into reports (content_type, content_id, reason, resolved_at) values ('post', $1, 'spam', now())", [p]));
+});
+
+test("nothing can be reported that is already gone", async () => {
+  const [hal, ivo] = await people(97, ["Hal", "Ivo"]);
+  const { p, c, r, t, ac, ar } = await conversation(hal, ivo);
+  // Comments with an answer stay as placeholders; there is nothing left in them.
+  await remove(hal, "comment", c);
+  await remove(hal, "anonymous_comment", ac);
+  for (const [type, item] of [["comment", c], ["anonymous_comment", ac]]) await denied(report(ivo, type, item), "23503");
+  await remove(hal, "post", p);
+  await remove(hal, "anonymous_thread", t);
+  for (const [type, item] of [["post", p], ["comment", r], ["anonymous_thread", t], ["anonymous_comment", ar]]) {
+    await denied(report(ivo, type, item), "23503");
+  }
+  assert.equal((await db.query("select 1 from reports where content_id = any($1)", [[p, c, r, t, ac, ar]])).rows.length, 0);
 });
