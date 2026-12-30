@@ -67,6 +67,14 @@ Settle these before a public launch, and get the university's view before the be
 - **Signing in again:** the browser remembers which student turned notifications on (`push_wanted_by`, an account id kept only on that device). The same student gets them back after signing in, if the browser still allows it. Another student does not, nor someone who turned them off.
 - **The sender's private key** was created by the function and is stored unencrypted in `private.push_config`, readable only by the database owner and, through a claimed job, the function.
 
+## Stickers
+
+- A student's collection is private: nobody else can list, open or send from it. Others see one picture at a time, in a comment they may read.
+- Pictures are redrawn on the device (at most 320 pixels, one frame) and rebuilt on the server, as photos are. The bucket is private and only the function writes to it.
+- A comment with an own sticker does not say which picture or whose it is, for named comments too. Someone who recognises the picture can still guess, so the app warns before it is sent anonymously.
+- A sticker follows its comment: the same readers, blocks, reports, and rules for deletion. Removing one from the collection does not change comments already sent. An unused file goes within about two hours.
+- Stickers are not scanned for harmful content. Reporting works on the comment.
+
 ## Photos
 
 - The browser redraws a photo smaller before sending it, which drops location and camera data. The server does not rely on that: it rebuilds the file from only the parts needed to draw the picture, and refuses anything that is not a whole JPEG.

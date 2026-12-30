@@ -14,6 +14,7 @@
 | Use it in your language | Whole interface in six languages, Arabic right-to-left | Built; needs native review |
 | Take part | Posts, comments, replies, upvotes and downvotes | Built |
 | Share photos | Up to four per post, comment or anonymous discussion, always with text | Built for the web |
+| Answer with a sticker | One per comment or reply, with or without text; a private collection of the student's own | Built for the web |
 | Edit and delete | Own posts, comments and anonymous entries. Editing for five minutes, then marked "Edited"; deleting at any time, after a confirmation | Built |
 | Speak freely | Anonymous discussions, new alias in each | Built |
 | Follow an anonymous discussion | One timeline in order of time, a fixed colour per alias, replies that quote and lead to the original, `@USX2` mentions with suggestions and their own notification | Built; mentions not live yet |

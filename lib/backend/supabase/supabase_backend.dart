@@ -17,6 +17,7 @@ import '../../features/photos/domain/photos.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/push/domain/push.dart';
 import '../../features/safety/domain/safety_repository.dart';
+import '../../features/stickers/domain/stickers.dart';
 import '../../features/translation/domain/translation_provider.dart';
 import '../../features/translation/models/translation.dart';
 import '../../features/voting/domain/votes.dart';
@@ -51,6 +52,7 @@ Future<Backend> connectSupabase({
     votes: _SupabaseVotes(client),
     authoring: _SupabaseAuthoring(client),
     photos: _SupabasePhotos(client),
+    stickers: SupabaseStickers(client),
     aliasChats: _SupabaseAliasChats(client),
     messaging: _SupabaseMessaging(client),
     friends: _SupabaseFriends(client),
@@ -91,6 +93,7 @@ Future<T> _guard<T>(Future<T> Function() run) async {
       '42501' || 'PGRST116' => FailureCode.permission,
       'P0429' => FailureCode.rateLimited,
       'P0410' => FailureCode.photoGone,
+      'P0411' => FailureCode.stickerGone,
       'P0408' => FailureCode.editExpired,
       'P0409' => FailureCode.editConflict,
       'P0413' => FailureCode.tooManyMentions,
@@ -295,6 +298,7 @@ class _SupabaseFeed implements FeedRepository {
           createdAt: _date(r),
           votes: _votes(r),
           photos: _photos(r),
+          sticker: _sticker(ContentType.comment, r),
         ),
     ];
   });
@@ -305,6 +309,7 @@ class _SupabaseFeed implements FeedRepository {
     String body, {
     String? parentId,
     List<String> photos = const [],
+    String? sticker,
   }) => _guard(
     () => _db.rpc<void>(
       'add_comment',
@@ -313,6 +318,7 @@ class _SupabaseFeed implements FeedRepository {
         'p_body': body,
         'p_parent': parentId,
         'p_photos': photos,
+        'p_sticker': ?sticker,
       },
     ),
   );
@@ -378,6 +384,74 @@ class _SupabasePhotos implements PhotosRepository {
   @override
   Future<Uint8List> download(String id) =>
       _guard(() => _db.storage.from('photos').download('$id.jpg'));
+}
+
+Sticker? _sticker(ContentType type, _Row r) => switch (r['sticker'] as _Row?) {
+  null => null,
+  {'pack': final String key} => Sticker.pack(key),
+  final own => Sticker.picture(
+    (comment: type, id: r['id'] as String),
+    width: own['width'] as int,
+    height: own['height'] as int,
+  ),
+};
+
+class SupabaseStickers implements StickersRepository {
+  SupabaseStickers(this._db);
+  final SupabaseClient _db;
+
+  Future<T> _call<T>(Future<FunctionResponse> Function() send) =>
+      _guard(() async {
+        try {
+          final response = await send().timeout(const Duration(minutes: 1));
+          return response.data as T;
+        } on FunctionException catch (e) {
+          throw AppFailure(switch (e.status) {
+            401 || 403 => FailureCode.permission,
+            404 => FailureCode.gone,
+            409 => FailureCode.stickersFull,
+            413 || 415 => FailureCode.photoUnreadable,
+            429 => FailureCode.rateLimited,
+            507 => FailureCode.photoFull,
+            _ => FailureCode.unknown,
+          }, 'stickers: ${e.status}');
+        }
+      });
+
+  @override
+  Future<List<Sticker>> fetchMine() => _guard(() async {
+    final rows = await _db.rpc<List<dynamic>>('my_stickers');
+    return [
+      for (final r in rows.cast<_Row>())
+        Sticker.picture(
+          (comment: null, id: r['id'] as String),
+          width: r['width'] as int,
+          height: r['height'] as int,
+        ),
+    ];
+  });
+
+  @override
+  Future<void> add(Uint8List picture) => _call<Object?>(
+    () => _db.functions.invoke(
+      'stickers',
+      body: picture,
+      headers: {'Content-Type': 'application/octet-stream'},
+    ),
+  );
+
+  @override
+  Future<void> remove(String id) =>
+      _guard(() => _db.rpc<void>('remove_sticker', params: {'p_id': id}));
+
+  @override
+  Future<Uint8List> open(StickerFile file) => _call(
+    () => _db.functions.invoke(
+      'stickers',
+      method: HttpMethod.get,
+      queryParameters: {'type': file.comment?.wireName ?? 'own', 'id': file.id},
+    ),
+  );
 }
 
 Votes _votes(_Row r) =>
@@ -466,6 +540,7 @@ class _SupabaseAnonymous implements AnonymousRepository {
               createdAt: _date(r),
               votes: _votes(r),
               photos: _photos(r),
+              sticker: _sticker(ContentType.anonymousComment, r),
             ),
         ];
       });
@@ -481,6 +556,7 @@ class _SupabaseAnonymous implements AnonymousRepository {
     String body, {
     String? parentId,
     List<String> photos = const [],
+    String? sticker,
     String? key,
   }) => _guard(
     () => _db.rpc<void>(
@@ -491,6 +567,7 @@ class _SupabaseAnonymous implements AnonymousRepository {
         'p_parent': parentId,
         'p_photos': photos,
         'p_key': key,
+        'p_sticker': ?sticker,
       },
     ),
   );

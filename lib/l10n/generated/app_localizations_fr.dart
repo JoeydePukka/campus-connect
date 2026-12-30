@@ -778,4 +778,104 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mentionSuggestions => 'Personnes que vous pouvez mentionner';
+
+  @override
+  String get stickers => 'Stickers';
+
+  @override
+  String get sticker => 'Sticker';
+
+  @override
+  String get stickersPack => 'Campus';
+
+  @override
+  String get stickersMine => 'Mes stickers';
+
+  @override
+  String get stickersEdit => 'Modifier';
+
+  @override
+  String get stickersDone => 'Terminé';
+
+  @override
+  String get stickersEmpty =>
+      'Transformez vos images en stickers. Vous seul pouvez voir cette collection.';
+
+  @override
+  String get stickersEmptyHere =>
+      'Vous n’avez pas encore de stickers à vous. Vous pouvez en ajouter sur le site web.';
+
+  @override
+  String get stickerAdd => 'Ajouter un sticker';
+
+  @override
+  String get stickerAdding => 'Ajout du sticker';
+
+  @override
+  String get stickerAddTitle => 'Ajouter ce sticker ?';
+
+  @override
+  String get stickerAddNote =>
+      'Vous seul voyez votre collection. Les autres voient un sticker quand vous l’envoyez. Les images animées deviennent fixes.';
+
+  @override
+  String get stickerRemove => 'Retirer le sticker';
+
+  @override
+  String get stickerRemoveTitle => 'Retirer ce sticker ?';
+
+  @override
+  String get stickerRemoveNote =>
+      'Il disparaît de votre collection. Les commentaires qui le montrent déjà le gardent.';
+
+  @override
+  String get stickerTakeOff => 'Ne pas envoyer ce sticker';
+
+  @override
+  String get stickerNoticeAnonymous =>
+      'Si quelqu’un a déjà vu ce sticker venant de vous, il peut deviner qui vous êtes.';
+
+  @override
+  String get errorStickersFull =>
+      'Votre collection est pleine. Retirez un sticker pour en ajouter un autre.';
+
+  @override
+  String get errorStickerGone =>
+      'Ce sticker n’est plus dans votre collection. Choisissez-en un autre.';
+
+  @override
+  String get stickerHello => 'Bonjour';
+
+  @override
+  String get stickerThanks => 'Merci';
+
+  @override
+  String get stickerHaha => 'Mort de rire';
+
+  @override
+  String get stickerLove => 'Sous le charme';
+
+  @override
+  String get stickerCry => 'En pleurs';
+
+  @override
+  String get stickerWow => 'Surprise';
+
+  @override
+  String get stickerCheer => 'Bravo';
+
+  @override
+  String get stickerShy => 'Timide';
+
+  @override
+  String get stickerSleepy => 'Endormi';
+
+  @override
+  String get stickerStudy => 'En pleine étude';
+
+  @override
+  String get stickerNoodles => 'Mange des nouilles';
+
+  @override
+  String get stickerTea => 'Thé aux perles';
 }

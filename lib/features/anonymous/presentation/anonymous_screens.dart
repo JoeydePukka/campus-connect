@@ -322,6 +322,7 @@ class AnonymousThreadScreen extends ConsumerWidget {
                   text, {
                   required parentId,
                   required photos,
+                  required sticker,
                   required key,
                 }) async {
                   await ref
@@ -331,6 +332,7 @@ class AnonymousThreadScreen extends ConsumerWidget {
                         text,
                         parentId: parentId,
                         photos: photos,
+                        sticker: sticker,
                         key: key,
                       );
                   refresh();

@@ -41,7 +41,7 @@ class FeedScreen extends ConsumerWidget {
                     sendLabel: l.publish,
                     maxLength: 2000,
                     photos: ComposerPhotos.named,
-                    onSend: (text, photos) async {
+                    onSend: (text, photos, _) async {
                       await ref
                           .read(feedRepositoryProvider)
                           .createPost(text, photos: photos);

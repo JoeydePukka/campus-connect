@@ -773,4 +773,103 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mentionSuggestions => 'أشخاص يمكنك الإشارة إليهم';
+
+  @override
+  String get stickers => 'الملصقات';
+
+  @override
+  String get sticker => 'ملصق';
+
+  @override
+  String get stickersPack => 'الحرم الجامعي';
+
+  @override
+  String get stickersMine => 'ملصقاتي';
+
+  @override
+  String get stickersEdit => 'تعديل';
+
+  @override
+  String get stickersDone => 'تم';
+
+  @override
+  String get stickersEmpty =>
+      'حوّل صورك إلى ملصقات. لا يرى هذه المجموعة أحد غيرك.';
+
+  @override
+  String get stickersEmptyHere =>
+      'ليست لديك ملصقات خاصة بعد. يمكنك إضافتها من الموقع.';
+
+  @override
+  String get stickerAdd => 'إضافة ملصق';
+
+  @override
+  String get stickerAdding => 'جارٍ إضافة الملصق';
+
+  @override
+  String get stickerAddTitle => 'هل تريد إضافة هذا الملصق؟';
+
+  @override
+  String get stickerAddNote =>
+      'لا يرى مجموعتك أحد غيرك. يرى الآخرون الملصق عندما ترسله. تصبح الصور المتحركة ثابتة.';
+
+  @override
+  String get stickerRemove => 'إزالة الملصق';
+
+  @override
+  String get stickerRemoveTitle => 'هل تريد إزالة هذا الملصق؟';
+
+  @override
+  String get stickerRemoveNote =>
+      'سيختفي من مجموعتك، وسيبقى في التعليقات التي تعرضه من قبل.';
+
+  @override
+  String get stickerTakeOff => 'عدم إرسال هذا الملصق';
+
+  @override
+  String get stickerNoticeAnonymous =>
+      'قد يعرف هويتك من رأى هذا الملصق منك من قبل.';
+
+  @override
+  String get errorStickersFull => 'مجموعتك ممتلئة. أزل ملصقًا لإضافة آخر.';
+
+  @override
+  String get errorStickerGone =>
+      'لم يعد هذا الملصق في مجموعتك. اختر ملصقًا آخر.';
+
+  @override
+  String get stickerHello => 'مرحبًا';
+
+  @override
+  String get stickerThanks => 'شكرًا';
+
+  @override
+  String get stickerHaha => 'ضحك';
+
+  @override
+  String get stickerLove => 'إعجاب شديد';
+
+  @override
+  String get stickerCry => 'بكاء';
+
+  @override
+  String get stickerWow => 'دهشة';
+
+  @override
+  String get stickerCheer => 'تشجيع';
+
+  @override
+  String get stickerShy => 'خجل';
+
+  @override
+  String get stickerSleepy => 'نعاس';
+
+  @override
+  String get stickerStudy => 'مذاكرة';
+
+  @override
+  String get stickerNoodles => 'أكل النودلز';
+
+  @override
+  String get stickerTea => 'شاي الفقاعات';
 }

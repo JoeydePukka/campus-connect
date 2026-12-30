@@ -1410,6 +1410,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'People you can mention'**
   String get mentionSuggestions;
+
+  /// No description provided for @stickers.
+  ///
+  /// In en, this message translates to:
+  /// **'Stickers'**
+  String get stickers;
+
+  /// No description provided for @sticker.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticker'**
+  String get sticker;
+
+  /// No description provided for @stickersPack.
+  ///
+  /// In en, this message translates to:
+  /// **'Campus'**
+  String get stickersPack;
+
+  /// No description provided for @stickersMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My stickers'**
+  String get stickersMine;
+
+  /// No description provided for @stickersEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get stickersEdit;
+
+  /// No description provided for @stickersDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get stickersDone;
+
+  /// No description provided for @stickersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn your own pictures into stickers. Only you can see this collection.'**
+  String get stickersEmpty;
+
+  /// No description provided for @stickersEmptyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no stickers of your own yet. You can add some on the website.'**
+  String get stickersEmptyHere;
+
+  /// No description provided for @stickerAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sticker'**
+  String get stickerAdd;
+
+  /// No description provided for @stickerAdding.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding sticker'**
+  String get stickerAdding;
+
+  /// No description provided for @stickerAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this sticker?'**
+  String get stickerAddTitle;
+
+  /// No description provided for @stickerAddNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can see your collection. Others see a sticker when you send it. Moving pictures become still.'**
+  String get stickerAddNote;
+
+  /// No description provided for @stickerRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove sticker'**
+  String get stickerRemove;
+
+  /// No description provided for @stickerRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this sticker?'**
+  String get stickerRemoveTitle;
+
+  /// No description provided for @stickerRemoveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'It disappears from your collection. Comments that already show it keep it.'**
+  String get stickerRemoveNote;
+
+  /// No description provided for @stickerTakeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Don’t send this sticker'**
+  String get stickerTakeOff;
+
+  /// No description provided for @stickerNoticeAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who has seen this sticker from you before may guess who you are.'**
+  String get stickerNoticeAnonymous;
+
+  /// No description provided for @errorStickersFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Your collection is full. Remove a sticker to add another.'**
+  String get errorStickersFull;
+
+  /// No description provided for @errorStickerGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This sticker is no longer in your collection. Choose another one.'**
+  String get errorStickerGone;
+
+  /// No description provided for @stickerHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello'**
+  String get stickerHello;
+
+  /// No description provided for @stickerThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you'**
+  String get stickerThanks;
+
+  /// No description provided for @stickerHaha.
+  ///
+  /// In en, this message translates to:
+  /// **'Laughing'**
+  String get stickerHaha;
+
+  /// No description provided for @stickerLove.
+  ///
+  /// In en, this message translates to:
+  /// **'In love'**
+  String get stickerLove;
+
+  /// No description provided for @stickerCry.
+  ///
+  /// In en, this message translates to:
+  /// **'Crying'**
+  String get stickerCry;
+
+  /// No description provided for @stickerWow.
+  ///
+  /// In en, this message translates to:
+  /// **'Surprised'**
+  String get stickerWow;
+
+  /// No description provided for @stickerCheer.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheering'**
+  String get stickerCheer;
+
+  /// No description provided for @stickerShy.
+  ///
+  /// In en, this message translates to:
+  /// **'Shy'**
+  String get stickerShy;
+
+  /// No description provided for @stickerSleepy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleepy'**
+  String get stickerSleepy;
+
+  /// No description provided for @stickerStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Studying'**
+  String get stickerStudy;
+
+  /// No description provided for @stickerNoodles.
+  ///
+  /// In en, this message translates to:
+  /// **'Eating noodles'**
+  String get stickerNoodles;
+
+  /// No description provided for @stickerTea.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubble tea'**
+  String get stickerTea;
 }
 
 class _AppLocalizationsDelegate

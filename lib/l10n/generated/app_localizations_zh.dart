@@ -744,4 +744,97 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mentionSuggestions => '可以提到的人';
+
+  @override
+  String get stickers => '表情贴纸';
+
+  @override
+  String get sticker => '贴纸';
+
+  @override
+  String get stickersPack => '校园';
+
+  @override
+  String get stickersMine => '我的贴纸';
+
+  @override
+  String get stickersEdit => '编辑';
+
+  @override
+  String get stickersDone => '完成';
+
+  @override
+  String get stickersEmpty => '把你的图片做成贴纸。只有你能看到这里的贴纸。';
+
+  @override
+  String get stickersEmptyHere => '你还没有自己的贴纸。可以在网站上添加。';
+
+  @override
+  String get stickerAdd => '添加贴纸';
+
+  @override
+  String get stickerAdding => '正在添加贴纸';
+
+  @override
+  String get stickerAddTitle => '添加这张贴纸？';
+
+  @override
+  String get stickerAddNote => '只有你能看到自己的贴纸。发送后，别人才能看到那一张。动图会变成静态图片。';
+
+  @override
+  String get stickerRemove => '移除贴纸';
+
+  @override
+  String get stickerRemoveTitle => '移除这张贴纸？';
+
+  @override
+  String get stickerRemoveNote => '它会从“我的贴纸”中消失，已经发出的评论不受影响。';
+
+  @override
+  String get stickerTakeOff => '不发送这张贴纸';
+
+  @override
+  String get stickerNoticeAnonymous => '如果有人见过你发这张贴纸，可能会猜到你是谁。';
+
+  @override
+  String get errorStickersFull => '贴纸已满。请先移除一张再添加。';
+
+  @override
+  String get errorStickerGone => '这张贴纸已不在“我的贴纸”中，请选择另一张。';
+
+  @override
+  String get stickerHello => '你好';
+
+  @override
+  String get stickerThanks => '谢谢';
+
+  @override
+  String get stickerHaha => '大笑';
+
+  @override
+  String get stickerLove => '喜欢';
+
+  @override
+  String get stickerCry => '大哭';
+
+  @override
+  String get stickerWow => '惊讶';
+
+  @override
+  String get stickerCheer => '加油';
+
+  @override
+  String get stickerShy => '害羞';
+
+  @override
+  String get stickerSleepy => '困了';
+
+  @override
+  String get stickerStudy => '学习中';
+
+  @override
+  String get stickerNoodles => '吃面';
+
+  @override
+  String get stickerTea => '奶茶';
 }

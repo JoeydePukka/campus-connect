@@ -26,6 +26,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - assets/stickers/
   fonts:
     # Titles only. Cut down to Latin letters; licence beside it.
     - family: Bricolage Grotesque

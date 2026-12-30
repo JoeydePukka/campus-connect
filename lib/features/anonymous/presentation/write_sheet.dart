@@ -195,7 +195,7 @@ class _WriteSheetState extends State<_WriteSheet> {
                         photos: ComposerPhotos.anonymous,
                         draft: widget.draft,
                         focusNode: _focus,
-                        onSend: _send,
+                        onSend: (text, photos, _) => _send(text, photos),
                       ),
                     ],
                   ),

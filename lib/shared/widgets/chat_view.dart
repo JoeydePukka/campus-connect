@@ -284,7 +284,7 @@ class _ChatViewState extends State<ChatView> {
                 },
                 replyingToText: _replyTo?.content.text,
                 onCancelReply: () => setState(() => _replyTo = null),
-                onSend: (text, _) => _send(text),
+                onSend: (text, _, _) => _send(text),
               ),
             ),
           ),

@@ -40,14 +40,15 @@ class HoldMenu extends StatelessWidget {
                 title: Text(l.reply),
                 onTap: () => Navigator.pop(context, reply),
               ),
-            ListTile(
-              leading: const Icon(Icons.copy),
-              title: Text(l.copyText),
-              onTap: () => Navigator.pop(context, () async {
-                await Clipboard.setData(ClipboardData(text: text));
-                messenger.showSnackBar(SnackBar(content: Text(l.textCopied)));
-              }),
-            ),
+            if (text.isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.copy),
+                title: Text(l.copyText),
+                onTap: () => Navigator.pop(context, () async {
+                  await Clipboard.setData(ClipboardData(text: text));
+                  messenger.showSnackBar(SnackBar(content: Text(l.textCopied)));
+                }),
+              ),
           ],
         ),
       ),

@@ -17,6 +17,7 @@ import '../../features/photos/domain/photos.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/push/domain/push.dart';
 import '../../features/safety/domain/safety_repository.dart';
+import '../../features/stickers/domain/stickers.dart';
 import '../../features/translation/domain/translation_provider.dart';
 import '../../features/translation/models/translation.dart';
 import '../../features/voting/domain/votes.dart';
@@ -258,6 +259,7 @@ class FixtureBackend
     votes: this,
     authoring: this,
     photos: this,
+    stickers: stickers,
     aliasChats: _FixtureAliasChats(this),
     messaging: this,
     friends: _FixtureFriends(this),
@@ -294,6 +296,8 @@ class FixtureBackend
   final _deleted = <String>{};
   final _commentKeys = <String>{};
   final _photoFiles = <String, Uint8List>{};
+
+  late final stickers = FixtureStickers(this);
 
   /// Photos by the id of the item they belong to.
   final _photosOf = <String, List<Photo>>{};
@@ -644,6 +648,7 @@ class FixtureBackend
         _anonymousComments.remove(item.id);
       default:
         _photosOf.remove(item.id);
+        stickers._sent.remove(item.id);
         _votes.remove(item.id);
         _deleted.add(item.id);
         for (final list in _comments.values) {
@@ -745,6 +750,7 @@ class FixtureBackend
             createdAt: c.createdAt,
             votes: _votesOn(c.content),
             photos: _photosOf[c.content.ref.id] ?? const [],
+            sticker: stickers._sent[c.content.ref.id]?.$1,
           ),
     ];
   }
@@ -755,10 +761,13 @@ class FixtureBackend
     String body, {
     String? parentId,
     List<String> photos = const [],
+    String? sticker,
   }) async {
     await _wait();
+    stickers._check(body, sticker);
     final content = _add(ContentType.comment, body);
     _attach(content, photos);
+    stickers._send(content.ref, sticker);
     (_comments[postId] ??= []).add(
       PostComment(
         id: content.ref.id,
@@ -1287,6 +1296,83 @@ class _FixtureNotifications implements NotificationsRepository {
   }
 }
 
+/// Follows the same rules as the server.
+class FixtureStickers implements StickersRepository {
+  FixtureStickers(this._store);
+  final FixtureBackend _store;
+
+  /// The last used one last.
+  final _mine = <String, Uint8List>{};
+
+  /// What comments show, by their id, and the picture of someone's own.
+  final _sent = <String, (Sticker, Uint8List?)>{};
+
+  /// Width and height given to stickers that are listed or sent from now on.
+  (int, int) shape = (1, 1);
+  int _added = 0;
+
+  /// Why the server does not accept a picture, for tests.
+  AppFailure? refuses;
+
+  void _check(String body, String? sticker) {
+    if (sticker == null) {
+      if (body.trim().isEmpty) throw const AppFailure(FailureCode.tooLong);
+    } else if (!packStickers.contains(sticker) && !_mine.containsKey(sticker)) {
+      throw const AppFailure(FailureCode.stickerGone);
+    }
+  }
+
+  void _send(ContentRef comment, String? sticker) {
+    if (sticker == null) return;
+    if (packStickers.contains(sticker)) {
+      _sent[comment.id] = (Sticker.pack(sticker), null);
+      return;
+    }
+    final picture = _mine.remove(sticker)!;
+    _mine[sticker] = picture;
+    _sent[comment.id] = (
+      Sticker.picture(
+        (comment: comment.type, id: comment.id),
+        width: shape.$1,
+        height: shape.$2,
+      ),
+      picture,
+    );
+  }
+
+  @override
+  Future<List<Sticker>> fetchMine() async {
+    await _store._wait();
+    return [
+      for (final id in _mine.keys.toList().reversed)
+        Sticker.picture(
+          (comment: null, id: id),
+          width: shape.$1,
+          height: shape.$2,
+        ),
+    ];
+  }
+
+  @override
+  Future<void> add(Uint8List picture) async {
+    await _store._wait();
+    if (refuses case final failure?) throw failure;
+    if (_mine.length >= 60) throw const AppFailure(FailureCode.stickersFull);
+    _mine['dev-sticker-${_added++}'] = picture;
+  }
+
+  @override
+  Future<void> remove(String id) async {
+    await _store._wait();
+    _mine.remove(id);
+  }
+
+  @override
+  Future<Uint8List> open(StickerFile file) async =>
+      (file.comment == null ? _mine[file.id] : _sent[file.id]?.$2) ??
+      (throw const AppFailure(FailureCode.gone));
+}
+
 class _FixtureAnonymous implements AnonymousRepository {
   _FixtureAnonymous(this._store);
   final FixtureBackend _store;
@@ -1360,6 +1446,7 @@ class _FixtureAnonymous implements AnonymousRepository {
           createdAt: c.createdAt,
           votes: _store._votesOn(c.content),
           photos: _store._photosOf[c.content.ref.id] ?? const [],
+          sticker: _store.stickers._sent[c.content.ref.id]?.$1,
         ),
     ];
   }
@@ -1374,9 +1461,11 @@ class _FixtureAnonymous implements AnonymousRepository {
     String body, {
     String? parentId,
     List<String> photos = const [],
+    String? sticker,
     String? key,
   }) async {
     await _store._wait();
+    _store.stickers._check(body, sticker);
     if (key != null && !_store._commentKeys.add(key)) return;
     final aliases = _store._aliases[threadId]!;
     final alias = aliases[_store._user!.id] ??=
@@ -1393,6 +1482,7 @@ class _FixtureAnonymous implements AnonymousRepository {
     }
     final content = _store._add(ContentType.anonymousComment, body);
     _store._attach(content, photos);
+    _store.stickers._send(content.ref, sticker);
     (_store._anonymousComments[threadId] ??= []).add(
       AnonymousComment(
         id: content.ref.id,

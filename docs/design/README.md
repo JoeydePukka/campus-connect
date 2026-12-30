@@ -33,3 +33,11 @@ Sample data only. Add `?board` to the address for the colour board, which is dra
 ## Starting an anonymous discussion
 
 `write-button/` shows sample discussions before and after issue #48: before, at the top, scrolled down, writing, dark, and Arabic on a 320-pixel phone; then tablet and desktop.
+
+## Stickers
+
+`stickers/` shows comments with stickers (issue #52), from sample data. To see them live, open the design preview with `?stickers`. The pack is drawn by `tool/stickers/draw.py`; all artwork is original.
+
+![The tray, My stickers, and named comments](stickers/named-comments.png)
+![Anonymous: an own sticker ready to send, comments in the dark theme, and a new discussion without stickers](stickers/anonymous.png)
+![Arabic, and desktop](stickers/arabic-desktop.png)

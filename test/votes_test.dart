@@ -98,6 +98,7 @@ void main() {
               votes: _Refusing(),
               authoring: b.authoring,
               photos: b.photos,
+              stickers: b.stickers,
               aliasChats: b.aliasChats,
               messaging: b.messaging,
               friends: b.friends,

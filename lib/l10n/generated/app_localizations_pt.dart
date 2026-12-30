@@ -776,4 +776,104 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get mentionSuggestions => 'Pessoas que você pode mencionar';
+
+  @override
+  String get stickers => 'Figurinhas';
+
+  @override
+  String get sticker => 'Figurinha';
+
+  @override
+  String get stickersPack => 'Campus';
+
+  @override
+  String get stickersMine => 'Minhas figurinhas';
+
+  @override
+  String get stickersEdit => 'Editar';
+
+  @override
+  String get stickersDone => 'Concluir';
+
+  @override
+  String get stickersEmpty =>
+      'Transforme suas imagens em figurinhas. Só você pode ver esta coleção.';
+
+  @override
+  String get stickersEmptyHere =>
+      'Você ainda não tem figurinhas próprias. Pode adicioná-las no site.';
+
+  @override
+  String get stickerAdd => 'Adicionar figurinha';
+
+  @override
+  String get stickerAdding => 'Adicionando figurinha';
+
+  @override
+  String get stickerAddTitle => 'Adicionar esta figurinha?';
+
+  @override
+  String get stickerAddNote =>
+      'Só você vê sua coleção. Os outros veem uma figurinha quando você a envia. Imagens animadas ficam paradas.';
+
+  @override
+  String get stickerRemove => 'Remover figurinha';
+
+  @override
+  String get stickerRemoveTitle => 'Remover esta figurinha?';
+
+  @override
+  String get stickerRemoveNote =>
+      'Ela sai da sua coleção. Os comentários que já a mostram continuam com ela.';
+
+  @override
+  String get stickerTakeOff => 'Não enviar esta figurinha';
+
+  @override
+  String get stickerNoticeAnonymous =>
+      'Quem já viu você usar esta figurinha pode adivinhar quem você é.';
+
+  @override
+  String get errorStickersFull =>
+      'Sua coleção está cheia. Remova uma figurinha para adicionar outra.';
+
+  @override
+  String get errorStickerGone =>
+      'Esta figurinha não está mais na sua coleção. Escolha outra.';
+
+  @override
+  String get stickerHello => 'Olá';
+
+  @override
+  String get stickerThanks => 'Obrigado';
+
+  @override
+  String get stickerHaha => 'Rindo muito';
+
+  @override
+  String get stickerLove => 'Apaixonado';
+
+  @override
+  String get stickerCry => 'Chorando';
+
+  @override
+  String get stickerWow => 'Surpresa';
+
+  @override
+  String get stickerCheer => 'Força!';
+
+  @override
+  String get stickerShy => 'Com vergonha';
+
+  @override
+  String get stickerSleepy => 'Com sono';
+
+  @override
+  String get stickerStudy => 'Estudando';
+
+  @override
+  String get stickerNoodles => 'Comendo macarrão';
+
+  @override
+  String get stickerTea => 'Chá de bolhas';
 }

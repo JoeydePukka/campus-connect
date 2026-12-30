@@ -3,7 +3,7 @@
 //   flutter run -d chrome -t tool/design_preview.dart
 //
 // Add ?board to the address for the colour board, or ?photos for posts with
-// drawn sample photos. Appearance and language are
+// drawn sample photos, or ?stickers for comments with stickers. Appearance and language are
 // changed in Settings, as in the app.
 import 'dart:ui' as ui;
 
@@ -55,6 +55,22 @@ Future<void> main() async {
     await post('Short post');
     await post('A wide photo', [(16, 9)]);
     await post('A poster', [(4, 5)]);
+  }
+  if (Uri.base.queryParameters.containsKey('stickers')) {
+    for (final shape in [(1, 1), (4, 3)]) {
+      await backend.stickers.add(await _samplePhoto(shape));
+    }
+    final own = (await backend.stickers.fetchMine()).last.sendAs;
+    final post = (await backend.feed.fetchPosts()).first.id;
+    final thread = (await backend.anonymous.fetchThreads()).first.id;
+    for (final (text, sticker) in [
+      ('Good luck everyone!', 'study'),
+      ('', 'cheer'),
+      ('', own),
+    ]) {
+      await backend.feed.addComment(post, text, sticker: sticker);
+      await backend.anonymous.addComment(thread, text, sticker: sticker);
+    }
   }
   runApp(
     ProviderScope(
