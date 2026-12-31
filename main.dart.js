@@ -10999,7 +10999,7 @@ p=A.bg0(new A.aaE(p),new A.OC(p),p,p,p,new A.aaF(p),p,p,new A.aUS(p),p,p,new A.a
 s=4
 break
 case 6:s=7
-return A.j(A.b6V("sb_publishable_WCawk9MiLF8NOpurRarM9Q_DmajaqI0","https://dikjcsbuhtyjzoqqxmxx.supabase.co"),$async$ajj)
+return A.j(A.b6V("sb_publishable_WCawk9MiLF8NOpurRarM9Q_DmajaqI0","https://campus-connect.supabase.co"),$async$ajj)
 case 7:p=a1
 s=4
 break
