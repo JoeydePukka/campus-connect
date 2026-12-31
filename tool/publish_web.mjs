@@ -52,7 +52,7 @@ if (git(project, "status", "--porcelain")) throw new Error("commit the project f
 
 rmSync(output, { recursive: true, force: true });
 run(process.platform === "win32" ? "flutter.bat" : "flutter", [
-  "build", "web", "--release", "--no-web-resources-cdn", "--no-wasm-dry-run", "--base-href", "/campus-connect/",
+  "build", "web", "--release", "--no-web-resources-cdn", "--no-wasm-dry-run", "--base-href", "/",
   "--dart-define-from-file=config/supabase.local.json", "-o", "build/web-pages",
 ], { stdio: ["ignore", "inherit", "inherit"], shell: process.platform === "win32" });
 stamp(output);
