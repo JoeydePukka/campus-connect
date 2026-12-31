@@ -5,7 +5,7 @@
 // Builds, stamps and checks, then commits to that checkout. It stops before
 // changing anything there if a step fails. Pushing the commit is what publishes.
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, readdirSync, realpathSync, rmSync } from "node:fs";
+import { cpSync, existsSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { stamp, verify } from "./stamp_web_build.mjs";
@@ -60,6 +60,7 @@ const build = verify(output);
 
 for (const name of readdirSync(site)) if (name !== ".git") rmSync(join(site, name), { recursive: true });
 cpSync(output, site, { recursive: true });
+writeFileSync(join(site, "CNAME"), "mycampusconnect.app\n");
 verify(site);
 git(site, "add", "-A");
 git(site, "commit", "-m", `Publish ${build} from ${git(project, "rev-parse", "--short", "HEAD")}`);
