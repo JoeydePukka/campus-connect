@@ -102,4 +102,20 @@ test("reporting and deleting at the same moment", { skip: database ? false : "no
       assert.equal(await reports(id), "1");
     });
   }
+
+  await t.test("two first anonymous posts in a group get different aliases", async () => {
+    // Every draw gives the same name until someone has taken it.
+    await server.ok(`create sequence private.draws;
+      create or replace function private.random_alias() returns text language sql volatile as
+      $$ select 'Otter ' || (1000 + greatest(nextval('private.draws') - 2, 0)) $$`);
+    const group = await one.ok("select create_group('Race', '', false)");
+    await two.ok(`select join_group('${group}')`);
+    await one.ok("begin");
+    await one.ok(`select add_group_post('${group}', true, 'first')`);
+    const second = two.run(`select add_group_post('${group}', true, 'second')`);
+    await waiting(two);
+    await one.ok("commit");
+    assert.equal((await second).state, "ok");
+    assert.equal(await server.ok("select string_agg(alias, ',' order by alias) from private.group_aliases"), "Otter 1000,Otter 1001");
+  });
 });

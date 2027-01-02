@@ -60,6 +60,7 @@
 | AD-52 | The admin page is part of the app; the database decides who gets its data, from a table that no client can write. Sign-in times are given to the hour, because exact ones could show who wrote an anonymous post | Issue 74; the code awaits review |
 | AD-51 | Interests are keys from a fixed list in a column of `profiles` that no client can select. A function gives them to the owner and accepted close friends only. No free text, no guessing, never in anonymous content | Changed after the review of pull request 76; awaits another review |
 | AD-53 | A block by name decides once, when an alias sends something, whether it arrives; it never changes what is already visible. The server key can read translations only | Issue 77; the code awaits review |
+| AD-54 | Groups: all tables closed, access through functions only. Anonymous entries name a persona (one account in one group), never an account; the alias belongs to a persona and a day in China, and an entry keeps the alias of its day, so that old entries do not connect the names of different days | Issue 88, changed on this point by the owner on 2 January 2027; the code awaits review |
 | AD-16 | Task state travels on the task branch, one task at a time | Infrastructure review |
 | AD-17 | Claude gets read-only access; a job without AI publishes its output | Infrastructure review |
 | AD-18 | ~~A dedicated GitHub App for publishing~~ | Superseded by AD-22 |

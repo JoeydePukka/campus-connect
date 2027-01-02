@@ -134,6 +134,33 @@ Settle these before a public launch, and get the university's view before the be
 - Only the other student of that one chat sees it. It carries no text, keeps no history and does not say whether someone is online.
 - After a block in a named chat, or the end of an alias chat, it stops without a word. A block by name changes nothing in an alias chat, because the silence would tell who the alias is.
 
+## Groups
+
+**Who sees what.** Members see who else is in the group. On the Official side they see who wrote something. On the Anonymous side nobody in the group does, including its owner, admins and moderators: they can remove an entry, and the answer holds the alias of the day of writing and no account or lasting identifier. Roles in a group give no rights anywhere else. Whoever can read the database itself can still connect an account with its entries, as with anonymous discussions; only the link per group is stored.
+
+**Invitation-only groups** give the same answer as groups that do not exist: in search, by address, through every function and when reporting. An invitation is for one account, so a forwarded address is of no use. Group admins see usernames, never email addresses. They are not told that an invitation was declined, or that a block holds it back.
+
+**Who may create them.** An invitation-only group can pass for a real class, so only accounts in `private.restricted_group_creators` can create one; the database refuses everyone else. Owning a group, a role in one, or being an admin of the admin page does not give this right, and the right gives nothing else. Any student can create public groups, five a day. Given and taken by hand in the SQL editor:
+
+```sql
+insert into private.restricted_group_creators (user_id)
+select id from public.profiles where username = 'the_username' returning user_id;
+```
+
+To take it away: `delete from private.restricted_group_creators where user_id = (select id from public.profiles where username = 'the_username');`. Groups made before stay. An owner can pass a group on to a member without this right, who can then manage that group but create no other.
+
+Still possible: a public group with the name of a class. Names are not checked; students can report posts, but not yet a group itself.
+
+**What the daily alias does not protect.** It is no promise of anonymity.
+- Entries keep the name of the day they were written (owner's decision, 2 January 2027; issue 88 first asked for the current one). With the current one, an old entry would have shown which name of yesterday and which of today are one person. Names that entries in the group still show are not given out again.
+- Within one day all anonymous entries of one person in a group carry the same name, so others can see that one person wrote them, then and later.
+- In a small group, writing style, details, screenshots and the time of an entry can give someone away. Times are shown to the minute.
+- A group with two members has no anonymity. The app says that small groups can give you away; it does not enforce a minimum.
+
+**Blocks** hide named entries only. If they hid anonymous ones, blocking people one by one would show who is who.
+
+**Reports** go to the same place as all others. Reported entries stay stored when a moderator removes them or the group is deleted. **Follow-up requirement: there is no screen for platform moderators yet**, so reports from groups have to be read on the server. That screen must show the reported entry and the reason, be open only to platform moderators, record each look, and not name the author of an anonymous entry. Group admins must not get the author as a way around it.
+
 ## Admin page
 
 **What an admin sees:** email, username, when the account was made, the latest sign-in, and a list of sign-ins. No account ids, messages, posts, addresses or devices, and nothing that links an account to an alias. Times are rounded down to the hour in the database: exact ones, next to the times of anonymous posts, could show who wrote them. Settings tells every student what the page shows.

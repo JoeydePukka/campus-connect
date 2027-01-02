@@ -11,6 +11,10 @@ import '../../features/authentication/presentation/new_password_screen.dart';
 import '../../features/campus_feed/presentation/feed_screen.dart';
 import '../../features/campus_feed/presentation/post_screen.dart';
 import '../../features/friends/presentation/friends_screen.dart';
+import '../../features/groups/presentation/group_members_screen.dart';
+import '../../features/groups/presentation/group_post_screen.dart';
+import '../../features/groups/presentation/group_screen.dart';
+import '../../features/groups/presentation/groups_screen.dart';
 import '../../features/home/presentation/app_shell.dart';
 import '../../features/messaging/presentation/messages_screen.dart';
 import '../../features/notifications/presentation/notification_tap.dart';
@@ -149,6 +153,38 @@ final routerProvider = Provider<GoRouter>((ref) {
                       showComment: s.uri.queryParameters['comment'],
                       startWithReply: s.uri.queryParameters['reply'] == '1',
                     ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/groups',
+                builder: (_, _) => const GroupsScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, s) => GroupScreen(
+                      s.pathParameters['id']!,
+                      key: ValueKey(s.pathParameters['id']),
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'members',
+                        builder: (_, s) =>
+                            GroupMembersScreen(s.pathParameters['id']!),
+                      ),
+                      GoRoute(
+                        path: 'post/:post',
+                        builder: (_, s) => GroupPostScreen(
+                          s.pathParameters['id']!,
+                          s.pathParameters['post']!,
+                          key: ValueKey(s.pathParameters['post']),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

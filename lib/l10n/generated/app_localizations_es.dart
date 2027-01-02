@@ -1234,4 +1234,214 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get navGroups => 'Grupos';
+
+  @override
+  String get groupCreate => 'Crear un grupo';
+
+  @override
+  String get groupEdit => 'Editar grupo';
+
+  @override
+  String get groupInvitations => 'Invitaciones';
+
+  @override
+  String groupInvitedBy(String username) {
+    return 'Te invitó $username';
+  }
+
+  @override
+  String get groupsMine => 'Mis grupos';
+
+  @override
+  String get groupsMineEmpty => 'Todavía no estás en ningún grupo.';
+
+  @override
+  String get groupsDiscover => 'Descubrir grupos';
+
+  @override
+  String get groupsSearch => 'Buscar grupos públicos';
+
+  @override
+  String get groupsDiscoverEmpty => 'No hay otros grupos públicos.';
+
+  @override
+  String get groupName => 'Nombre del grupo';
+
+  @override
+  String get groupDescription => '¿De qué trata? (opcional)';
+
+  @override
+  String get groupPublic => 'Público';
+
+  @override
+  String get groupPublicHint =>
+      'Cualquiera en Campus Connect puede encontrarlo y unirse.';
+
+  @override
+  String get groupRestricted => 'Solo por invitación';
+
+  @override
+  String get groupRestrictedHint =>
+      'Solo quienes invites pueden verlo y unirse. No se puede cambiar después.';
+
+  @override
+  String get groupRestrictedNeedsPermission =>
+      'Solo las cuentas autorizadas por Campus Connect pueden crear estos grupos.';
+
+  @override
+  String get groupMembers => 'Miembros';
+
+  @override
+  String groupMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count miembros',
+      one: '1 miembro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupJoin => 'Unirme al grupo';
+
+  @override
+  String get groupJoinExplained =>
+      'Los miembros pueden publicar con su nombre de usuario en la parte Oficial, o con un nombre que cambia cada día en la parte Anónima. Los demás verán que te uniste.';
+
+  @override
+  String get groupLeave => 'Salir del grupo';
+
+  @override
+  String groupLeaveTitle(String group) {
+    return '¿Salir de $group?';
+  }
+
+  @override
+  String get groupLeaveBody =>
+      'Lo que publicaste se queda en el grupo. Si eres el propietario, otro miembro pasa a serlo. Si eres el último miembro, el grupo se elimina.';
+
+  @override
+  String get groupDelete => 'Eliminar grupo';
+
+  @override
+  String groupDeleteTitle(String group) {
+    return '¿Eliminar $group?';
+  }
+
+  @override
+  String get groupDeleteBody =>
+      'Se eliminan todas las publicaciones y comentarios de ambas partes para todos. No se puede deshacer.';
+
+  @override
+  String get groupOfficial => 'Oficial';
+
+  @override
+  String get groupOfficialNotice =>
+      'Tu nombre y tu usuario aparecen en todo lo que publiques aquí.';
+
+  @override
+  String get groupAnonymousNotice =>
+      'Aquí los nombres cambian cada día a medianoche, hora de China. Las publicaciones y los comentarios antiguos conservan el nombre con el que se escribieron. Ni los miembros ni los administradores del grupo ven quién escribe, pero tu estilo, los detalles que cuentes o un grupo pequeño pueden delatarte.';
+
+  @override
+  String groupAliasToday(String alias) {
+    return 'Hoy eres $alias en todo lo que escribas aquí.';
+  }
+
+  @override
+  String get groupAliasLater =>
+      'Recibes un nombre para hoy cuando escribes algo.';
+
+  @override
+  String get groupPostAnonymous => 'Nueva publicación anónima';
+
+  @override
+  String groupHintOfficial(String username) {
+    return 'Publicar como $username';
+  }
+
+  @override
+  String get groupHintAnonymous => 'Escribe sin mostrar tu nombre';
+
+  @override
+  String get groupCommentAnonymous => 'Comentar de forma anónima';
+
+  @override
+  String get groupOlder => 'Ver publicaciones anteriores';
+
+  @override
+  String get groupRemoveScope => 'Desaparece para todo el grupo.';
+
+  @override
+  String get groupInvite => 'Invitar a estudiantes';
+
+  @override
+  String get groupInviteHint =>
+      'Nombres de usuario separados por espacios o comas. Solo las cuentas invitadas pueden usar la invitación.';
+
+  @override
+  String get groupInviteSend => 'Enviar invitaciones';
+
+  @override
+  String groupInviteDone(String username) {
+    return '$username: invitación enviada.';
+  }
+
+  @override
+  String groupInviteMember(String username) {
+    return '$username ya es miembro.';
+  }
+
+  @override
+  String groupInviteUnknown(String username) {
+    return 'No se encontró $username.';
+  }
+
+  @override
+  String get groupInvitedList => 'Aún no se han unido';
+
+  @override
+  String get groupWithdraw => 'Retirar';
+
+  @override
+  String get groupRoleOwner => 'Propietario';
+
+  @override
+  String get groupRoleAdmin => 'Administrador';
+
+  @override
+  String get groupRoleModerator => 'Moderador';
+
+  @override
+  String get groupRoleMember => 'Miembro';
+
+  @override
+  String groupMakeRole(String role) {
+    return 'Cambiar rol a: $role';
+  }
+
+  @override
+  String groupHandOverTitle(String name) {
+    return '¿Hacer propietario a $name?';
+  }
+
+  @override
+  String get groupHandOverBody =>
+      'Pasarás a ser administrador y no podrás deshacerlo por tu cuenta.';
+
+  @override
+  String get groupRemoveMember => 'Quitar del grupo';
+
+  @override
+  String groupRemoveMemberTitle(String name) {
+    return '¿Quitar a $name?';
+  }
+
+  @override
+  String get groupRemoveMemberBody =>
+      'Pierde el acceso a ambas partes y solo puede volver con una invitación. Lo que publicó se queda.';
 }

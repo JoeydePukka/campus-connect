@@ -2232,6 +2232,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} unread message} other{{count} unread messages}}'**
   String unreadMessages(int count);
+
+  /// No description provided for @navGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get navGroups;
+
+  /// No description provided for @groupCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a group'**
+  String get groupCreate;
+
+  /// No description provided for @groupEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit group'**
+  String get groupEdit;
+
+  /// No description provided for @groupInvitations.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get groupInvitations;
+
+  /// No description provided for @groupInvitedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited by {username}'**
+  String groupInvitedBy(String username);
+
+  /// No description provided for @groupsMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My groups'**
+  String get groupsMine;
+
+  /// No description provided for @groupsMineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You’re not in a group yet.'**
+  String get groupsMineEmpty;
+
+  /// No description provided for @groupsDiscover.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover groups'**
+  String get groupsDiscover;
+
+  /// No description provided for @groupsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search public groups'**
+  String get groupsSearch;
+
+  /// No description provided for @groupsDiscoverEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No other public groups found.'**
+  String get groupsDiscoverEmpty;
+
+  /// No description provided for @groupName.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name'**
+  String get groupName;
+
+  /// No description provided for @groupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it about? (optional)'**
+  String get groupDescription;
+
+  /// No description provided for @groupPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get groupPublic;
+
+  /// No description provided for @groupPublicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone on Campus Connect can find it and join.'**
+  String get groupPublicHint;
+
+  /// No description provided for @groupRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation only'**
+  String get groupRestricted;
+
+  /// No description provided for @groupRestrictedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people you invite can see it and join. You can’t change this later.'**
+  String get groupRestrictedHint;
+
+  /// No description provided for @groupRestrictedNeedsPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Only accounts approved by Campus Connect can create these groups.'**
+  String get groupRestrictedNeedsPermission;
+
+  /// No description provided for @groupMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get groupMembers;
+
+  /// No description provided for @groupMemberCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String groupMemberCount(int count);
+
+  /// No description provided for @groupJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join group'**
+  String get groupJoin;
+
+  /// No description provided for @groupJoinExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Members can post with their username on the Official side, or under a name that changes every day on the Anonymous side. Other members can see that you joined.'**
+  String get groupJoinExplained;
+
+  /// No description provided for @groupLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave group'**
+  String get groupLeave;
+
+  /// No description provided for @groupLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave {group}?'**
+  String groupLeaveTitle(String group);
+
+  /// No description provided for @groupLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you posted stays in the group. If you are the owner, another member becomes the owner. If you are the last member, the group is deleted.'**
+  String get groupLeaveBody;
+
+  /// No description provided for @groupDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group'**
+  String get groupDelete;
+
+  /// No description provided for @groupDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {group}?'**
+  String groupDeleteTitle(String group);
+
+  /// No description provided for @groupDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All posts and comments on both sides are deleted for everyone. This can’t be undone.'**
+  String get groupDeleteBody;
+
+  /// No description provided for @groupOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Official'**
+  String get groupOfficial;
+
+  /// No description provided for @groupOfficialNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name and username are shown on everything you post here.'**
+  String get groupOfficialNotice;
+
+  /// No description provided for @groupAnonymousNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Names here change every day at midnight, China time. Older posts and comments keep the name they were written with. Members and group admins can’t see who wrote something, but your writing style, details you share and small groups can give you away.'**
+  String get groupAnonymousNotice;
+
+  /// No description provided for @groupAliasToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today you are {alias} in everything you write here.'**
+  String groupAliasToday(String alias);
+
+  /// No description provided for @groupAliasLater.
+  ///
+  /// In en, this message translates to:
+  /// **'You get a name for today when you write something.'**
+  String get groupAliasLater;
+
+  /// No description provided for @groupPostAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'New anonymous post'**
+  String get groupPostAnonymous;
+
+  /// No description provided for @groupHintOfficial.
+  ///
+  /// In en, this message translates to:
+  /// **'Posting as {username}'**
+  String groupHintOfficial(String username);
+
+  /// No description provided for @groupHintAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Write without showing your name'**
+  String get groupHintAnonymous;
+
+  /// No description provided for @groupCommentAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment anonymously'**
+  String get groupCommentAnonymous;
+
+  /// No description provided for @groupOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show older posts'**
+  String get groupOlder;
+
+  /// No description provided for @groupRemoveScope.
+  ///
+  /// In en, this message translates to:
+  /// **'It disappears for everyone in the group.'**
+  String get groupRemoveScope;
+
+  /// No description provided for @groupInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite students'**
+  String get groupInvite;
+
+  /// No description provided for @groupInviteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Usernames, separated by spaces or commas. Only the accounts you invite can use the invitation.'**
+  String get groupInviteHint;
+
+  /// No description provided for @groupInviteSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send invitations'**
+  String get groupInviteSend;
+
+  /// No description provided for @groupInviteDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{username} is invited.'**
+  String groupInviteDone(String username);
+
+  /// No description provided for @groupInviteMember.
+  ///
+  /// In en, this message translates to:
+  /// **'{username} is already a member.'**
+  String groupInviteMember(String username);
+
+  /// No description provided for @groupInviteUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'{username} wasn’t found.'**
+  String groupInviteUnknown(String username);
+
+  /// No description provided for @groupInvitedList.
+  ///
+  /// In en, this message translates to:
+  /// **'Not joined yet'**
+  String get groupInvitedList;
+
+  /// No description provided for @groupWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get groupWithdraw;
+
+  /// No description provided for @groupRoleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get groupRoleOwner;
+
+  /// No description provided for @groupRoleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get groupRoleAdmin;
+
+  /// No description provided for @groupRoleModerator.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderator'**
+  String get groupRoleModerator;
+
+  /// No description provided for @groupRoleMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get groupRoleMember;
+
+  /// No description provided for @groupMakeRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Change role to: {role}'**
+  String groupMakeRole(String role);
+
+  /// No description provided for @groupHandOverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make {name} the owner?'**
+  String groupHandOverTitle(String name);
+
+  /// No description provided for @groupHandOverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You become an admin and can’t take this back yourself.'**
+  String get groupHandOverBody;
+
+  /// No description provided for @groupRemoveMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from group'**
+  String get groupRemoveMember;
+
+  /// No description provided for @groupRemoveMemberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String groupRemoveMemberTitle(String name);
+
+  /// No description provided for @groupRemoveMemberBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They lose access to both sides and can only return when invited. What they posted stays.'**
+  String get groupRemoveMemberBody;
 }
 
 class _AppLocalizationsDelegate

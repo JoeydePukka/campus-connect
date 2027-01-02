@@ -1,5 +1,6 @@
 import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
+import 'package:campus_connect/features/groups/domain/groups_repository.dart';
 import 'package:campus_connect/shared/widgets/write_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -92,6 +93,11 @@ void main() {
         final backend = store.asBackend();
         final post = (await backend.feed.fetchPosts()).first.id;
         final thread = (await backend.anonymous.fetchThreads()).first.id;
+        final group = (await backend.groups.mine()).first.id;
+        final groupPost = (await backend.groups.posts(
+          group,
+          GroupSpace.anonymous,
+        )).first.id;
         await pumpCampusConnect(
           tester,
           backend: store,
@@ -107,6 +113,10 @@ void main() {
           '/home/post/$post',
           '/anonymous',
           '/anonymous/$thread',
+          '/groups',
+          '/groups/$group',
+          '/groups/$group/members',
+          '/groups/$group/post/$groupPost',
           '/messages',
           '/messages/dev-chat-1',
           '/profile',
@@ -123,7 +133,9 @@ void main() {
             final field = fields.first;
             await type(page, find.byElementPredicate((e) => e == field));
           }
-          if (page == '/anonymous' || page == '/home') {
+          if (page == '/anonymous' ||
+              page == '/home' ||
+              page == '/groups/$group') {
             await tester.tap(find.byType(WriteButton));
             await tester.pumpAndSettle();
             await type('writing on $page', find.byType(TextField).last);

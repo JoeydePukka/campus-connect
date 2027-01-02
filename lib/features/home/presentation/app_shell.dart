@@ -42,6 +42,7 @@ class AppShell extends ConsumerWidget {
           Icons.theater_comedy,
           l.navAnonymous,
         ),
+        (AppSection.groups, Icons.groups_outlined, Icons.groups, l.navGroups),
         (AppSection.messages, Icons.chat_outlined, Icons.chat, l.navMessages),
         (AppSection.profile, Icons.person_outline, Icons.person, l.navProfile),
       ])
@@ -51,6 +52,8 @@ class AppShell extends ConsumerWidget {
           selectedIcon: selectedIcon,
           label: label,
           selected: section.index == shell.currentIndex,
+          // Five tabs leave no room for a name on the narrowest phones.
+          showName: MediaQuery.sizeOf(context).width >= 360,
           style: style,
           onTap: () => _go(section.index),
         ),
@@ -136,7 +139,7 @@ class _FloatingBar extends StatelessWidget {
         child: Container(
           height: 64,
           constraints: const BoxConstraints(maxWidth: 480),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 4),
           decoration: BoxDecoration(
             color: colors.surfaceContainerLow,
             borderRadius: BorderRadius.circular(32),

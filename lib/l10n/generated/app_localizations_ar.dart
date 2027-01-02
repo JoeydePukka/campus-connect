@@ -1227,4 +1227,216 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get navGroups => 'المجموعات';
+
+  @override
+  String get groupCreate => 'إنشاء مجموعة';
+
+  @override
+  String get groupEdit => 'تعديل المجموعة';
+
+  @override
+  String get groupInvitations => 'الدعوات';
+
+  @override
+  String groupInvitedBy(String username) {
+    return 'دعوة من $username';
+  }
+
+  @override
+  String get groupsMine => 'مجموعاتي';
+
+  @override
+  String get groupsMineEmpty => 'لست في أي مجموعة بعد.';
+
+  @override
+  String get groupsDiscover => 'اكتشف المجموعات';
+
+  @override
+  String get groupsSearch => 'ابحث في المجموعات العامة';
+
+  @override
+  String get groupsDiscoverEmpty => 'لا توجد مجموعات عامة أخرى.';
+
+  @override
+  String get groupName => 'اسم المجموعة';
+
+  @override
+  String get groupDescription => 'ما موضوعها؟ (اختياري)';
+
+  @override
+  String get groupPublic => 'عامة';
+
+  @override
+  String get groupPublicHint =>
+      'يمكن للجميع في Campus Connect العثور عليها والانضمام إليها.';
+
+  @override
+  String get groupRestricted => 'بالدعوة فقط';
+
+  @override
+  String get groupRestrictedHint =>
+      'لا يراها ولا ينضم إليها إلا من تدعوه. لا يمكن تغيير ذلك لاحقًا.';
+
+  @override
+  String get groupRestrictedNeedsPermission =>
+      'لا ينشئ هذه المجموعات إلا الحسابات التي وافق عليها Campus Connect.';
+
+  @override
+  String get groupMembers => 'الأعضاء';
+
+  @override
+  String groupMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عضو',
+      many: '$count عضوًا',
+      few: '$count أعضاء',
+      two: 'عضوان',
+      one: 'عضو واحد',
+      zero: 'لا أعضاء',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupJoin => 'انضم إلى المجموعة';
+
+  @override
+  String get groupJoinExplained =>
+      'يمكن للأعضاء النشر باسم المستخدم في القسم الرسمي، أو باسم يتغير كل يوم في القسم المجهول. يرى الأعضاء الآخرون أنك انضممت.';
+
+  @override
+  String get groupLeave => 'مغادرة المجموعة';
+
+  @override
+  String groupLeaveTitle(String group) {
+    return 'مغادرة $group؟';
+  }
+
+  @override
+  String get groupLeaveBody =>
+      'يبقى ما نشرته في المجموعة. إذا كنت المالك فسيصبح عضو آخر هو المالك. وإذا كنت آخر عضو فستُحذف المجموعة.';
+
+  @override
+  String get groupDelete => 'حذف المجموعة';
+
+  @override
+  String groupDeleteTitle(String group) {
+    return 'حذف $group؟';
+  }
+
+  @override
+  String get groupDeleteBody =>
+      'ستُحذف كل المنشورات والتعليقات في القسمين للجميع. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get groupOfficial => 'رسمي';
+
+  @override
+  String get groupOfficialNotice =>
+      'يظهر اسمك واسم المستخدم على كل ما تنشره هنا.';
+
+  @override
+  String get groupAnonymousNotice =>
+      'تتغير الأسماء هنا كل يوم عند منتصف الليل بتوقيت الصين. تحتفظ المنشورات والتعليقات القديمة بالاسم الذي كُتبت به. لا يرى الأعضاء ولا مشرفو المجموعة من كتب، لكن أسلوبك أو التفاصيل التي تذكرها أو صغر المجموعة قد يكشف هويتك.';
+
+  @override
+  String groupAliasToday(String alias) {
+    return 'أنت اليوم $alias في كل ما تكتبه هنا.';
+  }
+
+  @override
+  String get groupAliasLater => 'تحصل على اسم لليوم عندما تكتب شيئًا.';
+
+  @override
+  String get groupPostAnonymous => 'منشور مجهول جديد';
+
+  @override
+  String groupHintOfficial(String username) {
+    return 'النشر باسم $username';
+  }
+
+  @override
+  String get groupHintAnonymous => 'اكتب دون إظهار اسمك';
+
+  @override
+  String get groupCommentAnonymous => 'علّق بشكل مجهول';
+
+  @override
+  String get groupOlder => 'عرض المنشورات الأقدم';
+
+  @override
+  String get groupRemoveScope => 'سيختفي لدى جميع أعضاء المجموعة.';
+
+  @override
+  String get groupInvite => 'دعوة طلاب';
+
+  @override
+  String get groupInviteHint =>
+      'أسماء المستخدمين مفصولة بمسافات أو فواصل. لا يمكن استخدام الدعوة إلا من الحسابات المدعوة.';
+
+  @override
+  String get groupInviteSend => 'إرسال الدعوات';
+
+  @override
+  String groupInviteDone(String username) {
+    return 'تمت دعوة $username.';
+  }
+
+  @override
+  String groupInviteMember(String username) {
+    return '$username عضو بالفعل.';
+  }
+
+  @override
+  String groupInviteUnknown(String username) {
+    return 'لم يُعثر على $username.';
+  }
+
+  @override
+  String get groupInvitedList => 'لم ينضموا بعد';
+
+  @override
+  String get groupWithdraw => 'سحب';
+
+  @override
+  String get groupRoleOwner => 'المالك';
+
+  @override
+  String get groupRoleAdmin => 'مشرف';
+
+  @override
+  String get groupRoleModerator => 'مراقب';
+
+  @override
+  String get groupRoleMember => 'عضو';
+
+  @override
+  String groupMakeRole(String role) {
+    return 'تغيير الدور إلى: $role';
+  }
+
+  @override
+  String groupHandOverTitle(String name) {
+    return 'جعل $name المالك؟';
+  }
+
+  @override
+  String get groupHandOverBody => 'ستصبح مشرفًا ولن تتمكن من التراجع بنفسك.';
+
+  @override
+  String get groupRemoveMember => 'إزالة من المجموعة';
+
+  @override
+  String groupRemoveMemberTitle(String name) {
+    return 'إزالة $name؟';
+  }
+
+  @override
+  String get groupRemoveMemberBody =>
+      'سيفقد الوصول إلى القسمين ولا يمكنه العودة إلا بدعوة. يبقى ما نشره.';
 }

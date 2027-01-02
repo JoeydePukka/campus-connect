@@ -9,7 +9,9 @@ enum ContentType {
   anonymousComment('anonymous_comment'),
   message('message'),
   anonymousMessage('anonymous_message'),
-  biography('biography');
+  biography('biography'),
+  groupPost('group_post'),
+  groupComment('group_comment');
 
   const ContentType(this.wireName);
   final String wireName;

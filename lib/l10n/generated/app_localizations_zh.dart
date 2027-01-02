@@ -1179,4 +1179,205 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get navGroups => '群组';
+
+  @override
+  String get groupCreate => '创建群组';
+
+  @override
+  String get groupEdit => '编辑群组';
+
+  @override
+  String get groupInvitations => '邀请';
+
+  @override
+  String groupInvitedBy(String username) {
+    return '$username 邀请了你';
+  }
+
+  @override
+  String get groupsMine => '我的群组';
+
+  @override
+  String get groupsMineEmpty => '你还没有加入任何群组。';
+
+  @override
+  String get groupsDiscover => '发现群组';
+
+  @override
+  String get groupsSearch => '搜索公开群组';
+
+  @override
+  String get groupsDiscoverEmpty => '没有找到其他公开群组。';
+
+  @override
+  String get groupName => '群组名称';
+
+  @override
+  String get groupDescription => '群组简介（选填）';
+
+  @override
+  String get groupPublic => '公开';
+
+  @override
+  String get groupPublicHint => 'Campus Connect 上的所有人都能找到并加入。';
+
+  @override
+  String get groupRestricted => '仅限邀请';
+
+  @override
+  String get groupRestrictedHint => '只有你邀请的人才能看到并加入。之后无法更改。';
+
+  @override
+  String get groupRestrictedNeedsPermission =>
+      '只有经 Campus Connect 批准的账号才能创建这类群组。';
+
+  @override
+  String get groupMembers => '成员';
+
+  @override
+  String groupMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 位成员',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupJoin => '加入群组';
+
+  @override
+  String get groupJoinExplained =>
+      '成员可以在“正式”区用用户名发帖，也可以在“匿名”区用每天更换的名字发帖。其他成员会看到你已加入。';
+
+  @override
+  String get groupLeave => '退出群组';
+
+  @override
+  String groupLeaveTitle(String group) {
+    return '退出“$group”？';
+  }
+
+  @override
+  String get groupLeaveBody =>
+      '你发布的内容会留在群组里。如果你是群主，另一位成员会成为群主。如果你是最后一位成员，群组将被删除。';
+
+  @override
+  String get groupDelete => '删除群组';
+
+  @override
+  String groupDeleteTitle(String group) {
+    return '删除“$group”？';
+  }
+
+  @override
+  String get groupDeleteBody => '两个区的所有帖子和评论都会对所有人删除，且无法恢复。';
+
+  @override
+  String get groupOfficial => '正式';
+
+  @override
+  String get groupOfficialNotice => '你在这里发布的所有内容都会显示你的名字和用户名。';
+
+  @override
+  String get groupAnonymousNotice =>
+      '这里的名字每天在北京时间午夜更换，旧帖子和评论保留发布时的名字。成员和群组管理员看不到是谁写的，但你的文风、透露的细节或人数少的群组都可能暴露你。';
+
+  @override
+  String groupAliasToday(String alias) {
+    return '你今天在这里发布的所有内容都显示为 $alias。';
+  }
+
+  @override
+  String get groupAliasLater => '你发布内容时会得到今天的名字。';
+
+  @override
+  String get groupPostAnonymous => '新匿名帖子';
+
+  @override
+  String groupHintOfficial(String username) {
+    return '以 $username 的身份发帖';
+  }
+
+  @override
+  String get groupHintAnonymous => '不显示名字地发帖';
+
+  @override
+  String get groupCommentAnonymous => '匿名评论';
+
+  @override
+  String get groupOlder => '显示更早的帖子';
+
+  @override
+  String get groupRemoveScope => '群组中的所有人都将看不到它。';
+
+  @override
+  String get groupInvite => '邀请同学';
+
+  @override
+  String get groupInviteHint => '输入用户名，用空格或逗号分隔。只有你邀请的账号才能使用邀请。';
+
+  @override
+  String get groupInviteSend => '发送邀请';
+
+  @override
+  String groupInviteDone(String username) {
+    return '已邀请 $username。';
+  }
+
+  @override
+  String groupInviteMember(String username) {
+    return '$username 已经是成员。';
+  }
+
+  @override
+  String groupInviteUnknown(String username) {
+    return '找不到 $username。';
+  }
+
+  @override
+  String get groupInvitedList => '尚未加入';
+
+  @override
+  String get groupWithdraw => '撤回';
+
+  @override
+  String get groupRoleOwner => '群主';
+
+  @override
+  String get groupRoleAdmin => '管理员';
+
+  @override
+  String get groupRoleModerator => '版主';
+
+  @override
+  String get groupRoleMember => '成员';
+
+  @override
+  String groupMakeRole(String role) {
+    return '将角色改为：$role';
+  }
+
+  @override
+  String groupHandOverTitle(String name) {
+    return '让 $name 成为群主？';
+  }
+
+  @override
+  String get groupHandOverBody => '你将成为管理员，并且无法自行撤回。';
+
+  @override
+  String get groupRemoveMember => '移出群组';
+
+  @override
+  String groupRemoveMemberTitle(String name) {
+    return '移出 $name？';
+  }
+
+  @override
+  String get groupRemoveMemberBody => '对方将无法访问两个区，只有再次受邀才能回来。其发布的内容会保留。';
 }
