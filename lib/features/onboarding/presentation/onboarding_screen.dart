@@ -29,7 +29,15 @@ class OnboardingScreen extends ConsumerWidget {
             await ref
                 .read(languageProvider.notifier)
                 .select(ref.read(languageProvider));
-            if (context.mounted) context.go('/sign-in');
+            if (!context.mounted) return;
+            // The page that was asked for, such as a group from a QR code.
+            final from = GoRouterState.of(context).uri.queryParameters['from'];
+            context.go(
+              Uri(
+                path: '/sign-in',
+                queryParameters: from == null ? null : {'from': from},
+              ).toString(),
+            );
           },
           child: Text(l.continueLabel),
         ),

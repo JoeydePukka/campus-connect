@@ -1292,7 +1292,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get groupRestrictedHint =>
-      'Seules les personnes invitées peuvent le voir et le rejoindre. Ce choix est définitif.';
+      'Seules les personnes invitées ou qui scannent son code QR peuvent le voir et le rejoindre. Ce choix est définitif.';
 
   @override
   String get groupRestrictedNeedsPermission =>
@@ -1407,6 +1407,65 @@ class AppLocalizationsFr extends AppLocalizations {
   String groupInviteUnknown(String username) {
     return '$username est introuvable.';
   }
+
+  @override
+  String get groupQr => 'Code QR du groupe';
+
+  @override
+  String get groupQrHint => 'Scannez pour rejoindre ce groupe';
+
+  @override
+  String groupQrUntil(String date) {
+    return 'Valable jusqu’au $date';
+  }
+
+  @override
+  String get groupQrRule =>
+      'Jusque-là, toute personne sur Campus Connect qui a ce code peut rejoindre le groupe. Rouvrez cette page plus tard pour en avoir un plus récent.';
+
+  @override
+  String get groupQrShare => 'Enregistrer ou envoyer';
+
+  @override
+  String get groupQrCopy => 'Copier le lien';
+
+  @override
+  String get groupQrCopied => 'Lien copié';
+
+  @override
+  String get groupQrReset => 'Réinitialiser le code QR';
+
+  @override
+  String get groupQrResetBody =>
+      'Tous les anciens codes QR et liens de ce groupe cessent de fonctionner, et vous en recevez un nouveau.';
+
+  @override
+  String get groupQrDead =>
+      'Ce code QR ne fonctionne pas. Il est peut-être trop ancien. Demandez-en un nouveau à un membre du groupe.';
+
+  @override
+  String get groupScan => 'Scanner un code QR';
+
+  @override
+  String get groupScanHint =>
+      'Dirigez l’appareil photo vers le code QR d’un groupe.';
+
+  @override
+  String get groupScanClose => 'Fermer';
+
+  @override
+  String get groupScanAlbum => 'Choisir une photo';
+
+  @override
+  String get groupScanNothing => 'Aucun code QR trouvé sur cette photo.';
+
+  @override
+  String get groupScanNoCamera =>
+      'L’appareil photo n’est pas accessible. Autorisez-le dans les réglages du navigateur, ou choisissez une photo du code.';
+
+  @override
+  String get groupScanOther =>
+      'Ce n’est pas le code QR d’un groupe Campus Connect.';
 
   @override
   String get groupInvitedList => 'N’ont pas encore rejoint';

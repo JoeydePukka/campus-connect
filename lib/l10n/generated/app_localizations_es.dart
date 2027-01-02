@@ -1293,7 +1293,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get groupRestrictedHint =>
-      'Solo quienes invites pueden verlo y unirse. No se puede cambiar después.';
+      'Solo quienes invites o escaneen su código QR pueden verlo y unirse. No se puede cambiar después.';
 
   @override
   String get groupRestrictedNeedsPermission =>
@@ -1408,6 +1408,65 @@ class AppLocalizationsEs extends AppLocalizations {
   String groupInviteUnknown(String username) {
     return 'No se encontró $username.';
   }
+
+  @override
+  String get groupQr => 'Código QR del grupo';
+
+  @override
+  String get groupQrHint => 'Escanea para unirte a este grupo';
+
+  @override
+  String groupQrUntil(String date) {
+    return 'Funciona hasta el $date';
+  }
+
+  @override
+  String get groupQrRule =>
+      'Hasta entonces, cualquier persona en Campus Connect que tenga este código puede unirse. Vuelve a abrir esta página más adelante para obtener uno más reciente.';
+
+  @override
+  String get groupQrShare => 'Guardar o enviar';
+
+  @override
+  String get groupQrCopy => 'Copiar enlace';
+
+  @override
+  String get groupQrCopied => 'Enlace copiado';
+
+  @override
+  String get groupQrReset => 'Restablecer código QR';
+
+  @override
+  String get groupQrResetBody =>
+      'Todos los códigos QR y enlaces anteriores de este grupo dejan de funcionar y recibes uno nuevo.';
+
+  @override
+  String get groupQrDead =>
+      'Este código QR no funciona. Puede que sea demasiado antiguo. Pide uno nuevo a alguien del grupo.';
+
+  @override
+  String get groupScan => 'Escanear código QR';
+
+  @override
+  String get groupScanHint => 'Apunta la cámara al código QR de un grupo.';
+
+  @override
+  String get groupScanClose => 'Cerrar';
+
+  @override
+  String get groupScanAlbum => 'Elegir una foto';
+
+  @override
+  String get groupScanNothing =>
+      'No se encontró ningún código QR en esta foto.';
+
+  @override
+  String get groupScanNoCamera =>
+      'No se puede usar la cámara. Permítela en los ajustes del navegador o elige una foto del código.';
+
+  @override
+  String get groupScanOther =>
+      'Este no es el código QR de un grupo de Campus Connect.';
 
   @override
   String get groupInvitedList => 'Aún no se han unido';

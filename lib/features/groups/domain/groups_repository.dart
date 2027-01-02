@@ -30,7 +30,8 @@ class Group {
   final String name;
   final String description;
 
-  /// Only invited students can join, or find out that it exists.
+  /// Only invited students, and those with its QR code, can join or find out that
+  /// it exists.
   final bool restricted;
   final int members;
 
@@ -40,6 +41,9 @@ class Group {
 
   /// A username.
   final String? invitedBy;
+
+  /// Whether the reader has a QR code to show.
+  bool get shares => role != null && (!restricted || role!.manages);
 }
 
 class GroupMember {
@@ -105,6 +109,9 @@ class GroupComment {
 
 enum InviteResult { invited, member, unknown }
 
+/// Opens one group for whoever has it, until [until].
+typedef GroupCode = ({String code, DateTime until});
+
 /// The server decides who may do each of these. Anonymous entries never come
 /// with an account, not even for the people who look after the group.
 abstract interface class GroupsRepository {
@@ -139,6 +146,19 @@ abstract interface class GroupsRepository {
   Future<void> join(String group);
   Future<void> declineInvitation(String group);
   Future<void> leave(String group);
+
+  /// The reader's own code, which stays the same for a day. Any member of a public
+  /// group has one; in an invitation-only group its owner and admins.
+  Future<GroupCode> code(String group);
+
+  /// Every code of the group stops working.
+  Future<void> resetCodes(String group);
+
+  /// Fails as "gone" for a code that does not work, whatever the reason.
+  Future<Group> byCode(String code);
+
+  /// Returns the group's id.
+  Future<String> joinByCode(String code);
 
   Future<List<GroupMember>> members(String group);
   Future<List<Person>> invited(String group);

@@ -195,3 +195,42 @@ class GroupPostCard extends StatelessWidget {
     );
   }
 }
+
+/// What someone who is not in a group sees of it, and the button to join.
+class GroupFromOutside extends StatelessWidget {
+  const GroupFromOutside(this.group, {super.key, required this.onJoin});
+  final Group group;
+  final VoidCallback onJoin;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return ContentWidth(
+      child: ListView(
+        padding: pagePadding(context),
+        children: [
+          Text(group.name, style: Theme.of(context).textTheme.headlineSmall),
+          Text(
+            [
+              group.restricted ? l.groupRestricted : l.groupPublic,
+              l.groupMemberCount(group.members),
+            ].join(' · '),
+          ),
+          if (group.description.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.md),
+              child: GroupText(group.description),
+            ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+            child: Text(l.groupJoinExplained),
+          ),
+          FilledButton(
+            onPressed: onJoin,
+            child: Text(group.invited ? l.accept : l.groupJoin),
+          ),
+        ],
+      ),
+    );
+  }
+}

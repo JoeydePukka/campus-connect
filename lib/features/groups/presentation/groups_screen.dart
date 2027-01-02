@@ -10,6 +10,7 @@ import '../../../shared/widgets/app_header.dart';
 import '../../../shared/widgets/common.dart';
 import '../domain/groups_repository.dart';
 import 'group_dialogs.dart';
+import 'group_qr_screens.dart';
 import 'groups_providers.dart';
 
 /// Invitations, the reader's groups, and open groups to join.
@@ -72,6 +73,14 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
                   icon: const Icon(Icons.group_add_outlined),
                   label: Text(l.groupCreate),
                 ),
+                if (ref.watch(qrDeviceProvider).isSupported) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  OutlinedButton.icon(
+                    onPressed: () => scanGroupCode(context, ref),
+                    icon: const Icon(Icons.qr_code_scanner),
+                    label: Text(l.groupScan),
+                  ),
+                ],
                 if (overview.invitations.isNotEmpty) ...[
                   title(l.groupInvitations),
                   for (final group in overview.invitations)

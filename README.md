@@ -112,6 +112,7 @@ Links use the implicit flow, so they also work in another browser or on another 
 | "Typing…" in chats | Built, not live | Needs migration 26 first. Not tried between two real phones |
 | Groups: one membership, an Official and an Anonymous side | Working | Live on the web since 2 January 2027; database rules checked there, not yet tried on a phone. Public groups, and invitation-only groups that only approved accounts can create. No photos, votes, translation or live updates inside groups yet |
 | Notifications from groups: invitations, comments and replies | Built, not live | Needs migration 32 and the `push` function deployed again, both before the app |
+| Joining groups by QR code: show, save, send, reset, scan with the camera or from a photo | Built, not live | Needs migration 33 before the app. Scanning inside the app works in browsers and the home screen app; not yet tried on a phone |
 | Admin page: accounts and sign-ins | Built, not live | Needs migration 29, then one statement by the owner to add the first admin |
 | Interests on the profile (up to six, from a fixed list) | Built, not live | Needs migration 27 before the website |
 | Chat screen: messages in order, your own on the right, hold or click a message to reply, translate or copy | Working | Tried in a browser with sample data at phone width; reply rules checked on the live database; not yet tried on two phones |

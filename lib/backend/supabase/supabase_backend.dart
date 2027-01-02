@@ -1310,6 +1310,31 @@ class _SupabaseGroups implements GroupsRepository {
   Future<void> leave(String group) => _run('leave_group', {'p_group': group});
 
   @override
+  Future<GroupCode> code(String group) => _guard(() async {
+    final row = (await _rows('group_code', {'p_group': group})).single;
+    return (
+      code: row['code'] as String,
+      until: DateTime.parse(row['expires_at'] as String).toLocal(),
+    );
+  });
+
+  @override
+  Future<void> resetCodes(String group) =>
+      _run('reset_group_codes', {'p_group': group});
+
+  @override
+  Future<Group> byCode(String code) => _guard(
+    () async => _group(
+      _found((await _rows('group_by_code', {'p_code': code})).firstOrNull),
+    ),
+  );
+
+  @override
+  Future<String> joinByCode(String code) => _guard(
+    () => _db.rpc<String>('join_group_by_code', params: {'p_code': code}),
+  );
+
+  @override
   Future<List<GroupMember>> members(String group) => _guard(
     () async => [
       for (final r in await _rows('group_members', {'p_group': group}))

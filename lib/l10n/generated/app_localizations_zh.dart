@@ -1236,7 +1236,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get groupRestricted => '仅限邀请';
 
   @override
-  String get groupRestrictedHint => '只有你邀请的人才能看到并加入。之后无法更改。';
+  String get groupRestrictedHint => '只有你邀请或扫描群二维码的人才能看到并加入。之后无法更改。';
 
   @override
   String get groupRestrictedNeedsPermission =>
@@ -1346,6 +1346,60 @@ class AppLocalizationsZh extends AppLocalizations {
   String groupInviteUnknown(String username) {
     return '找不到 $username。';
   }
+
+  @override
+  String get groupQr => '群二维码';
+
+  @override
+  String get groupQrHint => '扫码加入群组';
+
+  @override
+  String groupQrUntil(String date) {
+    return '$date 前有效';
+  }
+
+  @override
+  String get groupQrRule =>
+      '在此之前，任何拥有此二维码的 Campus Connect 用户都可以加入。以后重新打开此页面即可获得新的二维码。';
+
+  @override
+  String get groupQrShare => '保存或发送';
+
+  @override
+  String get groupQrCopy => '复制链接';
+
+  @override
+  String get groupQrCopied => '链接已复制';
+
+  @override
+  String get groupQrReset => '重置二维码';
+
+  @override
+  String get groupQrResetBody => '此群组之前的所有二维码和链接都会失效，你会得到一个新的二维码。';
+
+  @override
+  String get groupQrDead => '此二维码无效，可能已过期。请向群成员索取新的二维码。';
+
+  @override
+  String get groupScan => '扫描二维码';
+
+  @override
+  String get groupScanHint => '将相机对准群二维码。';
+
+  @override
+  String get groupScanClose => '关闭';
+
+  @override
+  String get groupScanAlbum => '从相册选择';
+
+  @override
+  String get groupScanNothing => '这张照片中没有找到二维码。';
+
+  @override
+  String get groupScanNoCamera => '无法使用相机。请在浏览器设置中允许使用，或选择一张二维码照片。';
+
+  @override
+  String get groupScanOther => '这不是 Campus Connect 群组的二维码。';
 
   @override
   String get groupInvitedList => '尚未加入';
