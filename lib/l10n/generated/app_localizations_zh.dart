@@ -1064,13 +1064,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get adminSucceeded => '登录成功';
 
   @override
-  String get adminDisclosureTitle => '管理页面显示的内容';
-
-  @override
-  String get adminDisclosure =>
-      'Campus Connect 的运营人员可以看到你的邮箱、用户名、注册时间，以及最近 90 天的登录时间（精确到小时）。该页面不会显示你的消息，也不会显示匿名帖子的作者。他们还能看到当前有多少人在使用本应用，但看不到具体是谁。';
-
-  @override
   String get interests => '兴趣爱好';
 
   @override

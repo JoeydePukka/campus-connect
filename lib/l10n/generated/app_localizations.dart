@@ -2023,18 +2023,6 @@ abstract class AppLocalizations {
   /// **'Signed in'**
   String get adminSucceeded;
 
-  /// No description provided for @adminDisclosureTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'What the admin page shows'**
-  String get adminDisclosureTitle;
-
-  /// No description provided for @adminDisclosure.
-  ///
-  /// In en, this message translates to:
-  /// **'The people who run Campus Connect can see your email, your username, when you joined, and when you signed in during the last 90 days, to the hour. The page does not show them your messages or who wrote an anonymous post. They can also see how many people are using the app right now, but not who.'**
-  String get adminDisclosure;
-
   /// No description provided for @interests.
   ///
   /// In en, this message translates to:
