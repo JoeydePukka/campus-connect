@@ -30,12 +30,22 @@ powershell -ExecutionPolicy Bypass -File tool\backup\backup.ps1 -Setup
 
 ## Restoring
 
-Into a **new** Supabase project, never over a working one:
+Into a **new** Supabase project, never over a working one. The command refuses the live project, and any target that already has accounts.
 
-1. Apply all migrations in `supabase/migrations`, in order.
-2. Open the copy, with `PGPASSWORD` set to the password it was made with: `node tool/backup/backup.mjs open <file> copy.dump`. This file is not encrypted: delete it afterwards.
-3. Empty the tables the migrations filled, and load the copy with checks and triggers off:
-   `set session_replication_role = replica;` followed by `pg_restore --data-only --no-owner -f - copy.dump`, in one transaction.
-4. Deploy the server functions, set up sign-in and email, and publish the website with the new project's address.
+1. Create the project and apply all migrations in `supabase/migrations`, in order.
+2. In the new project, choose **Connect**, then **Session pooler**, and take the host and user from there. In PowerShell, in the project folder:
 
-**Tested on 2 January 2027** on a local PostgreSQL 19 with 40 invented students: all 45 tables were identical after the restore, and the app's functions worked. **Not tested:** restoring into a real Supabase project, whose own `auth` and `storage` tables may need to be handled separately.
+```powershell
+$env:PGPASSWORD = Read-Host 'Password the copy was made with'
+$env:RESTORE_PASSWORD = Read-Host 'Database password of the NEW project'
+$env:RESTORE_TARGET = 'host=HOST port=5432 user=postgres.NEWPROJECT dbname=postgres sslmode=require'
+node tool/backup/backup.mjs restore 'D:\Campus Connect Backups\FILE.ccbackup'
+```
+
+   It does everything in **one transaction**: it checks that the target has no accounts, switches off checks and triggers for this transaction only, empties `public` and `private` (the migrations put a few rows there), loads the copy, and counts the rows of every table. If anything fails, the target is as it was before. Nothing unencrypted is written to disk.
+3. Close that PowerShell window, so the passwords are forgotten.
+4. Deploy the server functions, set up sign-in and email, and publish the website with the new project's address. Everyone has to turn notifications on again.
+
+It restores `public`, `private` and `auth`. It leaves out the lists of stored files and of applied migrations, which belong to the old project.
+
+**Tested** by `supabase/tests/backup.test.ts`, which GitHub runs on every change: it saves a database of invented students, restores it with the command above into a fresh one, and compares every table. It also checks that a wrong password, a target with accounts and a failure halfway change nothing. **Not tested:** a real new Supabase project, whose version of `auth` may differ from the one in the copy. Then the command stops and changes nothing.
