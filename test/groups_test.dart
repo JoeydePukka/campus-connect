@@ -144,10 +144,24 @@ void main() {
     expect(find.textContaining(l.deletedComment), findsWidgets);
   });
 
+  testWidgets('without permission only public groups can be created', (
+    tester,
+  ) async {
+    final backend = await openGroups(tester);
+    await press(tester, find.text(l.groupCreate));
+    expect(find.text(l.groupRestrictedNeedsPermission), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(1), '2024 Class');
+    await press(tester, find.text(l.groupRestricted));
+    await press(tester, find.text(l.save));
+    final group = (await backend.groups.mine()).last;
+    expect((group.name, group.restricted), ('2024 Class', false));
+  });
+
   testWidgets('create an invitation-only group and invite by username', (
     tester,
   ) async {
     final backend = await openGroups(tester);
+    backend.groups.restrictedAllowed = true;
     await press(tester, find.text(l.groupCreate));
     await tester.enterText(find.byType(TextField).at(1), 'Lab partners');
     await press(tester, find.text(l.groupRestricted));

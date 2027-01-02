@@ -29,6 +29,14 @@ create table private.groups (
 create index on private.groups (campus_id, created_at desc);
 create index on private.groups (created_by);
 
+-- Who may create invitation-only groups, because such a group can pass for a real
+-- class. Given by hand by whoever runs the platform (docs/SECURITY_AND_PRIVACY.md):
+-- no function adds anyone, and no role in a group counts here.
+create table private.restricted_group_creators (
+  user_id uuid primary key references public.profiles (id) on delete cascade,
+  granted_at timestamptz not null default now()
+);
+
 create table private.group_members (
   group_id uuid not null references private.groups (id) on delete cascade,
   user_id uuid not null references public.profiles (id) on delete cascade,
@@ -144,7 +152,7 @@ create table private.group_log (
 );
 
 do $$ declare t text; begin
-  foreach t in array array['groups', 'group_members', 'group_invitations', 'group_removed',
+  foreach t in array array['groups', 'restricted_group_creators', 'group_members', 'group_invitations', 'group_removed',
     'group_personas', 'group_aliases', 'group_posts', 'group_comments', 'group_log'] loop
     execute format('alter table private.%I enable row level security', t);
     execute format('revoke all on private.%I from public, anon, authenticated, service_role', t);
@@ -348,13 +356,24 @@ language sql stable security definer set search_path = '' as $$
      and (not g.restricted or v.invited or private.group_role(g.id) is not null);
 $$;
 
+create function private.may_create_restricted(p_user uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from private.restricted_group_creators where user_id = p_user);
+$$;
+-- Whether to offer it. What protects it is in create_group.
+create function public.may_create_restricted_group() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select private.may_create_restricted(auth.uid());
+$$;
+
 create function public.create_group(p_name text, p_description text, p_restricted boolean) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := private.require_active();
   made uuid;
 begin
-  if private.is_hidden(me) or p_restricted is null then
+  if private.is_hidden(me) or p_restricted is null
+     or (p_restricted and not private.may_create_restricted(me)) then
     raise exception 'not allowed' using errcode = '42501';
   end if;
   perform pg_advisory_xact_lock(hashtextextended(me::text, 32));
@@ -747,9 +766,9 @@ do $$ declare f record; begin
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where (n.nspname = 'private' and p.proname in ('campus_day', 'campus_today', 'random_alias',
             'group_role', 'require_member', 'keep_group_owned', 'group_has_open_report', 'close_group',
-            'limit_group_writes', 'my_alias', 'visible_group_posts', 'group_reports'))
+            'limit_group_writes', 'my_alias', 'may_create_restricted', 'visible_group_posts', 'group_reports'))
       or (n.nspname = 'public' and p.proname in ('my_groups', 'discover_groups', 'my_group_invitations',
-            'group_details', 'create_group', 'edit_group', 'delete_group', 'join_group', 'decline_group_invitation',
+            'group_details', 'may_create_restricted_group', 'create_group', 'edit_group', 'delete_group', 'join_group', 'decline_group_invitation',
             'leave_group', 'group_members', 'group_invited', 'invite_to_group', 'withdraw_group_invitation',
             'remove_group_member', 'set_group_role', 'add_group_post', 'add_group_comment', 'remove_group_content',
             'group_posts', 'group_post', 'group_comments', 'my_group_alias'))

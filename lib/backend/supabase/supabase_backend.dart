@@ -1260,6 +1260,10 @@ class _SupabaseGroups implements GroupsRepository {
   );
 
   @override
+  Future<bool> mayCreateRestricted() =>
+      _guard(() => _db.rpc<bool>('may_create_restricted_group'));
+
+  @override
   Future<String> create({
     required String name,
     required String description,

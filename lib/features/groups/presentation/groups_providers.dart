@@ -35,6 +35,10 @@ final groupProvider = FutureProvider.autoDispose.family<Group, String>(
   (ref, id) => _fresh(ref).details(id),
 );
 
+final mayCreateRestrictedProvider = FutureProvider.autoDispose<bool>(
+  (ref) => _fresh(ref).mayCreateRestricted(),
+);
+
 final groupAliasProvider = FutureProvider.autoDispose.family<String?, String>(
   (ref, id) => _fresh(ref).myAlias(id),
 );

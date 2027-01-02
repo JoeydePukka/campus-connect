@@ -2329,6 +2329,12 @@ abstract class AppLocalizations {
   /// **'Only people you invite can see it and join. You can’t change this later.'**
   String get groupRestrictedHint;
 
+  /// No description provided for @groupRestrictedNeedsPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Only accounts approved by Campus Connect can create these groups.'**
+  String get groupRestrictedNeedsPermission;
+
   /// No description provided for @groupMembers.
   ///
   /// In en, this message translates to:
@@ -2404,13 +2410,13 @@ abstract class AppLocalizations {
   /// No description provided for @groupAnonymousNotice.
   ///
   /// In en, this message translates to:
-  /// **'Names here change every day at midnight, China time. Older posts keep the name they were written with. Members and group admins can’t see who wrote something, but your writing style, details you share and small groups can give you away.'**
+  /// **'Names here change every day at midnight, China time. Older posts and comments keep the name they were written with. Members and group admins can’t see who wrote something, but your writing style, details you share and small groups can give you away.'**
   String get groupAnonymousNotice;
 
   /// No description provided for @groupAliasToday.
   ///
   /// In en, this message translates to:
-  /// **'Today you are {alias}.'**
+  /// **'Today you are {alias} in everything you write here.'**
   String groupAliasToday(String alias);
 
   /// No description provided for @groupAliasLater.

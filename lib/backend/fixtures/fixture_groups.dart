@@ -78,6 +78,9 @@ class FixtureGroups implements GroupsRepository {
     username: 'omar',
   );
 
+  /// Given by hand on the server.
+  bool restrictedAllowed = false;
+
   final _groups = <_Group>[];
   final _random = Random();
   int _count = 0;
@@ -150,11 +153,17 @@ class FixtureGroups implements GroupsRepository {
   Future<Group> details(String group) async => _show(_find(group));
 
   @override
+  Future<bool> mayCreateRestricted() async => restrictedAllowed;
+
+  @override
   Future<String> create({
     required String name,
     required String description,
     required bool restricted,
   }) async {
+    if (restricted && !restrictedAllowed) {
+      throw const AppFailure(FailureCode.permission);
+    }
     final group = _add(name, description, restricted);
     group.roles[_me] = GroupRole.owner;
     return group.id;

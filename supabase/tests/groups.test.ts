@@ -29,6 +29,7 @@ const comment = async (u: string, p: string, parent: string | null = null, body 
   (await as(u, "select add_group_comment($1, $2, $3) id", [p, body, parent]))[0].id as string;
 const posts = (u: string, g: string, anonymous = true) => as(u, "select * from group_posts($1, $2)", [g, anonymous]);
 const comments = (u: string, p: string) => as(u, "select * from group_comments($1)", [p]);
+const allow = (u: string) => db.query("insert into private.restricted_group_creators (user_id) values ($1)", [u]);
 // Moves the calendar for the aliases only.
 const day = (d: number) => db.exec(`create or replace function private.campus_today() returns date
   language sql stable set search_path = '' as $$ select private.campus_day(now()) + ${d}; $$;`);
@@ -45,6 +46,7 @@ before(async () => {
       [u, { display_name: n[0].toUpperCase() + n.slice(1), username: `${n}_1` }, `${n}@example.test`]);
   }
   await db.query("insert into private.admins (user_id) values ($1)", [boss]);
+  await allow(ana);
 });
 
 test("one alias per student, group and day, for posts and comments", async () => {
@@ -165,7 +167,7 @@ test("nothing on the anonymous side points to an account", async () => {
     assert.equal(new Date(rows[0].created_at).getTime() % 60000, 0, "to the minute");
   }
   for (const t of ["groups", "group_members", "group_invitations", "group_removed", "group_personas",
-    "group_aliases", "group_posts", "group_comments", "group_log"]) {
+    "group_aliases", "group_posts", "group_comments", "group_log", "restricted_group_creators"]) {
     for (const [u, role] of [[ana, "authenticated"], [null, "anon"], [null, "service_role"]] as const) {
       await denied(as(u, `select * from private.${t}`, [], role));
     }
@@ -174,13 +176,50 @@ test("nothing on the anonymous side points to an account", async () => {
   const open = (await db.query<Row>(`select proname n, pg_get_function_arguments(p.oid) a from pg_proc p
     join pg_namespace s on s.oid = pronamespace where nspname = 'public' and proname like '%group%'
     and has_function_privilege('authenticated', p.oid, 'execute')`)).rows;
-  assert.equal(open.length, 23);
+  assert.equal(open.length, 24);
   assert.ok(open.every((f) => !/alias|persona/.test(f.a)));
   for (const f of ["visible_group_posts(uuid,boolean,uuid,uuid)", "my_alias(uuid,uuid)", "group_role(uuid)"]) {
     for (const r of ["anon", "authenticated", "service_role"]) {
       assert.equal((await one(`select has_function_privilege('${r}', 'private.${f}', 'execute') x`)).x, false, f);
     }
   }
+});
+
+test("only an account with the platform's permission creates a restricted group", async () => {
+  await later();
+  const may = async (u: string) => (await as(u, "select may_create_restricted_group() m"))[0].m;
+  const count = async () => (await one("select count(*)::int n from private.groups where restricted")).n;
+  const before = await count();
+  // Neither owning a group, nor a role in one, nor being a platform admin gives it.
+  const open = await create(ben, "Tea lovers");
+  await join(cai, open);
+  await as(ben, "select set_group_role($1, $2, 'admin')", [open, cai]);
+  const closed = await create(ana, "Real class", true);
+  await as(ana, "select * from invite_to_group($1, '{dee_1}')", [closed]);
+  await join(dee, closed);
+  await as(ana, "select set_group_role($1, $2, 'owner')", [closed, dee]);
+  for (const u of [ben, cai, dee, boss]) {
+    assert.equal(await may(u), false);
+    await denied(create(u, "2024 Computer Science", true));
+  }
+  assert.equal(await count(), before + 1);
+  // Nobody can give it to themselves, and editing does not turn a group into one.
+  for (const [u, role] of [[ben, "authenticated"], [ana, "authenticated"], [null, "service_role"]] as const) {
+    await denied(as(u, "insert into private.restricted_group_creators (user_id) values ($1)", [ben], role));
+  }
+  await as(ben, "select edit_group($1, 'Tea and cake', '')", [open]);
+  assert.equal((await one("select restricted r from private.groups where id = $1", [open])).r, false);
+  await denied(as(null, "select may_create_restricted_group()", [], "anon"));
+  // The new owner still manages the group.
+  await as(dee, "select * from invite_to_group($1, '{cai_1}')", [closed]);
+  await as(dee, "select withdraw_group_invitation($1, 'cai_1')", [closed]);
+  await as(dee, "select edit_group($1, 'Real class 2', '')", [closed]);
+
+  await allow(ben);
+  assert.equal(await may(ben), true);
+  await create(ben, "Lab group", true);
+  await db.query("delete from private.restricted_group_creators where user_id = $1", [ben]);
+  await denied(create(ben, "Another", true));
 });
 
 test("a restricted group does not exist for others, on any path", async () => {

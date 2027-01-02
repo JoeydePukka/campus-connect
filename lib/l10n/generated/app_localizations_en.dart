@@ -1280,6 +1280,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only people you invite can see it and join. You can’t change this later.';
 
   @override
+  String get groupRestrictedNeedsPermission =>
+      'Only accounts approved by Campus Connect can create these groups.';
+
+  @override
   String get groupMembers => 'Members';
 
   @override
@@ -1333,11 +1337,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupAnonymousNotice =>
-      'Names here change every day at midnight, China time. Older posts keep the name they were written with. Members and group admins can’t see who wrote something, but your writing style, details you share and small groups can give you away.';
+      'Names here change every day at midnight, China time. Older posts and comments keep the name they were written with. Members and group admins can’t see who wrote something, but your writing style, details you share and small groups can give you away.';
 
   @override
   String groupAliasToday(String alias) {
-    return 'Today you are $alias.';
+    return 'Today you are $alias in everything you write here.';
   }
 
   @override

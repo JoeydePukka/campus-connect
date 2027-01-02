@@ -119,6 +119,9 @@ abstract interface class GroupsRepository {
   /// Fails as "gone" also for a group the reader may not know about.
   Future<Group> details(String group);
 
+  /// Whether the platform lets this account create invitation-only groups.
+  Future<bool> mayCreateRestricted();
+
   /// Returns the new group's id.
   Future<String> create({
     required String name,

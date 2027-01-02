@@ -140,6 +140,17 @@ Settle these before a public launch, and get the university's view before the be
 
 **Invitation-only groups** give the same answer as groups that do not exist: in search, by address, through every function and when reporting. An invitation is for one account, so a forwarded address is of no use. Group admins see usernames, never email addresses. They are not told that an invitation was declined, or that a block holds it back.
 
+**Who may create them.** An invitation-only group can pass for a real class, so only accounts in `private.restricted_group_creators` can create one; the database refuses everyone else. Owning a group, a role in one, or being an admin of the admin page does not give this right, and the right gives nothing else. Any student can create public groups, five a day. Given and taken by hand in the SQL editor:
+
+```sql
+insert into private.restricted_group_creators (user_id)
+select id from public.profiles where username = 'the_username' returning user_id;
+```
+
+To take it away: `delete from private.restricted_group_creators where user_id = (select id from public.profiles where username = 'the_username');`. Groups made before stay. An owner can pass a group on to a member without this right, who can then manage that group but create no other.
+
+Still possible: a public group with the name of a class. Names are not checked; students can report posts, but not yet a group itself.
+
 **What the daily alias does not protect.** It is no promise of anonymity.
 - Entries keep the name of the day they were written (owner's decision, 2 January 2027; issue 88 first asked for the current one). With the current one, an old entry would have shown which name of yesterday and which of today are one person. Names that entries in the group still show are not given out again.
 - Within one day all anonymous entries of one person in a group carry the same name, so others can see that one person wrote them, then and later.
@@ -148,7 +159,7 @@ Settle these before a public launch, and get the university's view before the be
 
 **Blocks** hide named entries only. If they hid anonymous ones, blocking people one by one would show who is who.
 
-**Reports** go to the same place as all others. Reported entries stay stored when a moderator removes them or the group is deleted. There is no screen for platform moderators yet.
+**Reports** go to the same place as all others. Reported entries stay stored when a moderator removes them or the group is deleted. **Follow-up requirement: there is no screen for platform moderators yet**, so reports from groups have to be read on the server. That screen must show the reported entry and the reason, be open only to platform moderators, record each look, and not name the author of an anonymous entry. Group admins must not get the author as a way around it.
 
 ## Admin page
 

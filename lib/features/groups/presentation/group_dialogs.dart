@@ -103,11 +103,23 @@ class _GroupFormState extends State<_GroupForm> {
                       title: Text(l.groupPublic),
                       subtitle: Text(l.groupPublicHint),
                     ),
-                    RadioListTile(
-                      value: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l.groupRestricted),
-                      subtitle: Text(l.groupRestrictedHint),
+                    Consumer(
+                      builder: (context, ref, _) {
+                        final allowed =
+                            ref.watch(mayCreateRestrictedProvider).value ??
+                            false;
+                        return RadioListTile(
+                          value: true,
+                          enabled: allowed,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(l.groupRestricted),
+                          subtitle: Text(
+                            allowed
+                                ? l.groupRestrictedHint
+                                : l.groupRestrictedNeedsPermission,
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),

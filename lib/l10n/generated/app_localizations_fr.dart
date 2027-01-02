@@ -1287,6 +1287,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Seules les personnes invitées peuvent le voir et le rejoindre. Ce choix est définitif.';
 
   @override
+  String get groupRestrictedNeedsPermission =>
+      'Seuls les comptes autorisés par Campus Connect peuvent créer ces groupes.';
+
+  @override
   String get groupMembers => 'Membres';
 
   @override
@@ -1340,11 +1344,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get groupAnonymousNotice =>
-      'Ici, les noms changent chaque jour à minuit, heure de Chine. Les anciennes publications gardent le nom du jour où elles ont été écrites. Les membres et les admins du groupe ne voient pas qui écrit, mais votre style, les détails que vous donnez ou un petit groupe peuvent vous trahir.';
+      'Ici, les noms changent chaque jour à minuit, heure de Chine. Les anciens messages et commentaires gardent le nom du jour où ils ont été écrits. Les membres et les admins du groupe ne voient pas qui écrit, mais votre style, les détails que vous donnez ou un petit groupe peuvent vous trahir.';
 
   @override
   String groupAliasToday(String alias) {
-    return 'Aujourd’hui, vous êtes $alias.';
+    return 'Aujourd’hui, vous êtes $alias pour tout ce que vous écrivez ici.';
   }
 
   @override
