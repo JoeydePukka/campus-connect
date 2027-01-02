@@ -8,28 +8,46 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
 
 /// Pops up over the sign-in page. Students missed the single line it replaces.
-Future<void> showCheckEmail(BuildContext context, String email) =>
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        content: CheckEmail(email, onConfirmed: () => Navigator.pop(context)),
-        actionsAlignment: MainAxisAlignment.center,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).checkEmailDone),
-          ),
-        ],
+///
+/// With [send], it asks for a new email at once. Signing up sends one by itself,
+/// signing in does not.
+Future<void> showCheckEmail(
+  BuildContext context,
+  String email, {
+  bool send = false,
+}) => showDialog<void>(
+  context: context,
+  builder: (context) => AlertDialog(
+    scrollable: true,
+    content: CheckEmail(
+      email,
+      send: send,
+      onConfirmed: () => Navigator.pop(context),
+    ),
+    actionsAlignment: MainAxisAlignment.center,
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(AppLocalizations.of(context).checkEmailDone),
       ),
-    );
+    ],
+  ),
+);
 
 /// Where the email went, where to look for it, a place for its code, and a way
 /// to get another one. The code matters: Gmail does not let people open links in
 /// its spam folder, which is where many of these emails go.
 class CheckEmail extends ConsumerStatefulWidget {
-  const CheckEmail(this.email, {this.onConfirmed, super.key});
+  const CheckEmail(
+    this.email, {
+    this.send = false,
+    this.onConfirmed,
+    super.key,
+  });
   final String email;
+
+  /// Asks for a new email as soon as this opens.
+  final bool send;
 
   /// Called once signed in, if this is still on the screen.
   final VoidCallback? onConfirmed;
@@ -43,6 +61,12 @@ class _CheckEmailState extends ConsumerState<CheckEmail> {
   bool _busy = false;
   bool _sent = false;
   AppFailure? _failure;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.send) _again();
+  }
 
   @override
   void dispose() {

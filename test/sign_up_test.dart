@@ -15,6 +15,16 @@ class _Refusing extends FixtureBackend {
       throw const AppFailure(FailureCode.rateLimited);
 }
 
+class _Unconfirmed extends FixtureBackend {
+  _Unconfirmed() : super(latency: Duration.zero);
+
+  @override
+  Future<void> signIn({
+    required String email,
+    required String password,
+  }) async => throw const AppFailure(FailureCode.confirmEmail);
+}
+
 void main() {
   testWidgets('after signing up, says to check the email and offers sign-in', (
     tester,
@@ -100,6 +110,24 @@ void main() {
     expect(popup, findsNothing);
     expect(find.byType(CheckEmail), findsNothing);
     expect(find.text(l.signIn), findsNothing);
+  });
+
+  testWidgets('signing in before confirming sends a new code by itself', (
+    tester,
+  ) async {
+    final l = strings(AppLanguage.en);
+    final backend = _Unconfirmed();
+    await pumpCampusConnect(tester, user: null, backend: backend);
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'dee@example.invalid');
+    await tester.enterText(fields.at(1), 'long enough 1');
+    await tester.ensureVisible(find.text(l.signIn));
+    await tester.tap(find.text(l.signIn));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(backend.confirmationsResent, ['dee@example.invalid']);
+    expect(find.text(l.checkEmailSent), findsOneWidget);
   });
 
   testWidgets('a refused resend is shown as an error, not as sent', (
