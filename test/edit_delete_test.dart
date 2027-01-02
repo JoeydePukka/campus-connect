@@ -3,6 +3,7 @@ import 'package:campus_connect/core/errors/app_failure.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
 import 'package:campus_connect/shared/live/live_updates.dart';
 import 'package:campus_connect/shared/widgets/hold_menu.dart';
+import 'package:campus_connect/shared/widgets/write_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,12 +14,13 @@ final l = strings(AppLanguage.en);
 Matcher failsWith(FailureCode code) =>
     throwsA(isA<AppFailure>().having((e) => e.code, 'code', code));
 
-/// The menu of the card that shows [text].
+/// The menu of the post or comment that shows [text].
 Future<void> openMenu(WidgetTester tester, String text) async {
-  final card = find.ancestor(
+  final post = find.ancestor(
     of: find.text(text),
     matching: find.byType(HoldMenu),
   );
+  final card = post.evaluate().isEmpty ? bubbleOf(text) : post;
   final menu = find.descendant(of: card, matching: find.byTooltip(l.more));
   await tester.ensureVisible(menu);
   await tester.pumpAndSettle();
@@ -126,7 +128,7 @@ void main() {
     expect(find.text('Delete me'), findsNothing);
     expect(find.text('A comment'), findsNothing);
     expect(
-      find.byTooltip(l.publish),
+      find.byType(WriteButton),
       findsOneWidget,
       reason: 'back on the feed',
     );
@@ -171,7 +173,8 @@ void main() {
     await tapText(tester, l.delete);
     expect(find.text(l.deleteCommentScope), findsOneWidget);
     await tapText(tester, l.delete);
-    expect(find.text(l.deletedComment), findsOneWidget);
+    // In its place, and in the quote above the answer.
+    expect(find.text(l.deletedComment), findsNWidgets(2));
     expect(find.textContaining('Parent comment'), findsNothing);
     expect(find.text('A reply'), findsOneWidget);
     expect((await store.fetchPosts()).first.commentCount, 1);

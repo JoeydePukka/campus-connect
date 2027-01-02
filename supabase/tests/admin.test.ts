@@ -46,7 +46,7 @@ test("others get nothing, whatever they call and whatever they say they are", as
   }
   assert.equal((await as(ana, "select am_admin() a"))[0].a, false);
   await denied(as(null, "select am_admin()", [], "anon"));
-  for (const t of ["admins", "admin_log", "sign_ins", "sign_ins_since"]) {
+  for (const t of ["admins", "admin_log", "sign_ins", "sign_ins_since", "presence"]) {
     for (const [u, role] of [[ana, "authenticated"], [boss, "authenticated"], [null, "anon"]] as const) {
       await denied(as(u, `select * from private.${t}`, [], role));
     }
@@ -118,7 +118,7 @@ test("a failure to record never stops a sign-in", async () => {
 });
 
 test("numbers, and pages of fifty", async () => {
-  assert.deepEqual((await as(boss, "select admin_overview(7) o"))[0].o, { users: 3, new_users: 2, signed_in: 1 });
+  assert.deepEqual((await as(boss, "select admin_overview(7) o"))[0].o, { users: 3, new_users: 2, signed_in: 1, online: 0, active: 0 });
   assert.equal((await as(boss, "select admin_overview(90) o"))[0].o.new_users, 3);
   for (let i = 0; i < 60; i++) await signIn(ben);
   const page = (offset: number) => as(boss, "select * from admin_sign_ins($1)", [offset]);
@@ -126,6 +126,49 @@ test("numbers, and pages of fifty", async () => {
   assert.equal(a.length, 50);
   assert.equal(a.length + b.length, Number(a[0].total));
   assert.equal((await page(-5)).length, 50);
+});
+
+test("live users are two numbers, and nobody can read who", async () => {
+  const live = async () => { const { online, active } = (await as(boss, "select admin_overview() o"))[0].o; return [online, active]; };
+  await denied(as(null, "select still_here()", [], "anon"));
+  for (const u of [ana, ana, ben, boss]) await as(u, "select still_here()");
+  assert.deepEqual(await live(), [2, 2], "once each, and not the admin");
+  await db.query("update private.presence set at = now() - interval '3 minutes' where user_id = $1", [ana]);
+  assert.deepEqual(await live(), [1, 2]);
+  await db.query("update private.presence set at = now() - interval '16 minutes' where user_id = $1", [ana]);
+  assert.deepEqual(await live(), [1, 1], "ends without a goodbye");
+  await as(ben, "select still_here()");
+  assert.equal(await count("private.presence"), 1, "and is deleted");
+  await db.query("update profiles set suspended_at = now() where id = $1", [ana]);
+  await as(ana, "select still_here()");
+  await db.query("update profiles set suspended_at = null where id = $1", [ana]);
+  assert.equal(await count("private.presence"), 1);
+  for (const u of [ana, boss]) await denied(as(u, "select * from private.presence"));
+});
+
+test("students cannot find an admin, who can still see them", async () => {
+  const names = async (u: string) => (await as(u, "select username u from profiles order by 1")).map((r) => r.u);
+  assert.deepEqual(await names(ana), ["ana", "ben_100"]);
+  assert.deepEqual(await names(boss), ["ana", "ben_100", "boss"]);
+  assert.deepEqual(await as(ana, "select id from profiles where id = $1", [boss]), []);
+});
+
+test("an admin account does nothing that students would see", async () => {
+  await denied(as(boss, "select create_post('hello')"));
+  await denied(as(boss, "insert into friend_requests (requester_id, recipient_id) values ($1, $2)", [boss, ana]));
+  await denied(as(ana, "insert into friend_requests (requester_id, recipient_id) values ($1, $2)", [ana, boss]));
+  assert.equal(await count("posts"), 0);
+  await as(ana, "select create_post('hello')");
+  await assert.rejects(db.query("insert into private.admins (user_id) values ($1)", [ana]), { code: "22023" });
+});
+
+test("names that look like the app's are refused", async () => {
+  for (const name of ["campusconnect", "campusconnect_x", "the_campus_connect", "campus__connect1", "admin", "usx3"]) {
+    assert.equal((await db.query<Row>("select private.username_allowed($1) a", [name])).rows[0].a, false, name);
+  }
+  for (const name of ["campus_life", "connector", "ana"]) {
+    assert.equal((await db.query<Row>("select private.username_allowed($1) a", [name])).rows[0].a, true, name);
+  }
 });
 
 test("an admin reaches nothing about aliases", async () => {

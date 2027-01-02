@@ -1,6 +1,6 @@
 import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
-import 'package:campus_connect/features/anonymous/presentation/write_sheet.dart';
+import 'package:campus_connect/shared/widgets/write_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -123,10 +123,10 @@ void main() {
             final field = fields.first;
             await type(page, find.byElementPredicate((e) => e == field));
           }
-          if (page == '/anonymous') {
+          if (page == '/anonymous' || page == '/home') {
             await tester.tap(find.byType(WriteButton));
             await tester.pumpAndSettle();
-            await type('new discussion', find.byType(TextField).last);
+            await type('writing on $page', find.byType(TextField).last);
             Navigator.of(tester.element(find.byType(TextField).last)).pop();
             await tester.pumpAndSettle();
           }

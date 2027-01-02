@@ -12,8 +12,10 @@ import '../../campus_feed/presentation/feed_providers.dart';
 import '../../friends/domain/friends_repository.dart';
 import '../../friends/presentation/friends_providers.dart';
 import '../../translation/presentation/translatable_text.dart';
+import '../domain/interest.dart';
 import '../domain/profile_repository.dart';
 import 'edit_profile.dart';
+import 'interests.dart';
 import 'person_picture.dart';
 import '../../../shared/widgets/app_header.dart';
 import '../../../shared/widgets/warm.dart';
@@ -63,6 +65,11 @@ class ProfileScreen extends ConsumerWidget {
                   profile.biography,
                   onEdit: () => _edit(context, ref, profile.biography.text),
                 ),
+                const SizedBox(height: 12),
+                _Interests(
+                  profile.interests,
+                  onEdit: () => _editInterests(context, ref, profile.interests),
+                ),
               ],
             ),
           ),
@@ -83,6 +90,19 @@ class ProfileScreen extends ConsumerWidget {
       ..invalidate(postsProvider);
   }
 
+  Future<void> _editInterests(
+    BuildContext context,
+    WidgetRef ref,
+    List<Interest> current,
+  ) async {
+    final profiles = ref.read(backendProvider).profiles;
+    final chosen = await chooseInterests(context, current);
+    if (chosen == null || !context.mounted) return;
+    if (await runAction(context, () => profiles.updateInterests(chosen))) {
+      ref.invalidate(myProfileProvider);
+    }
+  }
+
   Future<void> _edit(BuildContext context, WidgetRef ref, String text) async {
     final profiles = ref.read(backendProvider).profiles;
     final result = await showDialog<String>(
@@ -93,6 +113,58 @@ class ProfileScreen extends ConsumerWidget {
     if (await runAction(context, () => profiles.updateBiography(result))) {
       ref.invalidate(myProfileProvider);
     }
+  }
+}
+
+class _Interests extends StatelessWidget {
+  const _Interests(this.interests, {required this.onEdit});
+  final List<Interest> interests;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.surfaceContainerLow,
+      shape: AppShapes.card,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Row(
+              spacing: AppSpacing.sm,
+              children: [
+                Icon(
+                  Icons.interests_outlined,
+                  size: 20,
+                  color: CampusColors.of(context).plum.color,
+                ),
+                Expanded(
+                  child: Text(
+                    l.interests,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (interests.isEmpty)
+              Text(l.interestsEmpty)
+            else
+              InterestChips(interests),
+            OutlinedButton.icon(
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: Text(l.editInterests),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

@@ -154,6 +154,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get composerHint => 'ماذا يحدث في الحرم الجامعي؟';
 
   @override
+  String get newPost => 'منشور جديد';
+
+  @override
   String get publish => 'نشر';
 
   @override
@@ -1019,6 +1022,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adminSignIns => 'عمليات تسجيل الدخول';
 
   @override
+  String get adminOnline => 'المستخدمون النشطون';
+
+  @override
+  String get adminNow => 'الآن';
+
+  @override
+  String get adminRecent => 'خلال آخر 15 دقيقة';
+
+  @override
+  String get adminRefresh => 'تحديث';
+
+  @override
   String get adminTotal => 'الحسابات المسجلة';
 
   @override
@@ -1086,7 +1101,98 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adminDisclosure =>
-      'يمكن للقائمين على Campus Connect رؤية بريدك الإلكتروني واسم المستخدم وتاريخ انضمامك وأوقات تسجيل دخولك خلال آخر 90 يومًا، بدقة الساعة. لا تعرض الصفحة رسائلك ولا هوية كاتب أي منشور مجهول.';
+      'يمكن للقائمين على Campus Connect رؤية بريدك الإلكتروني واسم المستخدم وتاريخ انضمامك وأوقات تسجيل دخولك خلال آخر 90 يومًا، بدقة الساعة. لا تعرض الصفحة رسائلك ولا هوية كاتب أي منشور مجهول. ويمكنهم أيضًا معرفة عدد من يستخدمون التطبيق الآن، دون معرفة هوياتهم.';
+
+  @override
+  String get interests => 'الاهتمامات';
+
+  @override
+  String get editInterests => 'اختيار الاهتمامات';
+
+  @override
+  String get interestsEmpty => 'اختر ما تستمتع به ليجد أصدقاؤك ما يجمعكم.';
+
+  @override
+  String interestsHint(int max) {
+    return 'يمكنك اختيار $max كحد أقصى.';
+  }
+
+  @override
+  String interestsChosen(int count, int max) {
+    return 'تم اختيار $count من $max';
+  }
+
+  @override
+  String get interestFootball => 'كرة القدم';
+
+  @override
+  String get interestBasketball => 'كرة السلة';
+
+  @override
+  String get interestBadminton => 'الريشة الطائرة';
+
+  @override
+  String get interestRunning => 'الجري';
+
+  @override
+  String get interestFitness => 'اللياقة البدنية';
+
+  @override
+  String get interestSwimming => 'السباحة';
+
+  @override
+  String get interestHiking => 'المشي في الطبيعة';
+
+  @override
+  String get interestTravel => 'السفر';
+
+  @override
+  String get interestMusic => 'الموسيقى';
+
+  @override
+  String get interestSinging => 'الغناء';
+
+  @override
+  String get interestDancing => 'الرقص';
+
+  @override
+  String get interestMovies => 'الأفلام';
+
+  @override
+  String get interestAnime => 'الأنمي';
+
+  @override
+  String get interestGaming => 'ألعاب الفيديو';
+
+  @override
+  String get interestBoardGames => 'ألعاب الطاولة';
+
+  @override
+  String get interestReading => 'القراءة';
+
+  @override
+  String get interestWriting => 'الكتابة';
+
+  @override
+  String get interestPhotography => 'التصوير';
+
+  @override
+  String get interestArt => 'الفن';
+
+  @override
+  String get interestCooking => 'الطبخ';
+
+  @override
+  String get interestCoffee => 'القهوة';
+
+  @override
+  String get interestLanguages => 'اللغات';
+
+  @override
+  String get interestTechnology => 'التكنولوجيا';
+
+  @override
+  String get interestVolunteering => 'التطوع';
 
   @override
   String get messageSent => 'أُرسلت';

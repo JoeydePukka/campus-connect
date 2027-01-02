@@ -145,6 +145,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get composerHint => '校园里有什么新鲜事?';
 
   @override
+  String get newPost => '发新帖';
+
+  @override
   String get publish => '发布';
 
   @override
@@ -977,6 +980,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get adminSignIns => '登录记录';
 
   @override
+  String get adminOnline => '在线用户';
+
+  @override
+  String get adminNow => '现在';
+
+  @override
+  String get adminRecent => '最近 15 分钟内';
+
+  @override
+  String get adminRefresh => '刷新';
+
+  @override
   String get adminTotal => '注册账号';
 
   @override
@@ -1043,7 +1058,98 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get adminDisclosure =>
-      'Campus Connect 的运营人员可以看到你的邮箱、用户名、注册时间，以及最近 90 天的登录时间（精确到小时）。该页面不会显示你的消息，也不会显示匿名帖子的作者。';
+      'Campus Connect 的运营人员可以看到你的邮箱、用户名、注册时间，以及最近 90 天的登录时间（精确到小时）。该页面不会显示你的消息，也不会显示匿名帖子的作者。他们还能看到当前有多少人在使用本应用，但看不到具体是谁。';
+
+  @override
+  String get interests => '兴趣爱好';
+
+  @override
+  String get editInterests => '选择兴趣爱好';
+
+  @override
+  String get interestsEmpty => '选择你喜欢的事物，方便朋友找到共同点。';
+
+  @override
+  String interestsHint(int max) {
+    return '最多选择 $max 项。';
+  }
+
+  @override
+  String interestsChosen(int count, int max) {
+    return '已选 $count/$max';
+  }
+
+  @override
+  String get interestFootball => '足球';
+
+  @override
+  String get interestBasketball => '篮球';
+
+  @override
+  String get interestBadminton => '羽毛球';
+
+  @override
+  String get interestRunning => '跑步';
+
+  @override
+  String get interestFitness => '健身';
+
+  @override
+  String get interestSwimming => '游泳';
+
+  @override
+  String get interestHiking => '徒步';
+
+  @override
+  String get interestTravel => '旅行';
+
+  @override
+  String get interestMusic => '音乐';
+
+  @override
+  String get interestSinging => '唱歌';
+
+  @override
+  String get interestDancing => '跳舞';
+
+  @override
+  String get interestMovies => '电影';
+
+  @override
+  String get interestAnime => '动漫';
+
+  @override
+  String get interestGaming => '电子游戏';
+
+  @override
+  String get interestBoardGames => '桌游';
+
+  @override
+  String get interestReading => '阅读';
+
+  @override
+  String get interestWriting => '写作';
+
+  @override
+  String get interestPhotography => '摄影';
+
+  @override
+  String get interestArt => '艺术';
+
+  @override
+  String get interestCooking => '烹饪';
+
+  @override
+  String get interestCoffee => '咖啡';
+
+  @override
+  String get interestLanguages => '语言';
+
+  @override
+  String get interestTechnology => '科技';
+
+  @override
+  String get interestVolunteering => '志愿服务';
 
   @override
   String get messageSent => '已发送';

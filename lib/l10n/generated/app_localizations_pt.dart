@@ -156,6 +156,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get composerHint => 'O que está acontecendo no campus?';
 
   @override
+  String get newPost => 'Nova publicação';
+
+  @override
   String get publish => 'Publicar';
 
   @override
@@ -1027,6 +1030,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get adminSignIns => 'Entradas';
 
   @override
+  String get adminOnline => 'Usuários ativos';
+
+  @override
+  String get adminNow => 'Agora';
+
+  @override
+  String get adminRecent => 'Nos últimos 15 minutos';
+
+  @override
+  String get adminRefresh => 'Atualizar';
+
+  @override
   String get adminTotal => 'Contas registradas';
 
   @override
@@ -1094,7 +1109,99 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get adminDisclosure =>
-      'As pessoas que administram o Campus Connect podem ver seu e-mail, seu nome de usuário, quando você se registrou e quando entrou nos últimos 90 dias, com precisão de uma hora. A página não mostra suas mensagens nem quem escreveu uma publicação anônima.';
+      'As pessoas que administram o Campus Connect podem ver seu e-mail, seu nome de usuário, quando você se registrou e quando entrou nos últimos 90 dias, com precisão de uma hora. A página não mostra suas mensagens nem quem escreveu uma publicação anônima. Elas também podem ver quantas pessoas estão usando o aplicativo agora, mas não quem são.';
+
+  @override
+  String get interests => 'Interesses';
+
+  @override
+  String get editInterests => 'Escolher interesses';
+
+  @override
+  String get interestsEmpty =>
+      'Escolha o que você gosta, para os amigos encontrarem algo em comum.';
+
+  @override
+  String interestsHint(int max) {
+    return 'Escolha até $max.';
+  }
+
+  @override
+  String interestsChosen(int count, int max) {
+    return '$count de $max escolhidos';
+  }
+
+  @override
+  String get interestFootball => 'Futebol';
+
+  @override
+  String get interestBasketball => 'Basquete';
+
+  @override
+  String get interestBadminton => 'Badminton';
+
+  @override
+  String get interestRunning => 'Corrida';
+
+  @override
+  String get interestFitness => 'Fitness';
+
+  @override
+  String get interestSwimming => 'Natação';
+
+  @override
+  String get interestHiking => 'Trilhas';
+
+  @override
+  String get interestTravel => 'Viagens';
+
+  @override
+  String get interestMusic => 'Música';
+
+  @override
+  String get interestSinging => 'Canto';
+
+  @override
+  String get interestDancing => 'Dança';
+
+  @override
+  String get interestMovies => 'Cinema';
+
+  @override
+  String get interestAnime => 'Anime';
+
+  @override
+  String get interestGaming => 'Videogames';
+
+  @override
+  String get interestBoardGames => 'Jogos de tabuleiro';
+
+  @override
+  String get interestReading => 'Leitura';
+
+  @override
+  String get interestWriting => 'Escrita';
+
+  @override
+  String get interestPhotography => 'Fotografia';
+
+  @override
+  String get interestArt => 'Arte';
+
+  @override
+  String get interestCooking => 'Culinária';
+
+  @override
+  String get interestCoffee => 'Café';
+
+  @override
+  String get interestLanguages => 'Idiomas';
+
+  @override
+  String get interestTechnology => 'Tecnologia';
+
+  @override
+  String get interestVolunteering => 'Voluntariado';
 
   @override
   String get messageSent => 'Enviada';

@@ -6,7 +6,7 @@ import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/errors/app_failure.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
 import 'package:campus_connect/features/anonymous/presentation/thread_view.dart';
-import 'package:campus_connect/features/anonymous/presentation/write_sheet.dart';
+import 'package:campus_connect/shared/widgets/write_sheet.dart';
 import 'package:campus_connect/features/stickers/domain/stickers.dart';
 import 'package:campus_connect/features/stickers/presentation/sticker_tray.dart';
 import 'package:campus_connect/features/stickers/presentation/sticker_view.dart';
@@ -86,10 +86,8 @@ void main() {
           ? find.byIcon(Icons.chat_bubble_outline).last
           : find.byIcon(Icons.chat_bubble_outline).first,
     );
-    expect(
-      find.byType(anonymous ? ThreadView : DiscussionView),
-      findsOneWidget,
-    );
+    expect(find.byType(DiscussionView), findsOneWidget);
+    expect(find.byType(ThreadView), anonymous ? findsOneWidget : findsNothing);
     return backend;
   }
 
@@ -141,12 +139,7 @@ void main() {
         await open(tester, anonymous: anonymous);
         await tester.enterText(find.byType(TextField), 'The first');
         await send(tester);
-        await tap(
-          tester,
-          anonymous
-              ? find.byIcon(Icons.reply).last
-              : find.byType(ReplyButton).last,
-        );
+        await tap(tester, find.byIcon(Icons.reply).last);
         await openTray(tester);
         await tap(tester, inTray('thanks'));
         await tester.enterText(find.byType(TextField), 'So kind');
@@ -161,12 +154,7 @@ void main() {
         await openTray(tester);
         await tap(tester, inTray('wow'));
         await send(tester);
-        await tap(
-          tester,
-          anonymous
-              ? find.byIcon(Icons.reply).last
-              : find.byType(ReplyButton).last,
-        );
+        await tap(tester, find.byIcon(Icons.reply).last);
         await tester.enterText(find.byType(TextField), 'Right?');
         await send(tester);
         expect(find.textContaining('[${l.sticker}]'), findsOneWidget);
@@ -273,8 +261,13 @@ void main() {
     tester,
   ) async {
     await pumpCampusConnect(tester, stickerDevice: _Pictures());
+    await openWriteSheet(tester);
     expect(find.byType(TextField), findsOneWidget);
     expect(find.byTooltip(l.stickers), findsNothing);
+    await tap(
+      tester,
+      find.byTooltip(const DefaultMaterialLocalizations().closeButtonTooltip),
+    );
     await tap(tester, tab(l.navAnonymous));
     await tap(tester, find.byType(WriteButton));
     expect(find.byType(TextField), findsOneWidget);

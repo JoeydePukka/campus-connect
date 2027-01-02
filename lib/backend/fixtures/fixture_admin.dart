@@ -33,6 +33,13 @@ class FixtureAdmin implements AdminRepository {
     all.length,
   );
 
+  /// How often the app said that it is open.
+  int signals = 0;
+  int online = 5;
+
+  @override
+  Future<void> stillHere() async => signals++;
+
   @override
   Future<bool> amAdmin() async => isAdmin;
 
@@ -46,6 +53,8 @@ class FixtureAdmin implements AdminRepository {
       signedIn: _accounts
           .where((a) => a.lastSignInAt?.isAfter(from) ?? false)
           .length,
+      online: online,
+      active: 12,
     );
   }
 

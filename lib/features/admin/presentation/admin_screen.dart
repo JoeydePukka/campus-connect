@@ -126,6 +126,7 @@ class _OverviewState extends ConsumerState<_Overview> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final colors = CampusColors.of(context);
+    final provider = _overviewProvider(_days);
     return _Page([
       Wrap(
         spacing: AppSpacing.sm,
@@ -137,16 +138,23 @@ class _OverviewState extends ConsumerState<_Overview> {
               selected: _days == days,
               onSelected: (_) => setState(() => _days = days),
             ),
+          IconButton(
+            tooltip: l.adminRefresh,
+            onPressed: () => ref.invalidate(provider),
+            icon: const Icon(Icons.refresh),
+          ),
         ],
       ),
       const SizedBox(height: AppSpacing.md),
       AsyncBody(
-        value: ref.watch(_overviewProvider(_days)),
-        onRetry: () => ref.invalidate(_overviewProvider(_days)),
+        value: ref.watch(provider),
+        onRetry: () => ref.invalidate(provider),
         builder: (o) => Wrap(
           spacing: 12,
           runSpacing: 12,
           children: [
+            _Number(l.adminOnline, l.adminNow, o.online, colors.jade),
+            _Number(l.adminOnline, l.adminRecent, o.active, colors.blue),
             _Number(l.adminTotal, null, o.accounts, colors.violet),
             _Number(
               l.adminNew,

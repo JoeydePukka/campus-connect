@@ -1,8 +1,10 @@
 -- A private page for the people who run Campus Connect: who has registered and
 -- when they signed in (issue #74). Nothing about what anyone writes.
 --
--- To undo: drop the trigger record_sign_in on auth.sessions, the five public
--- functions, then the functions and tables made here in "private".
+-- To undo: drop the trigger record_sign_in on auth.sessions and the triggers
+-- keep_admins_apart, restore the policy read on profiles from 0001 and
+-- private.username_allowed from 0019, then drop the six public functions and the
+-- functions and tables made here in "private".
 
 -- ---------------------------------------------------------------- admins
 -- No client role can read or write this, and no function adds anyone. The first
@@ -33,6 +35,87 @@ language plpgsql security definer set search_path = '' as $$
 begin
   if not private.is_admin() then raise exception 'not allowed' using errcode = '42501'; end if;
   insert into private.admin_log (admin_id, looked_at) values (auth.uid(), p_what);
+end $$;
+
+-- ------------------------------------------------------- unseen by students
+-- An admin account is only for the admin page. Nobody else can find it, so it
+-- also cannot do what would put it in front of someone: their screens would be
+-- missing a name.
+create function private.is_hidden(p_user uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from private.admins where user_id = p_user);
+$$;
+
+alter policy read on public.profiles
+  using (campus_id = (select private.my_campus())
+         and (id = (select auth.uid()) or not private.is_hidden(id)));
+
+create function private.keep_admins_apart() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare r jsonb := to_jsonb(new);
+begin
+  if exists (select 1 from private.admins where user_id in (
+       (r ->> 'author_id')::uuid, (r ->> 'user_id')::uuid,
+       (r ->> 'requester_id')::uuid, (r ->> 'recipient_id')::uuid)) then
+    raise exception 'not for admin accounts' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+do $$ declare t text; begin
+  foreach t in array array['posts', 'post_comments', 'post_likes', 'friend_requests', 'conversations'] loop
+    execute format('create trigger keep_admins_apart before insert on public.%I
+      for each row execute function private.keep_admins_apart()', t);
+  end loop;
+end $$;
+
+-- So an account that students already know cannot vanish by becoming one.
+create function private.only_new_admins() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if exists (select 1 from public.posts where author_id = new.user_id)
+     or exists (select 1 from public.post_comments where author_id = new.user_id)
+     or exists (select 1 from public.post_likes where user_id = new.user_id)
+     or exists (select 1 from public.friend_requests where new.user_id in (requester_id, recipient_id))
+     or exists (select 1 from public.conversations where new.user_id in (requester_id, recipient_id)) then
+    raise exception 'this account is known to students; use a new one' using errcode = '22023';
+  end if;
+  return new;
+end $$;
+create trigger only_new_admins before insert on private.admins
+  for each row execute function private.only_new_admins();
+
+-- As before, and now nothing containing "campusconnect" either: @campusconnect
+-- is the account that speaks for the app, and was given by hand.
+create or replace function private.username_allowed(p text) returns boolean
+language sql immutable set search_path = '' as $$
+  select p ~ '^[a-z][a-z0-9_]{2,19}$'
+     -- Would look like an alias in anonymous discussions.
+     and p !~ '^usx_*[0-9]*_*$'
+     -- Would look official.
+     and p !~ 'campus_*connect'
+     and p !~ '^(admin|administrator|mod|moderator|support|staff|official|system|help|anonymous|deleted|shaoxing_*university)[0-9_]*$';
+$$;
+
+-- -------------------------------------------------------------- live users
+-- Who has the app open, for two numbers on the admin page. A row lasts 15
+-- minutes at most in any count, and the next signal from anyone deletes it. No
+-- role can read it, admins included.
+create table private.presence (
+  user_id uuid primary key references public.profiles (id) on delete cascade,
+  at timestamptz not null
+);
+alter table private.presence enable row level security;
+
+create function public.still_here() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not private.is_active() or private.is_hidden(auth.uid()) then return; end if;
+  -- Never waits for someone else's signal.
+  delete from private.presence where user_id in (
+    select p.user_id from private.presence p
+     where p.at < now() - interval '15 minutes' for update skip locked);
+  insert into private.presence as p (user_id, at) values (auth.uid(), now())
+  on conflict (user_id) do update set at = excluded.at;
 end $$;
 
 -- -------------------------------------------------------------- sign-ins
@@ -89,7 +172,9 @@ begin
   return (select jsonb_build_object(
     'users', count(*),
     'new_users', count(*) filter (where u.created_at > start),
-    'signed_in', count(*) filter (where u.last_sign_in_at > start))
+    'signed_in', count(*) filter (where u.last_sign_in_at > start),
+    'online', (select count(*) from private.presence where at > now() - interval '2 minutes'),
+    'active', (select count(*) from private.presence where at > now() - interval '15 minutes'))
     from auth.users u join public.profiles p on p.id = u.id);
 end $$;
 
@@ -134,10 +219,13 @@ begin
    limit 50 offset least(greatest(coalesce(p_offset, 0), 0), 100000);
 end $$;
 
-revoke all on private.admins, private.admin_log, private.sign_ins, private.sign_ins_since
+revoke all on private.admins, private.admin_log, private.sign_ins, private.sign_ins_since, private.presence
   from public, anon, authenticated, service_role;
 revoke all on function private.is_admin(), private.admin_looks(text), private.record_sign_in(),
-  public.am_admin(), public.admin_overview(int), public.admin_users(text, text, boolean, int),
+  private.is_hidden(uuid), private.keep_admins_apart(), private.only_new_admins(),
+  public.still_here(), public.am_admin(), public.admin_overview(int), public.admin_users(text, text, boolean, int),
   public.admin_sign_ins(int) from public, anon, authenticated, service_role;
-grant execute on function public.am_admin(), public.admin_overview(int),
+-- Used by the policy on profiles, as the reader. Not reachable from the app.
+grant execute on function private.is_hidden(uuid) to authenticated;
+grant execute on function public.still_here(), public.am_admin(), public.admin_overview(int),
   public.admin_users(text, text, boolean, int), public.admin_sign_ins(int) to authenticated;

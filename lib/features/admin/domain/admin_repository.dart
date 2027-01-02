@@ -10,12 +10,18 @@ class AdminOverview {
     required this.accounts,
     required this.newAccounts,
     required this.signedIn,
+    required this.online,
+    required this.active,
   });
   final int accounts;
 
   /// In the chosen period.
   final int newAccounts;
   final int signedIn;
+
+  /// With the app open now, and within the last 15 minutes. Only numbers.
+  final int online;
+  final int active;
 }
 
 class AdminAccount {
@@ -61,6 +67,9 @@ typedef AdminAccountQuery = ({
 /// hiding the page is only a courtesy. Times come to the hour.
 abstract interface class AdminRepository {
   static const pageSize = 50;
+
+  /// Said by every signed-in student's app while it is open.
+  Future<void> stillHere();
 
   /// Whether to offer the page.
   Future<bool> amAdmin();

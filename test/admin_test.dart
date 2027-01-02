@@ -1,6 +1,7 @@
 import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/errors/app_failure.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
+import 'package:campus_connect/features/admin/presentation/presence.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -84,6 +85,40 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, l.adminPeriod(30)));
     await tester.pumpAndSettle();
     expect(find.text('30'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
+    expect(find.text('12'), findsOneWidget);
+    store.admin.online = 9;
+    await tester.tap(find.byTooltip(l.adminRefresh));
+    await tester.pumpAndSettle();
+    expect(find.text('9'), findsOneWidget);
+  });
+
+  testWidgets('the app says that it is open, only while it is in sight', (
+    tester,
+  ) async {
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    void become(List<AppLifecycleState> states) =>
+        states.forEach(tester.binding.handleAppLifecycleStateChanged);
+    await pumpCampusConnect(tester, backend: store);
+    expect(store.admin.signals, 1);
+    await tester.pump(presenceInterval);
+    expect(store.admin.signals, 2);
+    become([AppLifecycleState.inactive, AppLifecycleState.hidden]);
+    await tester.pump(presenceInterval * 3);
+    expect(store.admin.signals, 2);
+    become([AppLifecycleState.inactive, AppLifecycleState.resumed]);
+    await tester.pump();
+    expect(store.admin.signals, 3);
+  });
+
+  testWidgets('signed out, it says nothing', (tester) async {
+    final out = await pumpCampusConnect(tester, user: null);
+    await tester.pump(presenceInterval);
+    expect(out.admin.signals, 0);
   });
 
   testWidgets('accounts: unknown values, search, order and pages', (

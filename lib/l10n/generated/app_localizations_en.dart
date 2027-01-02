@@ -155,6 +155,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get composerHint => 'What’s happening on campus?';
 
   @override
+  String get newPost => 'New post';
+
+  @override
   String get publish => 'Post';
 
   @override
@@ -1022,6 +1025,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminSignIns => 'Sign-ins';
 
   @override
+  String get adminOnline => 'Live users';
+
+  @override
+  String get adminNow => 'Right now';
+
+  @override
+  String get adminRecent => 'In the last 15 minutes';
+
+  @override
+  String get adminRefresh => 'Refresh';
+
+  @override
   String get adminTotal => 'Registered accounts';
 
   @override
@@ -1088,7 +1103,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminDisclosure =>
-      'The people who run Campus Connect can see your email, your username, when you joined, and when you signed in during the last 90 days, to the hour. The page does not show them your messages or who wrote an anonymous post.';
+      'The people who run Campus Connect can see your email, your username, when you joined, and when you signed in during the last 90 days, to the hour. The page does not show them your messages or who wrote an anonymous post. They can also see how many people are using the app right now, but not who.';
+
+  @override
+  String get interests => 'Interests';
+
+  @override
+  String get editInterests => 'Choose interests';
+
+  @override
+  String get interestsEmpty =>
+      'Choose what you enjoy, so friends can find something in common.';
+
+  @override
+  String interestsHint(int max) {
+    return 'Choose up to $max.';
+  }
+
+  @override
+  String interestsChosen(int count, int max) {
+    return '$count of $max chosen';
+  }
+
+  @override
+  String get interestFootball => 'Football';
+
+  @override
+  String get interestBasketball => 'Basketball';
+
+  @override
+  String get interestBadminton => 'Badminton';
+
+  @override
+  String get interestRunning => 'Running';
+
+  @override
+  String get interestFitness => 'Fitness';
+
+  @override
+  String get interestSwimming => 'Swimming';
+
+  @override
+  String get interestHiking => 'Hiking';
+
+  @override
+  String get interestTravel => 'Travel';
+
+  @override
+  String get interestMusic => 'Music';
+
+  @override
+  String get interestSinging => 'Singing';
+
+  @override
+  String get interestDancing => 'Dancing';
+
+  @override
+  String get interestMovies => 'Movies';
+
+  @override
+  String get interestAnime => 'Anime';
+
+  @override
+  String get interestGaming => 'Gaming';
+
+  @override
+  String get interestBoardGames => 'Board games';
+
+  @override
+  String get interestReading => 'Reading';
+
+  @override
+  String get interestWriting => 'Writing';
+
+  @override
+  String get interestPhotography => 'Photography';
+
+  @override
+  String get interestArt => 'Art';
+
+  @override
+  String get interestCooking => 'Cooking';
+
+  @override
+  String get interestCoffee => 'Coffee';
+
+  @override
+  String get interestLanguages => 'Languages';
+
+  @override
+  String get interestTechnology => 'Technology';
+
+  @override
+  String get interestVolunteering => 'Volunteering';
 
   @override
   String get messageSent => 'Sent';
