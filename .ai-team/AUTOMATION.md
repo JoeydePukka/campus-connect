@@ -124,3 +124,40 @@ If the reviewer posts from its own account and not the owner's, set the variable
 Adopting either is the owner's decision.
 
 **ChatGPT can post its reviews on GitHub.** Confirmed on 29 December 2026, after the owner installed the ChatGPT Codex Connector app on this repository. Its comments appear under the owner's account. The app also has write access to code and pull requests, so refuse any merge it proposes.
+
+
+## Architecture ownership and developer questions
+
+**The product owner has delegated technical architecture and implementation decisions to ChatGPT in the existing project conversation. Claude is the implementing developer, not the architecture decision-maker.**
+
+### Do not interrupt the owner for technical decisions
+
+- Do not ask the owner to choose architecture, libraries, folder structures, database design, API contracts, security rules, testing strategy, implementation details, or the next technical task.
+- Do not repeatedly ask “should I do this next?”, “what would you like me to do?”, or similar questions after completing a task. Once the assigned task is complete, report the result and follow the approved task queue / orchestration rules.
+- Use the repository instructions, accepted task specifications, existing code, project history, and decisions already made in the project as the source of truth. Make reasonable, reversible engineering decisions within those boundaries.
+- Do not treat a lack of an immediate owner response as permission to change product scope, weaken security, incur costs, deploy publicly, or perform other high-impact actions.
+
+### If information or a decision is genuinely missing
+
+1. First inspect the repository, task history, existing architecture, tests, migrations, and documentation. Do not ask for information already available there.
+2. If the missing point is a technical or architectural decision, open a GitHub issue titled **Architecture decision request: [short subject]**. Include:
+   - the precise question and why it blocks safe progress;
+   - the relevant files, code, or task;
+   - what has already been investigated;
+   - two or three viable options, with trade-offs;
+   - your recommended option and the reason;
+   - whether work can safely continue on independent parts.
+3. Label it `architecture-request` and link the issue from the current task / pull request. Do not ask the owner directly in chat, comments, commit messages, or workflow logs.
+4. Pause only the work that depends on the unresolved decision. Continue independent, safe work.
+5. The owner will bring the GitHub request to ChatGPT for an independent decision. **Do not assume approval until ChatGPT's decision is recorded on GitHub.**
+6. After the decision is recorded, follow it and update the task / pull request. If the issue is resolved in the repository, close it with a short summary.
+
+### Product-owner decisions and safety boundaries
+
+- The owner remains the authority on product goals, user-facing scope, spending, external account access, public launch, and other explicit owner-only decisions.
+- ChatGPT acts as architect and independent reviewer within the owner's delegation. Claude must not impersonate ChatGPT, pre-approve its own work, or claim that a review has occurred when it has not.
+- Never expose credentials, request secrets in GitHub issues, or put tokens, private keys, personal data, or sensitive production information in an issue.
+- Never use an architecture-request issue as a substitute for required security review, tests, or exact-commit review.
+- When the owner explicitly changes a product requirement, record the change in the appropriate task / decision document and proceed under the normal workflow.
+
+**Default rule: decide and implement within the agreed architecture; escalate genuine unresolved decisions through a GitHub issue for ChatGPT's review; do not burden the owner with routine technical coordination.**
