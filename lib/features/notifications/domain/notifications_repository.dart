@@ -17,7 +17,12 @@ enum NotificationKind {
   aliasClose('alias_close'),
   anonymousComment('anonymous_comment'),
   anonymousReply('anonymous_reply'),
-  anonymousMention('anonymous_mention');
+  anonymousMention('anonymous_mention'),
+  groupInvite('group_invite'),
+  groupComment('group_comment'),
+  groupReply('group_reply'),
+  groupAnonymousComment('group_anonymous_comment'),
+  groupAnonymousReply('group_anonymous_reply');
 
   const NotificationKind(this.wireName);
   final String wireName;
@@ -28,7 +33,8 @@ enum NotificationKind {
 }
 
 /// Something another student did that concerns the reader. The alias and
-/// anonymous kinds have no [actor], only an [aliasNumber]: a name would reveal who is behind it.
+/// anonymous kinds have no [actor], only an [aliasNumber] or [groupAlias]: a name
+/// would reveal who is behind it.
 class AppNotification {
   const AppNotification({
     required this.id,
@@ -43,6 +49,11 @@ class AppNotification {
     this.aliasChatId,
     this.threadId,
     this.anonymousCommentId,
+    this.groupId,
+    this.groupName,
+    this.groupPostId,
+    this.groupCommentId,
+    this.groupAlias,
   });
 
   final String id;
@@ -62,7 +73,19 @@ class AppNotification {
   /// The mention, or the latest answer. Null once that is deleted.
   final String? anonymousCommentId;
 
-  String get name => actor?.name ?? aliasName(aliasNumber!);
+  final String? groupId;
+
+  /// What the group was called at the time.
+  final String? groupName;
+  final String? groupPostId;
+
+  /// The latest comment the entry stands for.
+  final String? groupCommentId;
+
+  /// The writer's name on that day, on a group's anonymous side.
+  final String? groupAlias;
+
+  String get name => actor?.name ?? groupAlias ?? aliasName(aliasNumber!);
 
   AppNotification asRead() => AppNotification(
     id: id,
@@ -77,6 +100,11 @@ class AppNotification {
     aliasChatId: aliasChatId,
     threadId: threadId,
     anonymousCommentId: anonymousCommentId,
+    groupId: groupId,
+    groupName: groupName,
+    groupPostId: groupPostId,
+    groupCommentId: groupCommentId,
+    groupAlias: groupAlias,
   );
 }
 

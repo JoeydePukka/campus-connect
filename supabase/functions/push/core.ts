@@ -85,32 +85,34 @@ export async function authorization(endpoint: string, publicKey: string, private
 
 // A lock screen is seen by others. No names, no content, and nothing that says
 // a chat came from an anonymous discussion.
-type Topic = "comment" | "reply" | "mention" | "message" | "request" | "accepted" | "post";
+type Topic = "comment" | "reply" | "mention" | "message" | "request" | "accepted" | "post" | "invite";
 const TOPIC: Record<string, Topic> = {
   comment: "comment", reply: "reply", message: "message", alias_message: "message",
   friend_request: "request", chat_request: "request", alias_request: "request", alias_close: "request",
   friend_accepted: "accepted", chat_accepted: "accepted", alias_accepted: "accepted", friend_post: "post",
   anonymous_comment: "comment", anonymous_reply: "reply", anonymous_mention: "mention",
+  group_invite: "invite", group_comment: "comment", group_reply: "reply",
+  group_anonymous_comment: "comment", group_anonymous_reply: "reply",
 };
 const TEXTS: Record<string, Record<Topic, string>> = {
   "en": { comment: "New comment on your post", reply: "New reply to your comment", mention: "Someone mentioned you", message: "New message",
-    request: "New request", accepted: "Your request was accepted", post: "New post from a close friend" },
+    request: "New request", accepted: "Your request was accepted", post: "New post from a close friend", invite: "New group invitation" },
   "fr": { comment: "Nouveau commentaire sur votre publication", reply: "Nouvelle réponse à votre commentaire",
     mention: "Quelqu'un vous a mentionné",
     message: "Nouveau message", request: "Nouvelle demande", accepted: "Votre demande a été acceptée",
-    post: "Nouvelle publication d'un ami proche" },
+    post: "Nouvelle publication d'un ami proche", invite: "Nouvelle invitation à un groupe" },
   "ar": { comment: "تعليق جديد على منشورك", reply: "رد جديد على تعليقك", mention: "أشار إليك أحدهم", message: "رسالة جديدة",
-    request: "طلب جديد", accepted: "تم قبول طلبك", post: "منشور جديد من صديق مقرّب" },
+    request: "طلب جديد", accepted: "تم قبول طلبك", post: "منشور جديد من صديق مقرّب", invite: "دعوة جديدة إلى مجموعة" },
   "zh-Hans": { comment: "你的帖子有新评论", reply: "你的评论有新回复", mention: "有人提到了你", message: "新消息",
-    request: "新请求", accepted: "你的请求已被接受", post: "密友发布了新帖子" },
+    request: "新请求", accepted: "你的请求已被接受", post: "密友发布了新帖子", invite: "新的群组邀请" },
   "es": { comment: "Nuevo comentario en tu publicación", reply: "Nueva respuesta a tu comentario",
     mention: "Alguien te mencionó",
     message: "Nuevo mensaje", request: "Nueva solicitud", accepted: "Tu solicitud fue aceptada",
-    post: "Nueva publicación de un amigo cercano" },
+    post: "Nueva publicación de un amigo cercano", invite: "Nueva invitación a un grupo" },
   "pt": { comment: "Novo comentário na sua publicação", reply: "Nova resposta ao seu comentário",
     mention: "Alguém mencionou você",
     message: "Nova mensagem", request: "Novo pedido", accepted: "Seu pedido foi aceito",
-    post: "Nova publicação de um amigo próximo" },
+    post: "Nova publicação de um amigo próximo", invite: "Novo convite para um grupo" },
 };
 
 export function notice(kind: string, lang: string): { body: string; tag: Topic; lang: string } | null {

@@ -2239,6 +2239,24 @@ abstract class AppLocalizations {
   /// **'Edit group'**
   String get groupEdit;
 
+  /// No description provided for @notifyGroupInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} invited you to the group {group}.'**
+  String notifyGroupInvite(String name, String group);
+
+  /// No description provided for @notifyGroupComment.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} commented on your post in {group}.'**
+  String notifyGroupComment(String name, String group);
+
+  /// No description provided for @notifyGroupReply.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} replied to your comment in {group}.'**
+  String notifyGroupReply(String name, String group);
+
   /// No description provided for @groupInvitations.
   ///
   /// In en, this message translates to:

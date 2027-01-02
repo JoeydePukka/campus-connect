@@ -110,7 +110,8 @@ Links use the implicit flow, so they also work in another browser or on another 
 | Voice messages in private and alias chats | Built, not live | Needs migration 24 and the photos function first. Recorded and played in a desktop browser with a simulated microphone; not tried on a real phone. Web only |
 | Chat themes | Built, not live | Needs migration 25 first. Eight looks, chosen per chat, seen only by the student who chose |
 | "Typing…" in chats | Built, not live | Needs migration 26 first. Not tried between two real phones |
-| Groups: one membership, an Official and an Anonymous side | Built, not live | Needs migration 31 (after 29). Public groups, and invitation-only groups that only approved accounts can create. No photos, votes, translation, notifications or live updates inside groups yet |
+| Groups: one membership, an Official and an Anonymous side | Working | Live on the web since 2 January 2027; database rules checked there, not yet tried on a phone. Public groups, and invitation-only groups that only approved accounts can create. No photos, votes, translation or live updates inside groups yet |
+| Notifications from groups: invitations, comments and replies | Built, not live | Needs migration 32 and the `push` function deployed again, both before the app |
 | Joining groups by QR code: show, save, send, reset, scan with the camera or from a photo | Built, not live | Needs migration 33 before the app. Scanning inside the app works in browsers and the home screen app; not yet tried on a phone |
 | Admin page: accounts and sign-ins | Built, not live | Needs migration 29, then one statement by the owner to add the first admin |
 | Interests on the profile (up to six, from a fixed list) | Built, not live | Needs migration 27 before the website |

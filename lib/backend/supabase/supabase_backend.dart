@@ -1156,6 +1156,7 @@ class _SupabaseNotifications implements NotificationsRepository {
   static const _columns =
       'id, kind, post_id, comment_id, conversation_id, alias_chat_id, alias_no, '
       'thread_id, anonymous_comment_id, answer_id, created_at, read_at, '
+      'group_id, group_name, group_post_id, group_comment_id, group_alias, '
       'actor:profiles!actor_id($_personColumns)';
 
   Future<List<AppNotification>> _fetch() => _guard(() async {
@@ -1183,6 +1184,11 @@ class _SupabaseNotifications implements NotificationsRepository {
       threadId: r['thread_id'] as String?,
       anonymousCommentId:
           (r['anonymous_comment_id'] ?? r['answer_id']) as String?,
+      groupId: r['group_id'] as String?,
+      groupName: r['group_name'] as String?,
+      groupPostId: r['group_post_id'] as String?,
+      groupCommentId: r['group_comment_id'] as String?,
+      groupAlias: r['group_alias'] as String?,
       createdAt: _date(r),
       read: r['read_at'] != null,
       postId: r['post_id'] as String?,
