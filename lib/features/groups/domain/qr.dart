@@ -31,7 +31,7 @@ Uri groupCodeLink(String code, {Uri? app}) {
   final here = app ?? Uri.base;
   final page = here.isScheme('https') || here.isScheme('http')
       ? here.origin + here.path
-      : 'https://www.mycampusconnect.app/';
+      : 'https://mycampusconnect.app/';
   return Uri.parse('$page#/join/$code');
 }
 

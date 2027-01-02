@@ -61,8 +61,11 @@ test("scan, look, join", async () => {
 test("joining by code uses up an invitation", async () => {
   const g = await create(ana, "Invited", true);
   await as(ana, "select * from invite_to_group($1, array['ben_1'])", [g]);
+  const told = async () => (await as(ben, "select kind from notifications where group_id = $1", [g])).map((n) => n.kind);
+  assert.deepEqual(await told(), ["group_invite"]);
   await scan(ben, await code(ana, g));
   assert.deepEqual(await as(ana, "select * from group_invited($1)", [g]), []);
+  assert.deepEqual(await told(), [], "and its notification");
 });
 
 test("any member shares a public group, only its admins an invitation-only one", async () => {

@@ -4,9 +4,11 @@ import 'package:campus_connect/app.dart';
 import 'package:campus_connect/backend/fixtures/fixture_backend.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
 import 'package:campus_connect/core/routing/app_router.dart';
+import 'package:campus_connect/features/authentication/presentation/choose_username_screen.dart';
 import 'package:campus_connect/features/groups/domain/groups_repository.dart';
 import 'package:campus_connect/features/groups/domain/qr.dart';
 import 'package:campus_connect/features/groups/presentation/group_qr_screens.dart';
+import 'package:campus_connect/shared/models/person.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,7 +66,7 @@ void main() {
     );
     expect(
       link('file:///data/app/'),
-      'https://www.mycampusconnect.app/#/join/$code',
+      'https://mycampusconnect.app/#/join/$code',
     );
   });
 
@@ -195,6 +197,61 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(JoinGroupScreen), findsOneWidget);
     expect(find.text(running), findsOneWidget);
+  });
+
+  testWidgets('someone new: language, sign-up, email code, then the group', (
+    tester,
+  ) async {
+    final backend = await pumpCampusConnect(tester, language: null, user: null);
+    backend.requiresEmailConfirmation = true;
+    go(tester, '/join/${backend.groups.codeFor(running)}');
+    await tester.pumpAndSettle();
+    expect(find.text(l.chooseLanguage), findsOneWidget);
+    await press(tester, find.text(l.continueLabel));
+    await press(tester, find.text(l.needAccount));
+    final fields = find.byType(TextFormField);
+    for (final (i, text) in [
+      'Dee',
+      'dee_01',
+      'dee@example.invalid',
+      'long enough 1',
+    ].indexed) {
+      await tester.enterText(fields.at(i), text);
+    }
+    await press(tester, find.text(l.signUp));
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ),
+      FixtureBackend.confirmationCode,
+    );
+    await press(tester, find.text(l.checkEmailConfirm));
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(JoinGroupScreen), findsOneWidget);
+    expect(find.text(running), findsOneWidget);
+    await press(tester, find.text(l.groupJoin));
+    expect(find.text(l.groupOfficialNotice), findsOneWidget);
+  });
+
+  testWidgets('choosing a username comes first, and then the group', (
+    tester,
+  ) async {
+    final backend = FixtureBackend(
+      latency: Duration.zero,
+      signedInAs: const SessionUser(
+        id: 'dev-me',
+        name: 'Old Student',
+        mustChooseUsername: true,
+      ),
+    );
+    await pumpCampusConnect(tester, backend: backend);
+    go(tester, '/join/${backend.groups.codeFor(running)}');
+    await tester.pumpAndSettle();
+    expect(find.byType(ChooseUsernameScreen), findsOneWidget);
+    await backend.chooseUsername('old_student');
+    await tester.pumpAndSettle();
+    expect(find.byType(JoinGroupScreen), findsOneWidget);
   });
 
   for (final language in [AppLanguage.ar, AppLanguage.fr]) {
