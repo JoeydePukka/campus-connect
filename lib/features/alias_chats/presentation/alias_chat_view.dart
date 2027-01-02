@@ -190,6 +190,7 @@ class AliasChatView extends ConsumerWidget {
             content: m.content,
             sentAt: m.sentAt,
             mine: m.mine,
+            sender: null,
             replyTo: m.replyTo,
             photos: m.photos,
             voice: m.voice,

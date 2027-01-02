@@ -93,7 +93,9 @@ void main() {
         final backend = store.asBackend();
         final post = (await backend.feed.fetchPosts()).first.id;
         final thread = (await backend.anonymous.fetchThreads()).first.id;
-        final group = (await backend.groups.mine()).first.id;
+        final group = (await store.groups.mine()).first.id;
+        // The warning before the first anonymous message is tested below.
+        await store.groups.send(group, GroupSpace.anonymous, 'Hello');
         final groupPost = (await backend.groups.posts(
           group,
           GroupSpace.anonymous,
@@ -113,10 +115,13 @@ void main() {
           '/home/post/$post',
           '/anonymous',
           '/anonymous/$thread',
-          '/groups',
-          '/groups/$group',
-          '/groups/$group/members',
-          '/groups/$group/post/$groupPost',
+          '/messages/groups',
+          '/messages/group/$group',
+          '/messages/group/$group?side=anonymous',
+          '/messages/group/$group/info',
+          '/messages/group/$group/members',
+          '/messages/group/$group/topics',
+          '/messages/group/$group/topics/$groupPost',
           '/messages',
           '/messages/dev-chat-1',
           '/profile',
@@ -135,7 +140,7 @@ void main() {
           }
           if (page == '/anonymous' ||
               page == '/home' ||
-              page == '/groups/$group') {
+              page == '/messages/group/$group/topics') {
             await tester.tap(find.byType(WriteButton));
             await tester.pumpAndSettle();
             await type('writing on $page', find.byType(TextField).last);

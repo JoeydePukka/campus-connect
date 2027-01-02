@@ -67,7 +67,13 @@ void main() {
     await openMessages(tester, AppLanguage.en);
     final chats = await backend.fetchConversations();
     final tiles = tester.widgetList<ChatTile>(find.byType(ChatTile)).toList();
-    expect(tiles, hasLength(chats.length));
+    final groups = await backend.groups.mine();
+    final invitations = await backend.groups.invitations();
+    expect(tiles, hasLength(chats.length + groups.length + invitations.length));
+    for (final group in [...groups, ...invitations]) {
+      final tile = tiles.singleWhere((t) => t.title == group.name);
+      expect(tile.waitingForMe, invitations.contains(group));
+    }
     for (final c in chats) {
       final tile = tiles.singleWhere((t) => t.title == c.other.name);
       final waiting =
@@ -87,7 +93,14 @@ void main() {
   });
 
   testWidgets('with no chats, says how to start one', (tester) async {
-    await pumpCampusConnect(tester, backend: _Quiet());
+    final backend = _Quiet();
+    for (final group in await backend.groups.mine()) {
+      await backend.groups.delete(group.id);
+    }
+    for (final group in await backend.groups.invitations()) {
+      await backend.groups.declineInvitation(group.id);
+    }
+    await pumpCampusConnect(tester, backend: backend);
     await openMessages(tester, AppLanguage.en);
     expect(find.byType(WarmEmpty), findsOneWidget);
     expect(find.text(l.emptyConversations), findsOneWidget);

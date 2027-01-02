@@ -59,7 +59,8 @@ class PostColors {
   final Color onButton;
 }
 
-/// The five parts of the app, in the order of their tabs.
+/// The parts of the app that have their own colours. Groups are in Messages and
+/// have no tab.
 enum AppSection { home, anonymous, groups, messages, profile }
 
 /// A section's header and tab.

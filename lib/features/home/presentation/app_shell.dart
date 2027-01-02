@@ -34,7 +34,7 @@ class AppShell extends ConsumerWidget {
     };
     // In the order of the router's branches.
     final tabs = [
-      for (final (section, icon, selectedIcon, label) in [
+      for (final (index, (section, icon, selectedIcon, label)) in [
         (AppSection.home, Icons.home_outlined, Icons.home, l.navHome),
         (
           AppSection.anonymous,
@@ -42,20 +42,19 @@ class AppShell extends ConsumerWidget {
           Icons.theater_comedy,
           l.navAnonymous,
         ),
-        (AppSection.groups, Icons.groups_outlined, Icons.groups, l.navGroups),
         (AppSection.messages, Icons.chat_outlined, Icons.chat, l.navMessages),
         (AppSection.profile, Icons.person_outline, Icons.person, l.navProfile),
-      ])
+      ].indexed)
         SectionTab(
           section: section,
           icon: icon,
           selectedIcon: selectedIcon,
           label: label,
-          selected: section.index == shell.currentIndex,
-          // Five tabs leave no room for a name on the narrowest phones.
+          selected: index == shell.currentIndex,
+          // The tabs leave no room for a name on the narrowest phones.
           showName: MediaQuery.sizeOf(context).width >= 360,
           style: style,
-          onTap: () => _go(section.index),
+          onTap: () => _go(index),
         ),
     ];
 

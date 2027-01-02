@@ -74,6 +74,15 @@ class _GroupPostScreenState extends ConsumerState<GroupPostScreen> {
     ref.invalidate(groupAliasProvider(widget.group));
   }
 
+  /// On the side this one is on.
+  void _toTopics() {
+    final space = ref.read(groupPostProvider(widget.post)).value?.post.space;
+    context.go(
+      '/messages/group/${widget.group}/topics'
+      '${space == null ? '' : '?side=${space.name}'}',
+    );
+  }
+
   static String _name(GroupComment c) => c.author?.name ?? c.alias ?? '';
 
   @override
@@ -82,11 +91,9 @@ class _GroupPostScreenState extends ConsumerState<GroupPostScreen> {
     final role = ref.watch(groupProvider(widget.group)).value?.role;
     return Scaffold(
       appBar: AppHeader(
-        section: AppSection.groups,
-        title: l.commentsTitle,
-        leading: BackButton(
-          onPressed: () => context.go('/groups/${widget.group}'),
-        ),
+        section: AppSection.messages,
+        title: l.groupTopic,
+        leading: BackButton(onPressed: () => _toTopics()),
       ),
       body: ContentWidth(
         child: AsyncBody(
@@ -110,7 +117,7 @@ class _GroupPostScreenState extends ConsumerState<GroupPostScreen> {
                       role: role,
                       onRemoved: () {
                         ref.invalidate(groupFeedProvider);
-                        context.go('/groups/${widget.group}');
+                        _toTopics();
                       },
                     ),
                     if (detail.comments.isEmpty)

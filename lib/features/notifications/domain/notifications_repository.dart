@@ -22,7 +22,9 @@ enum NotificationKind {
   groupComment('group_comment'),
   groupReply('group_reply'),
   groupAnonymousComment('group_anonymous_comment'),
-  groupAnonymousReply('group_anonymous_reply');
+  groupAnonymousReply('group_anonymous_reply'),
+  groupMessage('group_message'),
+  groupAnonymousMessage('group_anonymous_message');
 
   const NotificationKind(this.wireName);
   final String wireName;
@@ -34,7 +36,7 @@ enum NotificationKind {
 
 /// Something another student did that concerns the reader. The alias and
 /// anonymous kinds have no [actor], only an [aliasNumber] or [groupAlias]: a name
-/// would reveal who is behind it.
+/// would reveal who is behind it. Messages in a group name only the group.
 class AppNotification {
   const AppNotification({
     required this.id,
@@ -85,7 +87,13 @@ class AppNotification {
   /// The writer's name on that day, on a group's anonymous side.
   final String? groupAlias;
 
-  String get name => actor?.name ?? groupAlias ?? aliasName(aliasNumber!);
+  String get name =>
+      actor?.name ??
+      groupAlias ??
+      switch (aliasNumber) {
+        final number? => aliasName(number),
+        null => groupName!,
+      };
 
   AppNotification asRead() => AppNotification(
     id: id,

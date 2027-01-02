@@ -345,6 +345,7 @@ class FixtureBackend
     receipts: _FixtureReceipts(this),
     friends: _FixtureFriends(this),
     groups: groups,
+    groupChats: groups,
     notifications: notifications ?? _FixtureNotifications(this),
     live: this,
     push: _FixturePush(this),

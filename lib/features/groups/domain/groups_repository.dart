@@ -74,7 +74,7 @@ class GroupPost {
   /// On the official side only.
   final Person? author;
 
-  /// On the anonymous side only: the author's name today, whenever they wrote.
+  /// On the anonymous side only: the author's name on the day they wrote.
   final String? alias;
 
   String get id => content.ref.id;
@@ -110,7 +110,6 @@ enum InviteResult { invited, member, unknown }
 abstract interface class GroupsRepository {
   static const pageSize = 30;
 
-  Future<List<Group>> mine();
   Future<List<Group>> invitations();
 
   /// Open groups the reader is not in.

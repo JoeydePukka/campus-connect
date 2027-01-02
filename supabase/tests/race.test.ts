@@ -118,4 +118,40 @@ test("reporting and deleting at the same moment", { skip: database ? false : "no
     assert.equal((await second).state, "ok");
     assert.equal(await server.ok("select string_agg(alias, ',' order by alias) from private.group_aliases"), "Otter 1000,Otter 1001");
   });
+
+  await t.test("group chat: two messages at once take turns, and each has its own alias", async () => {
+    const group = await one.ok("select create_group('Chat race', '', false)");
+    await two.ok(`select join_group('${group}')`);
+    await one.ok("begin");
+    const first = await one.ok(`select send_group_message('${group}', true, 'first')`);
+    const second = two.run(`select send_group_message('${group}', true, 'second')`);
+    await waiting(two);
+    await one.ok("commit");
+    assert.equal((await second).state, "ok");
+    assert.equal(await server.ok(`select string_agg(body, ',' order by created_at) || count(distinct alias)
+      from private.group_messages where group_id = '${group}'`), "first,second2");
+    assert.equal(await server.ok(`select string_agg(distinct changes::text, ',') from public.group_chat_states
+      where group_id = '${group}' and anonymous`), "2");
+
+    // Reported first: the author cannot remove it.
+    await two.ok("begin");
+    await two.ok(report("group_message", first));
+    const removal = one.run(`select remove_group_content('group_message', '${first}')`);
+    await waiting(one);
+    await two.ok("commit");
+    // The author owns this group, so it is hidden and kept for review.
+    assert.equal((await removal).state, "ok");
+    assert.equal(await server.ok(`select removed_at is not null from private.group_messages where id = '${first}'`), "t");
+  });
+
+  await t.test("group chat: whoever is being removed cannot write any more", async () => {
+    const group = await one.ok("select create_group('Removal race', '', false)");
+    await two.ok(`select join_group('${group}')`);
+    await one.ok("begin");
+    await one.ok(`select remove_group_member('${group}', '${reader}')`);
+    const late = two.run(`select send_group_message('${group}', false, 'still here')`);
+    await waiting(two);
+    await one.ok("commit");
+    assert.equal((await late).state, "42501");
+  });
 });

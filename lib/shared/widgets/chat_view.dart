@@ -11,6 +11,7 @@ import '../../features/messaging/domain/chat_receipts.dart';
 import '../../features/messaging/presentation/chat_themes.dart';
 import '../../features/photos/domain/photos.dart';
 import '../../features/photos/presentation/photo_grid.dart';
+import '../../features/profile/presentation/person_picture.dart';
 import '../../features/translation/presentation/translatable_text.dart';
 import '../../features/translation/presentation/translate_action.dart';
 import '../../features/voice/domain/voice.dart';
@@ -18,6 +19,7 @@ import '../../features/voice/presentation/voice_player.dart';
 import '../../features/voice/presentation/voice_tile.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../models/content.dart';
+import '../models/person.dart';
 import 'common.dart';
 import 'composer.dart';
 import 'hold_menu.dart';
@@ -25,12 +27,17 @@ import 'message_ticks.dart';
 import 'text_and_time.dart';
 import 'warm.dart';
 
-/// One message as shown on screen, whether from a named or an alias chat.
+/// Who wrote a message in a group. [person] is null behind an alias.
+typedef ChatSender = ({String name, Person? person});
+
+/// One message as shown on screen, whether from a named, an alias or a group
+/// chat. Only groups give the [sender].
 typedef ChatLine = ({
   String id,
   UserContent content,
   DateTime sentAt,
   bool mine,
+  ChatSender? sender,
   String? replyTo,
   List<Photo> photos,
   VoiceNote? voice,
@@ -156,6 +163,14 @@ class ChatView extends ConsumerStatefulWidget {
     this.onRead,
     this.onTyping,
     this.anonymous = false,
+    this.voice = true,
+    this.inOrder = false,
+    this.hint,
+    this.draft,
+    this.aboveComposer,
+    this.inPlaceOfComposer,
+    this.onOlder,
+    this.actions,
   });
 
   final AsyncValue<List<ChatLine>> messages;
@@ -174,6 +189,33 @@ class ChatView extends ConsumerStatefulWidget {
   /// Between aliases: warns that a photo or a voice can show who someone is.
   final bool anonymous;
 
+  /// Offers voice messages.
+  final bool voice;
+
+  /// The messages come in the order to show them. For times that are only to the
+  /// minute, which cannot give the order.
+  final bool inOrder;
+  final String? hint;
+
+  /// Kept by the caller, who must dispose it. Without one, the draft goes when
+  /// the chat is closed.
+  final ComposerDraft? draft;
+
+  /// As whom the reader writes.
+  final Widget? aboveComposer;
+
+  /// What has to be read before writing.
+  final Widget? inPlaceOfComposer;
+
+  /// Loads the messages before the first. Null when there are none.
+  final Future<void> Function()? onOlder;
+
+  /// More to do with a message, after copying.
+  final List<({IconData icon, String label, VoidCallback run})> Function(
+    ChatLine line,
+  )?
+  actions;
+
   /// How far a message of the reader's own, sent at this time, has come.
   final MessageStatus Function(DateTime sentAt)? statusOf;
 
@@ -191,7 +233,8 @@ class ChatView extends ConsumerStatefulWidget {
 
 class _ChatViewState extends ConsumerState<ChatView> {
   final _composer = FocusNode();
-  final _draft = ComposerDraft();
+  late final _ownsDraft = widget.draft == null;
+  late final _draft = widget.draft ?? ComposerDraft();
   String _written = '';
   bool _saidTyping = false;
   Timer? _nextTyping;
@@ -209,8 +252,10 @@ class _ChatViewState extends ConsumerState<ChatView> {
   /// True for the one layout in which newer messages first appear.
   bool _arrived = false;
 
-  List<ChatLine> _arranged() =>
-      arrangeMessages(widget.messages.value ?? const []);
+  List<ChatLine> _arranged() {
+    final messages = widget.messages.value ?? const <ChatLine>[];
+    return widget.inOrder ? messages : arrangeMessages(messages);
+  }
 
   void _checkRead() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!mounted || widget.onRead == null || _awayFromNewest) return;
@@ -305,13 +350,15 @@ class _ChatViewState extends ConsumerState<ChatView> {
     scheduleMicrotask(_player.stop);
     _highlight?.cancel();
     _composer.dispose();
-    _draft.dispose();
+    _draft.text.removeListener(_onText);
+    if (_ownsDraft) _draft.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
-  String _nameOf(ChatLine line) =>
-      line.mine ? AppLocalizations.of(context).you : widget.otherName;
+  String _nameOf(ChatLine line) => line.mine
+      ? AppLocalizations.of(context).you
+      : line.sender?.name ?? widget.otherName;
 
   void _reply(ChatLine line) {
     setState(() => _replyTo = line);
@@ -387,32 +434,41 @@ class _ChatViewState extends ConsumerState<ChatView> {
       body: messages,
       composer: Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-        child: Composer(
-          pill: true,
-          focusNode: _composer,
-          draft: _draft,
-          hint: l.messageHint,
-          sendLabel: l.send,
-          maxLength: 2000,
-          photos: widget.anonymous
-              ? ComposerPhotos.anonymous
-              : ComposerPhotos.named,
-          replyingTo: switch (_replyTo) {
-            final line? => _nameOf(line),
-            null => null,
-          },
-          replyingToText: switch (_replyTo) {
-            final line? => _preview(l, line),
-            null => null,
-          },
-          onCancelReply: () => setState(() => _replyTo = null),
-          onSend: (text, photos, _) => _send(text, photos),
-          onVoice: (voice) => _send('', const [], voice),
-          voiceNotice: widget.anonymous ? l.voiceNoticeAnonymous : null,
-        ),
+        child: widget.inPlaceOfComposer ?? _writing(l),
       ),
     );
   }
+
+  Widget _writing(AppLocalizations l) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ?widget.aboveComposer,
+      Composer(
+        pill: true,
+        focusNode: _composer,
+        draft: _draft,
+        hint: widget.hint ?? l.messageHint,
+        sendLabel: l.send,
+        maxLength: 2000,
+        photos: widget.anonymous
+            ? ComposerPhotos.anonymous
+            : ComposerPhotos.named,
+        replyingTo: switch (_replyTo) {
+          final line? => _nameOf(line),
+          null => null,
+        },
+        replyingToText: switch (_replyTo) {
+          final line? => _preview(l, line),
+          null => null,
+        },
+        onCancelReply: () => setState(() => _replyTo = null),
+        onSend: (text, photos, _) => _send(text, photos),
+        onVoice: widget.voice ? (voice) => _send('', const [], voice) : null,
+        voiceNotice: widget.anonymous ? l.voiceNoticeAnonymous : null,
+      ),
+    ],
+  );
 
   Widget _quote(
     ChatLine line, {
@@ -433,8 +489,8 @@ class _ChatViewState extends ConsumerState<ChatView> {
   }
 
   // Built whole rather than lazily, so heights are exact: that is what keeps
-  // the reader's place and lets a quote lead to its message. Both kinds of chat
-  // load at most 200 messages.
+  // the reader's place and lets a quote lead to its message. Chats load at most
+  // 200 messages, groups 50 and then as many as the reader asks for.
   Widget _list() => LayoutBuilder(
     builder: (context, constraints) {
       final byId = {for (final line in _lines) line.id: line};
@@ -452,6 +508,15 @@ class _ChatViewState extends ConsumerState<ChatView> {
             mainAxisAlignment: MainAxisAlignment.end,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (widget.onOlder case final older?)
+                Center(
+                  child: TextButton(
+                    onPressed: () => runAction(context, older),
+                    child: Text(
+                      AppLocalizations.of(context).groupOlderMessages,
+                    ),
+                  ),
+                ),
               for (final (i, line) in _lines.indexed) ...[
                 if (i == 0 || !_sameDay(_lines[i - 1], line))
                   DayLabel(line.sentAt),
@@ -461,7 +526,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
                   padding: EdgeInsets.only(
                     top: i == 0 || !_sameDay(_lines[i - 1], line)
                         ? 0
-                        : _lines[i - 1].mine == line.mine
+                        : _sameWriter(_lines[i - 1], line)
                         ? 2
                         : 12,
                   ),
@@ -469,13 +534,18 @@ class _ChatViewState extends ConsumerState<ChatView> {
                     line,
                     // Never the full width, so the side is always clear.
                     maxWidth: (constraints.maxWidth * 0.75).clamp(0, 440),
+                    firstInRow:
+                        i == 0 ||
+                        !_sameWriter(_lines[i - 1], line) ||
+                        !_sameDay(_lines[i - 1], line),
+                    actions: widget.actions?.call(line) ?? const [],
                     highlighted: line.id == _highlighted,
                     status: line.mine
                         ? widget.statusOf?.call(line.sentAt)
                         : null,
                     lastInRow:
                         i == _lines.length - 1 ||
-                        _lines[i + 1].mine != line.mine ||
+                        !_sameWriter(line, _lines[i + 1]) ||
                         !_sameDay(line, _lines[i + 1]),
                     quote: switch (byId[line.replyTo]) {
                       final original? => _quote(
@@ -504,6 +574,36 @@ class _ChatViewState extends ConsumerState<ChatView> {
 
 String _preview(AppLocalizations l, ChatLine line) =>
     contentPreview(l, line.content.text, hasVoice: line.voice != null);
+
+bool _sameWriter(ChatLine a, ChatLine b) =>
+    a.mine == b.mine &&
+    a.sender?.name == b.sender?.name &&
+    a.sender?.person?.id == b.sender?.person?.id;
+
+/// The same colour for a writer each time.
+Accent senderAccent(BuildContext context, ChatSender sender) {
+  final campus = CampusColors.of(context);
+  final all = [
+    campus.persimmon,
+    campus.violet,
+    campus.blue,
+    campus.jade,
+    campus.lamplight,
+    campus.plum,
+  ];
+  final seed = (sender.person?.id ?? sender.name).codeUnits.fold(
+    7,
+    (a, b) => (a * 31 + b) & 0xFFFFFF,
+  );
+  return all[seed % all.length];
+}
+
+/// That colour for their name, strong enough for small text on a bubble.
+Color senderNameColor(BuildContext context, ChatSender sender) => Color.lerp(
+  senderAccent(context, sender).color,
+  Theme.of(context).colorScheme.onSurface,
+  0.25,
+)!;
 
 bool _sameDay(ChatLine a, ChatLine b) =>
     DateUtils.isSameDay(a.sentAt, b.sentAt);
@@ -573,6 +673,8 @@ class _Bubble extends ConsumerWidget {
   const _Bubble(
     this.line, {
     required this.maxWidth,
+    required this.firstInRow,
+    required this.actions,
     required this.highlighted,
     required this.status,
     required this.lastInRow,
@@ -582,6 +684,10 @@ class _Bubble extends ConsumerWidget {
 
   final ChatLine line;
   final double maxWidth;
+
+  /// In groups, where the writer's name goes.
+  final bool firstInRow;
+  final List<({IconData icon, String label, VoidCallback run})> actions;
   final bool highlighted;
 
   /// Only for the reader's own messages.
@@ -598,7 +704,7 @@ class _Bubble extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final words = line.content.text.isNotEmpty;
     // Nothing to offer for a photo in a chat that has ended.
-    if (!words && onReply == null) return;
+    if (!words && onReply == null && actions.isEmpty) return;
     final box = context.findRenderObject()! as RenderBox;
     final overlay =
         Navigator.of(
@@ -641,6 +747,7 @@ class _Bubble extends ConsumerWidget {
             await Clipboard.setData(ClipboardData(text: line.content.text));
             messenger.showSnackBar(SnackBar(content: Text(l.textCopied)));
           }),
+        for (final more in actions) item(more.icon, more.label, more.run),
       ],
     );
     if (context.mounted) action?.call();
@@ -694,71 +801,130 @@ class _Bubble extends ConsumerWidget {
       ],
     );
 
+    final sender = mine ? null : line.sender;
+    final top = <Widget>[
+      if (sender != null && firstInRow)
+        Text(
+          sender.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: senderNameColor(context, sender),
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ?quote,
+    ];
+
+    final bubble = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth),
+      child: Builder(
+        builder: (context) => Material(
+          color: highlighted
+              ? Color.alphaBlend(scheme.secondary.withAlpha(90), color)
+              : color,
+          borderRadius: shape,
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onLongPress: () => _open(context, ref),
+            // With a mouse or keyboard, a plain click does the same.
+            onTap: HoldMenu.replacesSelection
+                ? null
+                : () => _open(context, ref),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+              child: line.voice != null
+                  ? SizedBox(
+                      width: 240,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ...top,
+                          VoiceTile(
+                            id: line.voice!.id,
+                            seconds: line.voice!.seconds,
+                            ink: ink,
+                          ),
+                          time,
+                        ],
+                      ),
+                    )
+                  : line.photos.isNotEmpty
+                  ? SizedBox(
+                      width: 280,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ...top,
+                          _NearbyPhotos(line.photos),
+                          const SizedBox(height: AppSpacing.xs),
+                          if (line.content.text.isEmpty)
+                            time
+                          else
+                            TextAndTime(text: text, time: time),
+                        ],
+                      ),
+                    )
+                  : IntrinsicWidth(
+                      child: top.isEmpty
+                          ? TextAndTime(text: text, time: time)
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                ...top,
+                                if (quote == null)
+                                  TextAndTime(text: text, time: time)
+                                else ...[
+                                  text,
+                                  time,
+                                ],
+                              ],
+                            ),
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
     return Align(
       alignment: mine
           ? AlignmentDirectional.centerEnd
           : AlignmentDirectional.centerStart,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth),
-        child: Builder(
-          builder: (context) => Material(
-            color: highlighted
-                ? Color.alphaBlend(scheme.secondary.withAlpha(90), color)
-                : color,
-            borderRadius: shape,
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onLongPress: () => _open(context, ref),
-              // With a mouse or keyboard, a plain click does the same.
-              onTap: HoldMenu.replacesSelection
-                  ? null
-                  : () => _open(context, ref),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-                child: line.voice != null
-                    ? SizedBox(
-                        width: 240,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            ?quote,
-                            VoiceTile(
-                              id: line.voice!.id,
-                              seconds: line.voice!.seconds,
-                              ink: ink,
-                            ),
-                            time,
-                          ],
-                        ),
-                      )
-                    : line.photos.isNotEmpty
-                    ? SizedBox(
-                        width: 280,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            ?quote,
-                            _NearbyPhotos(line.photos),
-                            const SizedBox(height: AppSpacing.xs),
-                            if (line.content.text.isEmpty)
-                              time
-                            else
-                              TextAndTime(text: text, time: time),
-                          ],
-                        ),
-                      )
-                    : IntrinsicWidth(
-                        child: quote == null
-                            ? TextAndTime(text: text, time: time)
-                            : Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [quote!, text, time],
-                              ),
-                      ),
-              ),
+      child: sender == null
+          ? bubble
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: 6,
+              children: [
+                SizedBox(
+                  width: 28,
+                  child: lastInRow ? SenderPicture(sender) : null,
+                ),
+                Flexible(child: bubble),
+              ],
             ),
-          ),
-        ),
+    );
+  }
+}
+
+/// A member's picture, or a mask in the colour of their alias.
+class SenderPicture extends StatelessWidget {
+  const SenderPicture(this.sender, {super.key});
+  final ChatSender sender;
+
+  @override
+  Widget build(BuildContext context) {
+    if (sender.person case final person?) {
+      return PersonPicture(person, radius: 14);
+    }
+    final accent = senderAccent(context, sender);
+    return ExcludeSemantics(
+      child: CircleAvatar(
+        radius: 14,
+        backgroundColor: accent.tint,
+        foregroundColor: accent.color,
+        child: const Icon(Icons.theater_comedy_outlined, size: 16),
       ),
     );
   }

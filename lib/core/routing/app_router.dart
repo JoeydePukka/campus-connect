@@ -11,10 +11,12 @@ import '../../features/authentication/presentation/new_password_screen.dart';
 import '../../features/campus_feed/presentation/feed_screen.dart';
 import '../../features/campus_feed/presentation/post_screen.dart';
 import '../../features/friends/presentation/friends_screen.dart';
+import '../../features/groups/domain/groups_repository.dart';
+import '../../features/groups/presentation/find_groups_screen.dart';
+import '../../features/groups/presentation/group_info_screen.dart';
 import '../../features/groups/presentation/group_members_screen.dart';
 import '../../features/groups/presentation/group_post_screen.dart';
-import '../../features/groups/presentation/group_screen.dart';
-import '../../features/groups/presentation/groups_screen.dart';
+import '../../features/groups/presentation/group_topics_screen.dart';
 import '../../features/home/presentation/app_shell.dart';
 import '../../features/messaging/presentation/messages_screen.dart';
 import '../../features/notifications/presentation/notification_tap.dart';
@@ -28,6 +30,22 @@ import '../../shared/widgets/common.dart';
 import '../localization/preferences_controller.dart';
 
 final _emailedLink = RegExp('^/?(access_token|error|error_code)=');
+
+GroupSpace? _side(GoRouterState state) =>
+    GroupSpace.values.asNameMap()[state.uri.queryParameters['side']];
+
+/// Where a page is now that groups are in Messages. Links to the earlier places
+/// are in chats, in notifications on phones and in browsers' histories.
+String? _moved(Uri uri) => switch (uri.pathSegments) {
+  ['groups'] => '/messages/groups',
+  ['groups', final id] => '/messages/group/$id',
+  ['groups', final id, 'members'] => '/messages/group/$id/members',
+  ['groups', final id, 'post', final post] => Uri(
+    path: '/messages/group/$id/topics/$post',
+    query: uri.hasQuery ? uri.query : null,
+  ).toString(),
+  _ => null,
+};
 
 /// Created once. Session changes refresh redirects; language changes do not
 /// touch the router, so the current page is kept.
@@ -82,7 +100,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             ).toString();
       if (session.value!.mustSetPassword) return step('/new-password');
       if (session.value!.mustChooseUsername) return step('/choose-username');
-      if (!public) return null;
+      if (!public) return _moved(state.uri);
       // Only ever return to a page inside the app.
       return from != null && from.startsWith('/') && !from.startsWith('//')
           ? from
@@ -161,23 +179,44 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/groups',
-                builder: (_, _) => const GroupsScreen(),
+                path: '/messages',
+                builder: (_, _) => const MessagesScreen(),
+              ),
+              GoRoute(
+                path: '/messages/groups',
+                builder: (_, _) => const FindGroupsScreen(),
+              ),
+              GoRoute(
+                path: '/messages/group/:id',
+                builder: (_, s) => MessagesScreen(
+                  groupId: s.pathParameters['id'],
+                  groupSide: _side(s),
+                ),
+                // Above the chat, which keeps its place and what was being
+                // written.
                 routes: [
                   GoRoute(
-                    path: ':id',
-                    builder: (_, s) => GroupScreen(
+                    path: 'info',
+                    builder: (_, s) => GroupInfoScreen(
                       s.pathParameters['id']!,
+                      key: ValueKey(s.pathParameters['id']),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'members',
+                    builder: (_, s) =>
+                        GroupMembersScreen(s.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'topics',
+                    builder: (_, s) => GroupTopicsScreen(
+                      s.pathParameters['id']!,
+                      side: _side(s),
                       key: ValueKey(s.pathParameters['id']),
                     ),
                     routes: [
                       GoRoute(
-                        path: 'members',
-                        builder: (_, s) =>
-                            GroupMembersScreen(s.pathParameters['id']!),
-                      ),
-                      GoRoute(
-                        path: 'post/:post',
+                        path: ':post',
                         builder: (_, s) => GroupPostScreen(
                           s.pathParameters['id']!,
                           s.pathParameters['post']!,
@@ -188,14 +227,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ],
                   ),
                 ],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/messages',
-                builder: (_, _) => const MessagesScreen(),
               ),
               GoRoute(
                 path: '/messages/:id',

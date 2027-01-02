@@ -30,12 +30,16 @@ String notificationPath(AppNotification item) {
       '/anonymous/${item.threadId}',
       item.anonymousCommentId,
     ),
-    NotificationKind.groupInvite => '/groups/${item.groupId}',
+    NotificationKind.groupInvite => '/messages/group/${item.groupId}',
+    NotificationKind.groupMessage =>
+      '/messages/group/${item.groupId}?side=official',
+    NotificationKind.groupAnonymousMessage =>
+      '/messages/group/${item.groupId}?side=anonymous',
     NotificationKind.groupComment ||
     NotificationKind.groupReply ||
     NotificationKind.groupAnonymousComment ||
     NotificationKind.groupAnonymousReply => at(
-      '/groups/${item.groupId}/post/${item.groupPostId}',
+      '/messages/group/${item.groupId}/topics/${item.groupPostId}',
       item.groupCommentId,
     ),
   };

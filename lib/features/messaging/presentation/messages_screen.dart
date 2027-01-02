@@ -14,6 +14,10 @@ import '../../../shared/widgets/warm.dart';
 import '../../alias_chats/domain/alias_chats_repository.dart';
 import '../../alias_chats/presentation/alias_chat_view.dart';
 import '../../alias_chats/presentation/alias_chats_providers.dart';
+import '../../groups/domain/groups_repository.dart';
+import '../../groups/presentation/group_chat_view.dart';
+import '../../groups/presentation/group_dialogs.dart';
+import '../../groups/presentation/groups_providers.dart';
 import '../../profile/presentation/person_picture.dart';
 import '../domain/messaging_repository.dart';
 import 'chat_receipts_providers.dart';
@@ -22,11 +26,21 @@ import 'typing.dart';
 import 'messaging_providers.dart';
 import '../../../shared/widgets/app_header.dart';
 
-/// Named chats and alias chats in one list. One pane on phones, list and conversation side by side on wide screens.
+/// Named chats, alias chats and groups in one list. One pane on phones, list and conversation side by side on wide screens.
 class MessagesScreen extends ConsumerWidget {
-  const MessagesScreen({super.key, this.conversationId, this.aliasChatId});
+  const MessagesScreen({
+    super.key,
+    this.conversationId,
+    this.aliasChatId,
+    this.groupId,
+    this.groupSide,
+  });
   final String? conversationId;
   final String? aliasChatId;
+  final String? groupId;
+
+  /// The side of the group to open on.
+  final GroupSpace? groupSide;
 
   static const _lowScreen = 300.0;
 
@@ -36,11 +50,15 @@ class MessagesScreen extends ConsumerWidget {
     final wide = Breakpoints.of(context) != ScreenSize.compact;
     final conversations = ref.watch(conversationsProvider);
     final aliasChats = ref.watch(aliasChatsProvider);
+    // The other chats are shown also when groups cannot be read.
+    final groups = ref.watch(groupChatsProvider);
+    final invitations = ref.watch(groupInvitationsProvider).value ?? const [];
     final summaries = ref.watch(chatSummariesProvider).value ?? const {};
     final typing = ref.watch(typingProvider);
     void retry() {
       ref.invalidate(conversationsProvider);
       ref.invalidate(aliasChatsProvider);
+      ref.invalidate(groupChatsProvider);
     }
 
     Conversation? selected;
@@ -51,7 +69,9 @@ class MessagesScreen extends ConsumerWidget {
         ?.where((c) => c.id == aliasChatId)
         .firstOrNull;
     final AsyncValue<(List<Conversation>, List<AliasChat>)> everything =
-        conversations.hasValue && aliasChats.hasValue
+        conversations.hasValue &&
+            aliasChats.hasValue &&
+            (groups.hasValue || groups.hasError)
         ? AsyncData((conversations.value!, aliasChats.value!))
         : conversations.hasError
         ? AsyncError(conversations.error!, StackTrace.current)
@@ -63,7 +83,12 @@ class MessagesScreen extends ConsumerWidget {
       value: everything,
       onRetry: retry,
       builder: (items) {
-        if (items.$1.isEmpty && items.$2.isEmpty) {
+        final chats = groups.value ?? const [];
+        if (items.$1.isEmpty &&
+            items.$2.isEmpty &&
+            chats.isEmpty &&
+            invitations.isEmpty &&
+            !groups.hasError) {
           return WarmEmpty(
             AppSection.messages,
             icon: Icons.forum_outlined,
@@ -79,6 +104,16 @@ class MessagesScreen extends ConsumerWidget {
               final s => (s.lastAt == null ? 1 : 2, s.lastAt),
             };
         final tiles = <((int, DateTime?), Widget)>[
+          for (final group in invitations)
+            ((0, null), GroupInvitationTile(group)),
+          for (final chat in chats)
+            (
+              switch (chat.side(chat.latest).lastAt) {
+                final at? => (2, at),
+                null => (1, null),
+              },
+              GroupChatTile(chat, selected: wide && chat.id == groupId),
+            ),
           for (final c in items.$2)
             (
               place(c.id, toAnswer: c.status == AliasChatStatus.incoming),
@@ -133,13 +168,23 @@ class MessagesScreen extends ConsumerWidget {
         );
         return ListView(
           padding: pagePadding(context),
-          children: [for (final (_, tile) in tiles) tile],
+          children: [
+            for (final (_, tile) in tiles) tile,
+            if (groups.hasError && !groups.hasValue)
+              ErrorState(error: groups.error!, onRetry: retry),
+          ],
         );
       },
     );
     // On phones the open chat has its own header with a way back.
     final back = wide ? null : () => context.go('/messages');
     final chat = switch ((selected, conversationId ?? aliasChatId)) {
+      _ when groupId != null => GroupPane(
+        groupId!,
+        key: ValueKey(groupId),
+        side: groupSide,
+        onBack: back,
+      ),
       _ when selectedAlias != null => AliasChatView(
         selectedAlias,
         key: ValueKey(selectedAlias.id),
@@ -167,6 +212,7 @@ class MessagesScreen extends ConsumerWidget {
               : AppHeader(
                   section: AppSection.messages,
                   title: l.messagesTitle,
+                  actions: const [_AddButton()],
                   fullWidth: true,
                 ),
           body: WarmGround(
@@ -182,7 +228,7 @@ class MessagesScreen extends ConsumerWidget {
         ),
       );
     }
-    if (selected != null || selectedAlias != null) {
+    if (selected != null || selectedAlias != null || groupId != null) {
       return Scaffold(body: WarmGround(AppSection.messages, child: chat));
     }
     return Scaffold(
@@ -192,6 +238,7 @@ class MessagesScreen extends ConsumerWidget {
         leading: conversationId == null && aliasChatId == null
             ? null
             : BackButton(onPressed: () => context.go('/messages')),
+        actions: const [_AddButton()],
       ),
       body: WarmGround(
         AppSection.messages,
@@ -199,6 +246,45 @@ class MessagesScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _AddButton extends ConsumerWidget {
+  const _AddButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    return PopupMenuButton<VoidCallback>(
+      tooltip: l.messagesAdd,
+      icon: const Icon(Icons.add),
+      onSelected: (action) => action(),
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          value: () => createGroup(context, ref),
+          child: _AddOption(Icons.group_add_outlined, l.groupCreate),
+        ),
+        PopupMenuItem(
+          value: () => context.go('/messages/groups'),
+          child: _AddOption(Icons.search, l.groupsFind),
+        ),
+      ],
+    );
+  }
+}
+
+class _AddOption extends StatelessWidget {
+  const _AddOption(this.icon, this.label);
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: AppSpacing.sm,
+    children: [
+      Icon(icon, size: 20),
+      Flexible(child: Text(label)),
+    ],
+  );
 }
 
 class _Chat extends ConsumerWidget {
@@ -286,6 +372,7 @@ class _Chat extends ConsumerWidget {
           content: m.content,
           sentAt: m.sentAt,
           mine: m.senderId == me,
+          sender: null,
           replyTo: m.replyTo,
           photos: m.photos,
           voice: m.voice,

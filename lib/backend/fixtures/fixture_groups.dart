@@ -1,7 +1,11 @@
+import 'dart:async';
 import 'dart:math';
 
 import '../../core/errors/app_failure.dart';
+import '../../features/groups/domain/group_chats.dart';
 import '../../features/groups/domain/groups_repository.dart';
+import '../../features/photos/domain/photos.dart';
+import '../../features/voice/domain/voice.dart';
 import '../../shared/models/content.dart';
 import '../../shared/models/person.dart';
 import 'fixture_backend.dart';
@@ -25,6 +29,22 @@ class _Post extends _Entry {
   final comments = <_Entry>[];
 }
 
+class _Message extends _Entry {
+  _Message(
+    super.id,
+    this.space,
+    super.by,
+    super.text, {
+    super.alias,
+    super.parent,
+    this.photos = const [],
+    this.voice,
+  });
+  final GroupSpace space;
+  final List<Photo> photos;
+  final VoiceNote? voice;
+}
+
 class _Group {
   _Group(this.id, this.name, this.about, {required this.restricted});
   final String id;
@@ -35,11 +55,19 @@ class _Group {
   final invited = <Person>{};
   final posts = <_Post>[];
   final aliases = <Person, String>{};
+  final messages = <_Message>[];
+
+  /// How many messages the reader has seen, by side.
+  final read = <GroupSpace, String>{};
+  final signals = {
+    for (final space in GroupSpace.values) space: (changes: 0, removals: 0),
+  };
+  bool muted = false;
 }
 
 /// DEVELOPMENT ONLY, as [FixtureBackend]. The rules that matter are the
 /// server's, in the migration, with their own tests.
-class FixtureGroups implements GroupsRepository {
+class FixtureGroups implements GroupsRepository, GroupChatsRepository {
   FixtureGroups() {
     final film = _add('Film club (fixture)', 'Weekly films', false)
       ..roles[_me] = GroupRole.owner
@@ -52,6 +80,17 @@ class FixtureGroups implements GroupsRepository {
           GroupSpace.anonymous,
           lin,
           'I slept last time',
+          alias: _alias(film, lin),
+        ),
+      );
+    film.messages
+      ..add(_Message(_next(), GroupSpace.official, lin, 'Who brings snacks?'))
+      ..add(
+        _Message(
+          _next(),
+          GroupSpace.anonymous,
+          lin,
+          'I never liked that film',
           alias: _alias(film, lin),
         ),
       );
@@ -145,7 +184,6 @@ class FixtureGroups implements GroupsRepository {
     invitedBy: g.invited.contains(_me) ? lin.username : null,
   );
 
-  @override
   Future<List<Group>> mine() async => [
     for (final g in _groups)
       if (g.roles.containsKey(_me)) _show(g),
@@ -339,6 +377,11 @@ class FixtureGroups implements GroupsRepository {
   @override
   Future<void> remove(ContentRef item) async {
     for (final g in _groups) {
+      final gone = g.messages.where((m) => m.id == item.id).firstOrNull;
+      if (gone != null) {
+        g.messages.remove(gone);
+        _signal(g, gone.space, removed: true);
+      }
       g.posts.removeWhere((p) => p.id == item.id);
       for (final p in g.posts) {
         for (final c in p.comments) {
@@ -350,4 +393,172 @@ class FixtureGroups implements GroupsRepository {
 
   @override
   Future<String?> myAlias(String group) async => _inside(group).aliases[_me];
+
+  final _signals = StreamController<void>.broadcast();
+
+  void _signal(_Group g, GroupSpace space, {bool removed = false}) {
+    final was = g.signals[space]!;
+    g.signals[space] = (
+      changes: was.changes + 1,
+      removals: was.removals + (removed ? 1 : 0),
+    );
+    _signals.add(null);
+  }
+
+  void _say(
+    _Group g,
+    GroupSpace space,
+    Person who,
+    String text, {
+    String? parent,
+    List<Photo> photos = const [],
+    VoiceNote? voice,
+  }) {
+    final alias = space == GroupSpace.anonymous ? _alias(g, who) : null;
+    g.messages.add(
+      _Message(
+        _next(),
+        space,
+        who,
+        text,
+        alias: alias,
+        parent: parent,
+        photos: photos,
+        voice: voice,
+      ),
+    );
+    _signal(g, space);
+  }
+
+  /// Another student (sample data only) writes in the chat.
+  void receiveMessage(
+    String group,
+    GroupSpace space,
+    String text, {
+    Person by = lin,
+  }) => _say(_groups.firstWhere((g) => g.id == group), space, by, text);
+
+  @override
+  Stream<Map<GroupSide, GroupSignal>> watchSignals() async* {
+    Map<GroupSide, GroupSignal> now() => {
+      for (final g in _groups)
+        if (g.roles.containsKey(_me))
+          for (final MapEntry(:key, :value) in g.signals.entries)
+            (g.id, key): value,
+    };
+    yield now();
+    yield* _signals.stream.map((_) => now());
+  }
+
+  @override
+  Future<List<GroupChat>> chats() async {
+    GroupChatSide side(_Group g, GroupSpace space) {
+      final all = [...g.messages.where((m) => m.space == space)];
+      final last = all.lastOrNull;
+      final seen = all.indexWhere((m) => m.id == g.read[space]);
+      return GroupChatSide(
+        lastText: last?.text,
+        lastAt: last?.at,
+        lastName: last?.alias ?? last?.by.name,
+        lastMine: last?.by == _me,
+        lastVoice: last?.voice != null,
+        unread: all.skip(seen + 1).where((m) => m.by != _me).length,
+      );
+    }
+
+    return [
+      for (final g in _groups)
+        if (g.roles.containsKey(_me))
+          GroupChat(
+            id: g.id,
+            name: g.name,
+            restricted: g.restricted,
+            members: g.roles.length,
+            muted: g.muted,
+            official: side(g, GroupSpace.official),
+            anonymous: side(g, GroupSpace.anonymous),
+          ),
+    ];
+  }
+
+  @override
+  Future<List<GroupMessage>> messages(
+    String group,
+    GroupSpace space, {
+    String? before,
+    String? after,
+  }) async {
+    final all = [
+      for (final m in _inside(group).messages)
+        if (m.space == space)
+          GroupMessage(
+            content: _content(ContentType.groupMessage, m),
+            sentAt: space == GroupSpace.official
+                ? m.at
+                : DateTime(
+                    m.at.year,
+                    m.at.month,
+                    m.at.day,
+                    m.at.hour,
+                    m.at.minute,
+                  ),
+            mine: m.by == _me,
+            author: space == GroupSpace.official ? m.by : null,
+            alias: m.alias,
+            replyTo: m.parent,
+            photos: m.photos,
+            voice: m.voice,
+          ),
+    ];
+    final at = all.indexWhere((m) => m.id == (before ?? after));
+    if (at < 0 && (before ?? after) != null) {
+      throw const AppFailure(FailureCode.gone);
+    }
+    if (after != null) return all.sublist(at + 1);
+    final end = before == null ? all.length : at;
+    return all.sublist(max(0, end - GroupChatsRepository.pageSize), end);
+  }
+
+  @override
+  Future<void> send(
+    String group,
+    GroupSpace space,
+    String text, {
+    List<String> photos = const [],
+    String? voice,
+    String? replyTo,
+  }) async => _say(
+    _inside(group),
+    space,
+    _me,
+    text,
+    parent: replyTo,
+    photos: [for (final id in photos) Photo(id: id, width: 4, height: 3)],
+    voice: voice == null ? null : VoiceNote(id: voice, seconds: 3),
+  );
+
+  @override
+  Future<void> markRead(String messageId) async {
+    for (final g in _groups) {
+      for (final m in g.messages) {
+        if (m.id == messageId && g.read[m.space] != messageId) {
+          g.read[m.space] = messageId;
+          _signal(g, m.space);
+          return;
+        }
+      }
+    }
+  }
+
+  @override
+  Future<void> mute(String group, {required bool muted}) async {
+    final g = _inside(group)..muted = muted;
+    _signal(g, GroupSpace.official);
+  }
+
+  @override
+  Future<bool> newToAnonymous() async => !_groups.any(
+    (g) =>
+        g.messages.any((m) => m.by == _me && m.space == GroupSpace.anonymous),
+  );
 }

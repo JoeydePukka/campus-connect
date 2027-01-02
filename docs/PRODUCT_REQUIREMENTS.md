@@ -20,6 +20,7 @@
 | Follow an anonymous discussion | One timeline in order of time, a fixed colour per alias, replies that quote and lead to the original, `@USX2` mentions with suggestions and their own notification | Built; mentions not live yet |
 | Talk privately | Conversation requests, messages, replies to a message, photos, voice messages, receipts, unread counts | Built |
 | Understand each other | Translate on demand, original always available | Works on the web; not in the mobile apps yet |
+| Talk in a group | One membership, two permanent chats (Official and Anonymous) in Messages, and Topics for specific subjects | Built, not live |
 | Stay safe | Report, block | Built; moderation tool missing. It must also cover reports from groups, without naming anonymous authors |
 | Meet anonymously | Tap an alias to ask for a chat. Both keep their aliases, with the start of the discussion shown | Built; database rules checked live |
 | Know people | Close friends: both agree, then see each other's name and profile and hear about new posts | Built; database rules checked live |

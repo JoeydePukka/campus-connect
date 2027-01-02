@@ -15,7 +15,7 @@ void main() {
 
   Future<FixtureBackend> openGroups(WidgetTester tester) async {
     final backend = await pumpCampusConnect(tester);
-    await tester.tap(tab(l.navGroups));
+    await tester.tap(tab(l.navMessages));
     await tester.pumpAndSettle();
     return backend;
   }
@@ -25,6 +25,19 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(what.last);
     await tester.pumpAndSettle();
+  }
+
+  /// The topics of the group the reader is in.
+  Future<FixtureBackend> openTopics(WidgetTester tester) async {
+    final backend = await openGroups(tester);
+    await press(tester, find.text('Film club (fixture)'));
+    await press(tester, find.byTooltip(l.groupTopics));
+    return backend;
+  }
+
+  Future<void> create(WidgetTester tester) async {
+    await press(tester, find.byTooltip(l.messagesAdd));
+    await press(tester, find.text(l.groupCreate));
   }
 
   Future<void> write(WidgetTester tester, String text) async {
@@ -41,8 +54,7 @@ void main() {
   testWidgets('names on one side, aliases on the other, never mixed', (
     tester,
   ) async {
-    final backend = await openGroups(tester);
-    await press(tester, find.text('Film club (fixture)'));
+    final backend = await openTopics(tester);
     expect(find.text('Film on Friday at 7'), findsOneWidget);
     expect(find.textContaining('@lin'), findsOneWidget);
     expect(find.text('I slept last time'), findsNothing);
@@ -70,8 +82,7 @@ void main() {
   });
 
   testWidgets('a draft stays on the side it was written for', (tester) async {
-    await openGroups(tester);
-    await press(tester, find.text('Film club (fixture)'));
+    await openTopics(tester);
     await press(tester, find.text(l.navAnonymous));
     await openWriteSheet(tester);
     await write(tester, 'Not finished');
@@ -89,8 +100,7 @@ void main() {
   testWidgets('after midnight new words get a new name, old ones keep theirs', (
     tester,
   ) async {
-    final backend = await openGroups(tester);
-    await press(tester, find.text('Film club (fixture)'));
+    final backend = await openTopics(tester);
     await press(tester, find.text(l.navAnonymous));
     Future<void> post(String text) async {
       await openWriteSheet(tester);
@@ -125,8 +135,7 @@ void main() {
   });
 
   testWidgets('comments, replies and removing', (tester) async {
-    await openGroups(tester);
-    await press(tester, find.text('Film club (fixture)'));
+    await openTopics(tester);
     await press(tester, find.text(l.navAnonymous));
     await press(tester, postButton(l.commentCount(0)));
     await write(tester, 'Me too');
@@ -148,9 +157,9 @@ void main() {
     tester,
   ) async {
     final backend = await openGroups(tester);
-    await press(tester, find.text(l.groupCreate));
+    await create(tester);
     expect(find.text(l.groupRestrictedNeedsPermission), findsOneWidget);
-    await tester.enterText(find.byType(TextField).at(1), '2024 Class');
+    await tester.enterText(find.byType(TextField).first, '2024 Class');
     await press(tester, find.text(l.groupRestricted));
     await press(tester, find.text(l.save));
     final group = (await backend.groups.mine()).last;
@@ -162,14 +171,15 @@ void main() {
   ) async {
     final backend = await openGroups(tester);
     backend.groups.restrictedAllowed = true;
-    await press(tester, find.text(l.groupCreate));
-    await tester.enterText(find.byType(TextField).at(1), 'Lab partners');
+    await create(tester);
+    await tester.enterText(find.byType(TextField).first, 'Lab partners');
     await press(tester, find.text(l.groupRestricted));
     await press(tester, find.text(l.save));
     final group = (await backend.groups.mine()).last;
     expect((group.name, group.restricted), ('Lab partners', true));
 
-    await press(tester, find.byTooltip(l.groupMembers));
+    await press(tester, find.byTooltip(l.groupInfo));
+    await press(tester, find.text(l.groupMembers));
     await tester.enterText(find.byType(TextField).last, '@omar, nobody');
     await press(tester, find.text(l.groupInviteSend));
     expect((await backend.groups.invited(group.id)).single, FixtureGroups.omar);
@@ -184,15 +194,18 @@ void main() {
   ) async {
     final backend = await openGroups(tester);
     expect(find.text('Class of 2027 (fixture)'), findsOneWidget);
+    await press(tester, find.text('Class of 2027 (fixture)'));
     await press(tester, find.text(l.accept));
     expect((await backend.groups.mine()).length, 2);
-    await tester.tap(find.byType(BackButton).last);
-    await tester.pumpAndSettle();
+    expect(find.text(l.emptyMessages), findsOneWidget, reason: 'the chat');
+    await press(tester, find.byType(BackButton));
 
+    await press(tester, find.byTooltip(l.messagesAdd));
+    await press(tester, find.text(l.groupsFind));
     await press(tester, find.text('Running (fixture)'));
     await press(tester, find.text(l.groupJoin));
     expect((await backend.groups.mine()).length, 3);
-    await press(tester, find.byTooltip(l.more).first);
+    await press(tester, find.byTooltip(l.groupInfo));
     await press(tester, find.text(l.groupLeave));
     await press(tester, find.text(l.groupLeave));
     expect((await backend.groups.mine()).length, 2);
