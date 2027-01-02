@@ -5,6 +5,8 @@ import 'package:campus_connect/core/config/app_config.dart';
 import 'package:campus_connect/core/localization/app_language.dart';
 import 'package:campus_connect/core/localization/preferences_controller.dart';
 import 'package:campus_connect/features/anonymous/domain/anonymous_repository.dart';
+import 'package:campus_connect/features/groups/domain/qr.dart';
+import 'package:campus_connect/features/groups/presentation/groups_providers.dart';
 import 'package:campus_connect/features/home/presentation/section_tab.dart';
 import 'package:campus_connect/features/notifications/domain/notifications_repository.dart';
 import 'package:campus_connect/features/photos/domain/photos.dart';
@@ -39,6 +41,7 @@ Future<FixtureBackend> pumpCampusConnect(
   PhotoDevice? camera,
   StickerDevice? stickerDevice,
   VoiceDevice? microphone,
+  QrDevice? qrDevice,
   AppUpdateSource? updates,
   PushDevice? pushDevice,
   bool developmentBanner = true,
@@ -66,6 +69,7 @@ Future<FixtureBackend> pumpCampusConnect(
           backend.asBackend(anonymous: anonymous, notifications: notifications),
         ),
         if (updates != null) appUpdateSourceProvider.overrideWithValue(updates),
+        if (qrDevice != null) qrDeviceProvider.overrideWithValue(qrDevice),
         if (camera != null) photoDeviceProvider.overrideWithValue(camera),
         if (microphone != null)
           voiceDeviceProvider.overrideWithValue(microphone),

@@ -1270,7 +1270,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupRestrictedHint =>
-      'Only people you invite can see it and join. You can’t change this later.';
+      'Only people you invite, or who scan its QR code, can see it and join. You can’t change this later.';
 
   @override
   String get groupRestrictedNeedsPermission =>
@@ -1385,6 +1385,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String groupInviteUnknown(String username) {
     return '$username wasn’t found.';
   }
+
+  @override
+  String get groupQr => 'Group QR code';
+
+  @override
+  String get groupQrHint => 'Scan to join this group';
+
+  @override
+  String groupQrUntil(String date) {
+    return 'Works until $date';
+  }
+
+  @override
+  String get groupQrRule =>
+      'Anyone on Campus Connect who has this code can join until then. Open this page again later for a newer one.';
+
+  @override
+  String get groupQrShare => 'Save or send';
+
+  @override
+  String get groupQrCopy => 'Copy link';
+
+  @override
+  String get groupQrCopied => 'Link copied';
+
+  @override
+  String get groupQrReset => 'Reset QR code';
+
+  @override
+  String get groupQrResetBody =>
+      'Every earlier QR code and link to this group stops working, and you get a new one.';
+
+  @override
+  String get groupQrDead =>
+      'This QR code doesn’t work. It may be too old. Ask someone in the group for a new one.';
+
+  @override
+  String get groupScan => 'Scan QR code';
+
+  @override
+  String get groupScanHint => 'Point your camera at a group’s QR code.';
+
+  @override
+  String get groupScanClose => 'Close';
+
+  @override
+  String get groupScanAlbum => 'Choose a photo';
+
+  @override
+  String get groupScanNothing => 'No QR code found in this photo.';
+
+  @override
+  String get groupScanNoCamera =>
+      'The camera can’t be used. Allow it in your browser settings, or choose a photo of the code.';
+
+  @override
+  String get groupScanOther =>
+      'This isn’t the QR code of a Campus Connect group.';
 
   @override
   String get groupInvitedList => 'Not joined yet';

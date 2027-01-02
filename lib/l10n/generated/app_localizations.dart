@@ -2314,7 +2314,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupRestrictedHint.
   ///
   /// In en, this message translates to:
-  /// **'Only people you invite can see it and join. You can’t change this later.'**
+  /// **'Only people you invite, or who scan its QR code, can see it and join. You can’t change this later.'**
   String get groupRestrictedHint;
 
   /// No description provided for @groupRestrictedNeedsPermission.
@@ -2484,6 +2484,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{username} wasn’t found.'**
   String groupInviteUnknown(String username);
+
+  /// No description provided for @groupQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Group QR code'**
+  String get groupQr;
+
+  /// No description provided for @groupQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to join this group'**
+  String get groupQrHint;
+
+  /// No description provided for @groupQrUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Works until {date}'**
+  String groupQrUntil(String date);
+
+  /// No description provided for @groupQrRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone on Campus Connect who has this code can join until then. Open this page again later for a newer one.'**
+  String get groupQrRule;
+
+  /// No description provided for @groupQrShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Save or send'**
+  String get groupQrShare;
+
+  /// No description provided for @groupQrCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get groupQrCopy;
+
+  /// No description provided for @groupQrCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get groupQrCopied;
+
+  /// No description provided for @groupQrReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset QR code'**
+  String get groupQrReset;
+
+  /// No description provided for @groupQrResetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every earlier QR code and link to this group stops working, and you get a new one.'**
+  String get groupQrResetBody;
+
+  /// No description provided for @groupQrDead.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR code doesn’t work. It may be too old. Ask someone in the group for a new one.'**
+  String get groupQrDead;
+
+  /// No description provided for @groupScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get groupScan;
+
+  /// No description provided for @groupScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point your camera at a group’s QR code.'**
+  String get groupScanHint;
+
+  /// No description provided for @groupScanClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get groupScanClose;
+
+  /// No description provided for @groupScanAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get groupScanAlbum;
+
+  /// No description provided for @groupScanNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No QR code found in this photo.'**
+  String get groupScanNothing;
+
+  /// No description provided for @groupScanNoCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera can’t be used. Allow it in your browser settings, or choose a photo of the code.'**
+  String get groupScanNoCamera;
+
+  /// No description provided for @groupScanOther.
+  ///
+  /// In en, this message translates to:
+  /// **'This isn’t the QR code of a Campus Connect group.'**
+  String get groupScanOther;
 
   /// No description provided for @groupInvitedList.
   ///

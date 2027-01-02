@@ -1271,7 +1271,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get groupRestrictedHint =>
-      'لا يراها ولا ينضم إليها إلا من تدعوه. لا يمكن تغيير ذلك لاحقًا.';
+      'لا يراها ولا ينضم إليها إلا من تدعوه أو من يمسح رمز QR الخاص بها. لا يمكن تغيير ذلك لاحقًا.';
 
   @override
   String get groupRestrictedNeedsPermission =>
@@ -1389,6 +1389,63 @@ class AppLocalizationsAr extends AppLocalizations {
   String groupInviteUnknown(String username) {
     return 'لم يُعثر على $username.';
   }
+
+  @override
+  String get groupQr => 'رمز QR للمجموعة';
+
+  @override
+  String get groupQrHint => 'امسح الرمز للانضمام إلى هذه المجموعة';
+
+  @override
+  String groupQrUntil(String date) {
+    return 'صالح حتى $date';
+  }
+
+  @override
+  String get groupQrRule =>
+      'حتى ذلك الحين يمكن لأي شخص على Campus Connect لديه هذا الرمز أن ينضم. افتح هذه الصفحة لاحقًا للحصول على رمز أحدث.';
+
+  @override
+  String get groupQrShare => 'حفظ أو إرسال';
+
+  @override
+  String get groupQrCopy => 'نسخ الرابط';
+
+  @override
+  String get groupQrCopied => 'تم نسخ الرابط';
+
+  @override
+  String get groupQrReset => 'إعادة تعيين رمز QR';
+
+  @override
+  String get groupQrResetBody =>
+      'ستتوقف كل رموز QR والروابط السابقة لهذه المجموعة عن العمل، وستحصل على رمز جديد.';
+
+  @override
+  String get groupQrDead =>
+      'رمز QR هذا لا يعمل. ربما يكون قديمًا. اطلب رمزًا جديدًا من أحد أعضاء المجموعة.';
+
+  @override
+  String get groupScan => 'مسح رمز QR';
+
+  @override
+  String get groupScanHint => 'وجّه الكاميرا نحو رمز QR لمجموعة.';
+
+  @override
+  String get groupScanClose => 'إغلاق';
+
+  @override
+  String get groupScanAlbum => 'اختيار صورة';
+
+  @override
+  String get groupScanNothing => 'لم يُعثر على رمز QR في هذه الصورة.';
+
+  @override
+  String get groupScanNoCamera =>
+      'لا يمكن استخدام الكاميرا. اسمح بها في إعدادات المتصفح، أو اختر صورة للرمز.';
+
+  @override
+  String get groupScanOther => 'هذا ليس رمز QR لمجموعة على Campus Connect.';
 
   @override
   String get groupInvitedList => 'لم ينضموا بعد';

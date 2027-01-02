@@ -104,55 +104,34 @@ class _GroupScreenState extends ConsumerState<GroupScreen> {
         leading: BackButton(onPressed: () => context.go('/groups')),
         actions: [
           if (group?.role != null) ...[
+            if (group!.shares)
+              IconButton(
+                tooltip: l.groupQr,
+                onPressed: () => context.go('/groups/$_id/qr'),
+                icon: const Icon(Icons.qr_code_2),
+              ),
             IconButton(
               tooltip: l.groupMembers,
               onPressed: () => context.go('/groups/$_id/members'),
               icon: const Icon(Icons.people_outline),
             ),
-            _menu(group!),
+            _menu(group),
           ],
         ],
       ),
       body: AsyncBody(
         value: value,
         onRetry: _refresh,
-        builder: (group) =>
-            group.role == null ? _outside(group) : _inside(group),
-      ),
-    );
-  }
-
-  Widget _outside(Group group) {
-    final l = AppLocalizations.of(context);
-    return ContentWidth(
-      child: ListView(
-        padding: pagePadding(context),
-        children: [
-          Text(group.name, style: Theme.of(context).textTheme.headlineSmall),
-          Text(
-            [
-              group.restricted ? l.groupRestricted : l.groupPublic,
-              l.groupMemberCount(group.members),
-            ].join(' · '),
-          ),
-          if (group.description.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.md),
-              child: GroupText(group.description),
-            ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-            child: Text(l.groupJoinExplained),
-          ),
-          FilledButton(
-            onPressed: () async {
-              if (await runAction(context, () => _repository.join(_id))) {
-                _refresh();
-              }
-            },
-            child: Text(group.invited ? l.accept : l.groupJoin),
-          ),
-        ],
+        builder: (group) => group.role == null
+            ? GroupFromOutside(
+                group,
+                onJoin: () async {
+                  if (await runAction(context, () => _repository.join(_id))) {
+                    _refresh();
+                  }
+                },
+              )
+            : _inside(group),
       ),
     );
   }

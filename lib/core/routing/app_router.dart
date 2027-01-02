@@ -12,6 +12,7 @@ import '../../features/campus_feed/presentation/feed_screen.dart';
 import '../../features/campus_feed/presentation/post_screen.dart';
 import '../../features/friends/presentation/friends_screen.dart';
 import '../../features/groups/presentation/group_members_screen.dart';
+import '../../features/groups/presentation/group_qr_screens.dart';
 import '../../features/groups/presentation/group_post_screen.dart';
 import '../../features/groups/presentation/group_screen.dart';
 import '../../features/groups/presentation/groups_screen.dart';
@@ -172,6 +173,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ),
                     routes: [
                       GoRoute(
+                        path: 'qr',
+                        builder: (_, s) =>
+                            GroupQrScreen(s.pathParameters['id']!),
+                      ),
+                      GoRoute(
                         path: 'members',
                         builder: (_, s) =>
                             GroupMembersScreen(s.pathParameters['id']!),
@@ -187,6 +193,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ],
                   ),
                 ],
+              ),
+              // What a group's QR code opens. Kept short, so the code is easy to scan.
+              GoRoute(
+                path: '/join/:code',
+                builder: (_, s) => JoinGroupScreen(
+                  s.pathParameters['code']!,
+                  key: ValueKey(s.pathParameters['code']),
+                ),
               ),
             ],
           ),

@@ -35,6 +35,7 @@ class _Group {
   final invited = <Person>{};
   final posts = <_Post>[];
   final aliases = <Person, String>{};
+  String? code;
 }
 
 /// DEVELOPMENT ONLY, as [FixtureBackend]. The rules that matter are the
@@ -192,6 +193,42 @@ class FixtureGroups implements GroupsRepository {
 
   @override
   Future<void> leave(String group) async => _inside(group).roles.remove(_me);
+
+  String _newCode() =>
+      [for (var i = 0; i < 32; i++) _random.nextInt(16).toRadixString(16)]
+          .join();
+
+  /// A code that someone in the group named [name] shows the reader.
+  String codeFor(String name) =>
+      _groups.firstWhere((g) => g.name == name).code ??= _newCode();
+
+  /// As when an admin there resets it.
+  void endCode(String name) =>
+      _groups.firstWhere((g) => g.name == name).code = null;
+
+  @override
+  Future<GroupCode> code(String group) async => (
+    code: _inside(group).code ??= _newCode(),
+    until: DateTime.now().add(const Duration(days: 7)),
+  );
+
+  @override
+  Future<void> resetCodes(String group) async => _inside(group).code = null;
+
+  _Group _coded(String code) => _groups.firstWhere(
+    (g) => g.code == code,
+    orElse: () => throw const AppFailure(FailureCode.gone),
+  );
+
+  @override
+  Future<Group> byCode(String code) async => _show(_coded(code));
+
+  @override
+  Future<String> joinByCode(String code) async {
+    final group = _coded(code)..invited.remove(_me);
+    group.roles.putIfAbsent(_me, () => GroupRole.member);
+    return group.id;
+  }
 
   @override
   Future<List<GroupMember>> members(String group) async => [

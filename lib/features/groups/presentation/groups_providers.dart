@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../backend/backend_providers.dart';
+import '../../../backend/qr/qr_device_stub.dart'
+    if (dart.library.js_interop) '../../../backend/qr/qr_device_web.dart';
 import '../../../shared/live/live_updates.dart';
 import '../../../shared/models/person.dart';
 import '../domain/groups_repository.dart';
+import '../domain/qr.dart';
 
 final groupsRepositoryProvider = Provider(
   (ref) => ref.watch(backendProvider).groups,
@@ -37,6 +40,17 @@ final groupProvider = FutureProvider.autoDispose.family<Group, String>(
 
 final mayCreateRestrictedProvider = FutureProvider.autoDispose<bool>(
   (ref) => _fresh(ref).mayCreateRestricted(),
+);
+
+final qrDeviceProvider = Provider<QrDevice>((ref) => createQrDevice());
+
+final groupCodeProvider = FutureProvider.autoDispose.family<GroupCode, String>(
+  (ref, id) => _fresh(ref).code(id),
+);
+
+/// The group that a scanned code opens.
+final scannedGroupProvider = FutureProvider.autoDispose.family<Group, String>(
+  (ref, code) => _fresh(ref).byCode(code),
 );
 
 final groupAliasProvider = FutureProvider.autoDispose.family<String?, String>(
