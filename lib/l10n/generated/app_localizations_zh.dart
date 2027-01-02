@@ -1281,7 +1281,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get groupAnonymousNotice =>
-      '这里的名字每天在北京时间午夜更换，旧帖子也一样。成员和群组管理员看不到是谁写的，但你的文风、透露的细节或人数少的群组都可能暴露你。';
+      '这里的名字每天在北京时间午夜更换，旧帖子保留发布时的名字。成员和群组管理员看不到是谁写的，但你的文风、透露的细节或人数少的群组都可能暴露你。';
 
   @override
   String groupAliasToday(String alias) {

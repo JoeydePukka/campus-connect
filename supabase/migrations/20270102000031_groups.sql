@@ -2,7 +2,8 @@
 --
 -- All tables are in "private". The app reads and writes only through the
 -- functions at the end, which decide who may do what. What they return for the
--- anonymous side is the alias of today and nothing that points to an account.
+-- anonymous side is the alias of the day it was written and nothing that points
+-- to an account.
 --
 -- To undo: drop the trigger group_reports on public.reports, the public
 -- functions made here, and the tables and functions made here in "private".
@@ -72,7 +73,7 @@ create table private.group_personas (
 create index on private.group_personas (user_id);
 
 -- Aliases of today and yesterday. Yesterday's are kept only so that nobody gets
--- one that someone had the day before.
+-- one that someone had the day before, even if nothing written under it is left.
 create table private.group_aliases (
   group_id uuid not null,
   day date not null,
@@ -90,17 +91,22 @@ create table private.group_posts (
   -- Exactly one of the two. An anonymous row does not name an account.
   author_id uuid references public.profiles (id) on delete cascade,
   persona_id uuid,
+  -- The author's name on the day of writing. It stays, so that an old entry does
+  -- not show which name belongs to the same person today.
+  alias text,
   body text not null check (char_length(body) <= 2000),
   created_at timestamptz not null default now(),
   -- Hidden by someone who looks after the group, kept while it is reported.
   removed_at timestamptz,
   unique (id, group_id),
   foreign key (persona_id, group_id) references private.group_personas (id, group_id),
-  check (num_nonnulls(author_id, persona_id) = 1)
+  check (num_nonnulls(author_id, persona_id) = 1),
+  check ((persona_id is null) = (alias is null))
 );
 create index on private.group_posts (group_id, (persona_id is not null), created_at desc, id desc);
 create index on private.group_posts (author_id, created_at);
 create index on private.group_posts (persona_id, created_at);
+create index on private.group_posts (group_id, alias) where alias is not null;
 
 create table private.group_comments (
   id uuid primary key default gen_random_uuid(),
@@ -109,6 +115,7 @@ create table private.group_comments (
   parent_id uuid,
   author_id uuid references public.profiles (id) on delete cascade,
   persona_id uuid,
+  alias text,
   body text not null check (char_length(body) <= 2000),
   created_at timestamptz not null default now(),
   removed_at timestamptz,
@@ -116,12 +123,14 @@ create table private.group_comments (
   foreign key (post_id, group_id) references private.group_posts (id, group_id) on delete cascade,
   foreign key (parent_id, post_id) references private.group_comments (id, post_id) on delete cascade,
   foreign key (persona_id, group_id) references private.group_personas (id, group_id),
-  check (num_nonnulls(author_id, persona_id) = 1)
+  check (num_nonnulls(author_id, persona_id) = 1),
+  check ((persona_id is null) = (alias is null))
 );
 create index on private.group_comments (post_id, created_at, id);
 create index on private.group_comments (parent_id, post_id);
 create index on private.group_comments (author_id, created_at);
 create index on private.group_comments (persona_id, created_at);
+create index on private.group_comments (group_id, alias) where alias is not null;
 
 -- What people who look after a group did. Names the account that acted, and for
 -- something anonymous only the item.
@@ -167,44 +176,6 @@ declare
 begin
   return words[1 + (('x' || substr(hex, 1, 8))::bit(32)::bigint % cardinality(words))]
     || ' ' || (1000 + ('x' || substr(hex, 17 + 4, 8))::bit(32)::bigint % 9000);
-end $$;
-
--- Gives each of these authors a name for today, if they have none yet.
-create function private.name_personas(p_group uuid, p_personas uuid[]) returns void
-language plpgsql security definer set search_path = '' as $$
-declare
-  today date := private.campus_today();
-  one uuid;
-  tries int;
-begin
-  if not exists (
-    select 1 from unnest(p_personas) p(id) where not exists (
-      select 1 from private.group_aliases a
-       where a.group_id = p_group and a.day = today and a.persona_id = p.id)) then
-    return;
-  end if;
-  -- One at a time per group, so two first posts cannot take the same name. The
-  -- unique constraint is the second safeguard.
-  perform pg_advisory_xact_lock(hashtextextended(p_group::text, 31));
-  delete from private.group_aliases where group_id = p_group and day < today - 1;
-  for one in
-    select distinct p.id from unnest(p_personas) p(id) where not exists (
-      select 1 from private.group_aliases a
-       where a.group_id = p_group and a.day = today and a.persona_id = p.id)
-  loop
-    tries := 0;
-    loop
-      insert into private.group_aliases (group_id, day, persona_id, alias)
-      select p_group, today, one, r.alias from (select private.random_alias() as alias offset 0) r
-       where not exists (select 1 from private.group_aliases a
-                          where a.group_id = p_group and a.alias = r.alias)
-      on conflict do nothing;
-      exit when found or exists (select 1 from private.group_aliases
-        where group_id = p_group and day = today and persona_id = one);
-      tries := tries + 1;
-      if tries > 50 then raise exception 'no name left'; end if;
-    end loop;
-  end loop;
 end $$;
 
 -- ---------------------------------------------------------------- who may do what
@@ -292,17 +263,39 @@ begin
   end if;
 end $$;
 
--- The caller's persona in a group, made at the first anonymous words.
-create function private.my_persona(p_group uuid, p_user uuid) returns uuid
+-- The caller's name in a group today, drawn at the first anonymous words of the
+-- day. Never one that somebody had yesterday or that an entry in the group shows.
+create function private.my_alias(p_group uuid, p_user uuid) returns private.group_aliases
 language plpgsql security definer set search_path = '' as $$
 declare
-  found_id uuid;
+  today date := private.campus_today();
+  persona uuid;
+  found_row private.group_aliases;
 begin
   insert into private.group_personas (group_id, user_id) values (p_group, p_user)
   on conflict (group_id, user_id) do nothing;
-  select id into found_id from private.group_personas where group_id = p_group and user_id = p_user;
-  perform private.name_personas(p_group, array[found_id]);
-  return found_id;
+  select id into persona from private.group_personas where group_id = p_group and user_id = p_user;
+  select * into found_row from private.group_aliases
+   where group_id = p_group and day = today and persona_id = persona;
+  if found then return found_row; end if;
+
+  -- One at a time per group, so two first posts cannot take the same name. The
+  -- unique constraint is the second safeguard.
+  perform pg_advisory_xact_lock(hashtextextended(p_group::text, 31));
+  delete from private.group_aliases where group_id = p_group and day < today - 1;
+  for tries in 1..50 loop
+    insert into private.group_aliases (group_id, day, persona_id, alias)
+    select p_group, today, persona, r.alias from (select private.random_alias() as alias offset 0) r
+     where not exists (select 1 from private.group_aliases a where a.group_id = p_group and a.alias = r.alias)
+       and not exists (select 1 from private.group_posts p where p.group_id = p_group and p.alias = r.alias)
+       and not exists (select 1 from private.group_comments c where c.group_id = p_group and c.alias = r.alias)
+    on conflict do nothing;
+    -- Also finds the name that another tab of the same student has just taken.
+    select * into found_row from private.group_aliases
+     where group_id = p_group and day = today and persona_id = persona;
+    if found then return found_row; end if;
+  end loop;
+  raise exception 'no name left';
 end $$;
 
 -- ---------------------------------------------------------------- groups
@@ -542,15 +535,16 @@ create function public.add_group_post(p_group uuid, p_anonymous boolean, p_body 
 language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := private.require_member(p_group);
+  hidden private.group_aliases;
   made uuid;
 begin
   if btrim(coalesce(p_body, '')) = '' or p_anonymous is null then
     raise exception 'empty' using errcode = '22023';
   end if;
   perform private.limit_group_writes(me, false);
-  insert into private.group_posts (group_id, author_id, persona_id, body)
-  values (p_group, case when not p_anonymous then me end,
-          case when p_anonymous then private.my_persona(p_group, me) end, p_body)
+  if p_anonymous then hidden := private.my_alias(p_group, me); end if;
+  insert into private.group_posts (group_id, author_id, persona_id, alias, body)
+  values (p_group, case when not p_anonymous then me end, hidden.persona_id, hidden.alias, p_body)
   returning id into made;
   return made;
 end $$;
@@ -561,6 +555,7 @@ language plpgsql security definer set search_path = '' as $$
 declare
   me uuid;
   p private.group_posts;
+  hidden private.group_aliases;
   made uuid;
 begin
   select * into p from private.group_posts where id = p_post and removed_at is null for key share;
@@ -575,9 +570,10 @@ begin
     raise exception 'content is gone' using errcode = '23503';
   end if;
   perform private.limit_group_writes(me, true);
-  insert into private.group_comments (post_id, group_id, parent_id, author_id, persona_id, body)
+  if p.persona_id is not null then hidden := private.my_alias(p.group_id, me); end if;
+  insert into private.group_comments (post_id, group_id, parent_id, author_id, persona_id, alias, body)
   values (p_post, p.group_id, p_parent, case when p.persona_id is null then me end,
-          case when p.persona_id is not null then private.my_persona(p.group_id, me) end, p_body)
+          hidden.persona_id, hidden.alias, p_body)
   returning id into made;
   return made;
 end $$;
@@ -630,8 +626,8 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------- reading
--- "alias" is the author's name today, also for old words. Times of anonymous words
--- are given to the minute.
+-- "alias" is the author's name on the day of writing. Times of anonymous words are
+-- given to the minute.
 
 create function private.visible_group_posts(p_group uuid, p_anonymous boolean, p_post uuid, p_before uuid)
 returns table (id uuid, group_id uuid, anonymous boolean, body text, created_at timestamptz, author_id uuid,
@@ -650,19 +646,15 @@ begin
        and (p.author_id is null or not private.is_blocked(p.author_id))
        and (cursor_at is null or (p.created_at, p.id) < (cursor_at, p_before))
      order by p.created_at desc, p.id desc limit 30) x;
-  perform private.name_personas(p_group, array(select distinct p.persona_id from private.group_posts p
-    where p.id = any (picked) and p.persona_id is not null));
   return query
   select p.id, p.group_id, p.persona_id is not null, p.body,
          case when p.persona_id is null then p.created_at else date_trunc('minute', p.created_at) end,
-         p.author_id, a.display_name, a.username::text, a.avatar::text, n.alias,
+         p.author_id, a.display_name, a.username::text, a.avatar::text, p.alias,
          coalesce(p.author_id, r.user_id) is not distinct from auth.uid(),
          (select count(*) from private.group_comments c where c.post_id = p.id and c.removed_at is null)
     from private.group_posts p
     left join public.profiles a on a.id = p.author_id
     left join private.group_personas r on r.id = p.persona_id
-    left join private.group_aliases n on n.group_id = p.group_id and n.persona_id = p.persona_id
-                                     and n.day = private.campus_today()
    where p.id = any (picked) order by p.created_at desc, p.id desc;
 end $$;
 
@@ -697,27 +689,22 @@ begin
   select * into post from private.group_posts p where p.id = p_post and p.removed_at is null;
   perform private.require_member(post.group_id);
   if post.author_id is not null and private.is_blocked(post.author_id) then return; end if;
-  perform private.name_personas(post.group_id, array(select distinct c.persona_id from private.group_comments c
-    where c.post_id = p_post and c.persona_id is not null and c.removed_at is null));
   return query
   select c.id, c.parent_id, case when v.gone then '' else c.body end,
          case when c.persona_id is null then c.created_at else date_trunc('minute', c.created_at) end, v.gone,
          case when not v.gone then c.author_id end, case when not v.gone then a.display_name end,
          case when not v.gone then a.username::text end, case when not v.gone then a.avatar::text end,
-         case when not v.gone then n.alias end,
+         case when not v.gone then c.alias end,
          not v.gone and coalesce(c.author_id, r.user_id) is not distinct from auth.uid()
     from private.group_comments c
     cross join lateral (select c.removed_at is not null
       or (c.author_id is not null and private.is_blocked(c.author_id)) as gone) v
     left join public.profiles a on a.id = c.author_id
     left join private.group_personas r on r.id = c.persona_id
-    left join private.group_aliases n on n.group_id = c.group_id and n.persona_id = c.persona_id
-                                     and n.day = private.campus_today()
    where c.post_id = p_post order by c.created_at, c.id limit 500;
 end $$;
 
--- The caller's own name today. Null until they write something anonymous today or
--- someone opens what they wrote before.
+-- The caller's own name today. Null until they write something anonymous today.
 create function public.my_group_alias(p_group uuid) returns text
 language plpgsql stable security definer set search_path = '' as $$
 declare
@@ -758,9 +745,9 @@ create trigger group_reports before insert on public.reports
 do $$ declare f record; begin
   for f in select p.oid::regprocedure as sig, n.nspname = 'public' as open
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-   where (n.nspname = 'private' and p.proname in ('campus_day', 'campus_today', 'random_alias', 'name_personas',
+   where (n.nspname = 'private' and p.proname in ('campus_day', 'campus_today', 'random_alias',
             'group_role', 'require_member', 'keep_group_owned', 'group_has_open_report', 'close_group',
-            'limit_group_writes', 'my_persona', 'visible_group_posts', 'group_reports'))
+            'limit_group_writes', 'my_alias', 'visible_group_posts', 'group_reports'))
       or (n.nspname = 'public' and p.proname in ('my_groups', 'discover_groups', 'my_group_invitations',
             'group_details', 'create_group', 'edit_group', 'delete_group', 'join_group', 'decline_group_invitation',
             'leave_group', 'group_members', 'group_invited', 'invite_to_group', 'withdraw_group_invitation',

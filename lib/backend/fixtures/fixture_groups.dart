@@ -7,17 +7,20 @@ import '../../shared/models/person.dart';
 import 'fixture_backend.dart';
 
 class _Entry {
-  _Entry(this.id, this.by, this.text, {this.parent});
+  _Entry(this.id, this.by, this.text, {this.alias, this.parent});
   final String id;
   final Person by;
   String text;
+
+  /// The name on the day of writing, on the anonymous side.
+  final String? alias;
   final String? parent;
   final at = DateTime.now();
   bool removed = false;
 }
 
 class _Post extends _Entry {
-  _Post(super.id, this.space, super.by, super.text);
+  _Post(super.id, this.space, super.by, super.text, {super.alias});
   final GroupSpace space;
   final comments = <_Entry>[];
 }
@@ -43,7 +46,15 @@ class FixtureGroups implements GroupsRepository {
       ..roles[lin] = GroupRole.member;
     film.posts
       ..add(_Post(_next(), GroupSpace.official, lin, 'Film on Friday at 7'))
-      ..add(_Post(_next(), GroupSpace.anonymous, lin, 'I slept last time'));
+      ..add(
+        _Post(
+          _next(),
+          GroupSpace.anonymous,
+          lin,
+          'I slept last time',
+          alias: _alias(film, lin),
+        ),
+      );
     _add('Running (fixture)', 'Every morning', false).roles[lin] =
         GroupRole.owner;
     _add('Class of 2027 (fixture)', '', true)
@@ -231,7 +242,7 @@ class FixtureGroups implements GroupsRepository {
       mine: p.by == _me,
       comments: p.comments.where((c) => !c.removed).length,
       author: named ? p.by : null,
-      alias: named ? null : _alias(g, p.by),
+      alias: p.alias,
     );
   }
 
@@ -269,7 +280,7 @@ class FixtureGroups implements GroupsRepository {
 
   @override
   Future<List<GroupComment>> comments(String post) async {
-    final (g, p) = _findPost(post);
+    final (_, p) = _findPost(post);
     final named = p.space == GroupSpace.official;
     return [
       for (final c in p.comments)
@@ -280,7 +291,7 @@ class FixtureGroups implements GroupsRepository {
           removed: c.removed,
           parentId: c.parent,
           author: named && !c.removed ? c.by : null,
-          alias: named || c.removed ? null : _alias(g, c.by),
+          alias: c.removed ? null : c.alias,
         ),
     ];
   }
@@ -288,14 +299,15 @@ class FixtureGroups implements GroupsRepository {
   @override
   Future<void> addPost(String group, GroupSpace space, String text) async {
     final g = _inside(group);
-    g.posts.add(_Post(_next(), space, _me, text));
-    if (space == GroupSpace.anonymous) _alias(g, _me);
+    final alias = space == GroupSpace.anonymous ? _alias(g, _me) : null;
+    g.posts.add(_Post(_next(), space, _me, text, alias: alias));
   }
 
   @override
   Future<void> addComment(String post, String text, {String? parentId}) async {
-    final (_, p) = _findPost(post);
-    p.comments.add(_Entry(_next(), _me, text, parent: parentId));
+    final (g, p) = _findPost(post);
+    final alias = p.space == GroupSpace.anonymous ? _alias(g, _me) : null;
+    p.comments.add(_Entry(_next(), _me, text, alias: alias, parent: parentId));
   }
 
   @override

@@ -86,13 +86,26 @@ void main() {
     );
   });
 
-  testWidgets('after midnight old words show the new alias', (tester) async {
+  testWidgets('after midnight new words get a new name, old ones keep theirs', (
+    tester,
+  ) async {
     final backend = await openGroups(tester);
     await press(tester, find.text('Film club (fixture)'));
     await press(tester, find.text(l.navAnonymous));
-    String shown() =>
-        tester.widget<GroupAuthor>(find.byType(GroupAuthor)).alias!;
+    Future<void> post(String text) async {
+      await openWriteSheet(tester);
+      await write(tester, text);
+      await tester.tap(find.byTooltip(l.publish).hitTestable());
+      await tester.pumpAndSettle();
+    }
+
+    List<String?> shown() => [
+      for (final a in tester.widgetList<GroupAuthor>(find.byType(GroupAuthor)))
+        a.alias,
+    ];
+    await post('Before midnight');
     final before = shown();
+    expect(find.textContaining(l.groupAliasToday(before[0]!)), findsOneWidget);
     backend.groups.nextDay();
     // Returning to the app is enough; nothing waits for midnight.
     for (final state in [
@@ -104,8 +117,11 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(state);
     }
     await tester.pumpAndSettle();
-    expect(find.text('I slept last time'), findsOneWidget);
-    expect(shown(), isNot(before));
+    expect(shown(), before);
+    expect(find.textContaining(l.groupAliasLater), findsOneWidget);
+    await post('After midnight');
+    expect(shown().skip(1), before);
+    expect(before, isNot(contains(shown().first)));
   });
 
   testWidgets('comments, replies and removing', (tester) async {

@@ -136,12 +136,13 @@ Settle these before a public launch, and get the university's view before the be
 
 ## Groups
 
-**Who sees what.** Members see who else is in the group. On the Official side they see who wrote something. On the Anonymous side nobody in the group does, including its owner, admins and moderators: they can remove an entry, and the answer holds the alias of today and no account or lasting identifier. Roles in a group give no rights anywhere else. Whoever can read the database itself can still connect an account with its entries, as with anonymous discussions; only the link per group is stored.
+**Who sees what.** Members see who else is in the group. On the Official side they see who wrote something. On the Anonymous side nobody in the group does, including its owner, admins and moderators: they can remove an entry, and the answer holds the alias of the day of writing and no account or lasting identifier. Roles in a group give no rights anywhere else. Whoever can read the database itself can still connect an account with its entries, as with anonymous discussions; only the link per group is stored.
 
 **Invitation-only groups** give the same answer as groups that do not exist: in search, by address, through every function and when reporting. An invitation is for one account, so a forwarded address is of no use. Group admins see usernames, never email addresses. They are not told that an invitation was declined, or that a block holds it back.
 
 **What the daily alias does not protect.** It is no promise of anonymity.
-- Old entries show the author's current alias, as asked for in issue 88. So within one day all anonymous entries of one person in a group carry the same name, and someone who remembers or saved yesterday's page can match yesterday's name to today's by looking at the same entry. The change stops people from following a name; it does not hide that the same person wrote two entries. Hiding that needs the name of the day an entry was written, or a name per discussion.
+- Entries keep the name of the day they were written (owner's decision, 2 January 2027; issue 88 first asked for the current one). With the current one, an old entry would have shown which name of yesterday and which of today are one person. Names that entries in the group still show are not given out again.
+- Within one day all anonymous entries of one person in a group carry the same name, so others can see that one person wrote them, then and later.
 - In a small group, writing style, details, screenshots and the time of an entry can give someone away. Times are shown to the minute.
 - A group with two members has no anonymity. The app says that small groups can give you away; it does not enforce a minimum.
 

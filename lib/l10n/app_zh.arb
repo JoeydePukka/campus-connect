@@ -383,7 +383,7 @@
   "groupDeleteBody": "两个区的所有帖子和评论都会对所有人删除，且无法恢复。",
   "groupOfficial": "正式",
   "groupOfficialNotice": "你在这里发布的所有内容都会显示你的名字和用户名。",
-  "groupAnonymousNotice": "这里的名字每天在北京时间午夜更换，旧帖子也一样。成员和群组管理员看不到是谁写的，但你的文风、透露的细节或人数少的群组都可能暴露你。",
+  "groupAnonymousNotice": "这里的名字每天在北京时间午夜更换，旧帖子保留发布时的名字。成员和群组管理员看不到是谁写的，但你的文风、透露的细节或人数少的群组都可能暴露你。",
   "groupAliasToday": "你今天的名字是 {alias}。",
   "groupAliasLater": "你发布内容时会得到今天的名字。",
   "groupPostAnonymous": "新匿名帖子",

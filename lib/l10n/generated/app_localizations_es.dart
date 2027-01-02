@@ -1341,7 +1341,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get groupAnonymousNotice =>
-      'Aquí los nombres cambian cada día a medianoche, hora de China, también en publicaciones antiguas. Ni los miembros ni los administradores del grupo ven quién escribe, pero tu estilo, los detalles que cuentes o un grupo pequeño pueden delatarte.';
+      'Aquí los nombres cambian cada día a medianoche, hora de China. Las publicaciones antiguas conservan el nombre con el que se escribieron. Ni los miembros ni los administradores del grupo ven quién escribe, pero tu estilo, los detalles que cuentes o un grupo pequeño pueden delatarte.';
 
   @override
   String groupAliasToday(String alias) {

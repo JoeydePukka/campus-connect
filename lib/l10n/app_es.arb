@@ -383,7 +383,7 @@
   "groupDeleteBody": "Se eliminan todas las publicaciones y comentarios de ambas partes para todos. No se puede deshacer.",
   "groupOfficial": "Oficial",
   "groupOfficialNotice": "Tu nombre y tu usuario aparecen en todo lo que publiques aquí.",
-  "groupAnonymousNotice": "Aquí los nombres cambian cada día a medianoche, hora de China, también en publicaciones antiguas. Ni los miembros ni los administradores del grupo ven quién escribe, pero tu estilo, los detalles que cuentes o un grupo pequeño pueden delatarte.",
+  "groupAnonymousNotice": "Aquí los nombres cambian cada día a medianoche, hora de China. Las publicaciones antiguas conservan el nombre con el que se escribieron. Ni los miembros ni los administradores del grupo ven quién escribe, pero tu estilo, los detalles que cuentes o un grupo pequeño pueden delatarte.",
   "groupAliasToday": "Hoy eres {alias}.",
   "groupAliasLater": "Recibes un nombre para hoy cuando escribes algo.",
   "groupPostAnonymous": "Nueva publicación anónima",

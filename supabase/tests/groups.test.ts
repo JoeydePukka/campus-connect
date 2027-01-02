@@ -68,29 +68,34 @@ test("one alias per student, group and day, for posts and comments", async () =>
   assert.equal((await as(ana, "select my_group_alias($1) a", [g]))[0].a, null, "none before writing");
 });
 
-test("at midnight in China old words get the new alias, in the same hands", async () => {
+test("at midnight in China names change, and old words keep theirs", async () => {
   await later();
   const g = await create(ana, "Night owls");
   await join(ben, g);
   const p = await post(ben, g);
   const c = await comment(ana, p);
-  const before = [(await posts(ana, g))[0].alias, (await comments(ben, p))[0].alias];
+  const old = (await posts(ana, g))[0].alias;
+  const oldComment = (await comments(ben, p))[0].alias;
   try {
     await day(1);
-    const [now] = await posts(ana, g);
-    assert.notEqual(now.alias, before[0]);
-    assert.ok(!before.includes(now.alias));
-    assert.notEqual((await comments(ben, p))[0].alias, before[1]);
-    // Writing again uses the alias that readers already see.
+    assert.equal((await as(ben, "select my_group_alias($1) a", [g]))[0].a, null, "no name before writing");
     await post(ben, g);
-    assert.deepEqual((await posts(ana, g)).map((x) => x.alias), [now.alias, now.alias]);
-    assert.deepEqual((await posts(ben, g)).map((x) => x.mine), [true, true]);
+    await comment(ben, p);
+    const [now, then] = await posts(ana, g);
+    assert.equal(then.alias, old);
+    assert.ok(![old, oldComment].includes(now.alias));
+    assert.equal((await as(ben, "select my_group_alias($1) a", [g]))[0].a, now.alias);
+    assert.deepEqual((await comments(ana, p)).map((x) => [x.alias, x.mine]), [[oldComment, true], [now.alias, false]]);
     assert.equal((await comments(ana, p))[0].id, c);
-    assert.equal((await comments(ana, p))[0].mine, true);
+    assert.deepEqual((await posts(ben, g)).map((x) => x.mine), [true, true], "still theirs to delete");
+    // Nothing that the others get says that the two are one person.
+    const shared = (x: Row) => Object.keys(x).filter((k) => x[k] !== null && x[k] === then[k] && k !== "group_id");
+    assert.deepEqual(shared(now).filter((k) => !["anonymous", "body", "mine"].includes(k)), []);
     await day(2);
-    await posts(ana, g);
-    assert.equal((await one("select count(distinct day)::int n from private.group_aliases where group_id = $1", [g])).n, 2,
-      "older names are forgotten");
+    await post(ana, g);
+    assert.deepEqual((await posts(ana, g)).slice(1).map((x) => x.alias), [now.alias, old]);
+    assert.equal((await db.query("select 1 from private.group_aliases where group_id = $1 and day < private.campus_today() - 1", [g])).rows.length, 0,
+      "the list of names is forgotten");
   } finally {
     await day(0);
   }
@@ -116,6 +121,16 @@ test("a taken name is drawn again", async () => {
   const [b, a] = (await posts(ana, g)).map((p) => p.alias);
   assert.equal(a, "Otter 1000");
   assert.notEqual(b, a);
+  // Days later, the names that old entries show still go to nobody.
+  try {
+    await day(9);
+    await db.exec("select setval('private.draws', 1)");
+    await post(ben, g);
+    const shown = (await posts(ana, g)).map((p) => p.alias);
+    assert.equal(new Set(shown).size, 3, shown.join());
+  } finally {
+    await day(0);
+  }
   await db.exec(original);
 });
 
@@ -161,7 +176,7 @@ test("nothing on the anonymous side points to an account", async () => {
     and has_function_privilege('authenticated', p.oid, 'execute')`)).rows;
   assert.equal(open.length, 23);
   assert.ok(open.every((f) => !/alias|persona/.test(f.a)));
-  for (const f of ["visible_group_posts(uuid,boolean,uuid,uuid)", "my_persona(uuid,uuid)", "name_personas(uuid,uuid[])", "group_role(uuid)"]) {
+  for (const f of ["visible_group_posts(uuid,boolean,uuid,uuid)", "my_alias(uuid,uuid)", "group_role(uuid)"]) {
     for (const r of ["anon", "authenticated", "service_role"]) {
       assert.equal((await one(`select has_function_privilege('${r}', 'private.${f}', 'execute') x`)).x, false, f);
     }

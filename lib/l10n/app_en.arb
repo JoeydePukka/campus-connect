@@ -625,7 +625,7 @@
   "groupDeleteBody": "All posts and comments on both sides are deleted for everyone. This can’t be undone.",
   "groupOfficial": "Official",
   "groupOfficialNotice": "Your name and username are shown on everything you post here.",
-  "groupAnonymousNotice": "Names here change every day at midnight, China time, on older posts too. Members and group admins can’t see who wrote something, but your writing style, details you share and small groups can give you away.",
+  "groupAnonymousNotice": "Names here change every day at midnight, China time. Older posts keep the name they were written with. Members and group admins can’t see who wrote something, but your writing style, details you share and small groups can give you away.",
   "groupAliasToday": "Today you are {alias}.",
   "@groupAliasToday": {"placeholders": {"alias": {"type": "String"}}},
   "groupAliasLater": "You get a name for today when you write something.",
