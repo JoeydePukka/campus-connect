@@ -142,7 +142,18 @@ class _CheckEmailState extends ConsumerState<CheckEmail> {
           textAlign: TextAlign.center,
           textDirection: TextDirection.ltr,
           style: theme.textTheme.headlineSmall,
-          decoration: InputDecoration(labelText: l.checkEmailCode),
+          // The usual field has the colour of the pop-up and would be missed.
+          decoration: InputDecoration(
+            labelText: l.checkEmailCode,
+            fillColor: theme.colorScheme.surface,
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(
+                color: theme.colorScheme.primary,
+                width: 2,
+              ),
+            ),
+          ),
           onSubmitted: (_) => _confirm(),
         ),
         SizedBox(
