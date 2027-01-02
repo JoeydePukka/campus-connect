@@ -11,6 +11,8 @@ Colours, shapes and the title font live in [app_theme.dart](../../lib/core/theme
 - **Tap areas** in the post buttons are 48 high, and 44 for the flag and arrows, although they are drawn smaller.
 - **Contrast** is at least 4.5 to 1 for every pair in `test/theme_test.dart`.
 
+**Proposed, not built:** [feeds, group chats, search and scanning](complete/README.md).
+
 ## See it
 
 ```
