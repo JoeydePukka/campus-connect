@@ -1,5 +1,13 @@
 {
   "schema_version": 1,
+  "last_reviewed_sha": "d31115493a0219b4a8a4a35f60c826c5c1a94718",
+  "candidate_sha": "e07417a24deffbebca772feaa65b83ea7a5b0b74",
+  "review_decision": "partial_review_not_approved",
+  "review_report": ".ai-team/reports/reviews/e07417a24deffbebca772feaa65b83ea7a5b0b74.md",
+  "state_reconciliation_required": {
+    "reason": "workflow.json says CC-0004 is current/escalated while tasks/current-task.md says CC-0005 is current/ready; no last-reviewed SHA was previously recorded.",
+    "instruction": "Do not mark either task complete until its issue, merged PR and implementation evidence are reconciled."
+  },
   "current_task": {
     "id": "CC-0004",
     "title": "Build the private profile and activity dashboard",
