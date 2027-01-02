@@ -11,6 +11,7 @@ import '../../features/authentication/domain/auth_repository.dart';
 import '../../features/authoring/domain/authoring_repository.dart';
 import '../../features/campus_feed/domain/feed_repository.dart';
 import '../../features/friends/domain/friends_repository.dart';
+import '../../features/groups/domain/groups_repository.dart';
 import '../../features/messaging/domain/chat_receipts.dart';
 import '../../features/messaging/domain/chat_theme.dart';
 import '../../features/messaging/domain/messaging_repository.dart';
@@ -20,6 +21,7 @@ import '../../features/profile/domain/interest.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/push/domain/push.dart';
 import '../../features/safety/domain/safety_repository.dart';
+import '../../features/search/domain/search_repository.dart';
 import '../../features/stickers/domain/stickers.dart';
 import '../../features/translation/domain/translation_provider.dart';
 import '../../features/translation/models/translation.dart';
@@ -345,6 +347,7 @@ class FixtureBackend
     receipts: _FixtureReceipts(this),
     friends: _FixtureFriends(this),
     groups: groups,
+    search: search,
     notifications: notifications ?? _FixtureNotifications(this),
     live: this,
     push: _FixturePush(this),
@@ -355,6 +358,7 @@ class FixtureBackend
   );
 
   final groups = FixtureGroups();
+  late final search = FixtureSearch(this);
 
   static const me = SessionUser(
     id: 'dev-me',
@@ -1276,6 +1280,85 @@ class _FriendRecord {
 }
 
 /// Follows the same rules as the database functions, for one signed-in student.
+/// Sample data only. The rules that matter are the server's, in the migration,
+/// with their own tests.
+class FixtureSearch implements SearchRepository {
+  FixtureSearch(this._store);
+  final FixtureBackend _store;
+  bool _findable = true;
+
+  /// Students who chose not to be found, by id.
+  final hidden = <String>{};
+
+  /// What the app asked for.
+  final asked = <(SearchKind, String)>[];
+
+  bool _has(String text, String query) =>
+      searchWords(query).every((word) => matchesIn(text, word).isNotEmpty);
+
+  @override
+  Future<List<SearchHit>> find(
+    SearchKind kind,
+    String query, {
+    int limit = SearchRepository.pageSize,
+    int offset = 0,
+  }) async {
+    asked.add((kind, query));
+    await _store._wait();
+    if (!canSearch(query) && !(kind == SearchKind.groups && query.isEmpty)) {
+      return const [];
+    }
+    final mine = await _store.groups.mine();
+    final hits = switch (kind) {
+      SearchKind.people => [
+        for (final p in FixtureBackend._people)
+          if (!hidden.contains(p.id) &&
+              !_store._blocked.contains(p.id) &&
+              _has('${p.name} ${p.username}', query))
+            PersonHit(p),
+      ],
+      SearchKind.groups => [
+        for (final g in [...mine, ...await _store.groups.discover('')])
+          if (!g.restricted && _has('${g.name} ${g.description}', query))
+            GroupHit(g),
+      ],
+      SearchKind.posts => [
+        for (final p in await _store.fetchPosts())
+          if (_has(p.content.text, query))
+            PostHit(
+              id: p.id,
+              text: p.content.text,
+              createdAt: p.createdAt,
+              author: p.author,
+            ),
+      ],
+      SearchKind.topics => [
+        for (final g in mine)
+          for (final space in GroupSpace.values)
+            for (final p in await _store.groups.posts(g.id, space))
+              if (_has(p.content.text, query))
+                TopicHit(
+                  id: p.id,
+                  groupId: g.id,
+                  groupName: g.name,
+                  space: space,
+                  text: p.content.text,
+                  createdAt: p.createdAt,
+                  author: p.author,
+                  alias: p.alias,
+                ),
+      ],
+    };
+    return hits.skip(offset).take(limit).toList();
+  }
+
+  @override
+  Future<bool> findable() async => _findable;
+
+  @override
+  Future<void> setFindable(bool value) async => _findable = value;
+}
+
 class _FixtureFriends implements FriendsRepository {
   _FixtureFriends(this._store);
   final FixtureBackend _store;

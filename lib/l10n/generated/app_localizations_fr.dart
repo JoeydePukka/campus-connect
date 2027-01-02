@@ -1451,4 +1451,104 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get groupRemoveMemberBody =>
       'Cette personne perd l’accès aux deux côtés et ne peut revenir que sur invitation. Ses publications restent.';
+
+  @override
+  String get search => 'Rechercher';
+
+  @override
+  String searchHint(String app) {
+    return 'Rechercher dans $app';
+  }
+
+  @override
+  String get searchClear => 'Effacer';
+
+  @override
+  String get searchAll => 'Tout';
+
+  @override
+  String get searchPeople => 'Personnes';
+
+  @override
+  String get searchGroups => 'Groupes';
+
+  @override
+  String get searchPosts => 'Publications';
+
+  @override
+  String get searchTopics => 'Sujets';
+
+  @override
+  String get searchMyTopics => 'Sujets dans mes groupes';
+
+  @override
+  String get searchSeeAll => 'Tout voir';
+
+  @override
+  String get searchMore => 'Afficher plus';
+
+  @override
+  String get searchRecent => 'Récentes';
+
+  @override
+  String searchForget(String text) {
+    return 'Retirer $text';
+  }
+
+  @override
+  String get searchQuick => 'Trouver vite';
+
+  @override
+  String get searchAddFriend => 'Ajouter';
+
+  @override
+  String get searchByName => 'Rechercher par nom ou nom d’utilisateur';
+
+  @override
+  String get searchFindGroup => 'Trouver un groupe';
+
+  @override
+  String get searchFindGroupHint => 'Groupes publics du campus';
+
+  @override
+  String get searchAsked => 'Demandé';
+
+  @override
+  String get searchAnswer => 'Répondre';
+
+  @override
+  String get searchHiddenNote =>
+      'Les personnes qui ont choisi de ne pas apparaître dans la recherche ne sont pas affichées.';
+
+  @override
+  String get searchNothing => 'Aucun résultat';
+
+  @override
+  String get searchNothingHint =>
+      'Vérifiez l’orthographe ou essayez un mot plus court. Les groupes privés, les messages privés et les noms anonymes n’apparaissent jamais ici.';
+
+  @override
+  String get searchTooShort => 'Saisissez au moins deux lettres.';
+
+  @override
+  String get findableTitle => 'Me montrer dans la recherche';
+
+  @override
+  String get findableHint =>
+      'Les autres étudiants peuvent vous trouver par nom ou nom d’utilisateur. Dans tous les cas, vos publications peuvent être trouvées par leurs mots.';
+
+  @override
+  String get pickPeople => 'Choisir des personnes';
+
+  @override
+  String pickPeopleDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Choisir $count personnes',
+      one: 'Choisir 1 personne',
+      zero: 'Choisir',
+    );
+    return '$_temp0';
+  }
 }

@@ -1447,4 +1447,106 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get groupRemoveMemberBody =>
       'سيفقد الوصول إلى القسمين ولا يمكنه العودة إلا بدعوة. يبقى ما نشره.';
+
+  @override
+  String get search => 'بحث';
+
+  @override
+  String searchHint(String app) {
+    return 'ابحث في $app';
+  }
+
+  @override
+  String get searchClear => 'مسح';
+
+  @override
+  String get searchAll => 'الكل';
+
+  @override
+  String get searchPeople => 'أشخاص';
+
+  @override
+  String get searchGroups => 'المجموعات';
+
+  @override
+  String get searchPosts => 'منشورات';
+
+  @override
+  String get searchTopics => 'مواضيع';
+
+  @override
+  String get searchMyTopics => 'مواضيع في مجموعاتي';
+
+  @override
+  String get searchSeeAll => 'عرض الكل';
+
+  @override
+  String get searchMore => 'عرض المزيد';
+
+  @override
+  String get searchRecent => 'عمليات البحث الأخيرة';
+
+  @override
+  String searchForget(String text) {
+    return 'إزالة $text';
+  }
+
+  @override
+  String get searchQuick => 'بحث سريع';
+
+  @override
+  String get searchAddFriend => 'إضافة صديق';
+
+  @override
+  String get searchByName => 'ابحث بالاسم أو اسم المستخدم';
+
+  @override
+  String get searchFindGroup => 'ابحث عن مجموعة';
+
+  @override
+  String get searchFindGroupHint => 'المجموعات العامة في الجامعة';
+
+  @override
+  String get searchAsked => 'تم الطلب';
+
+  @override
+  String get searchAnswer => 'الرد';
+
+  @override
+  String get searchHiddenNote => 'لا يظهر هنا من اختاروا عدم الظهور في البحث.';
+
+  @override
+  String get searchNothing => 'لا توجد نتائج';
+
+  @override
+  String get searchNothingHint =>
+      'تحقق من الكتابة أو جرّب كلمة أقصر. لا تظهر هنا أبدًا المجموعات الخاصة ولا الرسائل الخاصة ولا الأسماء المجهولة.';
+
+  @override
+  String get searchTooShort => 'اكتب حرفين على الأقل.';
+
+  @override
+  String get findableTitle => 'إظهاري في البحث';
+
+  @override
+  String get findableHint =>
+      'يمكن للطلاب الآخرين العثور عليك بالاسم أو اسم المستخدم. وفي كل الأحوال يمكن العثور على منشوراتك من كلماتها.';
+
+  @override
+  String get pickPeople => 'اختيار أشخاص';
+
+  @override
+  String pickPeopleDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اختيار $count شخص',
+      many: 'اختيار $count شخصًا',
+      few: 'اختيار $count أشخاص',
+      two: 'اختيار شخصين',
+      one: 'اختيار شخص واحد',
+      zero: 'اختيار',
+    );
+    return '$_temp0';
+  }
 }

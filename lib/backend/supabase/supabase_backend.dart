@@ -23,6 +23,7 @@ import '../../features/profile/domain/interest.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/push/domain/push.dart';
 import '../../features/safety/domain/safety_repository.dart';
+import '../../features/search/domain/search_repository.dart';
 import '../../features/stickers/domain/stickers.dart';
 import '../../features/translation/domain/translation_provider.dart';
 import '../../features/translation/models/translation.dart';
@@ -66,6 +67,7 @@ Future<Backend> connectSupabase({
     receipts: _SupabaseReceipts(client),
     friends: _SupabaseFriends(client),
     groups: _SupabaseGroups(client),
+    search: _SupabaseSearch(client),
     notifications: _SupabaseNotifications(client),
     live: SupabaseLive(client),
     push: _SupabasePush(client),
@@ -1217,6 +1219,66 @@ class _SupabaseNotifications implements NotificationsRepository {
     );
     return _notification(row);
   });
+}
+
+class _SupabaseSearch implements SearchRepository {
+  _SupabaseSearch(this._db);
+  final SupabaseClient _db;
+
+  @override
+  Future<List<SearchHit>> find(
+    SearchKind kind,
+    String query, {
+    int limit = SearchRepository.pageSize,
+    int offset = 0,
+  }) => _guard(() async {
+    final rows = await _db.rpc<List<dynamic>>(
+      'search_${kind.name}',
+      params: {'p_query': query, 'p_limit': limit, 'p_offset': offset},
+    );
+    return [for (final row in rows.cast<_Row>()) _hit(kind, row)];
+  });
+
+  SearchHit _hit(SearchKind kind, _Row r) => switch (kind) {
+    SearchKind.people => PersonHit(_person(r)),
+    SearchKind.groups => GroupHit(_SupabaseGroups._group(r)),
+    SearchKind.posts => PostHit(
+      id: r['id'] as String,
+      text: r['body'] as String,
+      createdAt: _date(r),
+      author: _author(r),
+    ),
+    SearchKind.topics => TopicHit(
+      id: r['id'] as String,
+      groupId: r['group_id'] as String,
+      groupName: r['group_name'] as String,
+      space: r['anonymous'] as bool
+          ? GroupSpace.anonymous
+          : GroupSpace.official,
+      text: r['body'] as String,
+      createdAt: _date(r),
+      author: r['author_id'] == null ? null : _author(r),
+      alias: r['alias'] as String?,
+    ),
+  };
+
+  @override
+  Future<bool> findable() => _guard(() async {
+    final row = await _db
+        .from('user_settings')
+        .select('findable')
+        .eq('user_id', _db.auth.currentUser!.id)
+        .maybeSingle();
+    return row?['findable'] as bool? ?? true;
+  });
+
+  @override
+  Future<void> setFindable(bool value) => _guard(
+    () => _db.from('user_settings').upsert({
+      'user_id': _db.auth.currentUser!.id,
+      'findable': value,
+    }),
+  );
 }
 
 class _SupabaseGroups implements GroupsRepository {

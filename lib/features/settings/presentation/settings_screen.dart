@@ -12,6 +12,7 @@ import '../../admin/presentation/admin_screen.dart';
 import '../../push/presentation/push_card.dart';
 import '../../push/presentation/push_controller.dart';
 import '../../../shared/widgets/app_header.dart';
+import '../../search/presentation/findable_switch.dart';
 
 /// Used in onboarding, on the sign-in screen and in Settings.
 class LanguagePicker extends ConsumerWidget {
@@ -74,6 +75,8 @@ class SettingsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             const PushCard(),
+            const SizedBox(height: AppSpacing.lg),
+            const FindableSwitch(),
             const SizedBox(height: AppSpacing.lg),
             Text(l.translationPrivacyTitle, style: text.titleMedium),
             const SizedBox(height: AppSpacing.xs),

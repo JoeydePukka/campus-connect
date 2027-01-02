@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../backend/backend_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/models/person.dart';
 import '../../../shared/widgets/app_header.dart';
 import '../../../shared/widgets/common.dart';
 import '../../profile/presentation/person_picture.dart';
+import '../../search/presentation/people_picker.dart';
 import '../domain/groups_repository.dart';
 import 'group_dialogs.dart';
 import 'groups_providers.dart';
@@ -45,11 +47,27 @@ class _GroupMembersScreenState extends ConsumerState<GroupMembersScreen> {
     ref.invalidate(groupPeopleProvider(widget.id));
   }
 
-  Future<void> _invite() async {
-    final names = [
+  Future<void> _choose() async {
+    final people = ref.read(groupPeopleProvider(widget.id)).value;
+    final chosen = await pickPeople(
+      context,
+      withoutUsernames: {
+        for (final member in people?.members ?? const <GroupMember>[])
+          ?member.person.username,
+        for (final person in people?.invited ?? const <Person>[])
+          ?person.username,
+      },
+    );
+    if (chosen == null || !mounted) return;
+    await _invite([for (final person in chosen) ?person.username]);
+  }
+
+  Future<void> _invite([List<String>? chosen]) async {
+    final typed = [
       for (final name in _names.text.split(RegExp(r'[\s,;，、؛،]+')))
         if (name.isNotEmpty) name,
     ];
+    final names = chosen ?? typed;
     if (names.isEmpty) return;
     setState(() => _inviting = true);
     var results = const <String, InviteResult>{};
@@ -61,6 +79,8 @@ class _GroupMembersScreenState extends ConsumerState<GroupMembersScreen> {
       _inviting = false;
       if (done) {
         _results = results;
+        // What was typed stays when people were chosen instead.
+        if (chosen != null) return;
         // Only what needs correcting stays.
         _names.text = [
           for (final MapEntry(:key, :value) in results.entries)
@@ -151,6 +171,12 @@ class _GroupMembersScreenState extends ConsumerState<GroupMembersScreen> {
             children: [
               if (mine?.manages ?? false) ...[
                 title(l.groupInvite),
+                OutlinedButton.icon(
+                  onPressed: _inviting ? null : _choose,
+                  icon: const Icon(Icons.search),
+                  label: Text(l.pickPeople),
+                ),
+                const SizedBox(height: AppSpacing.sm),
                 TextField(
                   controller: _names,
                   minLines: 1,

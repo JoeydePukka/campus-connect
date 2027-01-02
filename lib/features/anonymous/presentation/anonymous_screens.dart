@@ -14,6 +14,7 @@ import '../../../shared/widgets/write_sheet.dart';
 import '../../alias_chats/presentation/alias_sheet.dart';
 import '../../authoring/presentation/own_content_menu.dart';
 import '../../photos/presentation/photo_grid.dart';
+import '../../search/presentation/search_screen.dart';
 import '../../safety/presentation/safety_menu.dart';
 import '../../translation/presentation/translatable_text.dart';
 import '../../voting/presentation/vote_bar.dart';
@@ -58,7 +59,11 @@ class AnonymousScreen extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppHeader(section: AppSection.anonymous, title: l.anonymousTitle),
+      appBar: AppHeader(
+        section: AppSection.anonymous,
+        title: l.anonymousTitle,
+        leading: const SearchButton('/anonymous'),
+      ),
       body: WithWriteButton(
         label: l.newDiscussion,
         hint: l.anonymousHint,

@@ -16,6 +16,7 @@ import '../features/photos/domain/photos.dart';
 import '../features/profile/domain/profile_repository.dart';
 import '../features/push/domain/push.dart';
 import '../features/safety/domain/safety_repository.dart';
+import '../features/search/domain/search_repository.dart';
 import '../features/stickers/domain/stickers.dart';
 import '../features/translation/domain/translation_provider.dart';
 import '../features/voice/domain/voice.dart';
@@ -40,6 +41,7 @@ class Backend {
     required this.receipts,
     required this.friends,
     required this.groups,
+    required this.search,
     required this.notifications,
     required this.live,
     required this.push,
@@ -62,6 +64,7 @@ class Backend {
   final ChatReceiptsRepository receipts;
   final FriendsRepository friends;
   final GroupsRepository groups;
+  final SearchRepository search;
   final NotificationsRepository notifications;
   final LiveUpdates live;
   final PushRepository push;

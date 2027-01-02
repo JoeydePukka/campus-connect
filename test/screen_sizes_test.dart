@@ -110,6 +110,7 @@ void main() {
         for (final page in [
           '/home',
           '/home/notifications',
+          '/home/search',
           '/home/post/$post',
           '/anonymous',
           '/anonymous/$thread',
@@ -121,6 +122,7 @@ void main() {
           '/messages/dev-chat-1',
           '/profile',
           '/profile/friends',
+          '/profile/friends/search',
           '/profile/activity',
           '/profile/settings',
         ]) {

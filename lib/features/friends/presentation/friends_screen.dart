@@ -41,6 +41,13 @@ class FriendsScreen extends ConsumerWidget {
         section: AppSection.profile,
         title: l.friendsTitle,
         leading: BackButton(onPressed: () => context.go('/profile')),
+        actions: [
+          IconButton(
+            tooltip: l.searchAddFriend,
+            onPressed: () => context.go('/profile/friends/search'),
+            icon: const Icon(Icons.person_add_alt),
+          ),
+        ],
       ),
       body: ContentWidth(
         child: AsyncBody(

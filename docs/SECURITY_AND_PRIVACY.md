@@ -191,3 +191,19 @@ One row must come back. Then open Settings in the app again. To take the right a
 - Only the student and their accepted close friends can read them. The database enforces it: the column is granted to nobody, and `profile_interests` checks the friendship, blocks, the campus and suspension. Everyone else gets the same empty answer as for someone who has chosen none.
 - The biography is wider: the app shows it to close friends, but any signed-in student of the same campus can read it through the database, also after a block. That is the policy from the first migration, unchanged.
 - No view or function for anonymous discussions or alias chats returns them: a rare mix could show who someone is.
+
+## Search
+
+The server decides what can be found (`20270102000035_search.sql`); the app filters nothing. `supabase/tests/search.test.ts` checks each line here.
+
+- **People** of the same campus by name or username. Not found: students who switched off "Show me in search" in Settings, anyone who blocked or was blocked by the reader, suspended accounts, accounts without a username, and administrators.
+- **Groups**: public ones only. Invitation-only groups never appear, not even to their members, nor does a group that removed the reader.
+- **Posts** run with the reader's own rights, so the rules of the feed apply.
+- **Topics** only in groups the reader is in at that moment. An anonymous topic comes with the alias it was written under, its time to the minute and no account, also for the group's owner. As in the group, a block does not hide it, because its absence would tell who wrote it. Neither an alias nor its author's name finds it.
+- **Never searched:** private messages, and the campus-wide anonymous discussions.
+- Less than two letters finds nothing, so an empty search does not list everybody. One Chinese character is enough.
+- Recent searches stay on the device, tied to the account; they are not sent or stored anywhere else.
+
+Limits to know about:
+- "Show me in search" is about search. A hidden student's posts are still found by their words, a friend still sees them when choosing people for a group, and someone who knows the exact username can still invite them to one.
+- As before this change, a signed-in student with technical skill can read the public part of profiles on their campus directly from the database, without search. The switch does not change that.
