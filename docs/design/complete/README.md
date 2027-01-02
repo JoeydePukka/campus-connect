@@ -1,6 +1,6 @@
 # Proposal: feeds, group chats, search and scanning
 
-**Design only. Nothing here is built.** On 2 January 2027 the owner said they like the design and that building may start once the independent reviewer approves it too. The owner saw the design before the part "Invited without the app" was added.
+**Design only. Nothing here is built.** On 2 January 2027 the owner said they like the design and that building may start once the independent reviewer approves it too. They have seen and approved the part "Invited without the app" as well. The permanent Anonymous chat follows the clarification in #93; an earlier version of the group settings had a switch for it.
 
 Everything is drawn with the colours, letters, cards, icons and stickers of the app as it is. Names and posts are invented. Each screen is marked *existing*, *changed* or *new*.
 
@@ -13,11 +13,12 @@ Everything is drawn with the colours, letters, cards, icons and stickers of the 
 6. [The 15 decisions, with today's behaviour](6-decisions.png)
 7. [Invited without the app](7-invited-without-the-app.png)
 8. [How the screens connect](8-map.png)
+9. [The two sides of a group](9-two-sides-of-a-group.png)
 
 ## How it works
 - **Tabs:** Home, Anonymous, Feeds, Messages, Profile. Groups move into Messages. Search and the scanner are buttons, not tabs.
 - **Feeds** are open to read without joining. A post made on Home with a feed chosen is one post, shown on Home and on the feed's Official side, with one set of comments. The same holds for Anonymous and the feed's Anonymous side.
-- **Groups** open as a chat. Official and Anonymous are two separate chats, and the line above the text field always says which name is used. Today's group posts and comments become Topics; nothing is deleted.
+- **Groups** open as a chat. Every group has two chats, Official and Anonymous, with one membership and one switch at the top. Neither can be turned off or hidden by anybody. Each has its own history, and the line above the text field always says which name is used. Today's group posts and comments become Topics; nothing is deleted.
 - **Anonymous side:** a new name every day as now, old entries keep their name, no voice messages, reactions show a number and never names. Group admins can remove a message and never see who wrote it.
 - **Search** covers people, feeds, public groups, posts, and topics in one's own groups. Private groups, private messages and the accounts behind aliases never appear.
 - **One scanner** for people, groups and feeds. Scanning opens a page; it never adds, joins or sends a request.
@@ -36,24 +37,23 @@ Why joining comes before adding the app: on an iPhone the app on the Home Screen
 - **Not checked yet:** WeChat's own browser, real iPhones and Android phones. WeChat may warn about or block outside links. This must be tried on real phones before release.
 
 ## Where this differs from earlier plans
-- Issue #93 kept anonymity to topics only. The later design brief asked for an Official and an Anonymous mode in the group chat, so this proposal has both, as separate chats.
+- Issue #93 kept anonymity to topics only. The later design brief asked for an Official and an Anonymous mode in the group chat, and the clarification in #93 makes both permanent.
 - Issue #92 (QR codes, migration 33) is built but not released. It lets a signed-in student join directly. This design adds the page for people without an account, and asking an admin for private groups.
 - "Close friends" becomes "Friends". What friends can see stays as it is.
 
 ## Proposed order of building
 Each step is its own pull request, with tests, and stays usable on its own.
-1. **Group chat in Messages:** live messages, photos, replies, unread count, mute; today's posts become Topics. Live updates and every read check membership on the server.
+1. **Group chat in Messages, both sides together:** live messages, photos, replies, unread count, mute; today's posts become Topics. Live updates and every read check membership on the server. The Anonymous side gets a privacy review of its own before release.
 2. **Group QR codes and invitation links,** with the page for people without the app.
 3. **Running a group:** who may join and invite, requests, announcement, pins, mentions.
-4. **The Anonymous group chat,** after a privacy review of its own.
-5. **Public Feeds.**
-6. **Search,** then **profile links, profile QR codes and the one scanner.**
-7. **Privacy settings, help, reactions.**
+4. **Public Feeds.**
+5. **Search,** then **profile links, profile QR codes and the one scanner.**
+6. **Privacy settings, help, reactions.**
 
 Settings that other steps depend on (who may invite me, who may find me) come with the step that needs them.
 
 ## Questions for the reviewer
 1. Is anything in the 15 decisions wrong or unsafe?
-2. Is the Anonymous group chat acceptable in small groups, where times and style can give people away? A minimum number of members is possible.
+2. In a very small group, times and style can give people away. As the Anonymous chat always exists, is a clear warning there enough?
 3. Is the order right, above all group chat before feeds?
 4. May a private group's name be shown to somebody who has the link but is not signed in?
