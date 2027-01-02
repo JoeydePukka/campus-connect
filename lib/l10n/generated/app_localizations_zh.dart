@@ -1407,6 +1407,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchPeople => '用户';
 
   @override
+  String get searchGroups => '群组';
+
+  @override
   String get searchPosts => '帖子';
 
   @override

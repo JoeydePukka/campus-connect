@@ -1469,6 +1469,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get searchPeople => 'Pessoas';
 
   @override
+  String get searchGroups => 'Grupos';
+
+  @override
   String get searchPosts => 'Publicações';
 
   @override

@@ -1463,6 +1463,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchPeople => 'People';
 
   @override
+  String get searchGroups => 'Groups';
+
+  @override
   String get searchPosts => 'Posts';
 
   @override

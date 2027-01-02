@@ -1466,6 +1466,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchPeople => 'أشخاص';
 
   @override
+  String get searchGroups => 'المجموعات';
+
+  @override
   String get searchPosts => 'منشورات';
 
   @override

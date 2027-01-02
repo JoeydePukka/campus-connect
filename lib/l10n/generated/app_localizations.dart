@@ -2605,6 +2605,12 @@ abstract class AppLocalizations {
   /// **'People'**
   String get searchPeople;
 
+  /// No description provided for @searchGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get searchGroups;
+
   /// No description provided for @searchPosts.
   ///
   /// In en, this message translates to:

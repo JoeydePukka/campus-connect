@@ -1470,6 +1470,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get searchPeople => 'Personnes';
 
   @override
+  String get searchGroups => 'Groupes';
+
+  @override
   String get searchPosts => 'Publications';
 
   @override

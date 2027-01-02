@@ -74,7 +74,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   String _name(AppLocalizations l, SearchKind kind) => switch (kind) {
     SearchKind.people => l.searchPeople,
-    SearchKind.groups => l.navGroups,
+    SearchKind.groups => l.searchGroups,
     SearchKind.posts => l.searchPosts,
     SearchKind.topics => l.searchTopics,
   };

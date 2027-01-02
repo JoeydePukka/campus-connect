@@ -93,7 +93,7 @@ void main() {
   testWidgets('public groups, never private ones', (tester) async {
     await openSearch(tester);
     await type(tester, 'fixture');
-    await press(tester, find.widgetWithText(ChoiceChip, l.navGroups));
+    await press(tester, find.widgetWithText(ChoiceChip, l.searchGroups));
     expect(marked('Film club'), findsOneWidget);
     expect(marked('Running'), findsOneWidget);
     expect(marked('Class of 2027'), findsNothing);
@@ -250,7 +250,7 @@ void main() {
       await press(tester, find.byTooltip(l.search));
       await type(tester, 'fixture');
       expect(tester.takeException(), isNull);
-      for (final kind in [l.searchPeople, l.navGroups, l.searchPosts]) {
+      for (final kind in [l.searchPeople, l.searchGroups, l.searchPosts]) {
         await press(tester, find.widgetWithText(ChoiceChip, kind));
         expect(tester.takeException(), isNull);
       }
