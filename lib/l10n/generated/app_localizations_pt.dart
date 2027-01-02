@@ -1227,9 +1227,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get navGroups => 'Grupos';
-
-  @override
   String get groupCreate => 'Criar um grupo';
 
   @override
@@ -1257,12 +1254,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String groupInvitedBy(String username) {
     return 'Convite de $username';
   }
-
-  @override
-  String get groupsMine => 'Meus grupos';
-
-  @override
-  String get groupsMineEmpty => 'Você ainda não está em nenhum grupo.';
 
   @override
   String get groupsDiscover => 'Descobrir grupos';
@@ -1316,7 +1307,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get groupJoinExplained =>
-      'Os membros podem publicar com o nome de usuário no lado Oficial, ou com um nome que muda todo dia no lado Anônimo. Os outros membros veem que você entrou.';
+      'Os membros podem escrever com o nome de usuário no lado Oficial, ou com um nome que muda todo dia no lado Anônimo. Você vê as mensagens enviadas depois que entrou e todos os tópicos. Os outros membros veem que você entrou.';
 
   @override
   String get groupLeave => 'Sair do grupo';
@@ -1340,7 +1331,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get groupDeleteBody =>
-      'Todas as publicações e comentários dos dois lados são excluídos para todos. Não dá para desfazer.';
+      'Todas as mensagens, tópicos e comentários dos dois lados são excluídos para todos. Não dá para desfazer.';
 
   @override
   String get groupOfficial => 'Oficial';
@@ -1363,7 +1354,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Você recebe um nome para hoje quando escreve algo.';
 
   @override
-  String get groupPostAnonymous => 'Nova publicação anônima';
+  String get groupPostAnonymous => 'Novo tópico anônimo';
 
   @override
   String groupHintOfficial(String username) {
@@ -1377,7 +1368,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get groupCommentAnonymous => 'Comentar anonimamente';
 
   @override
-  String get groupOlder => 'Ver publicações mais antigas';
+  String get groupOlder => 'Ver tópicos mais antigos';
 
   @override
   String get groupRemoveScope => 'Desaparece para todos no grupo.';
@@ -1450,4 +1441,86 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get groupRemoveMemberBody =>
       'Perde o acesso aos dois lados e só pode voltar com convite. O que publicou fica.';
+
+  @override
+  String get groupsFind => 'Encontrar um grupo';
+
+  @override
+  String get groupInfo => 'Informações do grupo';
+
+  @override
+  String get groupTopics => 'Tópicos';
+
+  @override
+  String get groupTopic => 'Tópico';
+
+  @override
+  String get groupNewTopic => 'Novo tópico';
+
+  @override
+  String get groupTopicsHint =>
+      'Um assunto por tópico, para não se perder no chat. Todo o grupo vê todos os tópicos.';
+
+  @override
+  String get groupTopicsEmpty => 'Ainda não há tópicos.';
+
+  @override
+  String get groupWrite => 'Escreva para o grupo';
+
+  @override
+  String groupWritingAs(String name) {
+    return 'Você escreve como $name';
+  }
+
+  @override
+  String groupWritingHidden(String alias) {
+    return 'Você escreve como $alias. Seu nome está oculto.';
+  }
+
+  @override
+  String get groupChatNotice =>
+      'Você recebe um nome novo todo dia à meia-noite, horário da China. Os administradores do grupo podem remover mensagens, mas não veem quem escreveu.';
+
+  @override
+  String get groupWarningTitle => 'Antes de escrever anonimamente';
+
+  @override
+  String get groupWarningBody =>
+      'Aqui o aplicativo oculta seu nome e sua conta, também dos administradores do grupo. Ainda assim, podem reconhecer você pelo jeito de escrever, pelo que conta, pelo horário, pelo que uma foto mostra ou porque o grupo é pequeno. O próprio Campus Connect ainda consegue encontrar a conta, por exemplo após uma denúncia grave.';
+
+  @override
+  String get groupWarningOk => 'Entendi';
+
+  @override
+  String get groupMute => 'Silenciar este grupo';
+
+  @override
+  String get groupMuteHint =>
+      'Sem notificações do chat. Convites e respostas aos seus tópicos continuam chegando.';
+
+  @override
+  String get groupMuted => 'Silenciado';
+
+  @override
+  String get groupOlderMessages => 'Ver mensagens mais antigas';
+
+  @override
+  String get deleteMessageTitle => 'Excluir esta mensagem?';
+
+  @override
+  String get groupAnonymousAlways =>
+      'Todo grupo tem um chat anônimo. Ele não pode ser desativado. Os administradores podem remover uma mensagem, mas nunca veem quem escreveu.';
+
+  @override
+  String notifyGroupMessage(String group) {
+    return 'Novas mensagens em $group';
+  }
+
+  @override
+  String notifyGroupAnonymousMessage(String group) {
+    return 'Novas mensagens anônimas em $group';
+  }
+
+  @override
+  String get messagesAdd => 'Criar ou encontrar um grupo';
 }

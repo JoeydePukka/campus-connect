@@ -93,6 +93,7 @@ const TOPIC: Record<string, Topic> = {
   anonymous_comment: "comment", anonymous_reply: "reply", anonymous_mention: "mention",
   group_invite: "invite", group_comment: "comment", group_reply: "reply",
   group_anonymous_comment: "comment", group_anonymous_reply: "reply",
+  group_message: "message", group_anonymous_message: "message",
 };
 const TEXTS: Record<string, Record<Topic, string>> = {
   "en": { comment: "New comment on your post", reply: "New reply to your comment", mention: "Someone mentioned you", message: "New message",

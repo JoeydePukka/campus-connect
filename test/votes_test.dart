@@ -105,6 +105,7 @@ void main() {
               receipts: b.receipts,
               friends: b.friends,
               groups: b.groups,
+              groupChats: b.groupChats,
               notifications: b.notifications,
               live: b.live,
               push: b.push,

@@ -1174,9 +1174,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get navGroups => '群组';
-
-  @override
   String get groupCreate => '创建群组';
 
   @override
@@ -1204,12 +1201,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String groupInvitedBy(String username) {
     return '$username 邀请了你';
   }
-
-  @override
-  String get groupsMine => '我的群组';
-
-  @override
-  String get groupsMineEmpty => '你还没有加入任何群组。';
 
   @override
   String get groupsDiscover => '发现群组';
@@ -1260,7 +1251,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get groupJoinExplained =>
-      '成员可以在“正式”区用用户名发帖，也可以在“匿名”区用每天更换的名字发帖。其他成员会看到你已加入。';
+      '成员可以在“正式”区用用户名发言，也可以在“匿名”区用每天更换的名字发言。你能看到加入之后的聊天消息和全部话题。其他成员会看到你已加入。';
 
   @override
   String get groupLeave => '退出群组';
@@ -1283,7 +1274,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get groupDeleteBody => '两个区的所有帖子和评论都会对所有人删除，且无法恢复。';
+  String get groupDeleteBody => '两个区的所有消息、话题和评论都会对所有人删除，且无法恢复。';
 
   @override
   String get groupOfficial => '正式';
@@ -1304,7 +1295,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get groupAliasLater => '你发布内容时会得到今天的名字。';
 
   @override
-  String get groupPostAnonymous => '新匿名帖子';
+  String get groupPostAnonymous => '新匿名话题';
 
   @override
   String groupHintOfficial(String username) {
@@ -1318,7 +1309,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get groupCommentAnonymous => '匿名评论';
 
   @override
-  String get groupOlder => '显示更早的帖子';
+  String get groupOlder => '显示更早的话题';
 
   @override
   String get groupRemoveScope => '群组中的所有人都将看不到它。';
@@ -1388,4 +1379,82 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get groupRemoveMemberBody => '对方将无法访问两个区，只有再次受邀才能回来。其发布的内容会保留。';
+
+  @override
+  String get groupsFind => '查找群组';
+
+  @override
+  String get groupInfo => '群组信息';
+
+  @override
+  String get groupTopics => '话题';
+
+  @override
+  String get groupTopic => '话题';
+
+  @override
+  String get groupNewTopic => '新话题';
+
+  @override
+  String get groupTopicsHint => '每个话题只谈一件事，不会被聊天淹没。群组里的所有人都能看到全部话题。';
+
+  @override
+  String get groupTopicsEmpty => '还没有话题。';
+
+  @override
+  String get groupWrite => '发消息到群组';
+
+  @override
+  String groupWritingAs(String name) {
+    return '你正以 $name 的身份发言';
+  }
+
+  @override
+  String groupWritingHidden(String alias) {
+    return '你正以 $alias 的身份发言，你的名字已隐藏。';
+  }
+
+  @override
+  String get groupChatNotice => '每天北京时间午夜你会得到一个新名字。群组管理员可以删除消息，但看不到是谁写的。';
+
+  @override
+  String get groupWarningTitle => '匿名发言之前';
+
+  @override
+  String get groupWarningBody =>
+      '应用会在这里隐藏你的名字和账号，群组管理员也看不到。但别人仍可能从你的文风、你说的内容、发言时间、照片内容，或因为群组人数少而认出你。Campus Connect 平台本身仍能查到账号，例如在收到严重举报之后。';
+
+  @override
+  String get groupWarningOk => '我明白了';
+
+  @override
+  String get groupMute => '将此群组静音';
+
+  @override
+  String get groupMuteHint => '不再收到聊天通知。邀请和对你话题的回复仍会通知你。';
+
+  @override
+  String get groupMuted => '已静音';
+
+  @override
+  String get groupOlderMessages => '显示更早的消息';
+
+  @override
+  String get deleteMessageTitle => '删除这条消息？';
+
+  @override
+  String get groupAnonymousAlways => '每个群组都有匿名聊天，无法关闭。管理员可以删除消息，但永远看不到是谁写的。';
+
+  @override
+  String notifyGroupMessage(String group) {
+    return '$group 有新消息';
+  }
+
+  @override
+  String notifyGroupAnonymousMessage(String group) {
+    return '$group 有新的匿名消息';
+  }
+
+  @override
+  String get messagesAdd => '创建或查找群组';
 }

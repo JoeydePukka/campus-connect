@@ -1221,9 +1221,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get navGroups => 'Groups';
-
-  @override
   String get groupCreate => 'Create a group';
 
   @override
@@ -1251,12 +1248,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String groupInvitedBy(String username) {
     return 'Invited by $username';
   }
-
-  @override
-  String get groupsMine => 'My groups';
-
-  @override
-  String get groupsMineEmpty => 'You’re not in a group yet.';
 
   @override
   String get groupsDiscover => 'Discover groups';
@@ -1310,7 +1301,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupJoinExplained =>
-      'Members can post with their username on the Official side, or under a name that changes every day on the Anonymous side. Other members can see that you joined.';
+      'Members can write with their username on the Official side, or under a name that changes every day on the Anonymous side. You see chat messages sent after you join, and all topics. Other members can see that you joined.';
 
   @override
   String get groupLeave => 'Leave group';
@@ -1334,7 +1325,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupDeleteBody =>
-      'All posts and comments on both sides are deleted for everyone. This can’t be undone.';
+      'All messages, topics and comments on both sides are deleted for everyone. This can’t be undone.';
 
   @override
   String get groupOfficial => 'Official';
@@ -1357,7 +1348,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'You get a name for today when you write something.';
 
   @override
-  String get groupPostAnonymous => 'New anonymous post';
+  String get groupPostAnonymous => 'New anonymous topic';
 
   @override
   String groupHintOfficial(String username) {
@@ -1371,7 +1362,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupCommentAnonymous => 'Comment anonymously';
 
   @override
-  String get groupOlder => 'Show older posts';
+  String get groupOlder => 'Show older topics';
 
   @override
   String get groupRemoveScope => 'It disappears for everyone in the group.';
@@ -1444,4 +1435,86 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get groupRemoveMemberBody =>
       'They lose access to both sides and can only return when invited. What they posted stays.';
+
+  @override
+  String get groupsFind => 'Find a group';
+
+  @override
+  String get groupInfo => 'Group info';
+
+  @override
+  String get groupTopics => 'Topics';
+
+  @override
+  String get groupTopic => 'Topic';
+
+  @override
+  String get groupNewTopic => 'New topic';
+
+  @override
+  String get groupTopicsHint =>
+      'One subject each, so it doesn’t get lost in the chat. Everyone in the group can see all topics.';
+
+  @override
+  String get groupTopicsEmpty => 'No topics yet.';
+
+  @override
+  String get groupWrite => 'Write to the group';
+
+  @override
+  String groupWritingAs(String name) {
+    return 'Writing as $name';
+  }
+
+  @override
+  String groupWritingHidden(String alias) {
+    return 'Writing as $alias. Your name is hidden.';
+  }
+
+  @override
+  String get groupChatNotice =>
+      'You get a new name every day at midnight, China time. Group admins can remove messages but can’t see who wrote them.';
+
+  @override
+  String get groupWarningTitle => 'Before you write anonymously';
+
+  @override
+  String get groupWarningBody =>
+      'The app hides your name and account here, also from group admins. People can still recognise you by how you write, what you tell, when you write, what a photo shows, or because the group is small. Campus Connect itself can still find the account, for example after a serious report.';
+
+  @override
+  String get groupWarningOk => 'I understand';
+
+  @override
+  String get groupMute => 'Mute this group';
+
+  @override
+  String get groupMuteHint =>
+      'No notifications from the chat. Invitations and answers to your topics still come.';
+
+  @override
+  String get groupMuted => 'Muted';
+
+  @override
+  String get groupOlderMessages => 'Show older messages';
+
+  @override
+  String get deleteMessageTitle => 'Delete this message?';
+
+  @override
+  String get groupAnonymousAlways =>
+      'Every group has an Anonymous chat. It can’t be turned off. Admins can remove a message, but never see who wrote it.';
+
+  @override
+  String notifyGroupMessage(String group) {
+    return 'New messages in $group';
+  }
+
+  @override
+  String notifyGroupAnonymousMessage(String group) {
+    return 'New anonymous messages in $group';
+  }
+
+  @override
+  String get messagesAdd => 'Create or find a group';
 }

@@ -17,7 +17,6 @@ void main() {
     for (final (label, section) in [
       (l.navHome, AppSection.home),
       (l.navAnonymous, AppSection.anonymous),
-      (l.navGroups, AppSection.groups),
       (l.navMessages, AppSection.messages),
       (l.navProfile, AppSection.profile),
     ]) {
@@ -40,7 +39,6 @@ void main() {
     for (final label in [
       l.navHome,
       l.navAnonymous,
-      l.navGroups,
       l.navMessages,
       l.navProfile,
     ]) {

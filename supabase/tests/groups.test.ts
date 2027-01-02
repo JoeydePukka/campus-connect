@@ -167,7 +167,7 @@ test("nothing on the anonymous side points to an account", async () => {
     assert.equal(new Date(rows[0].created_at).getTime() % 60000, 0, "to the minute");
   }
   for (const t of ["groups", "group_members", "group_invitations", "group_removed", "group_personas",
-    "group_aliases", "group_posts", "group_comments", "group_log", "restricted_group_creators"]) {
+    "group_aliases", "group_posts", "group_comments", "group_messages", "group_log", "restricted_group_creators"]) {
     for (const [u, role] of [[ana, "authenticated"], [null, "anon"], [null, "service_role"]] as const) {
       await denied(as(u, `select * from private.${t}`, [], role));
     }
@@ -176,7 +176,7 @@ test("nothing on the anonymous side points to an account", async () => {
   const open = (await db.query<Row>(`select proname n, pg_get_function_arguments(p.oid) a from pg_proc p
     join pg_namespace s on s.oid = pronamespace where nspname = 'public' and proname like '%group%'
     and has_function_privilege('authenticated', p.oid, 'execute')`)).rows;
-  assert.equal(open.length, 24);
+  assert.equal(open.length, 29);
   assert.ok(open.every((f) => !/alias|persona/.test(f.a)));
   for (const f of ["visible_group_posts(uuid,boolean,uuid,uuid)", "my_alias(uuid,uuid)", "group_role(uuid)"]) {
     for (const r of ["anon", "authenticated", "service_role"]) {

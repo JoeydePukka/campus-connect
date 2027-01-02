@@ -189,6 +189,14 @@ class _NotificationTile extends StatelessWidget {
         Icons.reply,
         l.notifyGroupReply(name, item.groupName!),
       ),
+      NotificationKind.groupMessage => (
+        Icons.groups_outlined,
+        l.notifyGroupMessage(name),
+      ),
+      NotificationKind.groupAnonymousMessage => (
+        Icons.theater_comedy_outlined,
+        l.notifyGroupAnonymousMessage(name),
+      ),
     };
     return Card(
       clipBehavior: Clip.antiAlias,

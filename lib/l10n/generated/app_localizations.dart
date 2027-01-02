@@ -2221,12 +2221,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} unread message} other{{count} unread messages}}'**
   String unreadMessages(int count);
 
-  /// No description provided for @navGroups.
-  ///
-  /// In en, this message translates to:
-  /// **'Groups'**
-  String get navGroups;
-
   /// No description provided for @groupCreate.
   ///
   /// In en, this message translates to:
@@ -2268,18 +2262,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invited by {username}'**
   String groupInvitedBy(String username);
-
-  /// No description provided for @groupsMine.
-  ///
-  /// In en, this message translates to:
-  /// **'My groups'**
-  String get groupsMine;
-
-  /// No description provided for @groupsMineEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'You’re not in a group yet.'**
-  String get groupsMineEmpty;
 
   /// No description provided for @groupsDiscover.
   ///
@@ -2362,7 +2344,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupJoinExplained.
   ///
   /// In en, this message translates to:
-  /// **'Members can post with their username on the Official side, or under a name that changes every day on the Anonymous side. Other members can see that you joined.'**
+  /// **'Members can write with their username on the Official side, or under a name that changes every day on the Anonymous side. You see chat messages sent after you join, and all topics. Other members can see that you joined.'**
   String get groupJoinExplained;
 
   /// No description provided for @groupLeave.
@@ -2398,7 +2380,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'All posts and comments on both sides are deleted for everyone. This can’t be undone.'**
+  /// **'All messages, topics and comments on both sides are deleted for everyone. This can’t be undone.'**
   String get groupDeleteBody;
 
   /// No description provided for @groupOfficial.
@@ -2434,7 +2416,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupPostAnonymous.
   ///
   /// In en, this message translates to:
-  /// **'New anonymous post'**
+  /// **'New anonymous topic'**
   String get groupPostAnonymous;
 
   /// No description provided for @groupHintOfficial.
@@ -2458,7 +2440,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupOlder.
   ///
   /// In en, this message translates to:
-  /// **'Show older posts'**
+  /// **'Show older topics'**
   String get groupOlder;
 
   /// No description provided for @groupRemoveScope.
@@ -2574,6 +2556,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'They lose access to both sides and can only return when invited. What they posted stays.'**
   String get groupRemoveMemberBody;
+
+  /// No description provided for @groupsFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a group'**
+  String get groupsFind;
+
+  /// No description provided for @groupInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Group info'**
+  String get groupInfo;
+
+  /// No description provided for @groupTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics'**
+  String get groupTopics;
+
+  /// No description provided for @groupTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic'**
+  String get groupTopic;
+
+  /// No description provided for @groupNewTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'New topic'**
+  String get groupNewTopic;
+
+  /// No description provided for @groupTopicsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One subject each, so it doesn’t get lost in the chat. Everyone in the group can see all topics.'**
+  String get groupTopicsHint;
+
+  /// No description provided for @groupTopicsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No topics yet.'**
+  String get groupTopicsEmpty;
+
+  /// No description provided for @groupWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to the group'**
+  String get groupWrite;
+
+  /// No description provided for @groupWritingAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing as {name}'**
+  String groupWritingAs(String name);
+
+  /// No description provided for @groupWritingHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing as {alias}. Your name is hidden.'**
+  String groupWritingHidden(String alias);
+
+  /// No description provided for @groupChatNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You get a new name every day at midnight, China time. Group admins can remove messages but can’t see who wrote them.'**
+  String get groupChatNotice;
+
+  /// No description provided for @groupWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you write anonymously'**
+  String get groupWarningTitle;
+
+  /// No description provided for @groupWarningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app hides your name and account here, also from group admins. People can still recognise you by how you write, what you tell, when you write, what a photo shows, or because the group is small. Campus Connect itself can still find the account, for example after a serious report.'**
+  String get groupWarningBody;
+
+  /// No description provided for @groupWarningOk.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand'**
+  String get groupWarningOk;
+
+  /// No description provided for @groupMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute this group'**
+  String get groupMute;
+
+  /// No description provided for @groupMuteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications from the chat. Invitations and answers to your topics still come.'**
+  String get groupMuteHint;
+
+  /// No description provided for @groupMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted'**
+  String get groupMuted;
+
+  /// No description provided for @groupOlderMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Show older messages'**
+  String get groupOlderMessages;
+
+  /// No description provided for @deleteMessageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this message?'**
+  String get deleteMessageTitle;
+
+  /// No description provided for @groupAnonymousAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Every group has an Anonymous chat. It can’t be turned off. Admins can remove a message, but never see who wrote it.'**
+  String get groupAnonymousAlways;
+
+  /// No description provided for @notifyGroupMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'New messages in {group}'**
+  String notifyGroupMessage(String group);
+
+  /// No description provided for @notifyGroupAnonymousMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'New anonymous messages in {group}'**
+  String notifyGroupAnonymousMessage(String group);
+
+  /// No description provided for @messagesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Create or find a group'**
+  String get messagesAdd;
 }
 
 class _AppLocalizationsDelegate

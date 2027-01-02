@@ -158,6 +158,14 @@ Still possible: a public group with the name of a class. Names are not checked; 
 - A group with two members has no anonymity. The app says that small groups can give you away; it does not enforce a minimum.
 - An answer on the Anonymous side notifies by alias only, on the lock screen without saying that it is anonymous or from a group. It arrives at once, so its receiver learns the time more exactly than the minute that the group shows. A block does not stop it, because a missing notification would reveal who an alias is. The entry links its owner to their own anonymous post, in a table that only they can read, as for anonymous discussions.
 
+**Group chat.** The two sides are separate histories in one closed table.
+- Reading, photos and voice files, live updates and removal each check membership on the server. The live signal carries counters only, so it cannot tell a name, a text or an alias.
+- Nobody in the group gets the account of an anonymous message: not in the message list, the chat list, notifications, reports or the answer to a removal. Anonymous times are to the minute, and the order comes from the server without saying more. Someone who has the chat open still sees when a message arrives.
+- There are no voice messages on the Anonymous side, because a voice is recognised. The database refuses them too. Photos are allowed; location data is removed, but what a photo shows can give someone away.
+- Before a first anonymous message the app explains what being anonymous does not hide, in place of the field to write in. It makes no promise.
+- Each side keeps its own draft, and the line above the field says under which name the message goes out.
+- No side can be turned off, by anyone.
+
 **Blocks** hide named entries only. If they hid anonymous ones, blocking people one by one would show who is who.
 
 **Reports** go to the same place as all others. Reported entries stay stored when a moderator removes them or the group is deleted. **Follow-up requirement: there is no screen for platform moderators yet**, so reports from groups have to be read on the server. That screen must show the reported entry and the reason, be open only to platform moderators, record each look, and not name the author of an anonymous entry. Group admins must not get the author as a way around it.

@@ -14,6 +14,7 @@ ChatLine _line(String id, DateTime at) => (
   content: UserContent(ref: ContentRef(ContentType.message, id), text: id),
   sentAt: at,
   mine: false,
+  sender: null,
   replyTo: null,
   photos: const [],
   voice: null,

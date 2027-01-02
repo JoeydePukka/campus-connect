@@ -21,6 +21,7 @@ class ChatTile extends StatelessWidget {
     this.waitingForMe = false,
     this.selected = false,
     this.typing = false,
+    this.muted = false,
   });
 
   final Widget avatar;
@@ -43,6 +44,9 @@ class ChatTile extends StatelessWidget {
 
   /// The other student is writing: shown in place of the last message.
   final bool typing;
+
+  /// Brings no notifications.
+  final bool muted;
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +93,14 @@ class ChatTile extends StatelessWidget {
                                 ),
                               ),
                             ),
+                            if (muted)
+                              Icon(
+                                Icons.notifications_off_outlined,
+                                size: 16,
+                                color: theme.colorScheme.onSurfaceVariant,
+                                semanticLabel: AppLocalizations.of(context)
+                                    .groupMuted,
+                              ),
                             if (summary?.lastAt case final at?)
                               // Gives way to the name in very large text.
                               Flexible(

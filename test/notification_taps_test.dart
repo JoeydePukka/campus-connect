@@ -84,11 +84,16 @@ void main() {
       NotificationKind.anonymousComment: '/anonymous/t?comment=c',
       NotificationKind.anonymousReply: '/anonymous/t?comment=c',
       NotificationKind.anonymousMention: '/anonymous/t?comment=c',
-      NotificationKind.groupInvite: '/groups/g',
-      NotificationKind.groupComment: '/groups/g/post/gp?comment=c',
-      NotificationKind.groupReply: '/groups/g/post/gp?comment=c',
-      NotificationKind.groupAnonymousComment: '/groups/g/post/gp?comment=c',
-      NotificationKind.groupAnonymousReply: '/groups/g/post/gp?comment=c',
+      NotificationKind.groupInvite: '/messages/group/g',
+      NotificationKind.groupMessage: '/messages/group/g?side=official',
+      NotificationKind.groupAnonymousMessage:
+          '/messages/group/g?side=anonymous',
+      NotificationKind.groupComment: '/messages/group/g/topics/gp?comment=c',
+      NotificationKind.groupReply: '/messages/group/g/topics/gp?comment=c',
+      NotificationKind.groupAnonymousComment:
+          '/messages/group/g/topics/gp?comment=c',
+      NotificationKind.groupAnonymousReply:
+          '/messages/group/g/topics/gp?comment=c',
     };
     expect(expected.keys, unorderedEquals(NotificationKind.values));
     for (final MapEntry(key: kind, value: path) in expected.entries) {
@@ -229,11 +234,11 @@ void main() {
   });
 
   testWidgets(
-    'an invitation appears in Groups by itself, and opens the group',
+    'an invitation appears in Messages by itself, and opens the group',
     (tester) async {
       final store = _store();
       await pumpCampusConnect(tester, backend: store);
-      await tester.tap(tab(l.navGroups));
+      await tester.tap(tab(l.navMessages));
       await tester.pumpAndSettle();
       expect(find.text('New class'), findsNothing);
       final group = store.groups.receiveInvitation('New class');
@@ -251,7 +256,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('New class'), findsOneWidget);
       await _tap(tester, 'tapped');
-      expect(_place(tester), '/groups/$group');
+      expect(_place(tester), '/messages/group/$group');
       expect(find.text('New class'), findsWidgets);
     },
   );

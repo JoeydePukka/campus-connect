@@ -1222,9 +1222,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get navGroups => 'المجموعات';
-
-  @override
   String get groupCreate => 'إنشاء مجموعة';
 
   @override
@@ -1252,12 +1249,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String groupInvitedBy(String username) {
     return 'دعوة من $username';
   }
-
-  @override
-  String get groupsMine => 'مجموعاتي';
-
-  @override
-  String get groupsMineEmpty => 'لست في أي مجموعة بعد.';
 
   @override
   String get groupsDiscover => 'اكتشف المجموعات';
@@ -1315,7 +1306,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get groupJoinExplained =>
-      'يمكن للأعضاء النشر باسم المستخدم في القسم الرسمي، أو باسم يتغير كل يوم في القسم المجهول. يرى الأعضاء الآخرون أنك انضممت.';
+      'يمكن للأعضاء الكتابة باسم المستخدم في القسم الرسمي، أو باسم يتغير كل يوم في القسم المجهول. ترى رسائل الدردشة المرسلة بعد انضمامك وكل المواضيع. يرى الأعضاء الآخرون أنك انضممت.';
 
   @override
   String get groupLeave => 'مغادرة المجموعة';
@@ -1339,7 +1330,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get groupDeleteBody =>
-      'ستُحذف كل المنشورات والتعليقات في القسمين للجميع. لا يمكن التراجع عن ذلك.';
+      'ستُحذف كل الرسائل والمواضيع والتعليقات في القسمين للجميع. لا يمكن التراجع عن ذلك.';
 
   @override
   String get groupOfficial => 'رسمي';
@@ -1361,7 +1352,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get groupAliasLater => 'تحصل على اسم لليوم عندما تكتب شيئًا.';
 
   @override
-  String get groupPostAnonymous => 'منشور مجهول جديد';
+  String get groupPostAnonymous => 'موضوع مجهول جديد';
 
   @override
   String groupHintOfficial(String username) {
@@ -1375,7 +1366,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get groupCommentAnonymous => 'علّق بشكل مجهول';
 
   @override
-  String get groupOlder => 'عرض المنشورات الأقدم';
+  String get groupOlder => 'عرض المواضيع الأقدم';
 
   @override
   String get groupRemoveScope => 'سيختفي لدى جميع أعضاء المجموعة.';
@@ -1447,4 +1438,86 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get groupRemoveMemberBody =>
       'سيفقد الوصول إلى القسمين ولا يمكنه العودة إلا بدعوة. يبقى ما نشره.';
+
+  @override
+  String get groupsFind => 'البحث عن مجموعة';
+
+  @override
+  String get groupInfo => 'معلومات المجموعة';
+
+  @override
+  String get groupTopics => 'المواضيع';
+
+  @override
+  String get groupTopic => 'موضوع';
+
+  @override
+  String get groupNewTopic => 'موضوع جديد';
+
+  @override
+  String get groupTopicsHint =>
+      'لكل موضوع فكرة واحدة حتى لا تضيع في الدردشة. يرى جميع أعضاء المجموعة كل المواضيع.';
+
+  @override
+  String get groupTopicsEmpty => 'لا توجد مواضيع بعد.';
+
+  @override
+  String get groupWrite => 'اكتب إلى المجموعة';
+
+  @override
+  String groupWritingAs(String name) {
+    return 'تكتب باسم $name';
+  }
+
+  @override
+  String groupWritingHidden(String alias) {
+    return 'تكتب باسم $alias. اسمك مخفي.';
+  }
+
+  @override
+  String get groupChatNotice =>
+      'تحصل على اسم جديد كل يوم عند منتصف الليل بتوقيت الصين. يمكن لمشرفي المجموعة حذف الرسائل لكنهم لا يرون من كتبها.';
+
+  @override
+  String get groupWarningTitle => 'قبل أن تكتب دون اسمك';
+
+  @override
+  String get groupWarningBody =>
+      'يخفي التطبيق اسمك وحسابك هنا، حتى عن مشرفي المجموعة. ومع ذلك قد يعرفك الآخرون من أسلوبك، أو مما تحكيه، أو من وقت الكتابة، أو مما تظهره صورة، أو لأن المجموعة صغيرة. ويمكن لـ Campus Connect نفسه معرفة الحساب، مثلًا بعد بلاغ خطير.';
+
+  @override
+  String get groupWarningOk => 'فهمت';
+
+  @override
+  String get groupMute => 'كتم هذه المجموعة';
+
+  @override
+  String get groupMuteHint =>
+      'لا إشعارات من الدردشة. تستمر الدعوات والردود على مواضيعك في الوصول.';
+
+  @override
+  String get groupMuted => 'مكتومة';
+
+  @override
+  String get groupOlderMessages => 'عرض الرسائل الأقدم';
+
+  @override
+  String get deleteMessageTitle => 'حذف هذه الرسالة؟';
+
+  @override
+  String get groupAnonymousAlways =>
+      'لكل مجموعة دردشة مجهولة لا يمكن إيقافها. يمكن للمشرفين حذف رسالة، لكنهم لا يرون أبدًا من كتبها.';
+
+  @override
+  String notifyGroupMessage(String group) {
+    return 'رسائل جديدة في $group';
+  }
+
+  @override
+  String notifyGroupAnonymousMessage(String group) {
+    return 'رسائل مجهولة جديدة في $group';
+  }
+
+  @override
+  String get messagesAdd => 'إنشاء مجموعة أو البحث عنها';
 }

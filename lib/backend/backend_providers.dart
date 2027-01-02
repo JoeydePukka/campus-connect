@@ -8,6 +8,7 @@ import '../features/authentication/domain/auth_repository.dart';
 import '../features/authoring/domain/authoring_repository.dart';
 import '../features/campus_feed/domain/feed_repository.dart';
 import '../features/friends/domain/friends_repository.dart';
+import '../features/groups/domain/group_chats.dart';
 import '../features/groups/domain/groups_repository.dart';
 import '../features/messaging/domain/chat_receipts.dart';
 import '../features/messaging/domain/messaging_repository.dart';
@@ -40,6 +41,7 @@ class Backend {
     required this.receipts,
     required this.friends,
     required this.groups,
+    required this.groupChats,
     required this.notifications,
     required this.live,
     required this.push,
@@ -62,6 +64,7 @@ class Backend {
   final ChatReceiptsRepository receipts;
   final FriendsRepository friends;
   final GroupsRepository groups;
+  final GroupChatsRepository groupChats;
   final NotificationsRepository notifications;
   final LiveUpdates live;
   final PushRepository push;

@@ -136,10 +136,10 @@ class _GroupMembersScreenState extends ConsumerState<GroupMembersScreen> {
 
     return Scaffold(
       appBar: AppHeader(
-        section: AppSection.groups,
+        section: AppSection.messages,
         title: l.groupMembers,
         leading: BackButton(
-          onPressed: () => context.go('/groups/${widget.id}'),
+          onPressed: () => context.go('/messages/group/${widget.id}/info'),
         ),
       ),
       body: ContentWidth(

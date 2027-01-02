@@ -13,6 +13,7 @@ import '../../features/authentication/domain/auth_repository.dart';
 import '../../features/authoring/domain/authoring_repository.dart';
 import '../../features/campus_feed/domain/feed_repository.dart';
 import '../../features/friends/domain/friends_repository.dart';
+import '../../features/groups/domain/group_chats.dart';
 import '../../features/groups/domain/groups_repository.dart';
 import '../../features/messaging/domain/chat_receipts.dart';
 import '../../features/messaging/domain/chat_theme.dart';
@@ -66,6 +67,7 @@ Future<Backend> connectSupabase({
     receipts: _SupabaseReceipts(client),
     friends: _SupabaseFriends(client),
     groups: _SupabaseGroups(client),
+    groupChats: _SupabaseGroupChats(client),
     notifications: _SupabaseNotifications(client),
     live: SupabaseLive(client),
     push: _SupabasePush(client),
@@ -1243,10 +1245,6 @@ class _SupabaseGroups implements GroupsRepository {
   );
 
   @override
-  Future<List<Group>> mine() =>
-      _guard(() async => (await _rows('my_groups')).map(_group).toList());
-
-  @override
   Future<List<Group>> invitations() => _guard(
     () async => (await _rows('my_group_invitations')).map(_group).toList(),
   );
@@ -1444,6 +1442,121 @@ class _SupabaseGroups implements GroupsRepository {
   Future<String?> myAlias(String group) => _guard(
     () => _db.rpc<String?>('my_group_alias', params: {'p_group': group}),
   );
+}
+
+class _SupabaseGroupChats implements GroupChatsRepository {
+  _SupabaseGroupChats(this._db);
+  final SupabaseClient _db;
+
+  Future<List<_Row>> _rows(String name, [Map<String, Object?>? params]) async =>
+      (await _db.rpc<List<dynamic>>(name, params: params)).cast<_Row>();
+
+  Future<void> _run(String name, Map<String, Object?> params) =>
+      _guard(() => _db.rpc<void>(name, params: params));
+
+  static GroupSpace _space(_Row r) =>
+      r['anonymous'] as bool ? GroupSpace.anonymous : GroupSpace.official;
+
+  @override
+  Stream<Map<GroupSide, GroupSignal>> watchSignals() => _db
+      .from('group_chat_states')
+      .stream(primaryKey: ['id'])
+      .eq('user_id', _db.auth.currentUser!.id)
+      .map(
+        (rows) => {
+          for (final r in rows)
+            (r['group_id'] as String, _space(r)): (
+              changes: r['changes'] as int,
+              removals: r['removals'] as int,
+            ),
+        },
+      );
+
+  @override
+  Future<List<GroupChat>> chats() => _guard(() async {
+    final sides = <String, Map<GroupSpace, _Row>>{};
+    for (final r in await _rows('my_group_chats')) {
+      (sides[r['group_id'] as String] ??= {})[_space(r)] = r;
+    }
+    GroupChatSide side(_Row r) => GroupChatSide(
+      lastText: r['last_body'] as String?,
+      lastAt: r['last_at'] == null
+          ? null
+          : DateTime.parse(r['last_at'] as String).toLocal(),
+      lastName: r['last_name'] as String?,
+      lastMine: r['last_mine'] == true,
+      lastVoice: r['last_voice'] == true,
+      unread: r['unread'] as int,
+    );
+    return [
+      for (final MapEntry(key: id, value: both) in sides.entries)
+        GroupChat(
+          id: id,
+          name: both.values.first['name'] as String,
+          restricted: both.values.first['restricted'] as bool,
+          members: (both.values.first['members'] as num).toInt(),
+          muted: both.values.first['muted'] as bool,
+          official: side(both[GroupSpace.official]!),
+          anonymous: side(both[GroupSpace.anonymous]!),
+        ),
+    ];
+  });
+
+  @override
+  Future<List<GroupMessage>> messages(
+    String group,
+    GroupSpace space, {
+    String? before,
+    String? after,
+  }) => _guard(
+    () async => [
+      for (final r in await _rows('group_messages', {
+        'p_group': group,
+        'p_anonymous': space == GroupSpace.anonymous,
+        'p_before': ?before,
+        'p_after': ?after,
+      }))
+        GroupMessage(
+          content: _SupabaseGroups._text(ContentType.groupMessage, r),
+          sentAt: _date(r),
+          mine: r['mine'] as bool,
+          author: _SupabaseGroups._named(r),
+          alias: r['alias'] as String?,
+          replyTo: r['reply_to'] as String?,
+          photos: _photos(r),
+          voice: _voice(r),
+        ),
+    ],
+  );
+
+  @override
+  Future<void> send(
+    String group,
+    GroupSpace space,
+    String text, {
+    List<String> photos = const [],
+    String? voice,
+    String? replyTo,
+  }) => _run('send_group_message', {
+    'p_group': group,
+    'p_anonymous': space == GroupSpace.anonymous,
+    'p_body': text,
+    'p_photos': photos,
+    'p_reply_to': replyTo,
+    'p_voice': voice,
+  });
+
+  @override
+  Future<void> markRead(String messageId) =>
+      _run('mark_group_read', {'p_message': messageId});
+
+  @override
+  Future<void> mute(String group, {required bool muted}) =>
+      _run('mute_group', {'p_group': group, 'p_muted': muted});
+
+  @override
+  Future<bool> newToAnonymous() =>
+      _guard(() => _db.rpc<bool>('new_to_anonymous_chat'));
 }
 
 class _SupabaseAdmin implements AdminRepository {

@@ -10,17 +10,18 @@ import '../../../shared/widgets/app_header.dart';
 import '../../../shared/widgets/common.dart';
 import '../domain/groups_repository.dart';
 import 'group_dialogs.dart';
+import 'group_sides.dart';
 import 'groups_providers.dart';
 
-/// Invitations, the reader's groups, and open groups to join.
-class GroupsScreen extends ConsumerStatefulWidget {
-  const GroupsScreen({super.key});
+/// Invitations, and open groups to join.
+class FindGroupsScreen extends ConsumerStatefulWidget {
+  const FindGroupsScreen({super.key});
 
   @override
-  ConsumerState<GroupsScreen> createState() => _GroupsScreenState();
+  ConsumerState<FindGroupsScreen> createState() => _FindGroupsScreenState();
 }
 
-class _GroupsScreenState extends ConsumerState<GroupsScreen> {
+class _FindGroupsScreenState extends ConsumerState<FindGroupsScreen> {
   String _search = '';
   Timer? _typing;
 
@@ -31,15 +32,9 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
   }
 
   void _refresh() {
-    ref.invalidate(groupsProvider);
+    ref.invalidate(groupInvitationsProvider);
+    ref.invalidate(groupChatsProvider);
     ref.invalidate(discoverProvider);
-  }
-
-  Future<void> _create() async {
-    final id = await showGroupForm(context, ref);
-    if (id == null || !mounted) return;
-    _refresh();
-    context.go('/groups/$id');
   }
 
   @override
@@ -54,27 +49,31 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
     final found = ref.watch(discoverProvider(_search));
 
     return Scaffold(
-      appBar: AppHeader(section: AppSection.groups, title: l.navGroups),
+      appBar: AppHeader(
+        section: AppSection.messages,
+        title: l.groupsFind,
+        leading: BackButton(onPressed: () => context.go('/messages')),
+      ),
       body: ContentWidth(
         child: RefreshIndicator(
           onRefresh: () async {
             _refresh();
-            await ref.read(groupsProvider.future);
+            await ref.read(groupInvitationsProvider.future);
           },
           child: AsyncBody(
-            value: ref.watch(groupsProvider),
+            value: ref.watch(groupInvitationsProvider),
             onRetry: _refresh,
-            builder: (overview) => ListView(
+            builder: (invitations) => ListView(
               padding: pagePadding(context),
               children: [
                 FilledButton.icon(
-                  onPressed: _create,
+                  onPressed: () => createGroup(context, ref),
                   icon: const Icon(Icons.group_add_outlined),
                   label: Text(l.groupCreate),
                 ),
-                if (overview.invitations.isNotEmpty) ...[
+                if (invitations.isNotEmpty) ...[
                   title(l.groupInvitations),
-                  for (final group in overview.invitations)
+                  for (final group in invitations)
                     _GroupCard(
                       group,
                       key: ValueKey('invited-${group.id}'),
@@ -87,7 +86,7 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
                                 ) &&
                                 context.mounted) {
                               _refresh();
-                              context.go('/groups/${group.id}');
+                              context.go('/messages/group/${group.id}');
                             }
                           },
                           child: Text(l.accept),
@@ -106,10 +105,6 @@ class _GroupsScreenState extends ConsumerState<GroupsScreen> {
                       ],
                     ),
                 ],
-                title(l.groupsMine),
-                if (overview.mine.isEmpty) Text(l.groupsMineEmpty),
-                for (final group in overview.mine)
-                  _GroupCard(group, key: ValueKey('mine-${group.id}')),
                 title(l.groupsDiscover),
                 TextField(
                   decoration: InputDecoration(
@@ -155,24 +150,14 @@ class _GroupCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final accent = CampusColors.of(context).section(AppSection.groups).accent;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ListTile(
-            onTap: () => context.go('/groups/${group.id}'),
-            leading: CircleAvatar(
-              backgroundColor: accent.tint,
-              foregroundColor: accent.color,
-              child: Icon(
-                group.restricted ? Icons.lock_outline : Icons.groups_outlined,
-                semanticLabel: group.restricted
-                    ? l.groupRestricted
-                    : l.groupPublic,
-              ),
-            ),
+            onTap: () => context.go('/messages/group/${group.id}'),
+            leading: GroupPicture(restricted: group.restricted),
             title: Text(group.name),
             subtitle: Text(
               [
