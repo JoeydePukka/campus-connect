@@ -13,6 +13,7 @@ import '../../features/authentication/domain/auth_repository.dart';
 import '../../features/authoring/domain/authoring_repository.dart';
 import '../../features/campus_feed/domain/feed_repository.dart';
 import '../../features/friends/domain/friends_repository.dart';
+import '../../features/groups/domain/groups_repository.dart';
 import '../../features/messaging/domain/chat_receipts.dart';
 import '../../features/messaging/domain/chat_theme.dart';
 import '../../features/messaging/domain/messaging_repository.dart';
@@ -64,6 +65,7 @@ Future<Backend> connectSupabase({
     messaging: _SupabaseMessaging(client),
     receipts: _SupabaseReceipts(client),
     friends: _SupabaseFriends(client),
+    groups: _SupabaseGroups(client),
     notifications: _SupabaseNotifications(client),
     live: SupabaseLive(client),
     push: _SupabasePush(client),
@@ -1209,6 +1211,229 @@ class _SupabaseNotifications implements NotificationsRepository {
     );
     return _notification(row);
   });
+}
+
+class _SupabaseGroups implements GroupsRepository {
+  _SupabaseGroups(this._db);
+  final SupabaseClient _db;
+
+  Future<List<_Row>> _rows(String name, [Map<String, Object?>? params]) async =>
+      (await _db.rpc<List<dynamic>>(name, params: params)).cast<_Row>();
+
+  Future<void> _run(String name, Map<String, Object?> params) =>
+      _guard(() => _db.rpc<void>(name, params: params));
+
+  static GroupRole _role(Object? name) => GroupRole.values.byName('$name');
+
+  static Group _group(_Row r, {bool restricted = false}) => Group(
+    id: r['id'] as String,
+    name: r['name'] as String,
+    description: r['description'] as String,
+    restricted: r['restricted'] as bool? ?? restricted,
+    members: (r['members'] as num).toInt(),
+    role: r['role'] == null ? null : _role(r['role']),
+    invited: r['invited'] as bool? ?? false,
+    invitedBy: r['invited_by'] as String?,
+  );
+
+  @override
+  Future<List<Group>> mine() =>
+      _guard(() async => (await _rows('my_groups')).map(_group).toList());
+
+  @override
+  Future<List<Group>> invitations() => _guard(
+    () async => (await _rows('my_group_invitations')).map(_group).toList(),
+  );
+
+  @override
+  Future<List<Group>> discover(String search) => _guard(
+    () async => (await _rows('discover_groups', {
+      'p_search': search,
+    })).map(_group).toList(),
+  );
+
+  @override
+  Future<Group> details(String group) => _guard(
+    () async => _group(
+      _found((await _rows('group_details', {'p_group': group})).firstOrNull),
+    ),
+  );
+
+  @override
+  Future<String> create({
+    required String name,
+    required String description,
+    required bool restricted,
+  }) => _guard(
+    () => _db.rpc<String>(
+      'create_group',
+      params: {
+        'p_name': name,
+        'p_description': description,
+        'p_restricted': restricted,
+      },
+    ),
+  );
+
+  @override
+  Future<void> edit(
+    String group, {
+    required String name,
+    required String description,
+  }) => _run('edit_group', {
+    'p_group': group,
+    'p_name': name,
+    'p_description': description,
+  });
+
+  @override
+  Future<void> delete(String group) => _run('delete_group', {'p_group': group});
+
+  @override
+  Future<void> join(String group) => _run('join_group', {'p_group': group});
+
+  @override
+  Future<void> declineInvitation(String group) =>
+      _run('decline_group_invitation', {'p_group': group});
+
+  @override
+  Future<void> leave(String group) => _run('leave_group', {'p_group': group});
+
+  @override
+  Future<List<GroupMember>> members(String group) => _guard(
+    () async => [
+      for (final r in await _rows('group_members', {'p_group': group}))
+        GroupMember(
+          Person(
+            id: r['user_id'] as String,
+            name: r['name'] as String,
+            username: r['username'] as String?,
+            avatar: r['avatar'] as String?,
+          ),
+          _role(r['role']),
+        ),
+    ],
+  );
+
+  @override
+  Future<List<Person>> invited(String group) => _guard(
+    () async => [
+      for (final r in await _rows('group_invited', {'p_group': group}))
+        Person(
+          id: r['username'] as String,
+          name: r['name'] as String,
+          username: r['username'] as String,
+        ),
+    ],
+  );
+
+  @override
+  Future<Map<String, InviteResult>> invite(String group, List<String> names) =>
+      _guard(
+        () async => {
+          for (final r in await _rows('invite_to_group', {
+            'p_group': group,
+            'p_usernames': names,
+          }))
+            r['username'] as String: InviteResult.values.byName(
+              r['result'] as String,
+            ),
+        },
+      );
+
+  @override
+  Future<void> withdrawInvitation(String group, String username) => _run(
+    'withdraw_group_invitation',
+    {'p_group': group, 'p_username': username},
+  );
+
+  @override
+  Future<void> removeMember(String group, String user) =>
+      _run('remove_group_member', {'p_group': group, 'p_user': user});
+
+  @override
+  Future<void> setRole(String group, String user, GroupRole role) => _run(
+    'set_group_role',
+    {'p_group': group, 'p_user': user, 'p_role': role.name},
+  );
+
+  static UserContent _text(ContentType type, _Row r) => UserContent(
+    ref: ContentRef(type, r['id'] as String),
+    text: r['body'] as String,
+  );
+
+  static Person? _named(_Row r) => r['author_id'] == null ? null : _author(r);
+
+  static GroupPost _post(_Row r) => GroupPost(
+    content: _text(ContentType.groupPost, r),
+    groupId: r['group_id'] as String,
+    space: r['anonymous'] as bool ? GroupSpace.anonymous : GroupSpace.official,
+    createdAt: _date(r),
+    mine: r['mine'] as bool,
+    comments: (r['comments'] as num).toInt(),
+    author: _named(r),
+    alias: r['alias'] as String?,
+  );
+
+  @override
+  Future<List<GroupPost>> posts(
+    String group,
+    GroupSpace space, {
+    String? before,
+  }) => _guard(
+    () async => (await _rows('group_posts', {
+      'p_group': group,
+      'p_anonymous': space == GroupSpace.anonymous,
+      'p_before': before,
+    })).map(_post).toList(),
+  );
+
+  @override
+  Future<GroupPost> post(String id) => _guard(
+    () async =>
+        _post(_found((await _rows('group_post', {'p_post': id})).firstOrNull)),
+  );
+
+  @override
+  Future<List<GroupComment>> comments(String post) => _guard(
+    () async => [
+      for (final r in await _rows('group_comments', {'p_post': post}))
+        GroupComment(
+          content: _text(ContentType.groupComment, r),
+          createdAt: _date(r),
+          mine: r['mine'] as bool,
+          removed: r['removed'] as bool,
+          parentId: r['parent_id'] as String?,
+          author: _named(r),
+          alias: r['alias'] as String?,
+        ),
+    ],
+  );
+
+  @override
+  Future<void> addPost(String group, GroupSpace space, String text) =>
+      _run('add_group_post', {
+        'p_group': group,
+        'p_anonymous': space == GroupSpace.anonymous,
+        'p_body': text,
+      });
+
+  @override
+  Future<void> addComment(String post, String text, {String? parentId}) => _run(
+    'add_group_comment',
+    {'p_post': post, 'p_body': text, 'p_parent': parentId},
+  );
+
+  @override
+  Future<void> remove(ContentRef item) => _run('remove_group_content', {
+    'p_type': item.type.wireName,
+    'p_id': item.id,
+  });
+
+  @override
+  Future<String?> myAlias(String group) => _guard(
+    () => _db.rpc<String?>('my_group_alias', params: {'p_group': group}),
+  );
 }
 
 class _SupabaseAdmin implements AdminRepository {

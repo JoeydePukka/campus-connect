@@ -59,8 +59,8 @@ class PostColors {
   final Color onButton;
 }
 
-/// The four parts of the app, in the order of their tabs.
-enum AppSection { home, anonymous, messages, profile }
+/// The five parts of the app, in the order of their tabs.
+enum AppSection { home, anonymous, groups, messages, profile }
 
 /// A section's header and tab.
 @immutable
@@ -191,6 +191,11 @@ class CampusColors extends ThemeExtension<CampusColors> {
         accent: Accent(Color(0xFF5B34E6), Color(0xFFEBE5FF)),
       ),
       SectionColors(
+        background: Color(0xFFB81F74),
+        shade: Color(0xFF94165C),
+        accent: Accent(Color(0xFFB81F74), Color(0xFFFFE2F0)),
+      ),
+      SectionColors(
         background: Color(0xFF1667E8),
         shade: Color(0xFF0F52BF),
         accent: Accent(Color(0xFF1B5BD8), Color(0xFFE0EBFF)),
@@ -224,6 +229,11 @@ class CampusColors extends ThemeExtension<CampusColors> {
         background: Color(0xFF46397F),
         shade: Color(0xFF352A66),
         accent: Accent(Color(0xFFAF98FF), Color(0xFF352A70)),
+      ),
+      SectionColors(
+        background: Color(0xFF692F51),
+        shade: Color(0xFF50213D),
+        accent: Accent(Color(0xFFFF93C9), Color(0xFF50213D)),
       ),
       SectionColors(
         background: Color(0xFF28497A),

@@ -13,7 +13,7 @@ enum TabStyle {
   side,
 }
 
-/// One of the app's four sections, in that section's colour.
+/// One of the app's five sections, in that section's colour.
 class SectionTab extends StatelessWidget {
   const SectionTab({
     super.key,
@@ -24,6 +24,7 @@ class SectionTab extends StatelessWidget {
     required this.selected,
     required this.style,
     required this.onTap,
+    this.showName = true,
   });
 
   final AppSection section;
@@ -34,11 +35,14 @@ class SectionTab extends StatelessWidget {
   final TabStyle style;
   final VoidCallback onTap;
 
+  /// In the bar, whether the chosen tab has room for its name.
+  final bool showName;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = CampusColors.of(context).section(section);
-    final named = style != TabStyle.bar || selected;
+    final named = style != TabStyle.bar || (selected && showName);
     final iconBox = Icon(
       selected ? selectedIcon : icon,
       size: 23,
@@ -62,7 +66,7 @@ class SectionTab extends StatelessWidget {
             : const Duration(milliseconds: 180),
         height: 48,
         constraints: const BoxConstraints(minWidth: 48),
-        padding: EdgeInsets.symmetric(horizontal: selected ? 16 : 0),
+        padding: EdgeInsets.symmetric(horizontal: named ? 16 : 0),
         decoration: BoxDecoration(color: fill, borderRadius: round),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -70,7 +74,7 @@ class SectionTab extends StatelessWidget {
           spacing: AppSpacing.sm,
           children: [
             iconBox,
-            if (selected)
+            if (named)
               // Shrinks a long name on a narrow phone instead of cutting it.
               Flexible(
                 child: FittedBox(

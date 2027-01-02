@@ -1226,4 +1226,210 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get navGroups => 'Groups';
+
+  @override
+  String get groupCreate => 'Create a group';
+
+  @override
+  String get groupEdit => 'Edit group';
+
+  @override
+  String get groupInvitations => 'Invitations';
+
+  @override
+  String groupInvitedBy(String username) {
+    return 'Invited by $username';
+  }
+
+  @override
+  String get groupsMine => 'My groups';
+
+  @override
+  String get groupsMineEmpty => 'You’re not in a group yet.';
+
+  @override
+  String get groupsDiscover => 'Discover groups';
+
+  @override
+  String get groupsSearch => 'Search public groups';
+
+  @override
+  String get groupsDiscoverEmpty => 'No other public groups found.';
+
+  @override
+  String get groupName => 'Group name';
+
+  @override
+  String get groupDescription => 'What is it about? (optional)';
+
+  @override
+  String get groupPublic => 'Public';
+
+  @override
+  String get groupPublicHint =>
+      'Everyone on Campus Connect can find it and join.';
+
+  @override
+  String get groupRestricted => 'Invitation only';
+
+  @override
+  String get groupRestrictedHint =>
+      'Only people you invite can see it and join. You can’t change this later.';
+
+  @override
+  String get groupMembers => 'Members';
+
+  @override
+  String groupMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get groupJoin => 'Join group';
+
+  @override
+  String get groupJoinExplained =>
+      'Members can post with their username on the Official side, or under a name that changes every day on the Anonymous side. Other members can see that you joined.';
+
+  @override
+  String get groupLeave => 'Leave group';
+
+  @override
+  String groupLeaveTitle(String group) {
+    return 'Leave $group?';
+  }
+
+  @override
+  String get groupLeaveBody =>
+      'What you posted stays in the group. If you are the owner, another member becomes the owner. If you are the last member, the group is deleted.';
+
+  @override
+  String get groupDelete => 'Delete group';
+
+  @override
+  String groupDeleteTitle(String group) {
+    return 'Delete $group?';
+  }
+
+  @override
+  String get groupDeleteBody =>
+      'All posts and comments on both sides are deleted for everyone. This can’t be undone.';
+
+  @override
+  String get groupOfficial => 'Official';
+
+  @override
+  String get groupOfficialNotice =>
+      'Your name and username are shown on everything you post here.';
+
+  @override
+  String get groupAnonymousNotice =>
+      'Names here change every day at midnight, China time, on older posts too. Members and group admins can’t see who wrote something, but your writing style, details you share and small groups can give you away.';
+
+  @override
+  String groupAliasToday(String alias) {
+    return 'Today you are $alias.';
+  }
+
+  @override
+  String get groupAliasLater =>
+      'You get a name for today when you write something.';
+
+  @override
+  String get groupPostAnonymous => 'New anonymous post';
+
+  @override
+  String groupHintOfficial(String username) {
+    return 'Posting as $username';
+  }
+
+  @override
+  String get groupHintAnonymous => 'Write without showing your name';
+
+  @override
+  String get groupCommentAnonymous => 'Comment anonymously';
+
+  @override
+  String get groupOlder => 'Show older posts';
+
+  @override
+  String get groupRemoveScope => 'It disappears for everyone in the group.';
+
+  @override
+  String get groupInvite => 'Invite students';
+
+  @override
+  String get groupInviteHint =>
+      'Usernames, separated by spaces or commas. Only the accounts you invite can use the invitation.';
+
+  @override
+  String get groupInviteSend => 'Send invitations';
+
+  @override
+  String groupInviteDone(String username) {
+    return '$username is invited.';
+  }
+
+  @override
+  String groupInviteMember(String username) {
+    return '$username is already a member.';
+  }
+
+  @override
+  String groupInviteUnknown(String username) {
+    return '$username wasn’t found.';
+  }
+
+  @override
+  String get groupInvitedList => 'Not joined yet';
+
+  @override
+  String get groupWithdraw => 'Withdraw';
+
+  @override
+  String get groupRoleOwner => 'Owner';
+
+  @override
+  String get groupRoleAdmin => 'Admin';
+
+  @override
+  String get groupRoleModerator => 'Moderator';
+
+  @override
+  String get groupRoleMember => 'Member';
+
+  @override
+  String groupMakeRole(String role) {
+    return 'Change role to: $role';
+  }
+
+  @override
+  String groupHandOverTitle(String name) {
+    return 'Make $name the owner?';
+  }
+
+  @override
+  String get groupHandOverBody =>
+      'You become an admin and can’t take this back yourself.';
+
+  @override
+  String get groupRemoveMember => 'Remove from group';
+
+  @override
+  String groupRemoveMemberTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get groupRemoveMemberBody =>
+      'They lose access to both sides and can only return when invited. What they posted stays.';
 }

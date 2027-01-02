@@ -30,6 +30,7 @@ import '../../shared/models/content.dart';
 import '../../shared/models/person.dart';
 import '../backend_providers.dart';
 import 'fixture_admin.dart';
+import 'fixture_groups.dart';
 import 'fixture_texts.dart';
 
 /// DEVELOPMENT ONLY. An in-memory stand-in used when a build is started with
@@ -343,6 +344,7 @@ class FixtureBackend
     messaging: this,
     receipts: _FixtureReceipts(this),
     friends: _FixtureFriends(this),
+    groups: groups,
     notifications: notifications ?? _FixtureNotifications(this),
     live: this,
     push: _FixturePush(this),
@@ -351,6 +353,8 @@ class FixtureBackend
     translation: this,
     admin: admin,
   );
+
+  final groups = FixtureGroups();
 
   static const me = SessionUser(
     id: 'dev-me',
