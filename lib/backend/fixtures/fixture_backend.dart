@@ -676,6 +676,21 @@ class FixtureBackend
   /// Addresses that were sent another confirmation link.
   final List<String> confirmationsResent = [];
 
+  /// The code that fixtures accept.
+  static const confirmationCode = '123456';
+
+  @override
+  Future<void> confirmEmail({
+    required String email,
+    required String code,
+  }) async {
+    await _wait();
+    if (code != confirmationCode) {
+      throw const AppFailure(FailureCode.codeWrong);
+    }
+    _setUser(me);
+  }
+
   @override
   Future<void> resendConfirmation(String email) async {
     await _wait();

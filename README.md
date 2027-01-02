@@ -86,6 +86,8 @@ It opens in mainland China without a VPN, but the first visit is slow there: 25 
 
 Supabase's own email reaches only members of the Supabase organisation, so the live project sends through a Gmail account (custom SMTP, entered by the owner in the Supabase dashboard, never in this repository). Site URL is the public address above, which is where confirmation and password links lead.
 
+**Confirming a new account** works with the code in the email, typed in the app, or with its link. The code is needed because Gmail does not let people open links in its spam folder. The text of the email is in [docs/EMAIL.md](docs/EMAIL.md) and is entered in the Supabase dashboard by the owner, before this version of the website.
+
 Links use the implicit flow, so they also work in another browser or on another device than the one that asked for them.
 
 ## What works today

@@ -93,6 +93,8 @@ Future<T> _guard<T>(Future<T> Function() run) async {
       'invalid_credentials' => FailureCode.credentials,
       'email_not_confirmed' => FailureCode.confirmEmail,
       'same_password' => FailureCode.samePassword,
+      // The server does not tell a wrong code from an old one.
+      'otp_expired' => FailureCode.codeWrong,
       'over_request_rate_limit' ||
       'over_email_send_rate_limit' => FailureCode.rateLimited,
       _ => FailureCode.unknown,
@@ -293,6 +295,13 @@ class _SupabaseAuth implements AuthRepository {
   @override
   Future<void> requestPasswordReset(String email) =>
       _guard(() => _db.auth.resetPasswordForEmail(email));
+
+  @override
+  Future<void> confirmEmail({required String email, required String code}) =>
+      _guard(
+        () =>
+            _db.auth.verifyOTP(email: email, token: code, type: OtpType.signup),
+      );
 
   @override
   Future<void> resendConfirmation(String email) =>

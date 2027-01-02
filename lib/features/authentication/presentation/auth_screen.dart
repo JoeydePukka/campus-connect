@@ -94,12 +94,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         // The account exists now, so go on to the sign-in page. The same
         // happens when someone signs in before opening the link.
         final email = _email.text.trim();
+        final send = _mode == _Mode.signIn;
         setState(() {
           _busy = false;
           _mode = _Mode.signIn;
           _toConfirm = email;
         });
-        await showCheckEmail(context, email);
+        await showCheckEmail(context, email, send: send);
         return;
       }
       setState(() => _failure = failure);

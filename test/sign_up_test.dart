@@ -15,6 +15,16 @@ class _Refusing extends FixtureBackend {
       throw const AppFailure(FailureCode.rateLimited);
 }
 
+class _Unconfirmed extends FixtureBackend {
+  _Unconfirmed() : super(latency: Duration.zero);
+
+  @override
+  Future<void> signIn({
+    required String email,
+    required String password,
+  }) async => throw const AppFailure(FailureCode.confirmEmail);
+}
+
 void main() {
   testWidgets('after signing up, says to check the email and offers sign-in', (
     tester,
@@ -60,6 +70,64 @@ void main() {
       find.widgetWithText(TextFormField, 'dee@example.invalid'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the code from the email confirms and signs in', (tester) async {
+    final l = strings(AppLanguage.en);
+    final backend = await pumpCampusConnect(tester, user: null);
+    backend.requiresEmailConfirmation = true;
+    await tester.ensureVisible(find.text(l.needAccount));
+    await tester.tap(find.text(l.needAccount));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Dee');
+    await tester.enterText(fields.at(1), 'dee_01');
+    await tester.enterText(fields.at(2), 'dee@example.invalid');
+    await tester.enterText(fields.at(3), 'long enough 1');
+    await tester.ensureVisible(find.text(l.signUp));
+    await tester.tap(find.text(l.signUp));
+    await tester.pumpAndSettle();
+
+    final popup = find.byType(AlertDialog);
+    final code = find.descendant(of: popup, matching: find.byType(TextField));
+    Future<void> confirm(String text) async {
+      await tester.enterText(code, text);
+      final button = find.descendant(
+        of: popup,
+        matching: find.text(l.checkEmailConfirm),
+      );
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    }
+
+    await confirm('12');
+    expect(find.text(l.codeWrong), findsOneWidget);
+    await confirm('654321');
+    expect(find.text(l.codeWrong), findsOneWidget);
+    // Pasted with spaces, in Arabic digits.
+    await confirm(' ١٢٣ ٤٥٦ ');
+    expect(popup, findsNothing);
+    expect(find.byType(CheckEmail), findsNothing);
+    expect(find.text(l.signIn), findsNothing);
+  });
+
+  testWidgets('signing in before confirming sends a new code by itself', (
+    tester,
+  ) async {
+    final l = strings(AppLanguage.en);
+    final backend = _Unconfirmed();
+    await pumpCampusConnect(tester, user: null, backend: backend);
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'dee@example.invalid');
+    await tester.enterText(fields.at(1), 'long enough 1');
+    await tester.ensureVisible(find.text(l.signIn));
+    await tester.tap(find.text(l.signIn));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(backend.confirmationsResent, ['dee@example.invalid']);
+    expect(find.text(l.checkEmailSent), findsOneWidget);
   });
 
   testWidgets('a refused resend is shown as an error, not as sent', (

@@ -30,7 +30,11 @@ abstract interface class AuthRepository {
   /// For accounts with `mustChooseUsername`. Works once.
   Future<void> chooseUsername(String username);
 
-  /// Emails the link that confirms a new account once more.
+  /// Confirms a new account with the code from the email, and signs in. Throws
+  /// `codeWrong` for a wrong code and for one that is too old.
+  Future<void> confirmEmail({required String email, required String code});
+
+  /// Emails the code and link that confirm a new account once more.
   Future<void> resendConfirmation(String email);
 
   /// True when the app was opened with an emailed link that no longer works.
