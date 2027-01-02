@@ -175,6 +175,7 @@ test("nothing on the anonymous side points to an account", async () => {
   // No function takes an alias, and only known ones are open.
   const open = (await db.query<Row>(`select proname n, pg_get_function_arguments(p.oid) a from pg_proc p
     join pg_namespace s on s.oid = pronamespace where nspname = 'public' and proname like '%group%'
+    and proname <> 'search_groups' -- checked in search.test.ts
     and has_function_privilege('authenticated', p.oid, 'execute')`)).rows;
   assert.equal(open.length, 24);
   assert.ok(open.every((f) => !/alias|persona/.test(f.a)));

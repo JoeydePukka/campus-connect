@@ -9,6 +9,7 @@ import '../../../shared/widgets/common.dart';
 import '../../../shared/widgets/composer.dart';
 import '../../../shared/widgets/write_sheet.dart';
 import '../../notifications/presentation/notifications_screen.dart';
+import '../../search/presentation/search_screen.dart';
 import 'feed_providers.dart';
 import 'post_card.dart';
 import '../../../shared/widgets/app_header.dart';
@@ -23,6 +24,7 @@ class FeedScreen extends ConsumerWidget {
       appBar: AppHeader(
         section: AppSection.home,
         title: '${AppConfig.appName} · ${AppConfig.campusCode}',
+        leading: const SearchButton('/home'),
         actions: const [NotificationsButton()],
       ),
       body: WithWriteButton(

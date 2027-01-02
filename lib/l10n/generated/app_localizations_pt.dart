@@ -1450,4 +1450,101 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get groupRemoveMemberBody =>
       'Perde o acesso aos dois lados e só pode voltar com convite. O que publicou fica.';
+
+  @override
+  String get search => 'Buscar';
+
+  @override
+  String searchHint(String app) {
+    return 'Buscar no $app';
+  }
+
+  @override
+  String get searchClear => 'Limpar';
+
+  @override
+  String get searchAll => 'Tudo';
+
+  @override
+  String get searchPeople => 'Pessoas';
+
+  @override
+  String get searchPosts => 'Publicações';
+
+  @override
+  String get searchTopics => 'Tópicos';
+
+  @override
+  String get searchMyTopics => 'Tópicos nos meus grupos';
+
+  @override
+  String get searchSeeAll => 'Ver tudo';
+
+  @override
+  String get searchMore => 'Mostrar mais';
+
+  @override
+  String get searchRecent => 'Recentes';
+
+  @override
+  String searchForget(String text) {
+    return 'Remover $text';
+  }
+
+  @override
+  String get searchQuick => 'Encontrar rápido';
+
+  @override
+  String get searchAddFriend => 'Adicionar';
+
+  @override
+  String get searchByName => 'Buscar por nome ou nome de usuário';
+
+  @override
+  String get searchFindGroup => 'Encontrar um grupo';
+
+  @override
+  String get searchFindGroupHint => 'Grupos públicos do campus';
+
+  @override
+  String get searchAsked => 'Solicitado';
+
+  @override
+  String get searchAnswer => 'Responder';
+
+  @override
+  String get searchHiddenNote =>
+      'Quem escolheu não aparecer na busca não é mostrado.';
+
+  @override
+  String get searchNothing => 'Nada encontrado';
+
+  @override
+  String get searchNothingHint =>
+      'Verifique a ortografia ou tente uma palavra mais curta. Grupos privados, mensagens privadas e nomes anônimos nunca aparecem aqui.';
+
+  @override
+  String get searchTooShort => 'Digite pelo menos duas letras.';
+
+  @override
+  String get findableTitle => 'Mostrar-me na busca';
+
+  @override
+  String get findableHint =>
+      'Outros estudantes podem encontrar você por nome ou nome de usuário. De qualquer forma, suas publicações podem ser encontradas pelas palavras delas.';
+
+  @override
+  String get pickPeople => 'Escolher pessoas';
+
+  @override
+  String pickPeopleDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Escolher $count pessoas',
+      one: 'Escolher 1 pessoa',
+      zero: 'Escolher',
+    );
+    return '$_temp0';
+  }
 }

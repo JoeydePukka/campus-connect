@@ -2574,6 +2574,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'They lose access to both sides and can only return when invited. What they posted stays.'**
   String get groupRemoveMemberBody;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search {app}'**
+  String searchHint(String app);
+
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get searchClear;
+
+  /// No description provided for @searchAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get searchAll;
+
+  /// No description provided for @searchPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get searchPeople;
+
+  /// No description provided for @searchPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Posts'**
+  String get searchPosts;
+
+  /// No description provided for @searchTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics'**
+  String get searchTopics;
+
+  /// No description provided for @searchMyTopics.
+  ///
+  /// In en, this message translates to:
+  /// **'Topics in my groups'**
+  String get searchMyTopics;
+
+  /// No description provided for @searchSeeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get searchSeeAll;
+
+  /// No description provided for @searchMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get searchMore;
+
+  /// No description provided for @searchRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get searchRecent;
+
+  /// No description provided for @searchForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {text}'**
+  String searchForget(String text);
+
+  /// No description provided for @searchQuick.
+  ///
+  /// In en, this message translates to:
+  /// **'Find quickly'**
+  String get searchQuick;
+
+  /// No description provided for @searchAddFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add friend'**
+  String get searchAddFriend;
+
+  /// No description provided for @searchByName.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or username'**
+  String get searchByName;
+
+  /// No description provided for @searchFindGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a group'**
+  String get searchFindGroup;
+
+  /// No description provided for @searchFindGroupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Public groups on campus'**
+  String get searchFindGroupHint;
+
+  /// No description provided for @searchAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked'**
+  String get searchAsked;
+
+  /// No description provided for @searchAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get searchAnswer;
+
+  /// No description provided for @searchHiddenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'People who chose not to be found in search are not shown.'**
+  String get searchHiddenNote;
+
+  /// No description provided for @searchNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get searchNothing;
+
+  /// No description provided for @searchNothingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the spelling, or try a shorter word. Private groups, private messages and anonymous names never show up here.'**
+  String get searchNothingHint;
+
+  /// No description provided for @searchTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Type at least two letters.'**
+  String get searchTooShort;
+
+  /// No description provided for @findableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show me in search'**
+  String get findableTitle;
+
+  /// No description provided for @findableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Other students can find you by name or username. Your posts can be found by their words either way.'**
+  String get findableHint;
+
+  /// No description provided for @pickPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose people'**
+  String get pickPeople;
+
+  /// No description provided for @pickPeopleDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Choose} =1{Choose 1 person} other{Choose {count} people}}'**
+  String pickPeopleDone(int count);
 }
 
 class _AppLocalizationsDelegate

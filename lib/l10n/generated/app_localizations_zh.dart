@@ -1388,4 +1388,97 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get groupRemoveMemberBody => '对方将无法访问两个区，只有再次受邀才能回来。其发布的内容会保留。';
+
+  @override
+  String get search => '搜索';
+
+  @override
+  String searchHint(String app) {
+    return '搜索 $app';
+  }
+
+  @override
+  String get searchClear => '清除';
+
+  @override
+  String get searchAll => '全部';
+
+  @override
+  String get searchPeople => '用户';
+
+  @override
+  String get searchPosts => '帖子';
+
+  @override
+  String get searchTopics => '话题';
+
+  @override
+  String get searchMyTopics => '我的群组中的话题';
+
+  @override
+  String get searchSeeAll => '查看全部';
+
+  @override
+  String get searchMore => '显示更多';
+
+  @override
+  String get searchRecent => '最近搜索';
+
+  @override
+  String searchForget(String text) {
+    return '移除 $text';
+  }
+
+  @override
+  String get searchQuick => '快速查找';
+
+  @override
+  String get searchAddFriend => '加好友';
+
+  @override
+  String get searchByName => '按姓名或用户名搜索';
+
+  @override
+  String get searchFindGroup => '查找群组';
+
+  @override
+  String get searchFindGroupHint => '校园公开群组';
+
+  @override
+  String get searchAsked => '已申请';
+
+  @override
+  String get searchAnswer => '回应';
+
+  @override
+  String get searchHiddenNote => '选择不被搜索到的用户不会显示。';
+
+  @override
+  String get searchNothing => '没有找到结果';
+
+  @override
+  String get searchNothingHint => '请检查拼写，或换个更短的词。私密群组、私信和匿名名称绝不会出现在这里。';
+
+  @override
+  String get searchTooShort => '请至少输入两个字母。';
+
+  @override
+  String get findableTitle => '允许别人搜索到我';
+
+  @override
+  String get findableHint => '其他同学可以通过姓名或用户名找到你。无论是否开启，你的帖子都可以通过内容被搜索到。';
+
+  @override
+  String get pickPeople => '选择用户';
+
+  @override
+  String pickPeopleDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '选择 $count 人',
+      zero: '选择',
+    );
+    return '$_temp0';
+  }
 }

@@ -22,12 +22,28 @@ import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/profile/presentation/activity_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/search/domain/search_repository.dart';
+import '../../features/search/presentation/search_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../shared/widgets/common.dart';
 import '../localization/preferences_controller.dart';
 
 final _emailedLink = RegExp('^/?(access_token|error|error_code)=');
+
+PostScreen _post(GoRouterState s) => PostScreen(
+  s.pathParameters['id']!,
+  showComment: s.uri.queryParameters['comment'],
+  startWithReply: s.uri.queryParameters['reply'] == '1',
+);
+
+/// Inside the section it was opened from, so that going back leads there. Found
+/// posts open on top of the results.
+GoRoute _search(String section, {SearchKind? kind}) => GoRoute(
+  path: 'search',
+  builder: (_, _) => SearchScreen('$section/search', kind: kind),
+  routes: [GoRoute(path: 'post/:id', builder: (_, s) => _post(s))],
+);
 
 /// Created once. Session changes refresh redirects; language changes do not
 /// touch the router, so the current page is kept.
@@ -128,14 +144,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                       final id => NotificationTap(id, key: ValueKey(id)),
                     },
                   ),
-                  GoRoute(
-                    path: 'post/:id',
-                    builder: (_, s) => PostScreen(
-                      s.pathParameters['id']!,
-                      showComment: s.uri.queryParameters['comment'],
-                      startWithReply: s.uri.queryParameters['reply'] == '1',
-                    ),
-                  ),
+                  GoRoute(path: 'post/:id', builder: (_, s) => _post(s)),
+                  _search('/home'),
                 ],
               ),
             ],
@@ -146,6 +156,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/anonymous',
                 builder: (_, _) => const AnonymousScreen(),
                 routes: [
+                  // Before ":id", which would take it for a discussion.
+                  _search('/anonymous'),
                   GoRoute(
                     path: ':id',
                     builder: (_, s) => AnonymousThreadScreen(
@@ -218,6 +230,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'friends',
                     builder: (_, _) => const FriendsScreen(),
+                    routes: [
+                      _search('/profile/friends', kind: SearchKind.people),
+                    ],
                   ),
                   GoRoute(
                     path: 'activity',

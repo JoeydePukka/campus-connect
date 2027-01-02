@@ -1444,4 +1444,101 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get groupRemoveMemberBody =>
       'They lose access to both sides and can only return when invited. What they posted stays.';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String searchHint(String app) {
+    return 'Search $app';
+  }
+
+  @override
+  String get searchClear => 'Clear';
+
+  @override
+  String get searchAll => 'All';
+
+  @override
+  String get searchPeople => 'People';
+
+  @override
+  String get searchPosts => 'Posts';
+
+  @override
+  String get searchTopics => 'Topics';
+
+  @override
+  String get searchMyTopics => 'Topics in my groups';
+
+  @override
+  String get searchSeeAll => 'See all';
+
+  @override
+  String get searchMore => 'Show more';
+
+  @override
+  String get searchRecent => 'Recent';
+
+  @override
+  String searchForget(String text) {
+    return 'Remove $text';
+  }
+
+  @override
+  String get searchQuick => 'Find quickly';
+
+  @override
+  String get searchAddFriend => 'Add friend';
+
+  @override
+  String get searchByName => 'Search by name or username';
+
+  @override
+  String get searchFindGroup => 'Find a group';
+
+  @override
+  String get searchFindGroupHint => 'Public groups on campus';
+
+  @override
+  String get searchAsked => 'Asked';
+
+  @override
+  String get searchAnswer => 'Answer';
+
+  @override
+  String get searchHiddenNote =>
+      'People who chose not to be found in search are not shown.';
+
+  @override
+  String get searchNothing => 'Nothing found';
+
+  @override
+  String get searchNothingHint =>
+      'Check the spelling, or try a shorter word. Private groups, private messages and anonymous names never show up here.';
+
+  @override
+  String get searchTooShort => 'Type at least two letters.';
+
+  @override
+  String get findableTitle => 'Show me in search';
+
+  @override
+  String get findableHint =>
+      'Other students can find you by name or username. Your posts can be found by their words either way.';
+
+  @override
+  String get pickPeople => 'Choose people';
+
+  @override
+  String pickPeopleDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Choose $count people',
+      one: 'Choose 1 person',
+      zero: 'Choose',
+    );
+    return '$_temp0';
+  }
 }
