@@ -46,5 +46,11 @@
       "pull_request": null,
       "recorded_at": "2026-12-29T14:51:10.315Z"
     }
-  ]
+  ],
+  "last_reviewed_sha": "e07417a24deffbebca772feaa65b83ea7a5b0b74",
+  "last_review_attempted_sha": "5e959ac03c6170bab7f1a10279d4ba67ae466e0b",
+  "last_review_decision": "partial_not_approved",
+  "last_review_report": ".ai-team/reports/reviews/review-5e959ac-20270102.md",
+  "last_reviewed_at": "2027-01-02T12:13:01Z",
+  "last_review_note": "31 commits were inspected only partially. Do not advance last_reviewed_sha until the remaining changes receive a full review."
 }
