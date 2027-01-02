@@ -70,7 +70,7 @@ If the Android build stops with "did not install NDK", install it once from Andr
 
 ## The public web app
 
-<https://joeydepukka.github.io/campus-connect/>, served by GitHub Pages from the `gh-pages` branch, which holds only build output. Always publish with this command, never by copying `build/web`:
+<https://mycampusconnect.app/>, served by GitHub Pages from the `gh-pages` branch, which holds only build output. Always publish with this command, never by copying `build/web`:
 
 ```
 node tool/publish_web.mjs <folder with a checkout of gh-pages>

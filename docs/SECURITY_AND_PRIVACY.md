@@ -18,7 +18,7 @@ Students see only an alias that differs in every discussion. The server can link
 
 **Where the link exists:** `private.anonymous_participants`, and indirectly `private.alias_chats`, `alias_messages`, `close_friend_asks`, `votes`, `comment_keys`, the upload and sticker tables, and `public.notifications` (whom an anonymous answer was sent to). No role of the app can read the private ones; a student reads only their own notifications.
 
-**Supabase's own logs** also connect the two. For each request they keep the account, network address, time and the name of the function called. Next to the time of an anonymous comment, that can show who wrote it. Only the project owner sees them. They cannot be switched off from here, and Supabase decides how long they are kept. Database backups contain the link as well.
+**Supabase's own logs** also connect the two. For each request they keep the account, network address, time and the name of the function called. Next to the time of an anonymous comment, that can show who wrote it. Only the project owner sees them. They cannot be switched off from here, and Supabase decides how long they are kept. Database backups contain the link as well. They are encrypted and stay on the owner's computer: [`BACKUPS.md`](BACKUPS.md).
 
 **What is recorded:** every suspension by alias, in a log that can only grow. The moderator's name in it is what the caller typed, not proven. **Reading the link directly as the database owner is not recorded**, and the owner could remove the log's protection.
 

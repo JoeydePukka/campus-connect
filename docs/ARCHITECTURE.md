@@ -41,7 +41,7 @@ supabase/     migration, translate function, backend tests
 | Web app | GitHub Pages, `gh-pages` branch | 0 |
 | Web hosting | Any static host | 0 |
 
-Supabase Free has **no automatic backups**. Export the database regularly during the beta. Pro is $25 a month.
+Supabase Free has **no automatic backups**. The owner's computer makes an encrypted copy every day once it is set up: [`BACKUPS.md`](BACKUPS.md). Pro is $25 a month.
 
 ## Mainland China
 
