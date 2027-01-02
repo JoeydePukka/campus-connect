@@ -1230,6 +1230,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get groupEdit => 'Edit group';
 
   @override
+  String notifyGroupInvite(String name, String group) {
+    return '$name invited you to the group $group.';
+  }
+
+  @override
+  String notifyGroupComment(String name, String group) {
+    return '$name commented on your post in $group.';
+  }
+
+  @override
+  String notifyGroupReply(String name, String group) {
+    return '$name replied to your comment in $group.';
+  }
+
+  @override
   String get groupInvitations => 'Invitations';
 
   @override

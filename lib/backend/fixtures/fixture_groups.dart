@@ -102,6 +102,23 @@ class FixtureGroups implements GroupsRepository {
   String _alias(_Group g, Person who) =>
       g.aliases[who] ??= 'Falcon ${1000 + _random.nextInt(9000)}';
 
+  /// Lin (sample data only) answers a post. Returns the comment's id and the
+  /// name it shows on the anonymous side.
+  (String, String?) receiveComment(String post, String text) {
+    final (g, p) = _findPost(post);
+    final alias = p.space == GroupSpace.anonymous ? _alias(g, lin) : null;
+    final comment = _Entry(_next(), lin, text, alias: alias);
+    p.comments.add(comment);
+    return (comment.id, alias);
+  }
+
+  /// Lin invites the reader to a new group. Returns its id.
+  String receiveInvitation(String name) =>
+      (_add(name, '', true)
+            ..roles[lin] = GroupRole.owner
+            ..invited.add(_me))
+          .id;
+
   _Group _find(String id) => _groups.firstWhere(
     (g) =>
         g.id == id &&

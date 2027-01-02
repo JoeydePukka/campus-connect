@@ -1183,6 +1183,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get groupEdit => '编辑群组';
 
   @override
+  String notifyGroupInvite(String name, String group) {
+    return '$name 邀请你加入群组 $group。';
+  }
+
+  @override
+  String notifyGroupComment(String name, String group) {
+    return '$name 评论了你在 $group 中的帖子。';
+  }
+
+  @override
+  String notifyGroupReply(String name, String group) {
+    return '$name 回复了你在 $group 中的评论。';
+  }
+
+  @override
   String get groupInvitations => '邀请';
 
   @override

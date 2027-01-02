@@ -176,6 +176,19 @@ class _NotificationTile extends StatelessWidget {
         Icons.alternate_email,
         l.notifyMention(name),
       ),
+      NotificationKind.groupInvite => (
+        Icons.group_add_outlined,
+        l.notifyGroupInvite(name, item.groupName!),
+      ),
+      NotificationKind.groupComment ||
+      NotificationKind.groupAnonymousComment => (
+        Icons.chat_bubble_outline,
+        l.notifyGroupComment(name, item.groupName!),
+      ),
+      NotificationKind.groupReply || NotificationKind.groupAnonymousReply => (
+        Icons.reply,
+        l.notifyGroupReply(name, item.groupName!),
+      ),
     };
     return Card(
       clipBehavior: Clip.antiAlias,

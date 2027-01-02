@@ -420,3 +420,162 @@ test("a deleted account leaves its anonymous words without a link", async () => 
   assert.equal((await one("select user_id from private.group_personas where group_id = $1", [g])).user_id, null);
   assert.equal((await as(ana, "select role from group_details($1)", [g]))[0].role, "owner");
 });
+
+// ---------------------------------------------------------------- notifications
+
+const notices = (u: string) => as(u, "select * from notifications order by created_at, kind");
+const kinds = async (u: string) => (await notices(u)).map((n) => n.kind);
+const invite = (u: string, g: string, who: string) => as(u, "select * from invite_to_group($1, $2)", [g, [`${who}_1`]]);
+const quiet = async () => { await later(); await db.exec("delete from public.notifications; delete from private.group_invite_notices"); };
+
+test("notifications: an invitation tells the one invited, and goes when it is settled", async () => {
+  await quiet();
+  const g = await create(ana, "Invited", true);
+  await invite(ana, g, "ben");
+  const [n, ...more] = await notices(ben);
+  assert.equal(more.length, 0);
+  assert.deepEqual([n.kind, n.actor_id, n.group_id, n.group_name], ["group_invite", ana, g, "Invited"]);
+  for (const u of [ana, cai, boss]) assert.deepEqual(await notices(u), [], "nobody else");
+  await invite(ana, g, "ben");
+  assert.equal((await notices(ben)).length, 1, "asking again changes nothing");
+
+  await join(ben, g);
+  assert.deepEqual(await kinds(ben), [], "accepted");
+  await invite(ana, g, "cai");
+  await as(cai, "select decline_group_invitation($1)", [g]);
+  assert.deepEqual(await kinds(cai), [], "declined");
+  await invite(ana, g, "dee");
+  await as(ana, "select withdraw_group_invitation($1, 'dee_1')", [g]);
+  assert.deepEqual(await kinds(dee), [], "withdrawn");
+});
+
+test("notifications: invitations cannot be used to ring all day, or past a block", async () => {
+  await quiet();
+  const g = await create(ana, "Again", true);
+  for (let i = 0; i < 3; i++) {
+    await invite(ana, g, "dee");
+    assert.equal((await kinds(dee)).length, i === 0 ? 1 : 0, "once a day for one group");
+    assert.equal((await as(dee, "select * from my_group_invitations()")).length, 1, "the invitation itself is there");
+    await as(ana, "select withdraw_group_invitation($1, 'dee_1')", [g]);
+  }
+  // Making new groups for it does not help either.
+  let told = 0;
+  for (let i = 0; i < 7; i++) {
+    await db.exec("update private.groups set created_at = created_at - interval '2 days'");
+    const other = await create(ana, `Round ${i}`);
+    await invite(ana, other, "dee");
+    told += (await kinds(dee)).length;
+    await as(ana, "select delete_group($1)", [other]);
+    assert.deepEqual(await kinds(dee), [], "a deleted group takes its notification along");
+  }
+  assert.equal(told, 4, "five a day from one person, with the one before");
+
+  await as(cai, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [cai, ana]);
+  await invite(ana, g, "cai");
+  assert.equal((await one("select withheld w from private.group_invitations where group_id = $1 and user_id = $2", [g, cai])).w, true);
+  assert.deepEqual(await kinds(cai), []);
+  await as(cai, "delete from blocks where blocked_id = $1", [ana]);
+  assert.deepEqual(await kinds(cai), [], "nor afterwards");
+});
+
+test("notifications: the official side names who wrote, one entry per post", async () => {
+  await quiet();
+  const g = await create(ana, "Official");
+  for (const u of [ben, cai, dee]) await join(u, g);
+  const p = await post(ana, g, false);
+  const c = await comment(ben, p);
+  await comment(ana, p);
+  assert.deepEqual((await notices(ana)).map((n) => [n.kind, n.actor_id, n.group_comment_id, n.group_alias]),
+    [["group_comment", ben, c, null]], "never about oneself");
+  await as(ana, "select mark_notifications_read()");
+  const r = await comment(cai, p, c);
+  const mine = await notices(ana);
+  assert.deepEqual(mine.map((n) => [n.kind, n.actor_id, n.group_comment_id, n.read_at]),
+    [["group_comment", cai, r, null]], "the latest, unread again");
+  assert.deepEqual((await notices(ben)).map((n) => [n.kind, n.actor_id]), [["group_reply", cai]]);
+  // Answering the post's author is one entry, and says that it is an answer.
+  const own = await comment(ana, p);
+  await comment(ben, p, own);
+  assert.deepEqual(await kinds(ana), ["group_reply"]);
+
+  // A block stops it, and hides what was there.
+  await as(ben, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [ben, cai]);
+  assert.deepEqual(await kinds(ben), []);
+  await db.exec("delete from public.notifications");
+  await comment(cai, p, c);
+  assert.deepEqual(await kinds(ben), []);
+  await as(ben, "delete from blocks where blocked_id = $1", [cai]);
+  assert.deepEqual(await kinds(ben), []);
+});
+
+test("notifications: the anonymous side gives an alias, never an account, block or not", async () => {
+  await quiet();
+  const g = await create(ana, "Masks");
+  for (const u of [ben, cai]) await join(u, g);
+  const p = await post(ben, g);
+  const c = await comment(cai, p);
+  const alias = (await as(cai, "select my_group_alias($1) a", [g]))[0].a;
+  const [n] = await notices(ben);
+  assert.deepEqual([n.kind, n.actor_id, n.group_alias, n.group_comment_id], ["group_anonymous_comment", null, alias, c]);
+  const shown = JSON.stringify(n);
+  for (const secret of [cai, "cai_1", "Cai"]) assert.ok(!shown.includes(secret), secret);
+  const persona = (await one("select id from private.group_personas where group_id = $1 and user_id = $2", [g, cai])).id;
+  assert.ok(!shown.includes(persona));
+  // The group's owner learns nothing from it.
+  assert.deepEqual(await notices(ana), []);
+
+  // The same with a block as without one.
+  const without = Object.keys(n).filter((k) => n[k] !== null);
+  await db.exec("delete from public.notifications");
+  await as(ben, "insert into blocks (blocker_id, blocked_id) values ($1, $2)", [ben, cai]);
+  await comment(cai, p);
+  const [b] = await notices(ben);
+  assert.deepEqual([b.kind, b.group_alias], ["group_anonymous_comment", alias]);
+  assert.deepEqual(Object.keys(b).filter((k) => b[k] !== null), without);
+  await as(ben, "delete from blocks where blocked_id = $1", [cai]);
+
+  await comment(ben, p, c);
+  assert.deepEqual((await notices(cai)).map((x) => [x.kind, x.actor_id, x.group_alias]),
+    [["group_anonymous_reply", null, (await posts(ben, g))[0].alias]]);
+});
+
+test("notifications: removed, left and closed leave nothing behind", async () => {
+  await quiet();
+  const g = await create(ana, "Gone");
+  for (const u of [ben, cai]) await join(u, g);
+  const p = await post(ben, g);
+  const c = await comment(cai, p);
+  assert.equal((await kinds(ben)).length, 1);
+  await as(ana, "select remove_group_content('group_comment', $1)", [c]);
+  assert.deepEqual(await kinds(ben), [], "a removed comment");
+
+  await comment(cai, p);
+  await as(cai, "insert into reports (content_type, content_id, reason) values ('group_post', $1, 'spam')", [p]);
+  await as(ana, "select remove_group_content('group_post', $1)", [p]);
+  assert.deepEqual(await kinds(ben), [], "a removed post that stays stored");
+
+  const q = await post(ben, g, false);
+  await comment(cai, q);
+  assert.equal((await kinds(ben)).length, 1);
+  await as(ben, "select leave_group($1)", [g]);
+  assert.deepEqual(await kinds(ben), [], "after leaving");
+  await comment(cai, q);
+  assert.deepEqual(await kinds(ben), [], "nothing more from a group one has left");
+
+  const r = await post(ana, g, false);
+  await comment(cai, r);
+  assert.equal((await kinds(ana)).length, 1);
+  await as(ana, "select delete_group($1)", [g]);
+  assert.equal((await one("select count(*)::int n from private.groups where id = $1", [g])).n, 1, "kept for the report");
+  assert.deepEqual(await kinds(ana), [], "a closed group");
+});
+
+test("notifications: nobody can write, forge or read the record of them", async () => {
+  await quiet();
+  const g = await create(ana, "Forged");
+  await denied(as(ana, "insert into notifications (user_id, actor_id, kind, group_id, group_name) values ($1, $2, 'group_invite', $3, 'x')", [ben, ana, g]));
+  await denied(as(ana, "select * from private.group_invite_notices"));
+  // Not even the server can store an account next to an alias.
+  await code(db.query(`insert into notifications (user_id, actor_id, kind, group_id, group_name, group_post_id, group_comment_id, group_alias)
+    values ($1, $2, 'group_anonymous_comment', $3, 'x', gen_random_uuid(), gen_random_uuid(), 'Owl 1234')`, [ben, ana, g]), "23514");
+});
