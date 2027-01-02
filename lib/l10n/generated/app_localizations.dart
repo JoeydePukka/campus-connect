@@ -1873,6 +1873,168 @@ abstract class AppLocalizations {
   /// **'Your name was saved, but the picture wasn’t. Try again.'**
   String get avatarNotSaved;
 
+  /// No description provided for @adminTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get adminTitle;
+
+  /// No description provided for @adminOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get adminOverview;
+
+  /// No description provided for @adminUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get adminUsers;
+
+  /// No description provided for @adminSignIns.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-ins'**
+  String get adminSignIns;
+
+  /// No description provided for @adminOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Live users'**
+  String get adminOnline;
+
+  /// No description provided for @adminNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Right now'**
+  String get adminNow;
+
+  /// No description provided for @adminRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'In the last 15 minutes'**
+  String get adminRecent;
+
+  /// No description provided for @adminRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get adminRefresh;
+
+  /// No description provided for @adminTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered accounts'**
+  String get adminTotal;
+
+  /// No description provided for @adminNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New accounts'**
+  String get adminNew;
+
+  /// No description provided for @adminSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts that signed in'**
+  String get adminSignedIn;
+
+  /// No description provided for @adminPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, other{Last {days} days}}'**
+  String adminPeriod(int days);
+
+  /// No description provided for @adminSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by email or username'**
+  String get adminSearch;
+
+  /// No description provided for @adminCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get adminCreated;
+
+  /// No description provided for @adminLastSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sign-in'**
+  String get adminLastSignIn;
+
+  /// No description provided for @adminReverse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse order'**
+  String get adminReverse;
+
+  /// No description provided for @adminUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get adminUnknown;
+
+  /// No description provided for @adminNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get adminNone;
+
+  /// No description provided for @adminRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from}–{to} of {total}'**
+  String adminRange(String from, String to, String total);
+
+  /// No description provided for @adminPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get adminPrevious;
+
+  /// No description provided for @adminNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get adminNext;
+
+  /// No description provided for @adminHourNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Times are rounded down to the hour.'**
+  String get adminHourNote;
+
+  /// No description provided for @adminSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete since {time}. Kept for 90 days.'**
+  String adminSince(String time);
+
+  /// No description provided for @adminEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier, list incomplete'**
+  String get adminEarlier;
+
+  /// No description provided for @adminSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get adminSucceeded;
+
+  /// No description provided for @adminDisclosureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What the admin page shows'**
+  String get adminDisclosureTitle;
+
+  /// No description provided for @adminDisclosure.
+  ///
+  /// In en, this message translates to:
+  /// **'The people who run Campus Connect can see your email, your username, when you joined, and when you signed in during the last 90 days, to the hour. The page does not show them your messages or who wrote an anonymous post. They can also see how many people are using the app right now, but not who.'**
+  String get adminDisclosure;
+
   /// No description provided for @interests.
   ///
   /// In en, this message translates to:

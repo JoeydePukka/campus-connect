@@ -1023,6 +1023,99 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your name was saved, but the picture wasn’t. Try again.';
 
   @override
+  String get adminTitle => 'Admin';
+
+  @override
+  String get adminOverview => 'Overview';
+
+  @override
+  String get adminUsers => 'Accounts';
+
+  @override
+  String get adminSignIns => 'Sign-ins';
+
+  @override
+  String get adminOnline => 'Live users';
+
+  @override
+  String get adminNow => 'Right now';
+
+  @override
+  String get adminRecent => 'In the last 15 minutes';
+
+  @override
+  String get adminRefresh => 'Refresh';
+
+  @override
+  String get adminTotal => 'Registered accounts';
+
+  @override
+  String get adminNew => 'New accounts';
+
+  @override
+  String get adminSignedIn => 'Accounts that signed in';
+
+  @override
+  String adminPeriod(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Last $days days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminSearch => 'Search by email or username';
+
+  @override
+  String get adminCreated => 'Created';
+
+  @override
+  String get adminLastSignIn => 'Last sign-in';
+
+  @override
+  String get adminReverse => 'Reverse order';
+
+  @override
+  String get adminUnknown => 'Not available';
+
+  @override
+  String get adminNone => 'Nothing found';
+
+  @override
+  String adminRange(String from, String to, String total) {
+    return '$from–$to of $total';
+  }
+
+  @override
+  String get adminPrevious => 'Previous page';
+
+  @override
+  String get adminNext => 'Next page';
+
+  @override
+  String get adminHourNote => 'Times are rounded down to the hour.';
+
+  @override
+  String adminSince(String time) {
+    return 'Complete since $time. Kept for 90 days.';
+  }
+
+  @override
+  String get adminEarlier => 'Earlier, list incomplete';
+
+  @override
+  String get adminSucceeded => 'Signed in';
+
+  @override
+  String get adminDisclosureTitle => 'What the admin page shows';
+
+  @override
+  String get adminDisclosure =>
+      'The people who run Campus Connect can see your email, your username, when you joined, and when you signed in during the last 90 days, to the hour. The page does not show them your messages or who wrote an anonymous post. They can also see how many people are using the app right now, but not who.';
+
+  @override
   String get interests => 'Interests';
 
   @override

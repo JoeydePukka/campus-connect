@@ -7,6 +7,7 @@ import 'core/localization/app_language.dart';
 import 'core/localization/preferences_controller.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/admin/presentation/presence.dart';
 import 'features/push/presentation/push_controller.dart';
 import 'l10n/generated/app_localizations.dart';
 import 'shared/live/app_update.dart';
@@ -25,6 +26,7 @@ class CampusConnectApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Kept running on every page, so that it notices a session ending.
     ref.listen(pushProvider, (_, _) {});
+    ref.listen(presenceProvider, (_, _) {});
     final fixtures = ref.watch(appConfigProvider).mode == BackendMode.fixtures;
     return MaterialApp.router(
       title: AppConfig.appName,

@@ -1020,6 +1020,100 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم حفظ اسمك، لكن لم تُحفظ الصورة. حاول مرة أخرى.';
 
   @override
+  String get adminTitle => 'الإدارة';
+
+  @override
+  String get adminOverview => 'نظرة عامة';
+
+  @override
+  String get adminUsers => 'الحسابات';
+
+  @override
+  String get adminSignIns => 'عمليات تسجيل الدخول';
+
+  @override
+  String get adminOnline => 'المستخدمون النشطون';
+
+  @override
+  String get adminNow => 'الآن';
+
+  @override
+  String get adminRecent => 'خلال آخر 15 دقيقة';
+
+  @override
+  String get adminRefresh => 'تحديث';
+
+  @override
+  String get adminTotal => 'الحسابات المسجلة';
+
+  @override
+  String get adminNew => 'الحسابات الجديدة';
+
+  @override
+  String get adminSignedIn => 'الحسابات التي سجلت الدخول';
+
+  @override
+  String adminPeriod(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'آخر $days يومًا',
+      few: 'آخر $days أيام',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminSearch => 'البحث بالبريد الإلكتروني أو اسم المستخدم';
+
+  @override
+  String get adminCreated => 'تاريخ الإنشاء';
+
+  @override
+  String get adminLastSignIn => 'آخر تسجيل دخول';
+
+  @override
+  String get adminReverse => 'عكس الترتيب';
+
+  @override
+  String get adminUnknown => 'غير متوفر';
+
+  @override
+  String get adminNone => 'لا توجد نتائج';
+
+  @override
+  String adminRange(String from, String to, String total) {
+    return '$from–$to من $total';
+  }
+
+  @override
+  String get adminPrevious => 'الصفحة السابقة';
+
+  @override
+  String get adminNext => 'الصفحة التالية';
+
+  @override
+  String get adminHourNote => 'الأوقات مقرّبة إلى بداية الساعة.';
+
+  @override
+  String adminSince(String time) {
+    return 'القائمة كاملة منذ $time. تُحفظ لمدة 90 يومًا.';
+  }
+
+  @override
+  String get adminEarlier => 'أقدم، والقائمة غير كاملة';
+
+  @override
+  String get adminSucceeded => 'تم تسجيل الدخول';
+
+  @override
+  String get adminDisclosureTitle => 'ما تعرضه صفحة الإدارة';
+
+  @override
+  String get adminDisclosure =>
+      'يمكن للقائمين على Campus Connect رؤية بريدك الإلكتروني واسم المستخدم وتاريخ انضمامك وأوقات تسجيل دخولك خلال آخر 90 يومًا، بدقة الساعة. لا تعرض الصفحة رسائلك ولا هوية كاتب أي منشور مجهول. ويمكنهم أيضًا معرفة عدد من يستخدمون التطبيق الآن، دون معرفة هوياتهم.';
+
+  @override
   String get interests => 'الاهتمامات';
 
   @override

@@ -1030,6 +1030,100 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se guardó tu nombre, pero no la foto. Inténtalo de nuevo.';
 
   @override
+  String get adminTitle => 'Administración';
+
+  @override
+  String get adminOverview => 'Resumen';
+
+  @override
+  String get adminUsers => 'Cuentas';
+
+  @override
+  String get adminSignIns => 'Inicios de sesión';
+
+  @override
+  String get adminOnline => 'Usuarios activos';
+
+  @override
+  String get adminNow => 'Ahora mismo';
+
+  @override
+  String get adminRecent => 'En los últimos 15 minutos';
+
+  @override
+  String get adminRefresh => 'Actualizar';
+
+  @override
+  String get adminTotal => 'Cuentas registradas';
+
+  @override
+  String get adminNew => 'Cuentas nuevas';
+
+  @override
+  String get adminSignedIn => 'Cuentas que iniciaron sesión';
+
+  @override
+  String adminPeriod(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Últimos $days días',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminSearch => 'Buscar por correo o nombre de usuario';
+
+  @override
+  String get adminCreated => 'Creación';
+
+  @override
+  String get adminLastSignIn => 'Último inicio de sesión';
+
+  @override
+  String get adminReverse => 'Invertir el orden';
+
+  @override
+  String get adminUnknown => 'No disponible';
+
+  @override
+  String get adminNone => 'Sin resultados';
+
+  @override
+  String adminRange(String from, String to, String total) {
+    return '$from–$to de $total';
+  }
+
+  @override
+  String get adminPrevious => 'Página anterior';
+
+  @override
+  String get adminNext => 'Página siguiente';
+
+  @override
+  String get adminHourNote =>
+      'Las horas se redondean hacia abajo a la hora en punto.';
+
+  @override
+  String adminSince(String time) {
+    return 'Lista completa desde el $time. Se conserva 90 días.';
+  }
+
+  @override
+  String get adminEarlier => 'Anterior, lista incompleta';
+
+  @override
+  String get adminSucceeded => 'Inicio de sesión correcto';
+
+  @override
+  String get adminDisclosureTitle => 'Qué muestra la página de administración';
+
+  @override
+  String get adminDisclosure =>
+      'Las personas que gestionan Campus Connect pueden ver tu correo, tu nombre de usuario, cuándo te registraste y cuándo iniciaste sesión en los últimos 90 días, con precisión de una hora. La página no les muestra tus mensajes ni quién escribió una publicación anónima. También pueden ver cuántas personas usan la aplicación en este momento, pero no quiénes son.';
+
+  @override
   String get interests => 'Intereses';
 
   @override

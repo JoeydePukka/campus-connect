@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/config/app_config.dart';
+import '../features/admin/domain/admin_repository.dart';
 import '../features/alias_chats/domain/alias_chats_repository.dart';
 import '../features/anonymous/domain/anonymous_repository.dart';
 import '../features/authentication/domain/auth_repository.dart';
@@ -43,6 +44,7 @@ class Backend {
     required this.profiles,
     required this.safety,
     required this.translation,
+    required this.admin,
   });
 
   final AuthRepository auth;
@@ -63,6 +65,7 @@ class Backend {
   final ProfileRepository profiles;
   final SafetyRepository safety;
   final TranslationProvider translation;
+  final AdminRepository admin;
 }
 
 final appConfigProvider = Provider((ref) => const AppConfig());

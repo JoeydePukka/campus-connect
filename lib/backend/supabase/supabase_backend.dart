@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/errors/app_failure.dart';
 import '../../core/localization/app_language.dart';
+import '../../features/admin/domain/admin_repository.dart';
 import '../../features/alias_chats/domain/alias_chats_repository.dart';
 import '../../features/anonymous/domain/anonymous_repository.dart';
 import '../../features/authentication/domain/auth_repository.dart';
@@ -71,6 +72,7 @@ Future<Backend> connectSupabase({
     translation: OnDeviceTranslationProvider.isSupported
         ? OnDeviceTranslationProvider()
         : SupabaseTranslationProvider(client),
+    admin: _SupabaseAdmin(client),
   );
 }
 
@@ -1207,6 +1209,81 @@ class _SupabaseNotifications implements NotificationsRepository {
     );
     return _notification(row);
   });
+}
+
+class _SupabaseAdmin implements AdminRepository {
+  _SupabaseAdmin(this._db);
+  final SupabaseClient _db;
+
+  static DateTime? _at(Object? value) =>
+      value == null ? null : DateTime.parse(value as String).toLocal();
+
+  static int _total(List<_Row> rows) =>
+      rows.isEmpty ? 0 : (rows.first['total'] as num).toInt();
+
+  Future<List<_Row>> _list(String name, Map<String, Object?> params) async =>
+      (await _db.rpc<List<dynamic>>(name, params: params)).cast<_Row>();
+
+  @override
+  Future<void> stillHere() => _guard(() => _db.rpc<void>('still_here'));
+
+  @override
+  Future<bool> amAdmin() => _guard(() => _db.rpc<bool>('am_admin'));
+
+  @override
+  Future<AdminOverview> overview(int days) => _guard(() async {
+    final r = await _db.rpc<_Row>('admin_overview', params: {'p_days': days});
+    return AdminOverview(
+      accounts: r['users'] as int,
+      newAccounts: r['new_users'] as int,
+      signedIn: r['signed_in'] as int,
+      online: r['online'] as int,
+      active: r['active'] as int,
+    );
+  });
+
+  @override
+  Future<AdminPage<AdminAccount>> accounts(AdminAccountQuery query) =>
+      _guard(() async {
+        final rows = await _list('admin_users', {
+          'p_search': query.search,
+          'p_sort': switch (query.order) {
+            AdminOrder.created => 'created',
+            AdminOrder.signedIn => 'signed_in',
+            AdminOrder.email => 'email',
+            AdminOrder.username => 'username',
+          },
+          'p_descending': query.descending,
+          'p_offset': query.offset,
+        });
+        return AdminPage([
+          for (final r in rows)
+            AdminAccount(
+              email: r['email'] as String?,
+              username: r['username'] as String?,
+              createdAt: _date(r),
+              lastSignInAt: _at(r['last_sign_in_at']),
+            ),
+        ], _total(rows));
+      });
+
+  @override
+  Future<(AdminPage<AdminSignIn>, DateTime?)> signIns(int offset) =>
+      _guard(() async {
+        final rows = await _list('admin_sign_ins', {'p_offset': offset});
+        return (
+          AdminPage([
+            for (final r in rows)
+              AdminSignIn(
+                email: r['email'] as String?,
+                username: r['username'] as String?,
+                at: _at(r['at'])!,
+                earlier: r['earlier'] == true,
+              ),
+          ], _total(rows)),
+          rows.isEmpty ? null : _at(rows.first['recorded_since']),
+        );
+      });
 }
 
 class _SupabaseProfiles implements ProfileRepository {

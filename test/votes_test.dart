@@ -110,6 +110,7 @@ void main() {
               profiles: b.profiles,
               safety: b.safety,
               translation: b.translation,
+              admin: b.admin,
             );
           }),
         ],
