@@ -16,6 +16,7 @@ import '../../features/messaging/domain/chat_theme.dart';
 import '../../features/messaging/domain/messaging_repository.dart';
 import '../../features/notifications/domain/notifications_repository.dart';
 import '../../features/photos/domain/photos.dart';
+import '../../features/profile/domain/interest.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/push/domain/push.dart';
 import '../../features/safety/domain/safety_repository.dart';
@@ -1054,7 +1055,11 @@ class FixtureBackend
   Future<Profile> fetchProfile(String userId) async {
     await _wait();
     if (userId == _user!.id) {
-      return Profile(person: _user!, biography: _biography!);
+      return Profile(
+        person: _user!,
+        biography: _biography!,
+        interests: interests,
+      );
     }
     return Profile(
       person: _people.firstWhere((p) => p.id == userId),
@@ -1063,8 +1068,18 @@ class FixtureBackend
         text: FixtureTexts.biography.original,
         language: FixtureTexts.biography.source,
       ),
+      interests: const [Interest.photography, Interest.coffee],
     );
   }
+
+  /// The signed-in student's own.
+  List<Interest> interests = const [];
+
+  @override
+  Future<void> updateInterests(List<Interest> interests) => _changeProfile(() {
+    this.interests = [...interests];
+    return _user!;
+  });
 
   /// Makes the next change of the profile picture or name fail.
   AppFailure? profileFailure;

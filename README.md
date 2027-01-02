@@ -108,6 +108,7 @@ Links use the implicit flow, so they also work in another browser or on another 
 | Voice messages in private and alias chats | Built, not live | Needs migration 24 and the photos function first. Recorded and played in a desktop browser with a simulated microphone; not tried on a real phone. Web only |
 | Chat themes | Built, not live | Needs migration 25 first. Eight looks, chosen per chat, seen only by the student who chose |
 | "Typing…" in chats | Built, not live | Needs migration 26 first. Not tried between two real phones |
+| Interests on the profile (up to six, from a fixed list) | Built, not live | Needs migration 27 before the website |
 | Chat screen: messages in order, your own on the right, hold or click a message to reply, translate or copy | Working | Tried in a browser with sample data at phone width; reply rules checked on the live database; not yet tried on two phones |
 | Alias chats (tap USX0 in a discussion, chat without names, later become close friends) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |
 | Close friend requests (tap a name on a post, accept, decline, cancel, list) | Working | Database rules checked on the live project with temporary students; app screens not yet tried live |

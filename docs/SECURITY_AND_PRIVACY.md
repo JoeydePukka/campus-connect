@@ -133,3 +133,10 @@ Settle these before a public launch, and get the university's view before the be
 
 - Only the other student of that one chat sees it. It carries no text, keeps no history and does not say whether someone is online.
 - After a block in a named chat, or the end of an alias chat, it stops without a word. A block by name changes nothing in an alias chat, because the silence would tell who the alias is.
+
+## Interests
+
+- Empty until the student chooses. Nothing is guessed from what someone writes.
+- Only the student and their accepted close friends can read them. The database enforces it: the column is granted to nobody, and `profile_interests` checks the friendship, blocks, the campus and suspension. Everyone else gets the same empty answer as for someone who has chosen none.
+- The biography is wider: the app shows it to close friends, but any signed-in student of the same campus can read it through the database, also after a block. That is the policy from the first migration, unchanged.
+- No view or function for anonymous discussions or alias chats returns them: a rare mix could show who someone is.

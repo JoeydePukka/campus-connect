@@ -26,7 +26,7 @@ erDiagram
 
 | Table | Who can read | Who can write |
 |---|---|---|
-| `profiles` | Same campus | Own name and biography |
+| `profiles` | Same campus | Own name, biography and interests |
 | `user_settings` | Self | Self |
 | `posts`, `post_comments` | Same campus, minus blocked people | Own, unless suspended |
 | `anonymous_threads`, `anonymous_comments` | Same campus | Only through functions |
@@ -61,6 +61,7 @@ erDiagram
 - **Voice messages** (`20261230000024_voice_messages.sql`, `supabase/functions/photos`). Up to two minutes, about 480 KB a minute, in the private `voice` bucket that only the function writes to. `public.voice_notes` ties a file to its message and is readable by the two students of the chat; `private.voice_uploads` holds the uploader, for limits (60 a day) and sending. The message carries `{id, seconds}` in its `voice` column and nothing else. The hourly clean-up covers the bucket.
 - **Chat themes** (`20261230000025_chat_themes.sql`). `chat_states.theme` holds the name of the look a student chose for one chat; null or an unknown name is the usual look. Written only through `set_chat_theme`. The other student's row does not change, not even its time.
 - **Typing** (`20261230000026_typing.sql`). `chat_states.other_typing` is the time of the other student's last signal, written only through `chat_typing`. Each signal overwrites the last; stopping clears it. The app shows it for six seconds after a change, and ignores what was there before it loaded.
+- **Interests** (`20261230000027_interests.sql`). `profiles.interests` holds up to six keys. `private.valid_interests` has the fixed list, which `interest.dart` repeats; a test compares the two. Students cannot select the column; `profile_interests` returns it to the owner and accepted close friends.
 - **Blocks and aliases** (`20261230000030_anonymity.sql`). `withheld` on `private.alias_chats` and `private.close_friend_asks` is set when a request is sent between two students of whom one has blocked the other. It then never arrives. A later block or unblock changes nothing. The same file closes every public table except `content_translations` to `service_role`, closes new tables to all app roles until a migration opens them, and makes `private.moderation_log` append-only.
 - **Replies in chats** (`20261229000010_message_replies.sql`). `reply_to` on both message tables, with a composite foreign key, so a message can only answer one of its own chat. Deleting the answered message clears the reference. Order is `created_at`, then `id`.
 - **Editing and deleting** (`20261229000011_edit_delete.sql`). `edit_content` and `delete_content` replace direct writes, which clients can no longer do. They derive the author from `auth.uid()`, for anonymous entries through `private.anonymous_participants`. An edit names the version it started from, so it cannot overwrite a newer one. The five minutes are counted from `created_at` on the server; the views return the seconds left. Deleting a post or discussion deletes its comments. A comment with replies becomes an empty placeholder (`deleted_at`), removed with its last reply. A discussion that led to an accepted alias chat stays as an empty row that no client can read, because the chat belongs to its two students. The conversation row is locked first, so a deletion and a new reply take turns.

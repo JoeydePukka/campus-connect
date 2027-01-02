@@ -68,20 +68,31 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    /// Waits for another photo than [before], however slow the computer is.
+    Future<void> change(WidgetTester tester, WelcomeSlide before) async {
+      for (var i = 0; i < 50 && shown(tester) == before; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('a new photo by itself, and with "I’m new here"', (
       tester,
     ) async {
       await pumpCampusConnect(tester, user: null);
       final first = shown(tester);
       await tester.pump(WelcomePhoto.every);
-      await load(tester);
+      await change(tester, first);
       final second = shown(tester);
       expect(second, isNot(first));
       final l = strings(AppLanguage.en);
       await tester.ensureVisible(find.text(l.needAccount));
       await tester.tap(find.text(l.needAccount));
       await tester.pump();
-      await load(tester);
+      await change(tester, second);
       expect([first, second], isNot(contains(shown(tester))));
     });
 

@@ -7,6 +7,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/models/person.dart';
 import '../../../shared/widgets/common.dart';
 import 'friends_providers.dart';
+import 'person_sheet.dart';
 import '../../../shared/widgets/app_header.dart';
 import '../../profile/presentation/person_picture.dart';
 
@@ -93,6 +94,12 @@ class FriendsScreen extends ConsumerWidget {
                           _PersonRow(
                             key: ValueKey('friend-${f.id}'),
                             person: f.person,
+                            onTap: () => showPersonSheet(
+                              context,
+                              ref,
+                              f.person,
+                              onBlocked: () => ref.invalidate(friendsProvider),
+                            ),
                           ),
                       ]),
                   ],
@@ -109,20 +116,25 @@ class _PersonRow extends StatelessWidget {
     required this.person,
     this.subtitle,
     this.actions = const [],
+    this.onTap,
   });
 
   final Person person;
   final String? subtitle;
   final List<Widget> actions;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Card(
+    clipBehavior: Clip.antiAlias,
     child: Padding(
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ListTile(
+            onTap: onTap,
+            trailing: onTap == null ? null : const Icon(Icons.chevron_right),
             leading: PersonPicture(person),
             title: Text(person.name, overflow: TextOverflow.ellipsis),
             subtitle: Column(

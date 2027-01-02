@@ -1010,6 +1010,97 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم حفظ اسمك، لكن لم تُحفظ الصورة. حاول مرة أخرى.';
 
   @override
+  String get interests => 'الاهتمامات';
+
+  @override
+  String get editInterests => 'اختيار الاهتمامات';
+
+  @override
+  String get interestsEmpty => 'اختر ما تستمتع به ليجد أصدقاؤك ما يجمعكم.';
+
+  @override
+  String interestsHint(int max) {
+    return 'يمكنك اختيار $max كحد أقصى.';
+  }
+
+  @override
+  String interestsChosen(int count, int max) {
+    return 'تم اختيار $count من $max';
+  }
+
+  @override
+  String get interestFootball => 'كرة القدم';
+
+  @override
+  String get interestBasketball => 'كرة السلة';
+
+  @override
+  String get interestBadminton => 'الريشة الطائرة';
+
+  @override
+  String get interestRunning => 'الجري';
+
+  @override
+  String get interestFitness => 'اللياقة البدنية';
+
+  @override
+  String get interestSwimming => 'السباحة';
+
+  @override
+  String get interestHiking => 'المشي في الطبيعة';
+
+  @override
+  String get interestTravel => 'السفر';
+
+  @override
+  String get interestMusic => 'الموسيقى';
+
+  @override
+  String get interestSinging => 'الغناء';
+
+  @override
+  String get interestDancing => 'الرقص';
+
+  @override
+  String get interestMovies => 'الأفلام';
+
+  @override
+  String get interestAnime => 'الأنمي';
+
+  @override
+  String get interestGaming => 'ألعاب الفيديو';
+
+  @override
+  String get interestBoardGames => 'ألعاب الطاولة';
+
+  @override
+  String get interestReading => 'القراءة';
+
+  @override
+  String get interestWriting => 'الكتابة';
+
+  @override
+  String get interestPhotography => 'التصوير';
+
+  @override
+  String get interestArt => 'الفن';
+
+  @override
+  String get interestCooking => 'الطبخ';
+
+  @override
+  String get interestCoffee => 'القهوة';
+
+  @override
+  String get interestLanguages => 'اللغات';
+
+  @override
+  String get interestTechnology => 'التكنولوجيا';
+
+  @override
+  String get interestVolunteering => 'التطوع';
+
+  @override
   String get messageSent => 'أُرسلت';
 
   @override
