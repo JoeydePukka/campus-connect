@@ -1107,13 +1107,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adminSucceeded => 'تم تسجيل الدخول';
 
   @override
-  String get adminDisclosureTitle => 'ما تعرضه صفحة الإدارة';
-
-  @override
-  String get adminDisclosure =>
-      'يمكن للقائمين على Campus Connect رؤية بريدك الإلكتروني واسم المستخدم وتاريخ انضمامك وأوقات تسجيل دخولك خلال آخر 90 يومًا، بدقة الساعة. لا تعرض الصفحة رسائلك ولا هوية كاتب أي منشور مجهول. ويمكنهم أيضًا معرفة عدد من يستخدمون التطبيق الآن، دون معرفة هوياتهم.';
-
-  @override
   String get interests => 'الاهتمامات';
 
   @override

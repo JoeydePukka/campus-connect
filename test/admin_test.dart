@@ -51,11 +51,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a student is told what is seen, and finds no page', (
-    tester,
-  ) async {
+  testWidgets('a student finds no admin page or button', (tester) async {
     await open(tester, '/profile/settings');
-    await show(tester, find.text(l.adminDisclosure));
+    await show(tester, find.text(l.unofficialNotice));
     expect(find.text(l.adminTitle), findsNothing);
     GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/admin');
     await tester.pumpAndSettle();

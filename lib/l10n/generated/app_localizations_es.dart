@@ -1117,13 +1117,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get adminSucceeded => 'Inicio de sesión correcto';
 
   @override
-  String get adminDisclosureTitle => 'Qué muestra la página de administración';
-
-  @override
-  String get adminDisclosure =>
-      'Las personas que gestionan Campus Connect pueden ver tu correo, tu nombre de usuario, cuándo te registraste y cuándo iniciaste sesión en los últimos 90 días, con precisión de una hora. La página no les muestra tus mensajes ni quién escribió una publicación anónima. También pueden ver cuántas personas usan la aplicación en este momento, pero no quiénes son.';
-
-  @override
   String get interests => 'Intereses';
 
   @override

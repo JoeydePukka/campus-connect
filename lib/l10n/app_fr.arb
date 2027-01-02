@@ -320,8 +320,6 @@
   "adminSince": "Liste complète depuis le {time}. Conservée 90 jours.",
   "adminEarlier": "Plus ancien, liste incomplète",
   "adminSucceeded": "Connexion réussie",
-  "adminDisclosureTitle": "Ce que montre la page d’administration",
-  "adminDisclosure": "Les responsables de Campus Connect peuvent voir votre e-mail, votre nom d’utilisateur, votre date d’inscription et vos connexions des 90 derniers jours, à l’heure près. La page ne leur montre ni vos messages ni l’auteur d’une publication anonyme. Ils voient aussi combien de personnes utilisent l’application en ce moment, mais pas lesquelles.",
   "interests": "Centres d’intérêt",
   "editInterests": "Choisir mes centres d’intérêt",
   "interestsEmpty": "Choisissez ce que vous aimez, pour trouver des points communs avec vos amis.",

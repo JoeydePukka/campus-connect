@@ -1109,13 +1109,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminSucceeded => 'Signed in';
 
   @override
-  String get adminDisclosureTitle => 'What the admin page shows';
-
-  @override
-  String get adminDisclosure =>
-      'The people who run Campus Connect can see your email, your username, when you joined, and when you signed in during the last 90 days, to the hour. The page does not show them your messages or who wrote an anonymous post. They can also see how many people are using the app right now, but not who.';
-
-  @override
   String get interests => 'Interests';
 
   @override

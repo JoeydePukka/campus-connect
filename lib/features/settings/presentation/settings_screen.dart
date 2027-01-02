@@ -83,10 +83,6 @@ class SettingsScreen extends ConsumerWidget {
                   : l.translationPrivacyBody,
             ),
             const SizedBox(height: AppSpacing.lg),
-            Text(l.adminDisclosureTitle, style: text.titleMedium),
-            const SizedBox(height: AppSpacing.xs),
-            Text(l.adminDisclosure),
-            const SizedBox(height: AppSpacing.lg),
             if (ref.watch(amAdminProvider).value ?? false) ...[
               Align(
                 alignment: AlignmentDirectional.centerStart,
