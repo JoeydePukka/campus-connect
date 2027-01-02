@@ -45,6 +45,20 @@ void main() {
     expect(body, containsPair('type', 'signup'));
     expect(body, containsPair('email', 'dee@example.invalid'));
 
+    // The code goes to the same server.
+    answer = (403, {'code': 'otp_expired', 'message': 'expired or invalid'});
+    await expectLater(
+      backend.auth.confirmEmail(email: 'dee@example.invalid', code: '123456'),
+      throwsA(
+        isA<AppFailure>().having((f) => f.code, 'code', FailureCode.codeWrong),
+      ),
+    );
+    final (verify, sent) = asked.last;
+    expect(verify, 'POST /auth/v1/verify');
+    expect(sent, containsPair('type', 'signup'));
+    expect(sent, containsPair('email', 'dee@example.invalid'));
+    expect(sent, containsPair('token', '123456'));
+
     Matcher failsWith(FailureCode code) =>
         throwsA(isA<AppFailure>().having((f) => f.code, 'code', code));
     answer = (429, {'code': 'over_email_send_rate_limit', 'message': 'wait'});

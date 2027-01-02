@@ -91,7 +91,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sendResetLink => '发送链接';
 
   @override
-  String get resetLinkSent => '如果该邮箱已注册，链接很快就会送达。请同时查看垃圾邮件。';
+  String get resetLinkSent =>
+      '如果该邮箱已注册，链接很快就会送达。请同时查看垃圾邮件。如果那里的链接点不开，请先将邮件标记为“非垃圾邮件”。';
 
   @override
   String get backToSignIn => '返回登录';
@@ -124,7 +125,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checkEmailTitle => '请查收邮件';
 
   @override
-  String get checkEmailBody => '我们已向下面的邮箱发送了一个链接。点击链接确认账号,然后回到这里登录。';
+  String get checkEmailBody => '我们已向下面的邮箱发送了验证码。在这里输入验证码即可确认账号。';
 
   @override
   String get checkEmailSpam => '没找到?请查看垃圾邮件文件夹。邮件可能需要几分钟才能送达。';
@@ -133,10 +134,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checkEmailAgain => '重新发送';
 
   @override
-  String get checkEmailSent => '已重新发送。只有最新的链接有效。';
+  String get checkEmailSent => '已重新发送。只有最新的验证码有效。';
 
   @override
-  String get checkEmailDone => '好的,我去查看';
+  String get checkEmailCode => '邮件中的验证码';
+
+  @override
+  String get checkEmailConfirm => '确认';
+
+  @override
+  String get codeWrong => '验证码错误或已过期。请检查，或重新发送。';
+
+  @override
+  String get checkEmailDone => '稍后';
 
   @override
   String get unofficialNotice => '学生社区项目,并非绍兴大学官方服务。';

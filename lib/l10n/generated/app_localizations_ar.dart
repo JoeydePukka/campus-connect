@@ -95,7 +95,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get resetLinkSent =>
-      'إذا كان لهذا العنوان حساب، فالرابط في طريقه إليك. تحقق أيضًا من البريد غير المرغوب فيه.';
+      'إذا كان لهذا العنوان حساب، فالرابط في طريقه إليك. تحقق أيضًا من البريد غير المرغوب فيه. إذا تعذّر فتح الرابط هناك، فحدّد أولًا أن الرسالة ليست غير مرغوب فيها.';
 
   @override
   String get backToSignIn => 'العودة إلى تسجيل الدخول';
@@ -131,7 +131,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get checkEmailBody =>
-      'أرسلنا رابطًا إلى العنوان أدناه. اضغط على الرابط لتأكيد حسابك، ثم عُد إلى هنا وسجّل الدخول.';
+      'أرسلنا رمزًا إلى العنوان أدناه. اكتبه هنا لتأكيد حسابك.';
 
   @override
   String get checkEmailSpam =>
@@ -141,10 +141,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get checkEmailAgain => 'إعادة الإرسال';
 
   @override
-  String get checkEmailSent => 'أُعيد الإرسال. يعمل أحدث رابط فقط.';
+  String get checkEmailSent => 'أُعيد الإرسال. يعمل أحدث رمز فقط.';
 
   @override
-  String get checkEmailDone => 'حسنًا، سأتحقق';
+  String get checkEmailCode => 'الرمز من البريد الإلكتروني';
+
+  @override
+  String get checkEmailConfirm => 'تأكيد';
+
+  @override
+  String get codeWrong =>
+      'هذا الرمز غير صحيح أو قديم. تحقق منه أو اطلب رمزًا جديدًا.';
+
+  @override
+  String get checkEmailDone => 'لاحقًا';
 
   @override
   String get unofficialNotice =>

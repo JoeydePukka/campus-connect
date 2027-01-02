@@ -268,7 +268,7 @@ abstract class AppLocalizations {
   /// No description provided for @resetLinkSent.
   ///
   /// In en, this message translates to:
-  /// **'If this address has an account, a link is on its way. Check your spam folder too.'**
+  /// **'If this address has an account, a link is on its way. Check your spam folder too. If the link can’t be tapped there, mark the email as not spam first.'**
   String get resetLinkSent;
 
   /// No description provided for @backToSignIn.
@@ -334,7 +334,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkEmailBody.
   ///
   /// In en, this message translates to:
-  /// **'We sent a link to the address below. Tap the link to confirm your account, then come back here and sign in.'**
+  /// **'We sent a code to the address below. Type it here to confirm your account.'**
   String get checkEmailBody;
 
   /// No description provided for @checkEmailSpam.
@@ -352,13 +352,31 @@ abstract class AppLocalizations {
   /// No description provided for @checkEmailSent.
   ///
   /// In en, this message translates to:
-  /// **'Sent again. Only the newest link works.'**
+  /// **'Sent again. Only the newest code works.'**
   String get checkEmailSent;
+
+  /// No description provided for @checkEmailCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code from the email'**
+  String get checkEmailCode;
+
+  /// No description provided for @checkEmailConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get checkEmailConfirm;
+
+  /// No description provided for @codeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is wrong or too old. Check it, or send a new one.'**
+  String get codeWrong;
 
   /// No description provided for @checkEmailDone.
   ///
   /// In en, this message translates to:
-  /// **'OK, I’ll check'**
+  /// **'Later'**
   String get checkEmailDone;
 
   /// No description provided for @unofficialNotice.

@@ -96,7 +96,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get resetLinkSent =>
-      'Si esta dirección tiene una cuenta, el enlace está en camino. Revisa también el spam.';
+      'Si esta dirección tiene una cuenta, el enlace está en camino. Revisa también el spam. Si allí no se puede abrir el enlace, marca primero el correo como que no es spam.';
 
   @override
   String get backToSignIn => 'Volver a iniciar sesión';
@@ -132,7 +132,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get checkEmailBody =>
-      'Enviamos un enlace a la dirección de abajo. Toca el enlace para confirmar tu cuenta y luego vuelve aquí para iniciar sesión.';
+      'Enviamos un código a la dirección de abajo. Escríbelo aquí para confirmar tu cuenta.';
 
   @override
   String get checkEmailSpam =>
@@ -143,10 +143,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get checkEmailSent =>
-      'Enviado de nuevo. Solo funciona el enlace más reciente.';
+      'Enviado de nuevo. Solo funciona el código más reciente.';
 
   @override
-  String get checkEmailDone => 'OK, voy a mirar';
+  String get checkEmailCode => 'Código del correo';
+
+  @override
+  String get checkEmailConfirm => 'Confirmar';
+
+  @override
+  String get codeWrong =>
+      'Este código es incorrecto o demasiado antiguo. Revísalo o pide uno nuevo.';
+
+  @override
+  String get checkEmailDone => 'Más tarde';
 
   @override
   String get unofficialNotice =>
