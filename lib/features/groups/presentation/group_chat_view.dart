@@ -33,6 +33,13 @@ class GroupChatTile extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final space = chat.latest;
     final side = chat.side(space);
+    // The same words for every anonymous message: who glances at the phone must
+    // not learn that the reader wrote it, or under which alias.
+    final writer = switch (space) {
+      GroupSpace.anonymous => l.navAnonymous,
+      _ when side.lastMine => l.you,
+      _ => side.lastName ?? '',
+    };
     return ChatTile(
       avatar: GroupPicture(restricted: chat.restricted),
       title: chat.name,
@@ -43,7 +50,7 @@ class GroupChatTile extends StatelessWidget {
         chatId: chat.id,
         lastText: switch (side.lastText) {
           final text? =>
-            '${side.lastMine ? l.you : side.lastName ?? ''}: '
+            '$writer: '
                 '${contentPreview(l, text, hasVoice: side.lastVoice)}',
           null => null,
         },
@@ -325,7 +332,7 @@ class _GroupChatViewState extends ConsumerState<GroupChatView> {
       anonymous: anonymous,
       voice: !anonymous,
       draft: _drafts[space],
-      hint: anonymous ? l.groupHintAnonymous : l.groupWrite,
+      hint: l.groupWrite,
       messages: chatLines(
         page.hasValue
             ? AsyncData(page.requireValue.messages)

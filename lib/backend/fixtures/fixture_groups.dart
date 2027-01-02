@@ -19,7 +19,18 @@ class _Entry {
   /// The name on the day of writing, on the anonymous side.
   final String? alias;
   final String? parent;
-  final at = DateTime.now();
+  final DateTime at = _later();
+
+  static DateTime _last = DateTime(2000);
+
+  /// Later than every entry before, also where the clock is coarse.
+  static DateTime _later() {
+    final now = DateTime.now();
+    return _last = now.isAfter(_last)
+        ? now
+        : _last.add(const Duration(microseconds: 1));
+  }
+
   bool removed = false;
 }
 
@@ -84,7 +95,6 @@ class FixtureGroups implements GroupsRepository, GroupChatsRepository {
         ),
       );
     film.messages
-      ..add(_Message(_next(), GroupSpace.official, lin, 'Who brings snacks?'))
       ..add(
         _Message(
           _next(),
@@ -93,7 +103,9 @@ class FixtureGroups implements GroupsRepository, GroupChatsRepository {
           'I never liked that film',
           alias: _alias(film, lin),
         ),
-      );
+      )
+      // Last, so that the group opens on this side.
+      ..add(_Message(_next(), GroupSpace.official, lin, 'Who brings snacks?'));
     _add('Running (fixture)', 'Every morning', false).roles[lin] =
         GroupRole.owner;
     _add('Class of 2027 (fixture)', '', true)

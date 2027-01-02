@@ -111,6 +111,7 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
                 ),
               ),
               if (group.role case final role?) ...[
+                const SizedBox(height: AppSpacing.sm),
                 Card(
                   clipBehavior: Clip.antiAlias,
                   child: Column(
@@ -146,6 +147,7 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
                     ],
                   ),
                 ),
+                const SizedBox(height: AppSpacing.sm),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.theater_comedy_outlined),
@@ -153,8 +155,14 @@ class _GroupInfoScreenState extends ConsumerState<GroupInfoScreen> {
                     subtitle: Text(l.groupAnonymousAlways),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.md),
                 OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.error,
+                    side: BorderSide(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
                   onPressed: () => _end(
                     title: l.groupLeaveTitle(group.name),
                     body: l.groupLeaveBody,

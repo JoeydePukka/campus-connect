@@ -125,6 +125,18 @@ void main() {
     expect(find.text(l.groupWarningBody), findsNothing);
   });
 
+  testWidgets('the list does not say that an anonymous message is mine', (
+    tester,
+  ) async {
+    final store = await open(tester, page: '/messages');
+    await store.groups.send(group, GroupSpace.anonymous, 'My secret');
+    await settle(tester);
+    expect(find.text('${l.navAnonymous}: My secret'), findsOneWidget);
+    expect(find.textContaining(l.you), findsNothing);
+    final alias = (await store.groups.myAlias(group))!;
+    expect(find.textContaining(alias), findsNothing);
+  });
+
   testWidgets('a draft stays on its own side', (tester) async {
     final store = await open(tester, page: '/messages/group/GROUP');
     await store.groups.send(group, GroupSpace.anonymous, 'Been here');
