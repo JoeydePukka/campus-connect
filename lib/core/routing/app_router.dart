@@ -181,6 +181,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                         builder: (_, s) => GroupPostScreen(
                           s.pathParameters['id']!,
                           s.pathParameters['post']!,
+                          showComment: s.uri.queryParameters['comment'],
                           key: ValueKey(s.pathParameters['post']),
                         ),
                       ),

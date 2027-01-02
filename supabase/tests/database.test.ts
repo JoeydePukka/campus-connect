@@ -268,7 +268,7 @@ test("notifications: right person, own only, no forging", async () => {
   const reply = await comment(eve, c);
   assert.deepEqual(await kinds(ana), ["comment", "comment"]);
   assert.deepEqual(await kinds(ben), ["reply"]);
-  assert.equal((await as(ana, "select actor_id a from notifications limit 1"))[0].a, ben);
+  assert.equal((await as(ana, "select actor_id a from notifications order by created_at limit 1"))[0].a, ben);
 
   // Taking a like back, or deleting a comment, takes its notification back.
   await vote(ben, "post", p, 1);

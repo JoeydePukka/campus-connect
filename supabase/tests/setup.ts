@@ -62,4 +62,5 @@ export const migrations = [
   "20261230000029_admin.sql",
   "20261230000030_anonymity.sql",
   "20270102000031_groups.sql",
+  "20270102000032_group_notifications.sql",
 ].map((file) => readFileSync(new URL(`../migrations/${file}`, import.meta.url), "utf8"));

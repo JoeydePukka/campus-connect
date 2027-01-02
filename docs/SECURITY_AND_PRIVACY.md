@@ -156,6 +156,7 @@ Still possible: a public group with the name of a class. Names are not checked; 
 - Within one day all anonymous entries of one person in a group carry the same name, so others can see that one person wrote them, then and later.
 - In a small group, writing style, details, screenshots and the time of an entry can give someone away. Times are shown to the minute.
 - A group with two members has no anonymity. The app says that small groups can give you away; it does not enforce a minimum.
+- An answer on the Anonymous side notifies by alias only, on the lock screen without saying that it is anonymous or from a group. It arrives at once, so its receiver learns the time more exactly than the minute that the group shows. A block does not stop it, because a missing notification would reveal who an alias is. The entry links its owner to their own anonymous post, in a table that only they can read, as for anonymous discussions.
 
 **Blocks** hide named entries only. If they hid anonymous ones, blocking people one by one would show who is who.
 

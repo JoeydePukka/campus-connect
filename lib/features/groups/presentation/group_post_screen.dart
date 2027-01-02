@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,9 +15,12 @@ import 'groups_providers.dart';
 
 /// A post in a group and its comments, in the order they were written.
 class GroupPostScreen extends ConsumerStatefulWidget {
-  const GroupPostScreen(this.group, this.post, {super.key});
+  const GroupPostScreen(this.group, this.post, {super.key, this.showComment});
   final String group;
   final String post;
+
+  /// The comment a notification was about: scrolled to, and marked for a moment.
+  final String? showComment;
 
   @override
   ConsumerState<GroupPostScreen> createState() => _GroupPostScreenState();
@@ -25,8 +30,40 @@ class _GroupPostScreenState extends ConsumerState<GroupPostScreen> {
   final _focus = FocusNode();
   GroupComment? _replyTo;
 
+  final _shown = GlobalKey();
+  late String? _toShow = widget.showComment;
+  String? _marked;
+  Timer? _mark;
+
+  @override
+  void didUpdateWidget(GroupPostScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.showComment == old.showComment) return;
+    _toShow = widget.showComment;
+    // This page was open behind another tab and may not have the comment yet.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _refresh();
+    });
+  }
+
+  /// Once, when the comment is there.
+  void _show() {
+    final comment = _shown.currentContext;
+    if (!mounted || _toShow == null || comment == null) return;
+    setState(() {
+      _marked = _toShow;
+      _toShow = null;
+    });
+    Scrollable.ensureVisible(comment, alignment: 0.3);
+    _mark?.cancel();
+    _mark = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _marked = null);
+    });
+  }
+
   @override
   void dispose() {
+    _mark?.cancel();
     _focus.dispose();
     super.dispose();
   }
@@ -57,36 +94,47 @@ class _GroupPostScreenState extends ConsumerState<GroupPostScreen> {
           onRetry: _refresh,
           builder: (detail) {
             final byId = {for (final c in detail.comments) c.id: c};
+            if (byId.containsKey(_toShow)) {
+              WidgetsBinding.instance.addPostFrameCallback((_) => _show());
+            }
+            final wanted = _toShow ?? _marked;
             return WithComposer(
-              body: ListView(
+              // Not a lazy list: a comment far down has to exist to be shown.
+              body: SingleChildScrollView(
                 padding: const EdgeInsets.all(12),
-                children: [
-                  GroupPostCard(
-                    detail.post,
-                    role: role,
-                    onRemoved: () {
-                      ref.invalidate(groupFeedProvider);
-                      context.go('/groups/${widget.group}');
-                    },
-                  ),
-                  if (detail.comments.isEmpty)
-                    EmptyState(
-                      icon: Icons.chat_bubble_outline,
-                      text: l.emptyComments,
-                    ),
-                  for (final comment in detail.comments)
-                    _Comment(
-                      comment,
-                      key: ValueKey(comment.id),
-                      parent: byId[comment.parentId],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    GroupPostCard(
+                      detail.post,
                       role: role,
-                      onRemoved: _refresh,
-                      onReply: () {
-                        setState(() => _replyTo = comment);
-                        _focus.requestFocus();
+                      onRemoved: () {
+                        ref.invalidate(groupFeedProvider);
+                        context.go('/groups/${widget.group}');
                       },
                     ),
-                ],
+                    if (detail.comments.isEmpty)
+                      EmptyState(
+                        icon: Icons.chat_bubble_outline,
+                        text: l.emptyComments,
+                      ),
+                    for (final comment in detail.comments)
+                      _Comment(
+                        comment,
+                        key: comment.id == wanted
+                            ? _shown
+                            : ValueKey(comment.id),
+                        marked: comment.id == _marked,
+                        parent: byId[comment.parentId],
+                        role: role,
+                        onRemoved: _refresh,
+                        onReply: () {
+                          setState(() => _replyTo = comment);
+                          _focus.requestFocus();
+                        },
+                      ),
+                  ],
+                ),
               ),
               composer: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
@@ -125,7 +173,9 @@ class _Comment extends StatelessWidget {
     required this.role,
     required this.onRemoved,
     required this.onReply,
+    required this.marked,
   });
+  final bool marked;
   final GroupComment comment;
   final GroupComment? parent;
   final GroupRole? role;
@@ -141,6 +191,7 @@ class _Comment extends StatelessWidget {
     );
     return Card(
       margin: const EdgeInsets.only(top: AppSpacing.sm),
+      color: marked ? theme.colorScheme.secondaryContainer : null,
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 8),
         child: comment.removed

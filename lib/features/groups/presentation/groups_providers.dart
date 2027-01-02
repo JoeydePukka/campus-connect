@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../backend/backend_providers.dart';
 import '../../../shared/live/live_updates.dart';
 import '../../../shared/models/person.dart';
+import '../../notifications/presentation/notifications_providers.dart';
 import '../domain/groups_repository.dart';
 
 final groupsRepositoryProvider = Provider(
@@ -19,6 +20,7 @@ GroupsRepository _fresh(Ref ref) {
 typedef GroupsOverview = ({List<Group> mine, List<Group> invitations});
 
 final groupsProvider = FutureProvider<GroupsOverview>((ref) async {
+  ref.watch(latestGroupInviteProvider);
   final repository = _fresh(ref);
   final (mine, invitations) = await (
     repository.mine(),
@@ -31,9 +33,14 @@ final discoverProvider = FutureProvider.autoDispose.family<List<Group>, String>(
   (ref, search) => _fresh(ref).discover(search),
 );
 
-final groupProvider = FutureProvider.autoDispose.family<Group, String>(
-  (ref, id) => _fresh(ref).details(id),
-);
+final groupProvider = FutureProvider.autoDispose.family<Group, String>((
+  ref,
+  id,
+) {
+  // An open page may be the one that an invitation is for.
+  ref.watch(latestGroupInviteProvider);
+  return _fresh(ref).details(id);
+});
 
 final mayCreateRestrictedProvider = FutureProvider.autoDispose<bool>(
   (ref) => _fresh(ref).mayCreateRestricted(),

@@ -27,6 +27,11 @@ final latestContactNoticeProvider = Provider<DateTime?>((ref) {
       NotificationKind.like ||
       NotificationKind.anonymousComment ||
       NotificationKind.anonymousReply ||
+      NotificationKind.groupInvite ||
+      NotificationKind.groupComment ||
+      NotificationKind.groupReply ||
+      NotificationKind.groupAnonymousComment ||
+      NotificationKind.groupAnonymousReply ||
       NotificationKind.friendPost => false,
       _ => true,
     };
@@ -36,3 +41,13 @@ final latestContactNoticeProvider = Provider<DateTime?>((ref) {
   }
   return latest;
 });
+
+/// Changes when an invitation to a group arrives, so that the Groups tab reads again.
+final latestGroupInviteProvider = Provider<DateTime?>(
+  (ref) => ref
+      .watch(notificationsProvider)
+      .value
+      ?.where((n) => n.kind == NotificationKind.groupInvite)
+      .map((n) => n.createdAt)
+      .fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a),
+);

@@ -6,6 +6,7 @@ import 'package:campus_connect/core/localization/app_language.dart';
 import 'package:campus_connect/features/authentication/presentation/choose_username_screen.dart';
 import 'package:campus_connect/features/authentication/presentation/new_password_screen.dart';
 import 'package:campus_connect/features/authentication/presentation/username_field.dart';
+import 'package:campus_connect/features/groups/domain/groups_repository.dart';
 import 'package:campus_connect/features/notifications/domain/notifications_repository.dart';
 import 'package:campus_connect/features/notifications/presentation/notification_tap.dart';
 import 'package:campus_connect/features/notifications/presentation/notifications_screen.dart';
@@ -24,15 +25,20 @@ AppNotification _notice(
   String? comment = 'c',
 }) {
   final hidden =
-      kind.wireName.startsWith('alias') ||
-      kind.wireName.startsWith('anonymous');
+      kind.wireName.startsWith('alias') || kind.wireName.contains('anonymous');
+  final inGroup = kind.wireName.startsWith('group');
   return AppNotification(
     id: id,
     kind: kind,
     createdAt: DateTime.now(),
     read: false,
     actor: hidden ? null : _lin,
-    aliasNumber: hidden ? 2 : null,
+    aliasNumber: hidden && !inGroup ? 2 : null,
+    groupAlias: hidden && inGroup ? 'Falcon 4821' : null,
+    groupId: 'g',
+    groupName: 'Football',
+    groupPostId: 'gp',
+    groupCommentId: comment,
     postId: 'p',
     commentId: comment,
     conversationId: 'chat',
@@ -78,6 +84,11 @@ void main() {
       NotificationKind.anonymousComment: '/anonymous/t?comment=c',
       NotificationKind.anonymousReply: '/anonymous/t?comment=c',
       NotificationKind.anonymousMention: '/anonymous/t?comment=c',
+      NotificationKind.groupInvite: '/groups/g',
+      NotificationKind.groupComment: '/groups/g/post/gp?comment=c',
+      NotificationKind.groupReply: '/groups/g/post/gp?comment=c',
+      NotificationKind.groupAnonymousComment: '/groups/g/post/gp?comment=c',
+      NotificationKind.groupAnonymousReply: '/groups/g/post/gp?comment=c',
     };
     expect(expected.keys, unorderedEquals(NotificationKind.values));
     for (final MapEntry(key: kind, value: path) in expected.entries) {
@@ -162,6 +173,88 @@ void main() {
     expect(find.text('Answer 39').hitTestable(), findsOneWidget);
     expect(find.textContaining('Lin'), findsNothing);
   });
+
+  testWidgets('an answer in a group is scrolled to and marked, by alias only', (
+    tester,
+  ) async {
+    final store = _store();
+    final groups = store.groups;
+    final group = (await groups.mine()).first;
+    await groups.addPost(group.id, GroupSpace.anonymous, 'Mine');
+    final post = (await groups.posts(group.id, GroupSpace.anonymous)).first.id;
+    await pumpCampusConnect(tester, backend: store);
+    // The page is already open behind another tab, without the answers.
+    _router(tester).go('/groups/${group.id}/post/$post');
+    await tester.pumpAndSettle();
+    _router(tester).go('/home');
+    await tester.pumpAndSettle();
+    final answers = [
+      for (var i = 0; i < 40; i++) groups.receiveComment(post, 'Answer $i'),
+    ];
+    final (comment, alias) = answers[25];
+    store.receiveNotification(
+      AppNotification(
+        id: 'tapped',
+        kind: NotificationKind.groupAnonymousComment,
+        createdAt: DateTime.now(),
+        read: false,
+        groupId: group.id,
+        groupName: group.name,
+        groupPostId: post,
+        groupCommentId: comment,
+        groupAlias: alias,
+      ),
+    );
+    _router(tester).go('/home/notifications');
+    await tester.pumpAndSettle();
+    expect(find.text(l.notifyGroupComment(alias!, group.name)), findsOneWidget);
+    _router(tester).go('/home/notifications?open=tapped');
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Answer 25').hitTestable(), findsOneWidget);
+    expect(find.text('Answer 0').hitTestable(), findsNothing);
+    Color? color() => tester
+        .widget<Card>(
+          find.ancestor(
+            of: find.text('Answer 25'),
+            matching: find.byType(Card),
+          ),
+        )
+        .color;
+    expect(color(), isNotNull);
+    expect(find.textContaining('Lin'), findsNothing);
+    await tester.pump(const Duration(seconds: 3));
+    expect(color(), isNull);
+  });
+
+  testWidgets(
+    'an invitation appears in Groups by itself, and opens the group',
+    (tester) async {
+      final store = _store();
+      await pumpCampusConnect(tester, backend: store);
+      await tester.tap(tab(l.navGroups));
+      await tester.pumpAndSettle();
+      expect(find.text('New class'), findsNothing);
+      final group = store.groups.receiveInvitation('New class');
+      store.receiveNotification(
+        AppNotification(
+          id: 'tapped',
+          kind: NotificationKind.groupInvite,
+          createdAt: DateTime.now(),
+          read: false,
+          actor: _lin,
+          groupId: group,
+          groupName: 'New class',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('New class'), findsOneWidget);
+      await _tap(tester, 'tapped');
+      expect(_place(tester), '/groups/$group');
+      expect(find.text('New class'), findsWidgets);
+    },
+  );
 
   testWidgets('only the tapped entry counts as read', (tester) async {
     final store = _store()

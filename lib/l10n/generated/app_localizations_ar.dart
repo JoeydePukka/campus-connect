@@ -1238,6 +1238,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get groupEdit => 'تعديل المجموعة';
 
   @override
+  String notifyGroupInvite(String name, String group) {
+    return 'دعوة من $name إلى مجموعة $group.';
+  }
+
+  @override
+  String notifyGroupComment(String name, String group) {
+    return 'تعليق جديد من $name على منشورك في $group.';
+  }
+
+  @override
+  String notifyGroupReply(String name, String group) {
+    return 'رد جديد من $name على تعليقك في $group.';
+  }
+
+  @override
   String get groupInvitations => 'الدعوات';
 
   @override
