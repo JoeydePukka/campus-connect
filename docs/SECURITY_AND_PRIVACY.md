@@ -165,6 +165,8 @@ Still possible: a public group with the name of a class. Names are not checked; 
 
 **What an admin sees:** email, username, when the account was made, the latest sign-in, and a list of sign-ins. No account ids, messages, posts, addresses or devices, and nothing that links an account to an alias. Times are rounded down to the hour in the database: exact ones, next to the times of anonymous posts, could show who wrote them. Settings tells every student what the page shows.
 
+**Telling students:** Settings no longer explains this page; the owner had the text removed on 2 January 2027. Until a privacy policy exists, the app does not say who can see an account's email and sign-in times. Open requirement before a wider launch.
+
 **Which sign-ins:** every new session from the moment migration 29 runs, for 90 days. Before that there is no history: only the sessions that were still open could be copied, and the page marks them as incomplete. Opening the app while still signed in is not a sign-in. Failed attempts are not available.
 
 **Live users:** two numbers, online now (last two minutes) and active in the last 15 minutes. The app of every signed-in student says once a minute that it is open, while it is in sight. `private.presence` holds one time per account; no role can read it, admins included, and a row older than 15 minutes counts nowhere and is deleted by the next signal. Students see nothing of it.

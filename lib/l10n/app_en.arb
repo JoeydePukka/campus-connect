@@ -549,8 +549,6 @@
   "@adminSince": {"placeholders": {"time": {"type": "String"}}},
   "adminEarlier": "Earlier, list incomplete",
   "adminSucceeded": "Signed in",
-  "adminDisclosureTitle": "What the admin page shows",
-  "adminDisclosure": "The people who run Campus Connect can see your email, your username, when you joined, and when you signed in during the last 90 days, to the hour. The page does not show them your messages or who wrote an anonymous post. They can also see how many people are using the app right now, but not who.",
   "interests": "Interests",
   "editInterests": "Choose interests",
   "interestsEmpty": "Choose what you enjoy, so friends can find something in common.",
