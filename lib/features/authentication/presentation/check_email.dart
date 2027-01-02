@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../backend/backend_providers.dart';
@@ -12,10 +13,10 @@ Future<void> showCheckEmail(BuildContext context, String email) =>
       context: context,
       builder: (context) => AlertDialog(
         scrollable: true,
-        content: CheckEmail(email),
+        content: CheckEmail(email, onConfirmed: () => Navigator.pop(context)),
         actionsAlignment: MainAxisAlignment.center,
         actions: [
-          FilledButton(
+          TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(AppLocalizations.of(context).checkEmailDone),
           ),
@@ -23,19 +24,56 @@ Future<void> showCheckEmail(BuildContext context, String email) =>
       ),
     );
 
-/// Where the link went, where to look for it, and a way to get another one.
+/// Where the email went, where to look for it, a place for its code, and a way
+/// to get another one. The code matters: Gmail does not let people open links in
+/// its spam folder, which is where many of these emails go.
 class CheckEmail extends ConsumerStatefulWidget {
-  const CheckEmail(this.email, {super.key});
+  const CheckEmail(this.email, {this.onConfirmed, super.key});
   final String email;
+
+  /// Called once signed in, if this is still on the screen.
+  final VoidCallback? onConfirmed;
 
   @override
   ConsumerState<CheckEmail> createState() => _CheckEmailState();
 }
 
 class _CheckEmailState extends ConsumerState<CheckEmail> {
+  final _code = TextEditingController();
   bool _busy = false;
   bool _sent = false;
   AppFailure? _failure;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _confirm() async {
+    if (_busy) return;
+    final code = _code.text;
+    if (code.length < 6) {
+      return setState(() {
+        _sent = false;
+        _failure = const AppFailure(FailureCode.codeWrong);
+      });
+    }
+    setState(() {
+      _busy = true;
+      _sent = false;
+      _failure = null;
+    });
+    try {
+      await ref
+          .read(authRepositoryProvider)
+          .confirmEmail(email: widget.email, code: code);
+      if (mounted) widget.onConfirmed?.call();
+    } catch (error) {
+      if (mounted) setState(() => _failure = AppFailure.from(error));
+    }
+    if (mounted) setState(() => _busy = false);
+  }
 
   Future<void> _again() async {
     setState(() {
@@ -96,6 +134,35 @@ class _CheckEmailState extends ConsumerState<CheckEmail> {
             fontWeight: FontWeight.w700,
           ),
         ),
+        TextField(
+          controller: _code,
+          keyboardType: TextInputType.number,
+          autofillHints: const [AutofillHints.oneTimeCode],
+          inputFormatters: [_Digits()],
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.ltr,
+          style: theme.textTheme.headlineSmall,
+          // The usual field has the colour of the pop-up and would be missed.
+          decoration: InputDecoration(
+            labelText: l.checkEmailCode,
+            fillColor: theme.colorScheme.surface,
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(
+                color: theme.colorScheme.primary,
+                width: 2,
+              ),
+            ),
+          ),
+          onSubmitted: (_) => _confirm(),
+        ),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton(
+            onPressed: _busy ? null : _confirm,
+            child: Text(l.checkEmailConfirm),
+          ),
+        ),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(12),
@@ -129,6 +196,29 @@ class _CheckEmailState extends ConsumerState<CheckEmail> {
           child: Text(l.checkEmailAgain),
         ),
       ],
+    );
+  }
+}
+
+/// Keeps digits only, so a code can be pasted with spaces around it. Arabic and
+/// Persian keyboards have digits of their own.
+class _Digits extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final digits = StringBuffer();
+    for (final c in newValue.text.runes) {
+      for (final zero in const [0x30, 0x660, 0x6F0]) {
+        if (c >= zero && c <= zero + 9) digits.write(c - zero);
+      }
+    }
+    final text = digits.toString();
+    if (text == newValue.text) return newValue;
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
     );
   }
 }
